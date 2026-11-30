@@ -2,68 +2,29 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
-<BaseLayout title="404" description="页面不存在。" fullWidth>
+<BaseLayout title="404" description="地址可能已经挪动，或者这段念头还未落成文字。" fullWidth>
   <div class="panel">
-    <pre class="code" aria-hidden="true">
-+------------------------+
-|                        |
-|   E R R O R   4 0 4    |
-|                        |
-|   PAGE NOT FOUND       |
-|                        |
-+------------------------+</pre>
-    <h1 class="title">这一页没有印出来</h1>
-    <p class="note">
-      地址可能拼错了，或者这篇东西已经被我挪走了。
-    </p>
-    <p class="links">
-      <a href="/">回首页</a>
-      <span aria-hidden="true">·</span>
-      <a href="/archive/">看归档</a>
-      <span aria-hidden="true">·</span>
-      <a href="/search/">搜一下</a>
-    </p>
+    <p class="code">404</p>
+    <h1>这一页尚在惚恍之间</h1>
+    <p class="note">地址可能已经挪动，或者这段念头还未落成文字。</p>
+    <nav aria-label="继续浏览">
+      <a href="/">回暮色湖畔</a><span aria-hidden="true">·</span>
+      <a href="/projects/">观有物</a><span aria-hidden="true">·</span>
+      <a href="/posts/">读有象</a>
+    </nav>
   </div>
 </BaseLayout>
 
 <style>
-  .panel {
-    text-align: center;
-    padding-block: 2rem 4rem;
-  }
-
+  .panel { padding-block: clamp(3rem, 10vh, 7rem); text-align: center; }
   .code {
-    display: inline-block;
-    text-align: left;
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    line-height: 1.4;
-    color: var(--ink-faint);
-    margin: 0 0 2rem;
-    overflow-x: auto;
-    max-width: 100%;
+    margin: 0 0 1rem;
+    color: var(--ink-subtle);
+    font: 400 clamp(5rem, 15vw, 9rem)/1 var(--font-serif);
+    letter-spacing: .06em;
   }
-
-  .title {
-    font-size: 1.4rem;
-    margin-bottom: 0.75rem;
-  }
-
-  .note {
-    color: var(--ink-soft);
-    margin-bottom: 1.5rem;
-  }
-
-  .links {
-    font-family: var(--font-mono);
-    font-size: 0.82rem;
-    display: flex;
-    justify-content: center;
-    gap: 0.6rem;
-    color: var(--ink-faint);
-  }
-
-  .links a {
-    text-decoration: none;
-  }
+  h1 { font-size: clamp(1.65rem, 4vw, 2.7rem); }
+  .note { margin: .8rem 0 1.75rem; color: var(--ink-soft); }
+  nav { display: flex; flex-wrap: wrap; justify-content: center; gap: .65rem; color: var(--ink-subtle); font: .9rem/1.7 var(--font-ui); }
+  nav a { color: var(--accent); }
 </style>

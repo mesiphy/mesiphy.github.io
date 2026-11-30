@@ -7,7 +7,7 @@ interface Props {
 }
 
 const { post } = Astro.props;
-const category = categoryByName(post.data.category);
+const category = categoryByName(post.data.category)!;
 ---
 
 <article class="card">
@@ -15,13 +15,7 @@ const category = categoryByName(post.data.category);
     <time datetime={isoDate(post.data.date)} class="card-date">
       {formatDate(post.data.date)}
     </time>
-    {
-      category && (
-        <a href={category.href} class="stamp">
-          {category.name}
-        </a>
-      )
-    }
+    <a href={category.href} class="card-category">{category.poeticLabel}</a>
     {post.data.draft && <span class="stamp stamp-draft">草稿</span>}
   </header>
 
@@ -46,10 +40,15 @@ const category = categoryByName(post.data.category);
 
 <style>
   .card {
-    padding-block: 1.75rem;
-    border-bottom: 1px dashed var(--rule);
+    padding: 1.15rem clamp(.85rem, 2.5vw, 1.5rem);
+    margin-bottom: .9rem;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-md);
+    background: var(--bg-elevated);
+    transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-mid) var(--ease-out);
   }
-
+  .card:is(:hover, :focus-within) { border-color: var(--accent); box-shadow: var(--shadow-card); }
+  .card-category { color: var(--accent); font: .78rem var(--font-ui); text-decoration: none; }
   .card-meta {
     display: flex;
     flex-wrap: wrap;
@@ -62,19 +61,18 @@ const category = categoryByName(post.data.category);
     font-family: var(--font-mono);
     font-size: 0.8125rem;
     letter-spacing: 0.06em;
-    color: var(--ink-faint);
+    color: var(--ink-subtle);
   }
 
   .card-title {
     margin: 0 0 0.5rem;
-    font-size: 1.375rem;
+    font-size: clamp(1.18rem, 2.5vw, 1.55rem);
     line-height: 1.4;
   }
 
   .card-title a {
     color: var(--ink);
     text-decoration: none;
-    transition: color 0.15s ease;
   }
 
   .card-title a:hover {
@@ -99,7 +97,7 @@ const category = categoryByName(post.data.category);
   .card-tags a {
     font-family: var(--font-mono);
     font-size: 0.75rem;
-    color: var(--ink-faint);
+    color: var(--ink-subtle);
     text-decoration: none;
   }
 
@@ -109,6 +107,6 @@ const category = categoryByName(post.data.category);
 
   /* 草稿标记只在 dev 下会出现，用灰调区别于分类印章 */
   .stamp-draft {
-    color: var(--ink-faint);
+    color: var(--ink-subtle);
   }
 </style>

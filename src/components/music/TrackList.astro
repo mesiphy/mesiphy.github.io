@@ -56,14 +56,14 @@ const tags = [...new Set(tracks.flatMap((track) => track.data.tags))].sort((a, b
   .track-toolbar { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
   h2 { font-size: 1.65rem; }
   .count { margin-left: .55rem; font-family: var(--font-ui); font-size: .78rem; font-weight: 400; color: var(--ink-soft); white-space: nowrap; }
-  .search input { width: min(100%, 18rem); font: .8rem var(--font-ui); color: var(--ink); background: var(--paper-raised); border: 1px solid var(--rule); border-radius: 4px; padding: .65rem .85rem; }
+  .search input { width: min(100%, 18rem); font: .8rem var(--font-ui); color: var(--ink); background: var(--bg-elevated); border: 1px solid var(--rule); border-radius: 4px; padding: .65rem .85rem; }
   .filters { display: flex; gap: .5rem; flex-wrap: wrap; margin-bottom: 1.1rem; }
   .filters[hidden], .search[hidden], [data-track][hidden], .empty[hidden] { display: none; }
-  .filters button { font: .75rem var(--font-ui); color: var(--ink-muted); background: transparent; border: 1px solid var(--rule); border-radius: 99px; padding: .45rem 1rem; cursor: pointer; }
-  .filters button[aria-pressed='true'] { color: var(--paper); background: var(--accent); border-color: var(--accent); }
+  .filters button { font: .75rem var(--font-ui); color: var(--ink-soft); background: transparent; border: 1px solid var(--rule); border-radius: 99px; padding: .45rem 1rem; cursor: pointer; }
+  .filters button[aria-pressed='true'] { color: var(--bg); background: var(--accent); border-color: var(--accent); }
   .track { display: grid; grid-template-columns: 2rem minmax(0, 1.3fr) minmax(0, 1fr) auto; align-items: center; gap: 1.25rem; padding-block: 1.35rem; border-top: 1px solid var(--rule); }
   .track:last-child { border-bottom: 1px solid var(--rule); }
-  .track-number { color: var(--ink-faint); font-family: var(--font-mono); font-size: .75rem; }
+  .track-number { color: var(--ink-subtle); font-family: var(--font-mono); font-size: .75rem; }
   h3 { font-size: 1.05rem; line-height: 1.6; overflow-wrap: anywhere; }
   h3 a { text-decoration: none; }
   .track-meta { margin: .25rem 0 0; font: .72rem/1.6 var(--font-ui); color: var(--ink-soft); overflow-wrap: anywhere; }
@@ -73,7 +73,7 @@ const tags = [...new Set(tracks.flatMap((track) => track.data.tags))].sort((a, b
   .track-actions a { color: var(--accent); text-decoration: none; white-space: nowrap; }
   .track-actions .source { grid-column: 1 / -1; justify-self: end; font-size: .7rem; color: var(--ink-soft); }
   .preview { padding: .35rem .8rem; border: 1px solid var(--accent); border-radius: 4px; }
-  .preview:hover { color: var(--paper); background: var(--accent); }
+  .preview:hover { color: var(--bg); background: var(--accent); }
   .empty { color: var(--ink-soft); font-size: .9rem; padding: 2.5rem 0; border-block: 1px solid var(--rule); margin: 0; }
   .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   @media (max-width: 55rem) {

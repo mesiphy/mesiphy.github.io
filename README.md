@@ -1,8 +1,8 @@
 # 惚恍
 
-个人站点，主导航包含首页、音乐、知识笔记、惚恍和 AI。主站部署在 GitHub Pages：<https://mesiphy.github.io/>，支持通过 Cloudflare Workers Static Assets 同步发布备用入口。
+mesiphy 的个人站点。首页从暮色湖畔展开，依次展示代表作、文章切片和联系入口。主导航为「有物」「有象」「行迹」，页脚可进入留声、星图、归档、标签、RSS 与 GitHub。[访问惚恍](https://mesiphy.github.io/)
 
-用 Astro 构建，纯静态输出，零客户端框架。首页展示整屏插画，音乐与三个文章栏目入口统一放在顶部导航；音乐使用粉色湖畔插画，知识笔记使用复古纸张背景，其余内容沿用水彩纸面，全站内容使用中文衬线字体。音乐使用网易云官方播放器，感想独立保存在 Markdown 中。
+本站使用 Astro 静态构建，文章和音乐感想以 Markdown 保存，支持晨雾与暮色双主题。主站由 GitHub Pages 托管，也支持 Cloudflare Workers Static Assets。
 
 ## 本地开发
 
@@ -15,7 +15,9 @@ npm run check   # TypeScript / Astro 类型检查
 npm test        # 草稿过滤、专辑引用、排序与播放器地址的回归测试
 ```
 
-搜索索引由 Pagefind 在 `astro build` 之后生成，所以 **搜索功能只在 `build` + `preview` 下可用，`dev` 下是空的**。这是预期行为，不是 bug。
+在首页或内页按 `⌘K` / `Ctrl+K`，或点击顶栏放大镜，可打开站内检索。弹层首次打开才加载 Pagefind，可搜索项目、文章和音乐感想。按 Esc 或点击遮罩即可返回阅读。顶栏链接也保留独立入口 `/search/`。
+
+`npm run dev` 显示检索预览提示。要试查「LearnBranch」或「情绪」，先运行 `npm run build` 生成索引，再运行 `npm run preview`。
 
 ## 日常更新速查
 
@@ -26,9 +28,10 @@ npm test        # 草稿过滤、专辑引用、排序与播放器地址的回�
 | 加一篇文章 | `content/posts/` | `小写英文-连字符.md`，文件名即 URL |
 | 加一张专辑 | `content/albums/` | `小写英文-连字符.md`，文件名即专辑标识 |
 | 加一首歌或修改感想 | `content/music/` | `小写英文-连字符.md`，正文就是感想 |
-| 换首页背景 | `public/home/` | 图片路径与裁切位置在 `src/home.config.ts` 配置 |
+| 换首页背景 | `public/home/` | 在 `src/home.config.ts` 设置 `desktopImage`，裁切由首页的 `.hero-backdrop img` 控制 |
+| 更新首页与有物页的作品卡 | `src/data/projects.ts` | 编辑 `PROJECTS` 的摘要、封面和详情页地址 |
+| 更新行迹与联系方式 | `src/pages/about.astro` | 编辑 `milestones` 或填入真实的 `PUBLIC_EMAIL` |
 | 换音乐栏目背景 | `src/assets/backgrounds/music-scene.png` | 覆盖同名图片，构建时自动转成 WebP |
-| 换知识笔记背景 | `src/assets/backgrounds/knowledge-paper.png` | 覆盖同名图片，构建时自动转成 WebP |
 | 换某栏目的脉络图 | `src/assets/graph/` | `knowledge-graph-<栏目slug>.png` |
 | 加图片、附件 | `public/` | 原样拷到站点根目录，正文里写 `/图片名.png` |
 
@@ -36,7 +39,7 @@ npm test        # 草稿过滤、专辑引用、排序与播放器地址的回�
 git add -A && git commit -m "post: 新文章标题" && git push
 ```
 
-push 到 `main` 之后 GitHub Actions 自动构建部署；接入 Cloudflare Git 集成后，Cloudflare 也会独立构建并发布同一份源码。**本地不需要跑 build**，但建议先 `npm run check` 拦一下 frontmatter 写错。
+push 到 `main` 之后 GitHub Actions 自动构建部署；接入 Cloudflare Git 集成后，Cloudflare 也会独立构建并发布同一份源码。发布前在本地依次运行 `npm run check`、`npm test`、`npm run build`。
 
 ## 目录结构
 
@@ -46,32 +49,40 @@ content/albums/         专辑元数据和介绍
 content/music/          单曲元数据和感想
 public/                 直接拷贝到站点根目录的静态资源（robots.txt、正文里引用的图片等）
 src/
-  assets/backgrounds/   阅读背景与标题笔刷；music-scene.png / knowledge-paper.png 为音乐 / 知识笔记背景
+  assets/backgrounds/   留声栏目使用的背景插画 music-scene.png
   assets/graph/         知识脉络图（走 Astro 资源管线，会被自动压缩）
+  data/projects.ts      有物与首页共用的项目摘要和双主题封面
   consts.ts             站点标题、分类登记表、导航、每页条数、脉络图配置
   content.config.ts     frontmatter 的 schema 校验
-  home.config.ts        首页背景路径、桌面/手机裁切位置
+  home.config.ts        首页湖畔插画路径
   lib/posts.ts          文章读取、排序、分组、日期与阅读时间格式化
-  lib/graph.ts          构建时解析脉络图文件（按栏目 slug 匹配，读取修改时间）
+  lib/graph.ts          构建期星图布局及外部脉络图检测
   components/           Header / Footer / PostCard / KnowledgeGraph / TableOfContents 等
-  layouts/              BaseLayout（通用外壳）、PostLayout（文章页 + 侧边目录）
+  layouts/              BaseLayout（通用外壳）、PostLayout（阅读进度与目录）、ProjectLayout（项目案例）
   pages/                路由。文件路径即 URL
   styles/global.css     设计系统：色板、字体栈、排版、代码块
 .github/workflows/      GitHub Actions 自动部署
 wrangler.jsonc          Cloudflare Workers 静态托管配置
 ```
 
-`public/` 和 `src/assets/` 的区别：`public/` 原样拷贝、路径可预测，适合正文里 `![](/foo.png)` 引用的图；`src/assets/` 中通过 Astro 图片 API 使用的资源会被压缩、转 WebP。脉络图通过图片组件生成 srcset 和宽高；音乐和知识笔记背景通过 `getImage` 生成供 CSS 使用的图片地址。
+`public/` 和 `src/assets/` 的区别：`public/` 原样拷贝、路径可预测，适合正文里 `![](/foo.png)` 引用的图；`src/assets/` 中通过 Astro 图片 API 使用的资源会被压缩、转 WebP。脉络图通过图片组件生成 srcset 和宽高；留声背景通过 `getImage` 生成供 CSS 使用的图片地址。
 
-## 栏目、导航与首页背景
+## 栏目、导航与双主题
 
-- `/`：图片首页，仅保留顶部导航、背景与页脚，中央不展示站名、引文或重复入口。`public/home/background-left.webp` 来自用户提供的「网站背景左侧版本.png」；桌面和手机共用这张图，手机裁切位置偏向左侧，保留画面中的人物。
-- `/music/`：歌曲卡片墙、曲目搜索和风格筛选，专辑区域位于歌曲下方。点击整张歌曲卡片进入介绍页，再通过“在网易云收听”按钮打开原平台。专辑详情位于 `/music/albums/<id>/`，单曲与感想位于 `/music/<id>/`。
-- `/knowledge/`：知识笔记，读书、学习、通用技术与工具实践。
-- `/huhuang/`：惚恍，个人感悟、情绪、自我理解与尚未成形的思考。
-- `/ai/`：AI，容纳 AI 学习、辅助编程、产品方法与项目实践；`#projects` 是逸扉面板和 LearnBranch 的项目入口，项目详情地址保持不变。
-- 栏目页展示简介、已发布文章数量和按日期倒序排列的全部文章，不分页。开发环境另外显示草稿及草稿数量；文章上下篇限定在同一栏目。
-- 内容辅助导航为“全部文章 · 脉络 · 归档 · 标签 · 搜索”。文章页高亮所属栏目，项目详情页高亮 AI；公共内容工具页不高亮具体栏目。
+| 入口 | 内容与维护位置 |
+| --- | --- |
+| 首页 `/` | 湖畔首屏、代表作、有象摘录和联系入口。作品标题、封面及行动链接均可进入案例。 |
+| 有物 `/projects/` | 卡片来自 `src/data/projects.ts`。LearnBranch 与逸扉面板的案例正文在 `src/pages/projects/`。 |
+| 有象 `/posts/` | 分类胶囊通往智与器 · AI（`/ai/`）、观心 · 惚恍（`/huhuang/`）和格物 · 知识笔记（`/knowledge/`）。各栏目按日期倒序展示，文章详情提供阅读进度、目录及同栏目上下篇。 |
+| 行迹 `/about/` | 作者自述、与 AI 共作的方式、公开行迹及联系方式。补充经历时在 `milestones` 中填写年月、标题、详情。填入 `PUBLIC_EMAIL` 后会显示邮箱与复制按钮。 |
+| 留声 `/music/` | 歌曲卡片、曲目搜索、标签筛选与专辑入口。专辑在 `/music/albums/<id>/`，单曲与感想在 `/music/<id>/`。 |
+| 星图 `/graph/` | 按栏目与共享标签浏览文章。星图的维护方式见下文。 |
+
+主导航与页脚链接在 `src/consts.ts`。内容辅助导航通往全部有象、归档和标签，`/ai/#projects` 保留通往有物的入口。
+
+晨雾为默认主题。顶栏的「暮 / 晨」切换按钮会保存选择，跨页沿用。双主题 Token 在 `src/styles/global.css` 的 `:root` 与 `html[data-theme='dusk']` 中，包括背景、文字、强调色、分隔线和顶栏玻璃底色。圆角、字体和动效时长也在此处维护。
+
+更换湖畔插画时，把图片放入 `public/home/` 并更新 `src/home.config.ts` 中的 `desktopImage`。桌面和手机共用这张图片，裁切在 `src/pages/index.astro` 的 `.hero-backdrop img` 与其移动端媒体查询中调整。留声页共用 `src/assets/backgrounds/music-scene.png`，两套主题下的遮罩由 `src/styles/music.css` 控制。
 
 旧入口通过 Astro 生成带 canonical 和 noindex 的静态跳转页，兼容 GitHub Pages 和 Cloudflare：
 
@@ -82,17 +93,8 @@ wrangler.jsonc          Cloudflare Workers 静态托管配置
 | `/categories/tech/` | `/posts/`（原文章已拆入知识笔记与 AI） |
 | `/categories/ai-product/` | `/ai/` |
 | `/categories/huxi-huangxi/` | `/huhuang/` |
-| `/projects/` | `/ai/#projects` |
 
 文章地址仍为 `/posts/<id>/`。归档、标签、搜索、脉络与 RSS 地址不变；旧入口不加入站点地图。
-
-各栏目的背景、遮罩和文字配色固定由页面样式决定。站点不提供深色、浅色或跟随系统的切换选项，也不再读取浏览器中旧的主题偏好。首页、音乐和知识笔记已有独立背景；惚恍、AI 与公共工具页目前使用默认水彩背景，可以后续分别替换。代码高亮与表单控件使用固定的浅色样式。
-
-替换首页图片时，把文件放到 `public/home/`，修改 `src/home.config.ts` 的 `desktopImage` 与 `mobileImage`。`desktopPosition` 和 `mobilePosition` 接受 CSS `object-position`（如 `50% 35%`）。
-
-替换音乐栏目背景时，覆盖 `src/assets/backgrounds/music-scene.png` 即可。当前原图来自「音乐背景图.png」，`BaseLayout.astro` 将它应用到 `/music/` 下的栏目首页、专辑和单曲页，并在构建时转为 WebP。遮罩与文字配色由 `src/styles/music.css` 中的 `body[data-section='music']` 固定控制，提亮背景以保证文字清晰。背景固定在视口，居中、等比铺满，手机端保留中央人物，左右两侧随屏幕比例裁切。替换后运行 `npm run dev` 本地预览；提交并推送到 `main` 后自动部署。
-
-替换知识笔记背景时，覆盖 `src/assets/backgrounds/knowledge-paper.png` 即可。当前原图来自「文字背景.png」，`BaseLayout.astro` 根据 `currentCategory` 将它应用到 `/knowledge/` 及该栏目的文章详情，并在构建时转为 WebP。`src/styles/global.css` 中的 `body[data-category='knowledge']` 使用固定的提亮遮罩以保持文字清晰。背景固定在视口中，桌面和手机均居中、等比铺满，边缘会随屏幕比例裁切。替换后运行 `npm run dev` 本地预览；提交并推送到 `main` 后自动部署。
 
 ## 发布音乐与编辑感想
 
@@ -144,7 +146,7 @@ draft: true
 - 首次收录的《寂寞烟火（0.8x）》在当前浏览器验证中未呈现网易云播放器，因此暂设 `embed: false`。在自己的浏览器确认该歌曲支持官方外链后，可改为 `true`；站内试听组件已实现。
 - 全文搜索收录已发布的歌曲信息与感想。草稿曲目、草稿专辑及其全部曲目从生产路由与搜索中排除；RSS 继续只订阅原有文章。
 
-发布前依次运行 `npm test`、`npm run check`、`npm run build`，再用 `npm run preview` 检查搜索和播放器。感想更新同样通过提交、构建发布，不需要数据库或登录后台。
+发布前依次运行 `npm run check`、`npm test`、`npm run build`，再用 `npm run preview` 检查搜索和播放器。感想更新同样通过提交、构建发布，不需要数据库或登录后台。
 
 ## 写一篇新文章
 
@@ -177,7 +179,7 @@ frontmatter 字段说明：
 
 每篇文章只有一个主栏目，按主要讨论的问题归类；标签用于交叉主题，使用 AI 辅助创作本身不决定栏目归属。通用产品方法和 AI 产品项目归 AI，Git、建站与读书笔记归知识笔记，情绪和自我理解归惚恍。
 
-分类是刻意受限的：schema 从 `src/consts.ts` 的登记表生成，拼错分类名构建会报错。新增栏目需登记 `CATEGORIES` 的 `name`、`slug`、`href` 和 `description`，其中 `href` 为 `/<slug>/`；栏目页与主导航由该配置生成。
+栏目登记在 `src/consts.ts` 的 `CATEGORIES`。其中 `name` 用于 frontmatter 校验，`slug` 与 `href` 决定栏目地址，`poeticLabel` 用于栏目标题和分类胶囊。
 
 `draft: true` 的文章不会出现在构建后的站点，包括列表、归档、标签、RSS 和搜索索引；公开 Git 仓库中的源文件仍然可见，草稿标记不是隐私保护。
 
@@ -200,29 +202,19 @@ App --> User: 登录成功
 
 图表由 [Kroki](https://kroki.io/) 统一生成，默认服务地址是 `https://kroki.io`。如果希望图表源码不发送给公共服务，可以部署自己的 Kroki，并在构建时设置 `KROKI_BASE_URL`。
 
-## 更新知识脉络图
+## 更新思想星图
 
-每个栏目一张图，外部用生图模型画好后放进 `src/assets/graph/`，**按栏目 slug 命名**：
+三个栏目都没有外部图片时，`/graph/` 会在构建期从文章生成一张静态 SVG。点击星点或标题可直达文章，窄屏可横向滑动。实线沿各栏目的时间顺序排列，虚线连接跨栏目且共享标签的文章。发布文章或调整分类、日期、标签后，重新构建便会更新星图。
 
-| 文件名 | 对应栏目 |
+如需展示手绘脉络图，将图片放在 `src/assets/graph/`，按栏目命名。
+
+| 文件名示例 | 对应栏目 |
 | --- | --- |
-| `knowledge-graph-knowledge.png` | 知识笔记 |
-| `knowledge-graph-huhuang.png` | 惚恍 |
-| `knowledge-graph-ai.png` | AI |
+| `knowledge-graph-knowledge.png` | 格物 · 知识笔记 |
+| `knowledge-graph-huhuang.png` | 观心 · 惚恍 |
+| `knowledge-graph-ai.png` | 智与器 · AI |
 
-换图就是**覆盖同名文件**，不需要改任何代码。`/graph/` 按三个栏目显示大图，栏目文章列表不展示脉络图。
-
-- 扩展名不限：`png` / `jpg` / `jpeg` / `webp` / `avif` / `svg` 都认。同名多扩展名同时存在时的取用优先级见 `src/lib/graph.ts`
-- 建议宽度 1600px 以上。Astro 会自动压缩、转 webp、生成多档 srcset，不必自己压
-- 图下方的「更新于」日期取自**文件修改时间**，不用手填
-- 缺哪张图，对应位置显示「脉络图待更新」，不会渲染碎图，也不影响构建；文件命名参考上表
-- 新增栏目时会自动多出一个位子，文件名由 `CATEGORIES` 的 slug 推导
-
-一个栏目一张而不是全站合成一张：栏目之间刻意互斥，本来就没有枝干可连，合成图只会让生图模型为了构图饱满而硬连几笔并不存在的边。
-
-**注意**：脉络图放在 `src/assets/` 而不是 `public/`，所以换图后必须重新构建才生效（push 到 `main` 会自动构建）。这是换取自动压缩和防加载抖动的代价。
-
-给生图模型的提示词可以参考：以某栏目的文章标题为节点，主题相近的连成枝干，树状布局，浅米色背景 `#f2ece0`、深色节点、细线枝干，留白充足。
+构建时只要检测到手绘图，页面就优先展示已有图片。支持 PNG、JPG、JPEG、WebP、AVIF、SVG，取图优先级见 `src/lib/graph.ts`。建议位图宽度至少 1600px，Astro 会生成多档尺寸。图注的更新日期取自文件修改时间。
 
 ## 部署
 
@@ -268,6 +260,7 @@ push 到 `main` 就会触发 `.github/workflows/deploy.yml`，跑 `npm ci` → `
 ```bash
 npm ci
 npm run check
+npm test
 npm run build
 npx wrangler deploy --dry-run
 npx wrangler dev --ip 127.0.0.1 --port 8787
@@ -276,8 +269,8 @@ npx wrangler dev --ip 127.0.0.1 --port 8787
 `--dry-run` 只检查部署配置，不发布网站；`wrangler dev` 在本地模拟 Workers 静态托管。打开 `http://127.0.0.1:8787/` 检查：
 
 - 首页、文章详情、分类、中文标签、项目页可访问，直接刷新正常。
-- `/search/` 搜索能返回结果，点击结果后仍在当前站点。
-- 字体、图片正常加载；切换系统外观或曾保存深色偏好时，栏目背景与文字配色保持一致。
+- 顶栏放大镜、`⌘K` / `Ctrl+K` 及独立页 `/search/` 均能检索，结果可跳转到对应内容。
+- 字体与图片正常加载。切换晨雾和暮色后，导航到文章与留声页，确认主题和文字对比度。
 - 不存在的路径显示自定义 404 页面，并返回 HTTP 404。
 - `/rss.xml`、`/sitemap-index.xml` 和 `/robots.txt` 可访问。
 

@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PostList from '../../components/PostList.astro';
+import CategoryPills from '../../components/CategoryPills.astro';
 import { PAGE_SIZE } from '../../consts';
 import { getPosts } from '../../lib/posts';
 
@@ -8,23 +9,12 @@ const posts = await getPosts();
 const total = Math.max(1, Math.ceil(posts.length / PAGE_SIZE));
 ---
 
-<BaseLayout title="全部文章" description="按时间倒序排列的全部文章。">
-  <h1 class="page-title">全部文章</h1>
-  <p class="page-note">共 {posts.length} 篇</p>
+<BaseLayout title="有象" description="智与器、观心与格物，按时间倒序收录的文章与思考。">
+  <header class="writing-head">
+    <p class="eyebrow">惚兮恍兮，其中有象</p>
+    <h1>有象</h1>
+    <p class="meta">共 {posts.length} 篇</p>
+  </header>
+  <CategoryPills active="all" />
   <PostList posts={posts.slice(0, PAGE_SIZE)} current={1} {total} />
 </BaseLayout>
-
-<style>
-  .page-title {
-    margin-bottom: 0.35rem;
-  }
-
-  .page-note {
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
-    color: var(--ink-faint);
-    margin-bottom: 1.5rem;
-    padding-bottom: 1rem;
-    border-bottom: 1px solid var(--rule);
-  }
-</style>

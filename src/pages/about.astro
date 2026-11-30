@@ -1,12 +1,31 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { CATEGORIES, SITE_AUTHOR } from '../consts';
+import { SITE_AUTHOR } from '../consts';
+
+// 填入真实邮箱后自动渲染带一键复制的联系行。
+const PUBLIC_EMAIL = '';
+const principles = [
+  { title: '问题先于工具', detail: '先厘清真实痛点与边界，再决定是否需要 AI、用何种形态承载。' },
+  { title: '人机各守其位', detail: '让 AI 承担原型探索与样板加速，人牢牢守住架构取舍、上下文质量与最终验收的自主权。' },
+  { title: '以物证思', detail: '比起停留在概念推演，更相信把想法做成可运行的器物，在真实摩擦中修正判断。' },
+];
+const milestones = [
+  { period: '2026.09', title: '逸扉面板 EffiPanel 优化预览', detail: '将高频的启动、检索和剪贴操作收进一个快捷键可呼出的桌面效率中枢。' },
+  { period: '2026.08', title: 'LearnBranch 从插件走到桌面', detail: '从 Obsidian 插件演进至 Tauri 桌面应用，把分支追问、人工审核与本地归档串成闭环。' },
+  { period: '2026.08', title: '用 Astro 搭建「惚恍」', detail: '给写过的文章和做过的工具留一个自己的地方，并用 Markdown 持续记录。' },
+  // 过往经历：取消下一行注释，填入真实年月与经历，按时间倒序排列。
+  // { period: 'YYYY.MM', title: '经历名称', detail: '这段经历的具体经过。' },
+];
 ---
 
-<BaseLayout title="关于" description="关于这个站点和它的作者。">
-  <h1 class="page-title">关于</h1>
+<BaseLayout title="行迹" description="关于 mesiphy、探索行迹与联系方式。">
+  <header class="writing-head">
+    <p class="eyebrow">关于与自述</p>
+    <h1>行迹</h1>
+    <p>惚兮恍兮，其中有象；恍兮惚兮，其中有物。</p>
+  </header>
 
-  <div class="prose">
+  <div class="prose self-portrait">
     <p>
       这里是 {SITE_AUTHOR} 的个人站点，记录探索与思考的过程。
     </p>
@@ -17,38 +36,73 @@ import { CATEGORIES, SITE_AUTHOR } from '../consts';
       所以这里记录的，与其说是结论，不如说是过程：学习如何延伸，想法如何变化，一个问题又如何生长出新的问题。
     </p>
     <p>它写给未来的自己。如果恰好也能给路过的人提供一点线索，那很好。</p>
+  </div>
 
-    <h2>写什么</h2>
-    <ul>
-      {CATEGORIES.map((c) => (
+  <section>
+    <h2>与 AI 共作的方式</h2>
+    <div class="principles">
+      {principles.map(({ title, detail }) => (
+        <article><h3>{title}</h3><p>{detail}</p></article>
+      ))}
+    </div>
+  </section>
+
+  <section>
+    <h2>行迹时间线</h2>
+    <ol class="timeline">
+      {milestones.map(({ period, title, detail }) => (
         <li>
-          <a href={c.href}>{c.name}</a> —— {c.description}
+          <time datetime={period.replace('.', '-')}>{period}</time>
+          <div><h3>{title}</h3><p>{detail}</p></div>
         </li>
       ))}
-      <li><a href="/ai/#projects">AI · 项目实践</a> —— 把一个想法从问题、原型一路推向真实可用的过程。</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>同行与联系</h2>
+    <ul class="contact">
+      <li><a href={`https://github.com/${SITE_AUTHOR}`} rel="me external">GitHub (@{SITE_AUTHOR})</a></li>
+      <li><a href="/rss.xml">RSS 订阅</a></li>
+      <li><a href="/music/">留声 · 音乐角落</a></li>
+      {PUBLIC_EMAIL && (
+        <li>
+          <a href={`mailto:${PUBLIC_EMAIL}`}>{PUBLIC_EMAIL}</a>
+          <button type="button" id="copy-email" value={PUBLIC_EMAIL} aria-live="polite">复制邮箱</button>
+        </li>
+      )}
     </ul>
-
-    <h2>关于这个站</h2>
-    <p>
-      这是一个用 Astro 构建、托管在 GitHub Pages 上的静态站点，推送到 main 分支后自动部署。
-    </p>
-    <p>
-      正文主要以 Markdown 保存。比起把这里做成一个精心完成的作品，我更希望它能够长期生长：文章可以被重新理解，项目可以继续迭代，过去的判断也可以被新的经验修正。
-    </p>
-    <p>
-      视觉上仍然保留纸张、印刷与档案的质感，但不再强调「油墨」本身。它更像一本持续增补的私人记录：克制、轻量，并且始终留有继续书写的空间。
-    </p>
-
-    <h2>联系</h2>
-    <p>
-      找我最快的方式是 <a href={`https://github.com/${SITE_AUTHOR}`} rel="me">GitHub</a>。
-      也可以订阅 <a href="/rss.xml">RSS</a>。
-    </p>
-  </div>
+  </section>
 </BaseLayout>
 
 <style>
-  .page-title {
-    margin-bottom: 1.5rem;
-  }
+  .self-portrait { margin-top: 1.5rem; }
+  section { margin-top: clamp(2.2rem, 5vw, 3.4rem); }
+  section h2 { margin-bottom: 1rem; }
+  section h3 { font-size: 1.08rem; }
+  section p { margin: .5rem 0 0; color: var(--ink-soft); font-size: .93rem; }
+  .principles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr)); gap: .75rem; }
+  .principles article { padding: 1.15rem; border: 1px solid var(--rule); border-radius: var(--radius-md); background: var(--bg-elevated); }
+  .timeline, .contact { margin: 0; padding: 0; list-style: none; }
+  .timeline li { position: relative; display: grid; grid-template-columns: auto 1fr; gap: 1rem; margin-inline-start: .25rem; padding: 0 0 1.4rem 1.15rem; border-inline-start: 1px solid var(--rule); }
+  .timeline li:last-child { padding-bottom: 0; border-color: transparent; }
+  .timeline li::before { content: ''; position: absolute; top: .45rem; left: -.25rem; width: .45rem; height: .45rem; border-radius: 50%; background: var(--accent); }
+  time { color: var(--accent); font: .8rem/1.7 var(--font-mono); }
+  .contact { display: flex; flex-wrap: wrap; gap: .6rem 1.5rem; font: .9rem/1.8 var(--font-ui); }
+  .contact button { margin-inline-start: .6rem; color: var(--accent); border: 1px solid var(--rule); border-radius: var(--radius-sm); background: var(--bg-elevated); font: inherit; cursor: pointer; }
 </style>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const button = document.querySelector<HTMLButtonElement>('#copy-email');
+    if (!button) return;
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(button.value);
+        button.textContent = '已复制';
+      } catch {
+        button.textContent = '请手动复制邮箱';
+      }
+    });
+  });
+</script>

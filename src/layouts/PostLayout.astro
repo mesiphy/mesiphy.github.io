@@ -21,6 +21,7 @@ const minutes = readingTime(post.body!);
 <BaseLayout {title} {description} type="article" publishedDate={date} currentCategory={category.slug} fullWidth>
   <div class="layout">
     <article class="article">
+      <div class="read-progress" aria-hidden="true"></div>
       <header class="head">
         <p class="head-meta">
           <time datetime={isoDate(date)}>{formatDate(date)}</time>
@@ -31,7 +32,7 @@ const minutes = readingTime(post.body!);
         <h1>{title}</h1>
         <p class="head-desc">{description}</p>
         <div class="head-tail">
-          <a href={category.href} class="stamp">{category.name}</a>
+          <a href={category.href} class="head-category">{category.poeticLabel}</a>
           {
             tags.map((tag) => (
               <a href={`/tags/${encodeURIComponent(tag)}/`} class="tag">
@@ -49,8 +50,6 @@ const minutes = readingTime(post.body!);
         }
       </header>
 
-      <hr class="rule-perforated" />
-
       {/* data-pagefind-body 让 Pagefind 只索引正文，不索引导航和页脚 */}
       <div class="prose" data-pagefind-body>
         <slot />
@@ -59,22 +58,18 @@ const minutes = readingTime(post.body!);
       {
         (prev || next) && (
           <nav class="adjacent" aria-label="上下篇">
-            <div class="adjacent-slot">
-              {prev && (
-                <a href={postUrl(prev)}>
-                  <span class="adjacent-label">← 上一篇</span>
-                  <span class="adjacent-title">{prev.data.title}</span>
-                </a>
-              )}
-            </div>
-            <div class="adjacent-slot align-end">
-              {next && (
-                <a href={postUrl(next)}>
-                  <span class="adjacent-label">下一篇 →</span>
-                  <span class="adjacent-title">{next.data.title}</span>
-                </a>
-              )}
-            </div>
+            {prev && (
+              <a href={postUrl(prev)}>
+                <span class="adjacent-label">← 上一篇</span>
+                <span class="adjacent-title">{prev.data.title}</span>
+              </a>
+            )}
+            {next && (
+              <a href={postUrl(next)} class="align-end">
+                <span class="adjacent-label">下一篇 →</span>
+                <span class="adjacent-title">{next.data.title}</span>
+              </a>
+            )}
           </nav>
         )
       }
@@ -89,6 +84,16 @@ const minutes = readingTime(post.body!);
 </BaseLayout>
 
 <style>
+  .read-progress {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 41;
+    height: 2px;
+    background: var(--accent);
+    transform-origin: left;
+    transform: scaleX(0);
+    pointer-events: none;
+  }
   .layout {
     display: grid;
     gap: 3rem;
@@ -99,7 +104,7 @@ const minutes = readingTime(post.body!);
      左对齐而非居中：正文左边缘要跟报头的站名对齐 */
   @media (min-width: 67rem) {
     .layout {
-      grid-template-columns: minmax(0, var(--measure)) 13rem;
+      grid-template-columns: minmax(0, var(--measure)) 14.5rem;
       justify-content: start;
     }
   }
@@ -135,6 +140,9 @@ const minutes = readingTime(post.body!);
     letter-spacing: 0.04em;
     color: var(--ink-subtle);
   }
+
+  .head { margin-bottom: 2rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--rule); }
+  .head-category { color: var(--accent); font: .85rem var(--font-ui); text-decoration: none; }
 
   .head h1 {
     font-size: clamp(2.3rem, 4vw, 3.3rem);
@@ -175,11 +183,9 @@ const minutes = readingTime(post.body!);
 
   .adjacent {
     display: grid;
-    gap: 1.5rem;
+    gap: .85rem;
     grid-template-columns: 1fr;
     margin-top: 3.5rem;
-    padding-top: 1.5rem;
-    border-top: 1px solid var(--rule);
   }
 
   @media (min-width: 40rem) {
@@ -187,13 +193,20 @@ const minutes = readingTime(post.body!);
       grid-template-columns: 1fr 1fr;
     }
     .align-end {
+      grid-column: 2;
       text-align: right;
     }
   }
 
-  .adjacent-slot a {
+  .adjacent a {
+    padding: .85rem 1rem;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-md);
+    background: var(--bg-elevated);
     text-decoration: none;
+    transition: border-color var(--dur-fast) var(--ease-out);
   }
+  .adjacent a:is(:hover, :focus-visible) { border-color: var(--accent); }
 
   .adjacent-label {
     display: block;
@@ -209,7 +222,7 @@ const minutes = readingTime(post.body!);
     color: var(--ink);
   }
 
-  .adjacent-slot a:hover .adjacent-title {
+  .adjacent a:is(:hover, :focus-visible) .adjacent-title {
     color: var(--accent);
   }
 
@@ -219,6 +232,26 @@ const minutes = readingTime(post.body!);
     }
   }
 </style>
+
+<script>
+  let controller: AbortController | undefined;
+  document.addEventListener('astro:page-load', () => {
+    controller?.abort();
+    controller = new AbortController();
+    const { signal } = controller;
+    const bar = document.querySelector<HTMLElement>('.read-progress');
+    if (!bar) return;
+    const update = () => requestAnimationFrame(() => {
+      if (signal.aborted) return;
+      const distance = bar.parentElement!.getBoundingClientRect().bottom + scrollY - innerHeight;
+      bar.style.transform = `scaleX(${distance > 0 ? Math.min(1, Math.max(0, scrollY / distance)) : 1})`;
+    });
+    window.addEventListener('scroll', update, { passive: true, signal });
+    window.addEventListener('resize', update, { signal });
+    update();
+  });
+  document.addEventListener('astro:before-swap', () => controller?.abort());
+</script>
 
 <script>
   document.addEventListener('astro:page-load', () => {

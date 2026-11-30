@@ -2,80 +2,90 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import KnowledgeGraph from '../components/KnowledgeGraph.astro';
 import { GRAPH } from '../consts';
-import { getPosts, groupByCategory } from '../lib/posts';
-import { getCategoryGraphs } from '../lib/graph';
+import { getPosts, groupByCategory, postUrl } from '../lib/posts';
+import { buildStarGraph, getCategoryGraphs } from '../lib/graph';
 
 const posts = await getPosts();
-const grouped = groupByCategory(posts);
-const graphs = getCategoryGraphs(
-  new Map(grouped.map(({ category, posts: items }) => [category.name, items.length])),
-);
+const counts = new Map(groupByCategory(posts).map(({ category, posts }) => [category.name, posts.length]));
+const illustrated = getCategoryGraphs(counts).filter(({ image }) => image);
+const starGraph = illustrated.length ? undefined : buildStarGraph(posts);
+const title = starGraph ? '思想星图' : GRAPH.title;
+const description = starGraph ? '每颗星都是一篇文章，循着栏目与共同标签，可以从一个念头读到另一个。' : GRAPH.description;
 ---
 
-<BaseLayout title={GRAPH.title} description={GRAPH.description}>
-  <header class="head">
-    <h1>{GRAPH.title}</h1>
-    <p class="head-desc">{GRAPH.description}</p>
+<BaseLayout {title} {description} fullWidth>
+  <header class="writing-head">
+    <p class="eyebrow">有象</p>
+    <h1>{title}</h1>
+    <p>{description}</p>
   </header>
 
-  <hr class="rule-perforated" />
-
-  {/* 每个栏目有独立锚点，便于直接链接到对应脉络图。 */}
-  <div class="stack">
-    {
-      graphs.map((graph, i) => (
-        <section id={graph.category.slug} class="slot">
+  {starGraph ? (
+    <figure class="atlas">
+      <div class="map-scroll" tabindex="0" role="region" aria-label="思想星图，窄屏可横向滚动">
+        <svg viewBox="0 0 960 520" role="group" aria-labelledby="map-title">
+          <title id="map-title">思想星图，选择星点阅读对应文章</title>
+          <g class="bridges" aria-hidden="true">
+            {starGraph.bridges.map(({ from, to }) => <line x1={from.x} y1={from.y} x2={to.x} y2={to.y} />)}
+          </g>
+          {starGraph.sectors.map(({ category, x, y, nodes, trail }) => (
+            <g id={category.slug} role="group" aria-label={category.poeticLabel}>
+              {nodes.length > 0 && <polyline class="trail" points={trail} />}
+              <g class="center" aria-hidden="true">
+                <circle cx={x} cy={y} r="15" class="halo" />
+                <circle cx={x} cy={y} r="5" />
+                <text x={x} y={y + 36}>{category.poeticLabel}</text>
+              </g>
+              {nodes.map(({ post, x, y, label }) => (
+                <a class="star" href={postUrl(post)} aria-label={post.data.title}>
+                  <title>{post.data.title}</title>
+                  <circle cx={x} cy={y} r="12" class="halo" />
+                  <circle cx={x} cy={y} r="4" />
+                  <text x={x} y={y + 25}>{label}</text>
+                </a>
+              ))}
+            </g>
+          ))}
+        </svg>
+      </div>
+      <figcaption>实线连接栏目内相邻的文章，虚线连接跨栏目且标签相同的文章。<span> 可左右滑动查看全图。</span></figcaption>
+    </figure>
+  ) : (
+    <div class="stack">
+      {illustrated.map((graph, i) => (
+        <section id={graph.category.slug}>
           <KnowledgeGraph variant="full" {graph} eager={i === 0} />
-          <p class="slot-desc">{graph.category.description}</p>
+          <p>{graph.category.description}</p>
         </section>
-      ))
-    }
-  </div>
+      ))}
+    </div>
+  )}
 
   <p class="back"><a href="/posts/">按时间浏览全部文章 →</a></p>
 </BaseLayout>
 
 <style>
-  .head h1 {
-    font-size: clamp(1.6rem, 4.5vw, 2.1rem);
-    margin-bottom: 0.6rem;
+  .atlas, .stack { max-width: 60rem; margin: 1.6rem 0; }
+  .map-scroll {
+    overflow-x: auto;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-lg);
+    background: radial-gradient(ellipse at 28% 42%, var(--accent-soft), transparent 62%), var(--bg-elevated);
   }
-
-  .head-desc {
-    margin: 0;
-    max-width: var(--measure);
-    color: var(--ink-soft);
-  }
-
-  .stack {
-    display: grid;
-    gap: 3.5rem;
-  }
-
-  /* 锚点跳转时标题不要贴在报头底下 */
-  .slot {
-    scroll-margin-top: 2rem;
-  }
-
-  .slot-desc {
-    margin: 0.7rem 0 0;
-    max-width: var(--measure);
-    font-size: 0.88rem;
-    color: var(--ink-soft);
-  }
-
-  .back {
-    margin: 3rem 0 0;
-    font-family: var(--font-mono);
-    font-size: 0.82rem;
-  }
-
-  .back a {
-    text-decoration: none;
-    color: var(--ink-soft);
-  }
-
-  .back a:hover {
-    color: var(--stamp);
-  }
+  svg { display: block; width: 100%; min-width: 48rem; }
+  svg text { text-anchor: middle; }
+  .trail { fill: none; stroke: var(--rule); stroke-width: 1; }
+  .bridges { stroke: var(--accent-soft); stroke-width: 2; stroke-dasharray: 4 5; }
+  .center { fill: var(--accent); font: 600 18px var(--font-serif); }
+  .halo { fill: var(--accent-soft); }
+  .center .halo { stroke: var(--accent); stroke-width: .7; }
+  .star { fill: var(--accent-cool); text-decoration: none; }
+  .star text { fill: var(--ink-soft); font: 14px var(--font-ui); paint-order: stroke; stroke: var(--bg-elevated); stroke-width: 3px; }
+  .star:is(:hover, :focus-visible), .star:is(:hover, :focus-visible) text { fill: var(--accent); }
+  .star:is(:hover, :focus-visible) .halo { stroke: var(--accent); }
+  figcaption, .stack p, .back { color: var(--ink-soft); font: .84rem/1.75 var(--font-ui); }
+  figcaption, .stack p { margin: .65rem 0 0; }
+  .stack { display: grid; gap: 2rem; }
+  .back { margin-block: 1.75rem 0; }
+  @media (min-width: 52rem) { figcaption span { display: none; } }
 </style>

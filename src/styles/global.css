@@ -3,7 +3,7 @@
   --bg: #F7F3F1;
   --bg-elevated: #FDFBF9;
   --bg-subtle: #EFE8E5;
-  --glass-bg: rgb(247 243 241 / 0.80);
+  --glass-bg: rgb(247 243 241 / 0.88);
   --ink: #211B24;
   --ink-soft: #534958;
   --ink-subtle: #766B7B;
@@ -52,17 +52,6 @@ html[data-theme='dusk'] {
   --rule: rgb(239 232 228 / 0.12);
   --rule-soft: rgb(239 232 228 / 0.06);
   --shadow-card: 0 16px 40px rgb(0 0 0 / 0.36), inset 0 1px 0 rgb(255 255 255 / 0.05);
-}
-
-:root,
-html[data-theme='dusk'] {
-  /* Phase 3-4 完成后移除 */
-  --paper: var(--bg);
-  --paper-raised: var(--bg-elevated);
-  --ink-muted: var(--ink-soft);
-  --ink-faint: var(--ink-subtle);
-  --accent-warm: var(--accent);
-  --stamp: var(--accent);
 }
 
 *,
@@ -258,13 +247,13 @@ hr {
   margin-block: 2.5rem;
 }
 
-/* 虚线分隔，像打印纸的撕裂线 */
-.rule-perforated {
-  border: 0;
-  border-top: 1px dashed var(--rule);
-}
-
 /* ---------- 通用小组件 ---------- */
+
+.writing-head { padding-block: .65rem 1.25rem; border-bottom: 1px solid var(--rule); }
+.writing-head h1 { margin: .25rem 0 .6rem; font-size: clamp(2.3rem, 5vw, 3.6rem); }
+.writing-head p { margin: 0; color: var(--ink-soft); }
+.writing-head .eyebrow { color: var(--accent); font: .78rem/1.6 var(--font-mono); letter-spacing: .08em; }
+.writing-head .meta { margin-top: .55rem; color: var(--ink-subtle); }
 
 .meta {
   font-family: var(--font-mono);
@@ -285,11 +274,6 @@ hr {
   white-space: nowrap;
 }
 
-a.stamp:hover {
-  background: var(--accent);
-  color: var(--on-accent);
-}
-
 .tag {
   font-family: var(--font-mono);
   font-size: 0.76rem;
@@ -304,18 +288,6 @@ a.stamp:hover {
 
 .tag:hover {
   color: var(--accent);
-}
-
-.section-title {
-  font-family: var(--font-ui);
-  font-size: 0.78rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  color: var(--ink-subtle);
-  text-transform: uppercase;
-  margin: 0 0 1.25rem;
-  padding-bottom: 0.5rem;
-  border-bottom: 1px solid var(--rule);
 }
 
 .empty-note {

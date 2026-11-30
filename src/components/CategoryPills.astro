@@ -1,0 +1,27 @@
+---
+import { CATEGORIES, type CategorySlug } from '../consts';
+
+interface Props { active: 'all' | CategorySlug }
+const { active } = Astro.props;
+const links = [{ slug: 'all', href: '/posts/', poeticLabel: '全部' }, ...CATEGORIES.slice().reverse()];
+---
+
+<nav class="category-pills" aria-label="有象分类">
+  {links.map(({ slug, href, poeticLabel }) => (
+    <a {href} aria-current={active === slug ? 'page' : undefined}>{poeticLabel}</a>
+  ))}
+</nav>
+
+<style>
+  .category-pills { display: flex; flex-wrap: wrap; gap: .5rem; margin-block: 1.25rem 1.75rem; }
+  a {
+    padding: .35rem .9rem;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-pill);
+    color: var(--ink-soft);
+    font: .83rem/1.6 var(--font-ui);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  a:hover, a[aria-current='page'] { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+</style>

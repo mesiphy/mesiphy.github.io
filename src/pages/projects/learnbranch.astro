@@ -202,7 +202,8 @@ const workspaceCaption = '三栏工作区：左列会话管理，中列阅读与
   .doc-links a { display: flex; justify-content: space-between; align-items: center; gap: .5rem; padding: .65rem .8rem; border: 1px solid var(--rule); border-radius: var(--radius-sm); background: var(--bg-elevated); font: .85rem/1.6 var(--font-ui); text-decoration: none; }
   .doc-links a::after { content: '→'; color: var(--accent); }
   @media (max-width: 46rem) {
-    .decision-grid, .gallery { grid-template-columns: 1fr; }
+    .comparison, .decision-grid, .gallery { grid-template-columns: 1fr; }
+    .comparison > div + div { border-inline-start: 0; border-block-start: 1px solid var(--rule); }
     .doc-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
 </style>

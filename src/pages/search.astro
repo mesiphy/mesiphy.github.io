@@ -26,7 +26,7 @@ const isDev = import.meta.env.DEV;
         </div>
         <script is:inline src="/pagefind/pagefind-ui.js"></script>
         <script is:inline>
-          document.addEventListener('astro:page-load', () => {
+          if (!window.__pfInit) document.addEventListener('astro:page-load', () => {
             const search = document.getElementById('search');
             if (!search || search.querySelector('.pagefind-ui')) return;
             new PagefindUI({
@@ -46,6 +46,7 @@ const isDev = import.meta.env.DEV;
               },
             });
           });
+          window.__pfInit = true;
         </script>
       </>
     )

@@ -1,14 +1,14 @@
 /* 音乐首页、专辑与单曲共用插画；居中裁切，窄屏保留画面中央的人物。 */
 body[data-section='music'] {
-  --music-wash: rgb(247 243 241 / 0.62);
+  --music-wash: linear-gradient(180deg, rgb(247 243 241 / 0.62), rgb(247 243 241 / 0.80));
 }
 
 html[data-theme='dusk'] body[data-section='music'] {
-  --music-wash: rgb(22 18 26 / 0.72);
+  --music-wash: linear-gradient(rgb(22 18 26 / 0.72), rgb(22 18 26 / 0.72));
 }
 
 :root body[data-section='music']::before {
-  background: linear-gradient(var(--music-wash), var(--music-wash)), var(--music-bg) center / cover no-repeat;
+  background: var(--music-wash), var(--music-bg) center / cover no-repeat;
 }
 
 .music-page { max-width: 68rem; margin-inline: auto; }

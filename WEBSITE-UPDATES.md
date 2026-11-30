@@ -1,6 +1,6 @@
 # 网站更新指南（Agent）
 
-本站为 Astro 静态网站。以下路径均相对项目根目录；修改源文件，不修改 `dist/`。字段规则以 `src/content.config.ts` 为准。
+本站为 Astro 静态网站。以下路径均相对项目根目录；修改源文件，不修改 `dist/`。字段规则以 `src/content.config.ts` 为准。主导航的有物、有象、行迹分别通往 `/projects/`、`/posts/`、`/about/`。页脚提供留声、星图、归档、标签、RSS 与 GitHub，链接配置在 `src/consts.ts`。
 
 ## 1. 新增或修改文章
 
@@ -23,26 +23,18 @@ Markdown 正文。
 - 修改文章时同步摘要；显著修订增加 `updated: YYYY-MM-DD`，保留原 `date`。已发布文件名决定 `/posts/<文件名>/` 地址，避免改名。
 - 正文图片放 `public/`，引用如 `![说明](/图片名.png)`。`draft: true` 仅开发预览可见。
 
-## 2. 更换栏目背景
+发布后，文章会出现在有象与所属栏目。胶囊展示「智与器 · AI」「观心 · 惚恍」「格物 · 知识笔记」，frontmatter 继续使用原栏目名。构建会同时更新归档、标签、RSS、星图和搜索索引。
 
-| 页面 | 图片与修改入口 |
+## 2. 更新项目、行迹、星图与双主题
+
+| 更新内容 | 修改位置与效果 |
 | --- | --- |
-| 首页 | 当前为 `public/home/background-left.webp`；在 `src/home.config.ts` 设置 `desktopImage`、`mobileImage`，网址路径写 `/home/图片名`；用 `desktopPosition`、`mobilePosition` 调整裁切。 |
-| 音乐及单曲、专辑详情 | 覆盖 `src/assets/backgrounds/music-scene.png`；遮罩与文字颜色在 `src/styles/music.css` 的 `body[data-section='music']`。 |
-| 知识笔记及所属文章 | 覆盖 `src/assets/backgrounds/knowledge-paper.png`；遮罩在 `src/styles/global.css` 的 `body[data-category='knowledge']`。 |
-| 惚恍、AI、公共工具页 | 当前共用 `src/assets/backgrounds/watercolor-light-desktop.webp` 和 `watercolor-light-mobile.webp`；替换会同时影响这些页面。 |
-
-仅给 AI 独立换图：先添加 `src/assets/backgrounds/ai-scene.webp`，再在 `src/styles/global.css` 添加：
-
-```css
-body[data-category='ai'] {
-  --watercolor-bg: url('../assets/backgrounds/ai-scene.webp');
-}
-```
-
-惚恍同理，选择器用 `huhuang`；同时作用于栏目与所属文章。需独立手机图时，在 `@media (max-width: 40rem)` 中用同一选择器覆盖变量。
-
-音乐、知识笔记图片由 `src/layouts/BaseLayout.astro` 导入并转为 WebP；若改文件名或格式，须同步修改导入。首页遮罩在 `src/pages/index.astro` 的 `.backdrop::after`。换图后检查桌面、手机裁切及文字清晰度。
+| 有物卡片 | 编辑 `src/data/projects.ts` 的 `PROJECTS`，摘要、详情页链接和双主题封面会同时更新到首页及 `/projects/`。案例正文在 `src/pages/projects/`。 |
+| 行迹 | 在 `src/pages/about.astro` 的 `milestones` 数组中按模板补入真实的 `period`、`title`、`detail`。在 `PUBLIC_EMAIL` 填入可公开的真实邮箱后，联系区会显示邮箱链接与复制按钮。 |
+| 思想星图 | `/graph/` 默认使用构建期 SVG，更新文章日期、栏目或标签即可改变节点或连线。需要手绘图时，以 `knowledge-graph-<栏目slug>.<扩展名>` 放进 `src/assets/graph/`，下次构建会优先展示已有图片。 |
+| 双主题 | 晨雾 Token 在 `src/styles/global.css` 的 `:root`，暮色覆盖值在 `html[data-theme='dusk']`。可用顶栏按钮切换检查。 |
+| 首页湖畔 | 将图片放入 `public/home/`，在 `src/home.config.ts` 更新 `desktopImage`。窄屏裁切在首页的 `.hero-backdrop img` 媒体查询中调整。 |
+| 留声插画 | 覆盖 `src/assets/backgrounds/music-scene.png`。音乐首页、专辑与单曲共用这张插画，晨雾与暮色的蒙层在 `src/styles/music.css`。 |
 
 ## 3. 曲目、专辑介绍与封面
 
@@ -55,6 +47,7 @@ body[data-category='ai'] {
 
 ## 4. 检查与发布
 
-1. `npm run dev` 查看页面；音乐页搜索筛选可直接验证，全站全文搜索需构建后验证。
-2. 发布前运行 `npm test`、`npm run check`、`npm run build`，再用 `npm run preview` 检查正式页面、图片和链接；草稿不应出现。
-3. 按用户要求提交相关源文件与图片；推送到 `main` 后，`.github/workflows/deploy.yml` 自动部署 GitHub Pages。保留工作区中其他已有改动。
+1. 运行 `npm run dev`，检查内容、桌面与手机布局，以及晨雾和暮色主题。此时站内检索显示构建提示。
+2. 依次运行 `npm run check`、`npm test`、`npm run build`。构建脚本会在 Astro 输出后生成 `dist/pagefind/`。
+3. 用 `npm run preview` 打开首页，按 `⌘K` / `Ctrl+K` 或点击放大镜，首次打开时才载入检索界面。搜索「LearnBranch」与「情绪」并点入结果，再检查独立入口 `/search/`、文章链接及星图。草稿仅在开发预览可见。
+4. 按用户要求提交相关源文件与图片。推送到 `main` 后，GitHub Actions 会自动部署 GitHub Pages。

@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type { ImageMetadata } from 'astro';
 import { CATEGORIES, GRAPH, graphAlt } from '../consts';
+import { groupByCategory, type Post } from './posts';
 
 /**
  * 知识脉络图的解析。图片是外部生成后丢进 src/assets/graph/ 的，
@@ -65,7 +66,7 @@ export interface CategoryGraph {
   alt: string;
   /** 该分类的文章篇数，即节点数 */
   count: number;
-  /** 没放图时为 undefined，页面据此显示占位提示而不是渲染碎图 */
+  /** 仅在栏目已有外部图片时提供 */
   image?: GraphImage;
 }
 
@@ -95,7 +96,7 @@ function resolveBySlug(): Map<string, GraphImage> {
 
 /**
  * 每个分类一项，顺序跟随 consts.ts 里登记的顺序。
- * 缺图的栏目也会返回（image 为 undefined），脉络页显示简短占位。
+ * 缺图的栏目也会返回（image 为 undefined）。
  *
  * counts 由调用方传入：这个模块不碰 content collection，
  * 免得把 node:fs 的依赖扩散到内容层。
@@ -109,6 +110,37 @@ export function getCategoryGraphs(counts: Map<string, number>): CategoryGraph[] 
     count: counts.get(category.name) ?? 0,
     image: bySlug.get(category.slug),
   }));
+}
+
+/** 三个星区各沿一条椭圆轨道排列，同日文章用 id 确定先后。 */
+export function buildStarGraph(posts: Post[]) {
+  const regions = {
+    ai: { x: 250, y: 255, rx: 150, ry: 168 },
+    huhuang: { x: 695, y: 390, rx: 134, ry: 82 },
+    knowledge: { x: 692, y: 144, rx: 138, ry: 84 },
+  };
+  const sectors = groupByCategory(posts).map(({ category, posts: items }) => {
+    const { x, y, rx, ry } = regions[category.slug];
+    items.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf() || a.id.localeCompare(b.id, 'en'));
+    const nodes = items.map((post, index) => {
+      const angle = 2 * Math.PI * index / items.length - Math.PI * .62;
+      const [heading] = post.data.title.split(/[：:，,]/u);
+      return {
+        post,
+        x: Math.round(x + rx * Math.cos(angle)),
+        y: Math.round(y + ry * Math.sin(angle)),
+        label: heading.length > 18 ? heading.slice(0, 17) + '…' : heading,
+      };
+    });
+    const trail = [{ x, y }, ...nodes].map((point) => `${point.x},${point.y}`).join(' ');
+    return { category, x, y, nodes, trail };
+  });
+  const stars = sectors.flatMap(({ nodes }) => nodes);
+  const bridges = stars.flatMap((from, index) => stars.slice(index + 1)
+    .filter(({ post }) => post.data.category !== from.post.data.category
+      && post.data.tags.some((tag) => from.post.data.tags.includes(tag)))
+    .map((to) => ({ from, to })));
+  return { sectors, bridges };
 }
 
 /**

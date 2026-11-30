@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PostList from '../components/PostList.astro';
+import CategoryPills from '../components/CategoryPills.astro';
 import { getPosts, groupByCategory, type Post } from '../lib/posts';
 import type { CATEGORIES } from '../consts';
 
@@ -20,33 +21,28 @@ interface Props {
 const { category, posts } = Astro.props;
 const publishedCount = posts.filter((post) => !post.data.draft).length;
 const draftCount = posts.length - publishedCount;
-// 栏目与站名同名时，在浏览器标题中区分栏目和首页。
-const title = category.slug === 'huhuang' ? '惚恍栏目' : category.name;
 ---
 
-<BaseLayout {title} description={category.description} currentCategory={category.slug}>
-  <header class="column-head">
-    <h1>{category.name}</h1>
-    <p class="column-description">{category.description}</p>
-    <p class="column-count meta">
+<BaseLayout title={category.poeticLabel} description={category.description} currentCategory={category.slug}>
+  <header class="writing-head">
+    <p class="eyebrow">有象</p>
+    <h1>{category.poeticLabel}</h1>
+    <p>{category.description}</p>
+    <p class="meta">
       {publishedCount} 篇文章
       {draftCount > 0 && <span> · 另有 {draftCount} 篇草稿，仅本地可见</span>}
     </p>
   </header>
+  <CategoryPills active={category.slug} />
 
   {category.slug === 'ai' && <p id="projects" class="project-guide">想看具体项目实践？<a href="/projects/">前往「有物」→</a></p>}
 
   <section aria-label={`${category.name}文章`}>
-    {category.slug === 'ai' && <h2 class="section-title">文章</h2>}
     <PostList {posts} />
   </section>
 </BaseLayout>
 
 <style>
-  .column-head { padding-block: 1rem 1.5rem; margin-bottom: 1.5rem; border-bottom: 1px solid var(--rule); }
-  .column-head h1 { margin: 0 0 .65rem; font-size: clamp(2.6rem, 6vw, 4rem); line-height: 1.25; }
-  .column-description { max-width: var(--measure); margin: 0 0 .7rem; color: var(--ink-soft); }
-  .column-count { margin: 0; color: var(--ink-faint); }
   .project-guide { color: var(--ink-soft); font: .88rem/1.7 var(--font-ui); }
   .project-guide a { color: var(--accent); }
 </style>

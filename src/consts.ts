@@ -64,6 +64,7 @@ export const CONTENT_NAV_LINKS = [
 
 export const FOOTER_LINKS = [
   { href: '/music/', label: '留声' },
+  { href: '/graph/', label: '星图' },
   { href: '/archive/', label: '归档' },
   { href: '/tags/', label: '标签' },
   { href: '/rss.xml', label: 'RSS' },
