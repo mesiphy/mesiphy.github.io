@@ -9,7 +9,7 @@ const activeLink = NAV_LINKS.find(({ href }) =>
     path.startsWith('/archive/') || path.startsWith('/tags/') || Boolean(activeCategory)
   ))
 );
-const inContent = activeLink?.href === '/posts/' || activeLink?.href === '/projects/'
+const inContent = activeLink?.href === '/posts/'
   || path.startsWith('/graph/') || path.startsWith('/search/');
 
 function isSecondaryCurrent(href: string) {

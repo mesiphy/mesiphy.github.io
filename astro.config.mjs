@@ -11,7 +11,6 @@ const redirects = {
   '/categories/tech/': '/posts/',
   '/categories/ai-product/': '/ai/',
   '/categories/huxi-huangxi/': '/huhuang/',
-  '/projects/': '/ai/#projects',
 };
 
 // 用户站（仓库名 mesiphy.github.io）部署在域名根路径，因此不需要配置 base。

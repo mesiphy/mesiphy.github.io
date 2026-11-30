@@ -1,7 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PostList from '../components/PostList.astro';
-import ProjectShowcase from '../components/ProjectShowcase.astro';
 import { getPosts, groupByCategory, type Post } from '../lib/posts';
 import type { CATEGORIES } from '../consts';
 
@@ -35,7 +34,7 @@ const title = category.slug === 'huhuang' ? '惚恍栏目' : category.name;
     </p>
   </header>
 
-  {category.slug === 'ai' && <ProjectShowcase />}
+  {category.slug === 'ai' && <p id="projects" class="project-guide">想看具体项目实践？<a href="/projects/">前往「有物」→</a></p>}
 
   <section aria-label={`${category.name}文章`}>
     {category.slug === 'ai' && <h2 class="section-title">文章</h2>}
@@ -48,4 +47,6 @@ const title = category.slug === 'huhuang' ? '惚恍栏目' : category.name;
   .column-head h1 { margin: 0 0 .65rem; font-size: clamp(2.6rem, 6vw, 4rem); line-height: 1.25; }
   .column-description { max-width: var(--measure); margin: 0 0 .7rem; color: var(--ink-soft); }
   .column-count { margin: 0; color: var(--ink-faint); }
+  .project-guide { color: var(--ink-soft); font: .88rem/1.7 var(--font-ui); }
+  .project-guide a { color: var(--accent); }
 </style>

@@ -360,3 +360,22 @@ input:focus-visible + .checkbox-drawing { outline: 1px dashed var(--ink); outlin
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
 }
+
+.site-return-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 36px;
+  padding-inline: clamp(10px, 2vw, 24px);
+  background: #211B24;
+  color: #EFE8E4;
+  font: 12px/1.35 system-ui, sans-serif;
+}
+.site-return-bar a { color: inherit; text-underline-offset: 3px; }
+.site-return-bar span { opacity: .78; }
+.prototype-stage {
+  min-height: calc(100vh - 36px);
+  max-height: calc(100vh - 36px);
+  overflow-y: auto;
+}

@@ -24,250 +24,116 @@ const structuredData = {
     url: 'https://mesiphy.github.io/about/',
   },
 };
+
+const gallery = [
+  { src: '/projects/learnbranch/chatgpt-sketch.png', width: 1536, height: 1024, alt: 'LearnBranch 早期草图，图谱占据中央工作区', caption: '早期草图：图谱占满主画面' },
+  { src: '/projects/learnbranch/create-branch.png', width: 1282, height: 832, alt: '从当前节点创建分支的短标题与完整问题输入框', caption: '从任意节点发起分支，拆分短标题与完整提示词' },
+  { src: '/projects/learnbranch/markdown-review.png', width: 1282, height: 832, alt: 'LearnBranch 节点的 Markdown 编辑与预览界面', caption: 'AI 草稿编辑、实时预览与一键同步 Obsidian' },
+];
+const workspaceCaption = '三栏工作区：左列会话管理，中列阅读与审核，右列分支学习图谱';
 ---
 
 <ProjectLayout {title} {description} {image}>
   <script is:inline type="application/ld+json" set:html={JSON.stringify(structuredData)} />
 
-  <header class="hero">
-    <div class="hero-copy">
-      <h1>LearnBranch</h1>
-      <p class="hero-title">把线性的 AI 对话，变成可追溯的学习树</p>
-      <p class="hero-lede">
-        一个从真实学习痛点出发，由 ChatGPT 与 Codex 协作完成，并经过人工验收的产品工程案例。
-      </p>
-      <p class="hero-role">我的角色：产品定义 · AI 协作编排 · 人工验收</p>
+  <header class="case-hero">
+    <div>
+      <p class="eyebrow">有物 · AI 认知工具</p>
+      <h1 transition:name="project-title-learnbranch">LearnBranch</h1>
+      <p class="positioning">把线性、聊完即忘的 AI 对话，重构为可分支、可审核、可沉淀的个人学习树。</p>
+      <ul class="project-meta">
+        <li>我的角色：产品定义 · AI 协作编排 · 人工验收</li>
+        <li>产品形态：Windows 桌面端（Tauri + React + Rust）</li>
+        <li>当前阶段：M1–M3 技术闭环开发版</li>
+      </ul>
       <div class="hero-actions">
-        <a class="action-primary" href={documents}>查看完整文档</a>
-        <a href={repository}>查看源代码</a>
+        <a class="btn-primary" href="/projects/learnbranch/prototype/">体验可点击原型 ↗</a>
+        <a class="btn-ghost" href={repository}>GitHub 源码</a>
+        <a class="btn-ghost" href="#archive">PRD 与文档档案 ↓</a>
       </div>
     </div>
-
-    <figure class="hero-proof">
-      <img
-        src="/projects/learnbranch/workspace.png"
-        width="1282"
-        height="832"
-        alt="LearnBranch 水彩主题桌面应用：左侧会话列表、中部节点详情、右侧学习图谱"
-      />
-      <figcaption>真实产品基线 · Windows 11 x64 · 2026-08-25</figcaption>
+    <figure>
+      <a class="shot-trigger" href={image} data-lightbox data-lightbox-caption={workspaceCaption} transition:name="project-hero-learnbranch">
+        <img src={image} width="1282" height="832" alt="LearnBranch 成品工作区，节点详情居中，学习图谱位于右侧" />
+      </a>
+      <figcaption>{workspaceCaption}</figcaption>
     </figure>
   </header>
 
-  <section class="case-section problem" aria-labelledby="problem-title">
-    <div class="section-number">01 / 问题定义</div>
-    <div class="section-intro">
-      <h2 id="problem-title">一次追问，会挤走另一条同样重要的路</h2>
-      <p>
-        学习陌生领域时，我常从一个问题进入 AI 对话。回答里又出现多个需要追问的知识点：继续深入其中一个，其他岔路便被线性消息流淹没；多轮对话还会持续累积上下文，让回答越来越难以约束。
-      </p>
-    </div>
-
-    <div class="problem-contrast">
-      <div class="problem-column">
-        <p class="eyebrow">线性对话</p>
-        <ol class="chat-stream" aria-label="线性对话问题示意">
-          <li>起始问题</li>
-          <li>回答同时出现 A / B / C</li>
-          <li>继续追问 A</li>
-          <li>再寻找 B 的来源</li>
-        </ol>
-        <p class="annotation">上下文不断堆叠，位置与来源越来越难回看。</p>
+  <section class="case-section product-story" aria-label="问题与产品判断">
+    <section>
+      <h2>从线性对话到分支学习树</h2>
+      <p class="problem">在传统线性聊天里，一次深入追问就会淹没其他岔路，还不断累积无关上下文。LearnBranch 让每一次追问都成为可回溯、有边界的独立节点。</p>
+      <div class="comparison">
+        <div>
+          <h3>线性对话</h3>
+          <ol class="chat-stream">
+            <li>起始问题</li><li>回答同时出现 A / B / C</li><li>继续追问 A</li><li>再寻找 B 的来源</li>
+          </ol>
+        </div>
+        <div>
+          <h3>分支学习树</h3>
+          <svg class="mini-tree" viewBox="0 0 420 210" role="img" aria-label="从一个根问题向多个方向展开的学习树">
+            <g class="tree-lines">
+              <path d="M210 34 L120 94 M210 34 L210 94 M210 34 L300 94" />
+              <path d="M120 94 L76 166 M120 94 L150 166 M300 94 L266 166 M300 94 L344 166" />
+            </g>
+            <g class="tree-nodes">
+              <circle cx="210" cy="34" r="17" class="node-root" />
+              <circle cx="120" cy="94" r="14" />
+              <circle cx="210" cy="94" r="14" />
+              <circle cx="300" cy="94" r="14" class="node-warm" />
+              <circle cx="76" cy="166" r="11" />
+              <circle cx="150" cy="166" r="11" />
+              <circle cx="266" cy="166" r="11" class="node-warm" />
+              <circle cx="344" cy="166" r="11" />
+            </g>
+          </svg>
+        </div>
       </div>
+    </section>
 
-      <div class="turn-arrow" aria-hidden="true">→</div>
-
-      <div class="problem-column tree-column">
-        <p class="eyebrow">学习树</p>
-        <svg class="mini-tree" viewBox="0 0 420 210" role="img" aria-label="从一个根问题向多个方向展开的学习树">
-          <g class="tree-lines">
-            <path d="M210 34 L120 94 M210 34 L210 94 M210 34 L300 94" />
-            <path d="M120 94 L76 166 M120 94 L150 166 M300 94 L266 166 M300 94 L344 166" />
-          </g>
-          <g class="tree-nodes">
-            <circle cx="210" cy="34" r="17" class="node-root" />
-            <circle cx="120" cy="94" r="14" />
-            <circle cx="210" cy="94" r="14" />
-            <circle cx="300" cy="94" r="14" class="node-warm" />
-            <circle cx="76" cy="166" r="11" />
-            <circle cx="150" cy="166" r="11" />
-            <circle cx="266" cy="166" r="11" class="node-warm" />
-            <circle cx="344" cy="166" r="11" />
-          </g>
-        </svg>
-        <p class="annotation">从任意回答继续分支，只继承当前节点的祖先链。</p>
+    <section>
+      <h2>三个核心产品决策</h2>
+      <div class="decision-grid">
+        <div><h3>只继承祖先链上下文</h3><p>新建分支时仅向模型发送从根节点到当前节点的路径，隔离兄弟分支噪音，让回答聚焦且可控。</p></div>
+        <div><h3>AI 草稿先经人工审核再入库</h3><p>AI 回复默认停留在草稿态，经用户审阅或编辑后才写入本地 Markdown / Obsidian，守住人的认知自主权。</p></div>
+        <div><h3>从“图谱主导”转向“阅读优先”</h3><p>早期插件与草图把图谱放中央导致长文挤成细条；重构后将详情阅读置于主工作区，图谱退居右侧做空间导航。</p></div>
       </div>
-    </div>
+    </section>
 
-    <blockquote>
-      产品设想不是“给聊天套一张漂亮的图”，而是让每次追问成为有来源、有状态、可审核、可整理的学习节点。
-    </blockquote>
+    <section>
+      <h2>关键界面与演进</h2>
+      <div class="gallery">
+        {gallery.map((shot, index) => (
+          <figure>
+            <a class="shot-trigger" href={shot.src} data-lightbox data-lightbox-caption={shot.caption}>
+              <img src={shot.src} width={shot.width} height={shot.height} alt={shot.alt} loading="lazy" />
+            </a>
+            <figcaption>
+              {shot.caption}
+              {index === 0 && <a class="shot-link" href={image} data-lightbox data-lightbox-alt={workspaceCaption} data-lightbox-caption="成品转向：阅读居中，图谱导航">→ 成品转向：阅读居中，图谱导航</a>}
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+    </section>
+
+    <section>
+      <h2>AI 协作与复盘</h2>
+      <ol class="workflow">
+        <li>ChatGPT 讨论与草图</li><li>Codex 编码与测试</li><li>人工真机验收与取舍</li>
+      </ol>
+      <blockquote>AI 让我独自跨越了产品、前端、Rust 与桌面分发，但也把成败高度集中到两件事上：上下文质量，以及人工验收的诚实度。</blockquote>
+    </section>
   </section>
 
-  <section class="case-section solution" aria-labelledby="solution-title">
-    <div class="section-number">02 / 产品解法与真实演进</div>
-    <div class="section-intro">
-      <h2 id="solution-title">先实现功能，再发现体验边界</h2>
-      <p>
-        项目没有沿着一条预设路线完成。Obsidian 插件先证明 Markdown、祖先链上下文和 Canvas 输出可行；早期 HTML 原型暴露图谱挤压阅读空间的问题；转向后的 S1～S6 交互原型把详情放回主工作区，并成为 Tauri 实现的输入。
-      </p>
-    </div>
-
-    <ol class="timeline" aria-label="LearnBranch 产品演进时间线">
-      <li><span>2026-07</span><strong>产品设想</strong><small>线性对话的分支与回溯问题</small></li>
-      <li><span>2026-07</span><strong>Obsidian 插件 MVP</strong><small>先验证本地数据与上下文规则</small></li>
-      <li><span>2026-08</span><strong>竞品与 HTML 原型</strong><small>验证三栏工作区和 S1～S6 流程</small></li>
-      <li class="timeline-turn"><span>2026-08-12</span><strong>Tauri 架构转向</strong><small>图谱主导改为详情优先</small></li>
-      <li><span>2026-08</span><strong>Windows 原生验收</strong><small>M1～M3 关闭技术交付风险</small></li>
-    </ol>
-
-    <div class="evolution-media">
-      <figure>
-        <img
-          src="/projects/learnbranch/chatgpt-sketch.png"
-          width="1536"
-          height="1024"
-          loading="lazy"
-          alt="ChatGPT 生成的 LearnBranch 早期界面草图"
-        />
-        <figcaption>ChatGPT 早期草图：图谱是主视觉对象</figcaption>
-      </figure>
-      <figure>
-        <img
-          src="/projects/learnbranch/workspace.png"
-          width="1282"
-          height="832"
-          loading="lazy"
-          alt="LearnBranch 最终详情优先工作区"
-        />
-        <figcaption>Tauri 成品：长文本阅读在中部，图谱成为右侧导航</figcaption>
-      </figure>
-    </div>
-
-    <figure class="wide-proof historical-proof">
-      <a class="prototype-preview" href="/projects/learnbranch/prototype/">
-        <img
-          src="/projects/learnbranch/html-prototype.png"
-          width="1440"
-          height="900"
-          loading="lazy"
-          alt="LearnBranch S1～S6 可点击 HTML 原型，中央展示节点详情，右侧展示学习图谱"
-        />
-        <span>打开可点击原型 ↗</span>
-      </a>
-      <figcaption>转向后的 S1～S6 原型：可体验新建会话、草稿审核、创建分支、图谱筛选与导出反馈。</figcaption>
-    </figure>
-
-    <div class="product-principles">
-      <div><strong>任意节点分支</strong><span>追问属于当前节点，不属于一个全局输入框。</span></div>
-      <div><strong>祖先链上下文</strong><span>兄弟分支不会被偷偷带入模型请求。</span></div>
-      <div><strong>AI 草稿先审核</strong><span>用户确认后，内容才进入长期记录。</span></div>
-      <div><strong>发散后重新收敛</strong><span>输出 Markdown 总结与 JSON Canvas。</span></div>
-    </div>
-
-    <figure class="wide-proof">
-      <img
-        src="/projects/learnbranch/create-branch.png"
-        width="1282"
-        height="832"
-        loading="lazy"
-        alt="LearnBranch 从当前节点创建分支的真实界面"
-      />
-      <figcaption>真实交互：分支从当前节点发起，完整问题与短标题分别服务模型和图谱。</figcaption>
-    </figure>
-  </section>
-
-  <section class="case-section collaboration" aria-labelledby="collaboration-title">
-    <div class="section-number">03 / AI 协作方法</div>
-    <div class="section-intro">
-      <h2 id="collaboration-title">AI 生成了大部分代码，但没有替我承担产品责任</h2>
-      <p>
-        原始开发对话没有完整保留，因此这里不补写“精彩提示词”。可验证的事实是：ChatGPT 参与产品拆解、文档与原型图；Codex 把文档和原型转成 HTML、技术方案、代码与测试；我负责问题定义、边界取舍、阅读代码和真实 Windows 验收。
-      </p>
-    </div>
-
-    <div class="roles" aria-label="ChatGPT、Codex 与人工验收职责">
-      <div class="role-block role-chatgpt">
-        <span class="role-index">A</span>
-        <h3>ChatGPT</h3>
-        <p>产品讨论、文档结构、竞品问题框架、界面草图。</p>
-        <small>输出：可交接的产品上下文</small>
-      </div>
-      <div class="role-connector" aria-hidden="true">→</div>
-      <div class="role-block role-codex">
-        <span class="role-index">B</span>
-        <h3>Codex</h3>
-        <p>HTML 原型、技术方案、实现、自动检查与修复。</p>
-        <small>输出：可运行、可检查的候选结果</small>
-      </div>
-      <div class="role-connector" aria-hidden="true">→</div>
-      <div class="role-block role-human">
-        <span class="role-index">C</span>
-        <h3>人工验收</h3>
-        <p>启动应用、点击功能、输入真实问题、检查文件、安装与卸载。</p>
-        <small>输出：通过、修订或推翻</small>
-      </div>
-    </div>
-
-    <div class="feedback-loop">
-      <svg viewBox="0 0 920 132" role="img" aria-label="从产品上下文到 AI 实现，再由人工证据反馈到下一轮的闭环">
-        <defs>
-          <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M 0 0 L 10 5 L 0 10 z" />
-          </marker>
-        </defs>
-        <path class="loop-line" d="M80 44 H840" marker-end="url(#arrow)" />
-        <path class="loop-line loop-return" d="M840 86 C650 132 270 132 80 86" marker-end="url(#arrow)" />
-        <text x="80" y="30">上下文包</text>
-        <text x="376" y="30">实现与检查</text>
-        <text x="744" y="30">人工证据</text>
-        <text x="358" y="122">问题被改写为下一轮约束</text>
-      </svg>
-    </div>
-
-    <div class="truth-note">
-      <strong>证据口径</strong>
-      <p>
-        没有保存的原始提示词只标为“重建任务说明”；产品内部使用的 DeepSeek 与开发协作中的 ChatGPT / Codex 分开描述；AI 输出不等于完成，阶段退出门必须包含可运行产物与人工证据。
-      </p>
-    </div>
-
-    <div class="review-pair">
-      <figure>
-        <img
-          src="/projects/learnbranch/markdown-review.png"
-          width="1282"
-          height="832"
-          loading="lazy"
-          alt="LearnBranch 已确认节点的 Markdown 编辑与预览界面"
-        />
-        <figcaption>同一编辑器也承担 AI 草稿审核；图中为已确认节点的 Markdown 编辑状态。</figcaption>
-      </figure>
-      <figure>
-        <img
-          src="/projects/learnbranch/graph-legend.png"
-          width="1282"
-          height="832"
-          loading="lazy"
-          alt="LearnBranch 学习图谱、方向箭头、节点标签与图例"
-        />
-        <figcaption>图谱方向、标签和状态图例经过独立可读性修订。</figcaption>
-      </figure>
-    </div>
-  </section>
-
-  <section class="case-section evidence" aria-labelledby="evidence-title">
-    <div class="section-number">04 / 交付证据与当前边界</div>
-    <div class="section-intro">
-      <h2 id="evidence-title">能展示的不是一个数字，而是一条可复验的证据链</h2>
-      <p>当前成果达到“开发版技术闭环”，不把技术验收写成市场验证。完整命令、提交、ADR、测试和验收记录都可沿 GitHub 文档继续检查。</p>
-    </div>
-
-    <div class="evidence-table-wrap">
-      <table class="evidence-table">
-        <thead>
-          <tr><th>关口</th><th>已验证</th><th>证据</th></tr>
-        </thead>
+  <section class="case-section" id="archive" aria-labelledby="archive-title">
+    <h2 id="archive-title">PRD 与文档档案</h2>
+    <details class="case-drawer">
+      <summary>M1–M3 验收证据、当前边界与完整文档</summary>
+      <table aria-label="LearnBranch 验收证据">
+        <thead><tr><th scope="col">关口</th><th scope="col">已验证</th><th scope="col">证据</th></tr></thead>
         <tbody>
           <tr><td>产品基线</td><td>图谱方向、字体、标签与图例改进</td><td><a href={`${repository}/commit/8fc09d71c726c5dd300bd9e5d50759288424da86`}>提交 8fc09d7</a></td></tr>
           <tr><td>自动门禁</td><td>前端、Rust、格式、类型、构建与安全检查</td><td><a href={`${documents}/07-development-validation.md`}>2026-08-25 记录</a></td></tr>
@@ -276,679 +142,67 @@ const structuredData = {
           <tr><td>M3</td><td>安装、升级阻断、卸载重装与数据保留</td><td><a href={`${repository}/blob/main/docs/m3-windows-distribution-acceptance-2026-08-19.md`}>Windows 分发验收</a></td></tr>
         </tbody>
       </table>
-    </div>
-
-    <div class="boundary-block" aria-labelledby="boundary-title">
-      <h3 id="boundary-title">当前边界</h3>
-      <ul>
-        <li>尚未完成真实用户 Alpha。</li>
-        <li>尚未验证 30～50 节点与长期使用价值。</li>
-        <li>当前发布与验收范围仅为 Windows 11 x64。</li>
-        <li>代码尚未选择开源许可证，仓库状态为 <code>UNLICENSED</code>。</li>
+      <div class="archive-shots">
+        <a class="shot-link" href="/projects/learnbranch/html-prototype.png" data-lightbox data-lightbox-caption="转向阅读优先的 S1–S6 交互原型">
+          <img src="/projects/learnbranch/html-prototype.png" width="1440" height="900" loading="lazy" alt="S1–S6 交互原型中的三栏节点详情" />S1–S6 原型
+        </a>
+        <a class="shot-link" href="/projects/learnbranch/graph-legend.png" data-lightbox data-lightbox-caption="产品基线：图谱方向、节点标签与状态图例">
+          <img src="/projects/learnbranch/graph-legend.png" width="1282" height="832" loading="lazy" alt="图谱中的方向箭头、节点标签与状态图例" />图谱与图例
+        </a>
+      </div>
+      <h3>当前边界</h3>
+      <ul class="boundaries">
+        <li>未做真实用户 Alpha</li><li>未验 30–50 节点长程使用</li><li>仅 Windows 11 x64</li><li>仓库 <code>UNLICENSED</code></li>
       </ul>
-    </div>
-
-    <div class="reflection">
-      <p class="eyebrow">复盘</p>
-      <blockquote>
-        这次最重要的转向，不是从 Obsidian 换成 Tauri，而是从“图谱就是产品”转向“用户能否读清、判断并带走知识才是产品”。
-      </blockquote>
-      <p>
-        AI 让我能够更快跨越产品、原型、React、Rust 与 Windows 分发，但也把责任集中到上下文质量和验收质量上。下一轮 Alpha 的重点不再是继续增加功能，而是验证：真实用户是否愿意持续维护一棵学习树，以及审核步骤究竟带来控制感还是负担。
-      </p>
-    </div>
-  </section>
-
-  <section class="case-section reading" aria-labelledby="reading-title">
-    <div class="section-number">05 / 深入阅读</div>
-    <h2 id="reading-title">完整材料与专题文章</h2>
-    <div class="reading-links">
-      <a href={documents}><strong>完整案例文档</strong><span>PRD、竞品、UML、AI 协作、验证与证据索引</span></a>
-      <a href="/posts/learnbranch-building-process/"><strong>构建实录</strong><span>从 Obsidian 插件到 Tauri 桌面应用</span></a>
-      <a href="/posts/learnbranch-prd/"><strong>PRD</strong><span>实现后校准的产品范围与发布门禁</span></a>
-      <a href="/posts/learnbranch-competitive-analysis/"><strong>竞品分析</strong><span>从产品对象而非功能数量确认定位</span></a>
-      <a href="/posts/learnbranch-interaction-logic/"><strong>交互与 UML</strong><span>状态、异常与分支问答边界</span></a>
-      <a href={repository}><strong>源代码仓库</strong><span>当前实现、历史材料与验收记录</span></a>
-    </div>
+      <h3>完整产品文档</h3>
+      <nav class="doc-links" aria-label="完整产品文档">
+        <a href={documents}>完整案例文档（GitHub）</a>
+        <a href="/posts/learnbranch-building-process/">构建实录</a>
+        <a href="/posts/learnbranch-prd/">PRD</a>
+        <a href="/posts/learnbranch-competitive-analysis/">竞品分析</a>
+        <a href="/posts/learnbranch-interaction-logic/">交互逻辑与 UML</a>
+        <a href={repository}>源码仓库</a>
+      </nav>
+    </details>
   </section>
 </ProjectLayout>
 
 <style>
-  .hero,
-  .case-section {
-    max-width: 78rem;
-    margin-inline: auto;
-  }
-
-  .hero {
+  .product-story > section + section { margin-top: clamp(2rem, 4.5vw, 3.5rem); }
+  .problem { max-width: var(--measure); color: var(--ink-soft); }
+  .comparison {
     display: grid;
-    gap: 2.25rem;
-    align-items: center;
-    padding-block: 1.25rem 4.5rem;
-  }
-
-  .hero-copy,
-  .hero-proof {
-    min-width: 0;
-  }
-
-  @media (min-width: 62rem) {
-    .hero {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-      min-height: min(48rem, calc(100vh - 11rem));
-    }
-  }
-
-  .hero h1 {
-    position: relative;
-    isolation: isolate;
-    display: inline-block;
-    margin-bottom: 0.8rem;
-    padding-bottom: 0.08em;
-    font-size: clamp(3.5rem, 5vw, 4.05rem);
-    line-height: 1;
-    letter-spacing: 0.015em;
-  }
-
-  .hero h1::after {
-    content: '';
-    position: absolute;
-    z-index: -1;
-    left: -0.02em;
-    right: -0.08em;
-    bottom: -0.03em;
-    height: 0.18em;
-    background: var(--title-brush) center / 100% 100% no-repeat;
-    opacity: 0.76;
-  }
-
-  .hero-title {
-    max-width: 15em;
-    margin: 0 0 1.15rem;
-    font-size: clamp(1.55rem, 3vw, 2.35rem);
-    font-weight: 600;
-    line-height: 1.4;
-    color: var(--ink);
-    text-wrap: balance;
-  }
-
-  .hero-lede {
-    max-width: 34em;
-    margin-bottom: 1rem;
-    font-size: 1rem;
-    line-height: 1.9;
-    color: var(--ink-soft);
-  }
-
-  .hero-role {
-    margin-bottom: 1.3rem;
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    line-height: 1.7;
-    color: var(--ink-faint);
-  }
-
-  .hero-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.7rem;
-  }
-
-  .hero-actions a {
-    padding: 0.55rem 0.8rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     border: 1px solid var(--rule);
-    font-family: var(--font-ui);
-    font-size: 0.8rem;
-    text-decoration: none;
-    background: var(--paper-raised);
-  }
-
-  .hero-actions .action-primary {
-    border-color: var(--accent-warm);
-    color: var(--paper);
-    background: var(--accent-warm);
-  }
-
-  .hero-proof,
-  .wide-proof,
-  .evolution-media figure,
-  .review-pair figure {
-    margin: 0;
-  }
-
-  .hero-proof img,
-  .wide-proof img,
-  .evolution-media img,
-  .review-pair img {
-    display: block;
-    width: 100%;
-    height: auto;
-    border: 1px solid var(--rule);
-    box-shadow: 0 1.1rem 3rem rgb(15 34 49 / 0.11);
-  }
-
-  figure figcaption {
-    margin-top: 0.55rem;
-    font-family: var(--font-mono);
-    font-size: 0.66rem;
-    line-height: 1.6;
-    color: var(--ink-faint);
-  }
-
-  .case-section {
-    position: relative;
-    padding-block: 4.5rem;
-    border-top: 1px dashed var(--rule);
-  }
-
-  .section-number,
-  .eyebrow {
-    margin-bottom: 1rem;
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    letter-spacing: 0.12em;
-    color: var(--accent-warm);
-  }
-
-  .section-intro {
-    display: grid;
-    gap: 1rem 3rem;
-    margin-bottom: 2.8rem;
-  }
-
-  @media (min-width: 54rem) {
-    .section-intro {
-      grid-template-columns: minmax(17rem, 0.8fr) minmax(26rem, 1.2fr);
-      align-items: start;
-    }
-  }
-
-  .section-intro h2,
-  .reading h2 {
-    font-size: clamp(2rem, 4vw, 3.2rem);
-    line-height: 1.28;
-  }
-
-  .section-intro p {
-    max-width: 44em;
-    margin: 0;
-    color: var(--ink-soft);
-    line-height: 2;
-  }
-
-  .problem-contrast {
-    display: grid;
-    gap: 1.4rem;
-    align-items: center;
-    margin: 0 0 2rem;
-    padding: 1.5rem 0;
-    border-block: 3px double var(--rule);
-  }
-
-  @media (min-width: 48rem) {
-    .problem-contrast {
-      grid-template-columns: 1fr auto 1fr;
-    }
-  }
-
-  .problem-column {
-    min-width: 0;
-  }
-
-  .chat-stream {
-    display: grid;
-    gap: 0.55rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    counter-reset: chat;
-  }
-
-  .chat-stream li {
-    counter-increment: chat;
-    padding: 0.6rem 0.8rem;
-    border-left: 2px solid var(--rule);
-    background: var(--paper-raised);
-    font-size: 0.86rem;
-  }
-
-  .chat-stream li::before {
-    content: '0' counter(chat) '  ';
-    font-family: var(--font-mono);
-    color: var(--ink-faint);
-  }
-
-  .turn-arrow {
-    color: var(--accent);
-    font-size: 2.4rem;
-    transform: rotate(90deg);
-    text-align: center;
-  }
-
-  @media (min-width: 48rem) {
-    .turn-arrow {
-      transform: none;
-    }
-  }
-
-  .mini-tree {
-    display: block;
-    width: 100%;
-    max-height: 13rem;
-  }
-
-  .tree-lines path {
-    fill: none;
-    stroke: var(--ink-muted);
-    stroke-width: 2;
-  }
-
-  .tree-nodes circle {
-    fill: var(--paper);
-    stroke: var(--accent);
-    stroke-width: 3;
-  }
-
-  .tree-nodes .node-root {
-    fill: var(--accent);
-    stroke: var(--ink);
-  }
-
-  .tree-nodes .node-warm {
-    fill: var(--accent-warm);
-    stroke: var(--ink);
-  }
-
-  .annotation {
-    margin: 0.75rem 0 0;
-    font-size: 0.82rem;
-    color: var(--ink-soft);
-  }
-
-  .problem blockquote,
-  .reflection blockquote {
-    max-width: 48rem;
-    margin: 0;
-    padding-left: 1.25rem;
-    border-left: 3px solid var(--accent);
-    font-size: clamp(1.2rem, 2.3vw, 1.7rem);
-    line-height: 1.75;
-  }
-
-  .timeline {
-    display: grid;
-    margin: 0 0 3rem;
-    padding: 0;
-    list-style: none;
-    border-block: 1px solid var(--rule);
-  }
-
-  @media (min-width: 65rem) {
-    .timeline {
-      grid-template-columns: repeat(5, 1fr);
-    }
-  }
-
-  .timeline li {
-    position: relative;
-    display: grid;
-    align-content: start;
-    gap: 0.45rem;
-    min-height: 8.5rem;
-    padding: 1.1rem;
-    border-bottom: 1px dashed var(--rule);
-  }
-
-  @media (min-width: 65rem) {
-    .timeline li {
-      border-right: 1px dashed var(--rule);
-      border-bottom: 0;
-    }
-  }
-
-  .timeline li:last-child {
-    border: 0;
-  }
-
-  .timeline span,
-  .timeline small {
-    font-family: var(--font-mono);
-    font-size: 0.65rem;
-    color: var(--ink-faint);
-  }
-
-  .timeline strong {
-    font-size: 0.92rem;
-  }
-
-  .timeline-turn strong,
-  .timeline-turn span {
-    color: var(--accent-warm);
-  }
-
-  .evolution-media,
-  .review-pair {
-    display: grid;
-    gap: 1.4rem;
-    margin-bottom: 2.5rem;
-  }
-
-  @media (min-width: 50rem) {
-    .evolution-media,
-    .review-pair {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
-  .evolution-media figure:first-child img {
-    aspect-ratio: 1.54;
-    object-fit: cover;
-    object-position: center top;
-  }
-
-  .product-principles {
-    display: grid;
-    margin: 0 0 2.5rem;
-    border-block: 1px solid var(--rule);
-  }
-
-  @media (min-width: 48rem) {
-    .product-principles {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
-  .product-principles div {
-    display: grid;
-    gap: 0.35rem;
-    padding: 1.15rem;
-    border-bottom: 1px dashed var(--rule);
-  }
-
-  @media (min-width: 48rem) {
-    .product-principles div:nth-child(odd) {
-      border-right: 1px dashed var(--rule);
-    }
-  }
-
-  .product-principles span {
-    font-size: 0.82rem;
-    color: var(--ink-soft);
-  }
-
-  .wide-proof {
-    max-width: 63rem;
-    margin-inline: auto;
-  }
-
-  .prototype-preview {
-    position: relative;
-    display: block;
-    color: var(--paper);
-    text-decoration: none;
-  }
-
-  .prototype-preview span {
-    position: absolute;
-    right: 0.8rem;
-    bottom: 0.8rem;
-    padding: 0.45rem 0.7rem;
-    border: 1px solid var(--accent-warm);
-    font-family: var(--font-ui);
-    font-size: 0.75rem;
-    background: var(--accent-warm);
-    box-shadow: 0 0.35rem 1.2rem rgb(15 34 49 / 0.18);
-  }
-
-  .prototype-preview:hover img {
-    border-color: var(--accent-warm);
-  }
-
-  .roles {
-    display: grid;
-    gap: 0.8rem;
-    align-items: stretch;
-    margin-bottom: 1rem;
-  }
-
-  @media (min-width: 60rem) {
-    .roles {
-      grid-template-columns: 1fr auto 1fr auto 1fr;
-      align-items: center;
-    }
-  }
-
-  .role-block {
-    min-height: 13rem;
-    padding: 1.3rem;
-    border: 1px solid var(--rule);
-    background: var(--paper-raised);
-  }
-
-  .role-index {
-    display: inline-grid;
-    place-items: center;
-    width: 2rem;
-    height: 2rem;
-    margin-bottom: 1rem;
-    border: 1px solid currentColor;
-    border-radius: 50%;
-    font-family: var(--font-mono);
-    color: var(--accent);
-  }
-
-  .role-human .role-index {
-    color: var(--accent-warm);
-  }
-
-  .role-block h3 {
-    margin-bottom: 0.5rem;
-    font-size: 1.35rem;
-  }
-
-  .role-block p {
-    margin-bottom: 0.8rem;
-    font-size: 0.88rem;
-    color: var(--ink-soft);
-  }
-
-  .role-block small {
-    font-family: var(--font-mono);
-    font-size: 0.65rem;
-    color: var(--ink-faint);
-  }
-
-  .role-connector {
-    color: var(--accent);
-    font-size: 1.8rem;
-    text-align: center;
-    transform: rotate(90deg);
-  }
-
-  @media (min-width: 60rem) {
-    .role-connector {
-      transform: none;
-    }
-  }
-
-  .feedback-loop {
-    overflow-x: auto;
-    padding: 0.4rem 0 1rem;
-  }
-
-  .feedback-loop svg {
-    display: block;
-    min-width: 48rem;
-    width: 100%;
-  }
-
-  .loop-line {
-    fill: none;
-    stroke: var(--accent);
-    stroke-width: 2;
-    stroke-dasharray: 8 6;
-  }
-
-  .loop-return {
-    stroke: var(--accent-warm);
-  }
-
-  .feedback-loop marker path {
-    fill: var(--accent);
-  }
-
-  .feedback-loop text {
-    fill: var(--ink-muted);
-    font-family: var(--font-mono);
-    font-size: 18px;
-  }
-
-  .truth-note {
-    display: grid;
-    gap: 0.5rem 1.5rem;
-    margin: 0 0 2.5rem;
-    padding: 1rem 1.2rem;
-    border-left: 3px solid var(--accent-warm);
-    background: var(--paper-raised);
-  }
-
-  @media (min-width: 48rem) {
-    .truth-note {
-      grid-template-columns: 8rem 1fr;
-    }
-  }
-
-  .truth-note p {
-    margin: 0;
-    color: var(--ink-soft);
-    font-size: 0.86rem;
-  }
-
-  .evidence-table-wrap {
-    overflow-x: auto;
-    margin-bottom: 2.5rem;
-  }
-
-  .evidence-table {
-    width: 100%;
-    min-width: 46rem;
-    border-collapse: collapse;
-    background: var(--paper-raised);
-  }
-
-  .evidence-table th,
-  .evidence-table td {
-    padding: 0.75rem 0.8rem;
-    border-bottom: 1px solid var(--rule);
-    text-align: left;
-    font-size: 0.82rem;
-  }
-
-  .evidence-table th {
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
-    color: var(--ink-faint);
-  }
-
-  .boundary-block {
-    display: grid;
-    gap: 1rem 2rem;
-    margin-bottom: 3rem;
-    padding: 1.4rem;
-    border: 1px solid var(--accent-warm);
-    background: var(--paper-raised);
-  }
-
-  @media (min-width: 48rem) {
-    .boundary-block {
-      grid-template-columns: 10rem 1fr;
-    }
-  }
-
-  .boundary-block h3 {
-    color: var(--accent-warm);
-  }
-
-  .boundary-block ul {
-    margin: 0;
-    padding-left: 1.25rem;
-  }
-
-  .boundary-block li + li {
-    margin-top: 0.5rem;
-  }
-
-  .boundary-block code {
-    font-family: var(--font-mono);
-    font-size: 0.84em;
-  }
-
-  .reflection {
-    max-width: 52rem;
-  }
-
-  .reflection blockquote {
-    margin-bottom: 1.4rem;
-  }
-
-  .reflection > p:last-child {
-    margin: 0;
-    color: var(--ink-soft);
-  }
-
-  .reading h2 {
-    margin-bottom: 2rem;
-  }
-
-  .reading-links {
-    display: grid;
-    border-top: 1px solid var(--rule);
-  }
-
-  .reading-links a {
-    display: grid;
-    gap: 0.25rem 2rem;
-    padding: 1rem 0;
-    border-bottom: 1px dashed var(--rule);
-    text-decoration: none;
-  }
-
-  @media (min-width: 46rem) {
-    .reading-links a {
-      grid-template-columns: minmax(10rem, 0.7fr) minmax(20rem, 1.3fr);
-    }
-  }
-
-  .reading-links span {
-    font-size: 0.82rem;
-    color: var(--ink-soft);
-  }
-
-  @media (max-width: 40rem) {
-    .hero {
-      padding-block: 0.5rem 3.25rem;
-    }
-
-    .hero h1 {
-      font-size: clamp(2.8rem, 13vw, 3.35rem);
-    }
-
-    .hero-title {
-      font-size: 1.55rem;
-    }
-
-    .case-section {
-      padding-block: 3.4rem;
-    }
-
-    .section-intro h2,
-    .reading h2 {
-      font-size: 2rem;
-    }
-
-    .evolution-media img,
-    .review-pair img {
-      box-shadow: none;
-    }
+    border-radius: var(--radius-md);
+    background: var(--bg-elevated);
+  }
+  .comparison > div { padding: clamp(.8rem, 2vw, 1.5rem); }
+  .comparison > div + div { border-inline-start: 1px solid var(--rule); }
+  .comparison h3 { margin-bottom: .8rem; color: var(--accent-cool); font: 600 .92rem/1.5 var(--font-ui); }
+  .chat-stream { display: grid; gap: .3rem; margin: 0; padding: 0; list-style: none; }
+  .chat-stream li { padding: .23rem .65rem; border-inline-start: 2px solid var(--accent); background: var(--bg-subtle); font: .8rem/1.5 var(--font-ui); }
+  .mini-tree { display: block; width: 100%; height: 7.4rem; }
+  .tree-lines { fill: none; stroke: var(--ink); stroke-width: 2; }
+  .tree-nodes { fill: var(--bg-elevated); stroke: var(--accent-cool); stroke-width: 3; }
+  .node-root { fill: var(--accent-cool); }
+  .node-warm { fill: var(--accent); stroke: var(--accent); }
+  .decision-grid, .gallery, .doc-links { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .gallery, .doc-links { display: grid; gap: .85rem; }
+  .gallery .shot-link { display: block; }
+  .workflow, .boundaries { display: flex; flex-wrap: wrap; gap: .5rem 1rem; padding: 0; list-style: none; color: var(--ink-soft); font: .85rem/1.7 var(--font-ui); }
+  .workflow li:not(:last-child)::after { margin-inline-start: 1rem; content: '→'; color: var(--accent); }
+  blockquote { max-width: 40em; margin: 0; padding-inline-start: 1rem; border-inline-start: 3px solid var(--accent); font-size: clamp(1.05rem, 2vw, 1.4rem); }
+  .archive-shots { display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; margin-bottom: 1.4rem; }
+  .archive-shots a { display: inline-flex; align-items: center; gap: .5rem; }
+  .archive-shots img { display: block; width: 5rem; height: auto; border: 1px solid var(--rule); border-radius: var(--radius-sm); }
+  .boundaries { margin-block: .6rem 1.4rem; }
+  .boundaries li { padding-inline-start: .6rem; border-inline-start: 2px solid var(--rule); }
+  .doc-links { margin-block: .8rem 1.2rem; }
+  .doc-links a { display: flex; justify-content: space-between; align-items: center; gap: .5rem; padding: .65rem .8rem; border: 1px solid var(--rule); border-radius: var(--radius-sm); background: var(--bg-elevated); font: .85rem/1.6 var(--font-ui); text-decoration: none; }
+  .doc-links a::after { content: '→'; color: var(--accent); }
+  @media (max-width: 46rem) {
+    .decision-grid, .gallery { grid-template-columns: 1fr; }
+    .doc-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
 </style>

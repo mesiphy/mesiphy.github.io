@@ -1,0 +1,78 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { PROJECTS } from '../../data/projects';
+
+const description = '从真实的日常摩擦出发，通过问题定义、原型推演与 AI 协作编排，把想法落成可运行、可验证的工具。';
+---
+
+<BaseLayout title="有物" {description} fullWidth>
+  <div class="portfolio" data-pagefind-body>
+    <header class="portfolio-head">
+      <p class="eyebrow">恍兮惚兮，其中有物</p>
+      <h1>有物 <small>作品与产品实践</small></h1>
+      <p class="intro">{description}</p>
+    </header>
+    <div class="project-list">
+      {PROJECTS.map((project) => {
+        const hasDarkCover = project.coverLight !== project.coverDark;
+        return (
+          <article>
+            <a class="project-card" href={project.href} aria-labelledby={`title-${project.slug}`}>
+              <div class="project-copy">
+                <p class="meta">{project.meta}</p>
+                <h2 id={`title-${project.slug}`} transition:name={`project-title-${project.slug}`}>{project.name}</h2>
+                <p class="subtitle">{project.subtitle}</p>
+                <p class="tagline">{project.tagline}</p>
+                <ul>{project.highlights.map((highlight) => <li>{highlight}</li>)}</ul>
+                <span class="cta">{project.cta} →</span>
+              </div>
+              <div class="project-cover" transition:name={`project-hero-${project.slug}`}>
+                <img class:list={{ 'shot-light': hasDarkCover }} src={project.coverLight} alt={project.coverAlt} />
+                {hasDarkCover && <img class="shot-dark" src={project.coverDark} alt={project.coverAlt} />}
+              </div>
+            </a>
+          </article>
+        );
+      })}
+    </div>
+    <p class="closing">更多探索仍在继续。</p>
+  </div>
+</BaseLayout>
+
+<style>
+  .portfolio { max-width: 72rem; margin-inline: auto; }
+  .portfolio-head { padding-block: .5rem 1.6rem; }
+  .eyebrow { margin: 0 0 .5rem; color: var(--accent); font: .8rem/1.6 var(--font-mono); letter-spacing: .1em; }
+  h1 { display: flex; align-items: baseline; flex-wrap: wrap; gap: .35rem 1rem; font-size: clamp(2.6rem, 5vw, 4rem); }
+  h1 small, .subtitle { color: var(--ink-soft); font: .9rem/1.6 var(--font-ui); }
+  .intro { max-width: 37em; margin: .75rem 0 0; color: var(--ink-soft); }
+  .project-list { display: grid; gap: 1.25rem; }
+  .project-card {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    overflow: hidden;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-lg);
+    background: var(--bg-elevated);
+    color: var(--ink);
+    text-decoration: none;
+    box-shadow: var(--shadow-card);
+  }
+  .project-card:is(:hover, :focus-visible) { border-color: var(--accent); }
+  .project-copy { align-self: center; padding: clamp(1.2rem, 3vw, 2.5rem); }
+  .meta { margin: 0 0 .5rem; }
+  h2 { font-size: clamp(1.65rem, 3vw, 2.5rem); }
+  .subtitle { margin: .25rem 0 .9rem; }
+  .tagline { margin: 0 0 1rem; line-height: 1.7; }
+  ul { display: flex; flex-wrap: wrap; gap: .4rem; list-style: none; margin: 0 0 1.1rem; padding: 0; }
+  li { padding: .2rem .55rem; border-radius: var(--radius-pill); background: var(--bg-subtle); color: var(--ink-soft); font: .73rem/1.6 var(--font-ui); }
+  .cta { color: var(--accent); font: 600 .85rem/1.6 var(--font-ui); }
+  .project-cover { display: grid; place-items: center; padding: clamp(.85rem, 2.5vw, 2rem); background: var(--bg-subtle); }
+  .project-cover img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: contain; }
+  .project-cover .shot-dark, :global(html[data-theme='dusk']) .project-cover .shot-light { display: none; }
+  :global(html[data-theme='dusk']) .project-cover .shot-dark { display: block; }
+  .closing { margin: 1.4rem 0 0; text-align: end; color: var(--ink-subtle); font: .85rem/1.6 var(--font-ui); }
+  @media (max-width: 46rem) {
+    .project-card { grid-template-columns: 1fr; }
+  }
+</style>

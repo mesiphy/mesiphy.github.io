@@ -1,0 +1,58 @@
+<dialog id="image-lightbox" class="lightbox" aria-label="查看原图" aria-describedby="lightbox-caption">
+  <figure>
+    <figcaption>
+      <span id="lightbox-caption"></span>
+      <form method="dialog"><button type="submit" aria-label="关闭大图">关闭 ×</button></form>
+    </figcaption>
+    <img alt="" />
+  </figure>
+</dialog>
+
+<style>
+  .lightbox {
+    max-width: 94vw;
+    max-height: 94dvh;
+    padding: 0;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-md);
+    background: var(--bg-elevated);
+    color: var(--ink);
+    box-shadow: var(--shadow-card);
+  }
+  .lightbox::backdrop { background: rgb(22 18 26 / .82); }
+  figure { margin: 0; }
+  figcaption { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .45rem .8rem; font: .85rem/1.6 var(--font-ui); }
+  button { padding: .35rem .55rem; border: 0; border-radius: var(--radius-sm); background: var(--bg-subtle); color: var(--ink); font: inherit; white-space: nowrap; cursor: pointer; }
+  img { display: block; max-width: 100%; max-height: calc(94dvh - 4rem); margin-inline: auto; object-fit: contain; }
+</style>
+
+<script>
+  let controller: AbortController | undefined;
+  document.addEventListener('astro:page-load', () => {
+    controller?.abort();
+    controller = new AbortController();
+    const { signal } = controller;
+    const dialog = document.querySelector<HTMLDialogElement>('#image-lightbox');
+    if (!dialog) return;
+    const image = dialog.querySelector('img')!;
+    const caption = dialog.querySelector('#lightbox-caption')!;
+    const triggers = document.querySelectorAll<HTMLAnchorElement | HTMLButtonElement>(
+      'a[data-lightbox], button[data-lightbox], button[data-lightbox-src]'
+    );
+    for (const trigger of triggers) {
+      trigger.addEventListener('click', (event) => {
+        event.preventDefault();
+        const { lightboxSrc, lightboxAlt, lightboxCaption } = trigger.dataset;
+        const thumbnail = trigger.querySelector('img');
+        image.src = lightboxSrc ?? (trigger instanceof HTMLAnchorElement ? trigger.href : thumbnail!.currentSrc);
+        image.alt = lightboxAlt ?? (thumbnail ? thumbnail.alt : trigger.textContent.trim());
+        caption.textContent = lightboxCaption ?? image.alt;
+        dialog.showModal();
+      }, { signal });
+    }
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) dialog.close();
+    }, { signal });
+  });
+  document.addEventListener('astro:before-swap', () => controller?.abort());
+</script>
