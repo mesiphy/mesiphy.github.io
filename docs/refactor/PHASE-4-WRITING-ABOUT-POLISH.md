@@ -43,7 +43,11 @@
     - `src/pages/archive.astro`
     - `src/pages/tags/index.astro`
     - `src/pages/tags/[tag].astro`
-14. `README.md` & `WEBSITE-UPDATES.md`（同步最新设计系统、导航结构与日常更新方式）
+14. 顺手合入 Phase 1 验收发现的 3 处极小打磨（不扩范围）：
+    - `src/styles/music.css`：晨雾态底部蒙层改为 `linear-gradient(180deg, rgb(247 243 241 / 0.62), rgb(247 243 241 / 0.80))`，提升 `/music/` 浅色页脚对比度；
+    - `src/layouts/PostLayout.astro`：桌面侧边目录列宽从 `13rem` 略增至 `14.5rem`，避免长中文标题孤字折行；
+    - `src/pages/search.astro`：给内联 `astro:page-load` 监听加 1 行一次性标记（如 `if (!window.__pfInit)`）避免重复软导航至 `/search/` 时叠加监听器。
+15. `README.md` & `WEBSITE-UPDATES.md`（同步最新设计系统、导航结构与日常更新方式）
 
 ---
 

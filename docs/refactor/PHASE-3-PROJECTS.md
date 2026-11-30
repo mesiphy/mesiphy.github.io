@@ -26,8 +26,9 @@
 3. `src/pages/projects/learnbranch.astro`（彻底重构为三层倒金字塔结构）
 4. `src/pages/projects/effipanel.astro`（彻底重构为三层倒金字塔 + 交互式场景切换器）
 5. `src/pages/[category].astro`（移除 `ProjectShowcase` 导入与渲染；在 `/ai/` 栏目顶栏下方改为一行极轻引导条 `想看具体项目实践？前往「有物」→`）
-6. `public/projects/learnbranch/prototype/index.html`（仅在顶部增加一条克制的返回案例页微条）
-7. `public/projects/learnbranch/prototype/styles.css`（仅增加顶部返回微条样式，不改原型主界面布局）
+6. `src/components/Header.astro`（仅 1 行微调：`inContent` 移除 `|| activeLink?.href === '/projects/'`，使 `/projects/*` 不再显示「全部有象 · 归档 · 标签」二级导航）
+7. `public/projects/learnbranch/prototype/index.html`（仅在顶部增加一条克制的返回案例页微条）
+8. `public/projects/learnbranch/prototype/styles.css`（仅增加顶部返回微条样式，不改原型主界面布局）
 
 ### Delete
 1. `src/components/ProjectShowcase.astro`（已由首页幕二与 `/projects/index.astro` 取代，直接清理不留死代码）
