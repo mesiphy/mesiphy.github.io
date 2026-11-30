@@ -1,41 +1,68 @@
-/* 连续水彩纸本编辑风：背景色与纸纤维烘焙在同一张图里，正文直接漂浮在纸面上。 */
-
 :root {
-  /* 栏目背景与文字配色固定；表单控件也不跟随系统切换。 */
-  color-scheme: only light;
-  --paper: #f5efe3;
-  --paper-raised: rgb(245 239 227 / 0.80);
-  --ink: #1a2832;
-  --ink-muted: #556067;
-  --ink-soft: #6a7178;
-  --ink-faint: #7a8088;
-  --rule: rgb(23 50 70 / 0.18);
-  --rule-soft: rgb(23 50 70 / 0.10);
-  --accent: #2d5f8d;
-  --accent-warm: #a85d45;
-  --stamp: var(--accent);
-  --watercolor-bg: url('../assets/backgrounds/watercolor-light-desktop.webp');
-  --title-brush: url('../assets/backgrounds/title-brush-blue.webp');
+  color-scheme: light;
+  --bg: #F7F3F1;
+  --bg-elevated: #FDFBF9;
+  --bg-subtle: #EFE8E5;
+  --glass-bg: rgb(247 243 241 / 0.80);
+  --ink: #211B24;
+  --ink-soft: #534958;
+  --ink-subtle: #766B7B;
+  --accent: #9C5B63;
+  --accent-hover: #80454D;
+  --accent-soft: rgb(156 91 99 / 0.10);
+  --accent-cool: #4D6178;
+  --on-accent: #FDFBF9;
+  --rule: rgb(33 27 36 / 0.12);
+  --rule-soft: rgb(33 27 36 / 0.06);
+  --shadow-card: 0 12px 32px rgb(33 27 36 / 0.06), 0 1px 3px rgb(33 27 36 / 0.04);
 
-  --font-editorial: 'Noto Serif SC', 'Songti SC', STSong, 'Source Han Serif SC',
-    'Noto Serif CJK SC', serif;
-  --font-display: var(--font-editorial);
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-pill: 999px;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 180ms;
+  --dur-mid: 380ms;
+  --dur-reveal: 650ms;
+
+  --font-serif: 'Noto Serif SC', 'Songti SC', 'Source Han Serif SC', serif;
+  --font-editorial: var(--font-serif);
   --font-mono: 'Cascadia Mono', 'JetBrains Mono', 'SFMono-Regular', Consolas, Menlo, monospace,
     'PingFang SC', 'Microsoft YaHei';
   --font-ui: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB',
     'Microsoft YaHei', 'Source Han Sans SC', 'Noto Sans CJK SC', sans-serif;
-  --font-body: var(--font-editorial);
-
-  /* 导语、摘要这类短文本用的窄行宽，约 40 字一行 */
   --measure: 42em;
+  --shell: min(74rem, 100%);
+}
 
-  /* 主内容列，全站统一。不低于视口一半，44rem 兜底防窄屏塌掉，
-     68rem 封顶防超宽屏上单行字数过多 */
-  --column: clamp(44rem, 50vw, 68rem);
-  /* 外壳由内容列反推：内容列 + 间隙 3rem + 右栏 13rem + 左右内边距 2.5rem。
-     全站共用这一个宽度，报头和页脚在页面之间才不会横向跳动。
-     这四个数是一条等式，改任意一个都要回来对这里 */
-  --shell: calc(var(--column) + 18.5rem);
+html[data-theme='dusk'] {
+  color-scheme: dark;
+  --bg: #16121A;
+  --bg-elevated: #1E1924;
+  --bg-subtle: #27212F;
+  --glass-bg: rgb(22 18 26 / 0.80);
+  --ink: #EFE8E4;
+  --ink-soft: #BEB3BD;
+  --ink-subtle: #918594;
+  --accent: #D99499;
+  --accent-hover: #E6AEB2;
+  --accent-soft: rgb(217 148 153 / 0.14);
+  --accent-cool: #8EA9C4;
+  --on-accent: #16121A;
+  --rule: rgb(239 232 228 / 0.12);
+  --rule-soft: rgb(239 232 228 / 0.06);
+  --shadow-card: 0 16px 40px rgb(0 0 0 / 0.36), inset 0 1px 0 rgb(255 255 255 / 0.05);
+}
+
+:root,
+html[data-theme='dusk'] {
+  /* Phase 3-4 完成后移除 */
+  --paper: var(--bg);
+  --paper-raised: var(--bg-elevated);
+  --ink-muted: var(--ink-soft);
+  --ink-faint: var(--ink-subtle);
+  --accent-warm: var(--accent);
+  --stamp: var(--accent);
 }
 
 *,
@@ -45,11 +72,18 @@
 }
 
 html {
-  background-color: var(--paper);
+  background-color: var(--bg);
   /* 中文小字号发虚，17px 起步 */
   font-size: 17px;
   -webkit-text-size-adjust: 100%;
   scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 240ms;
+  animation-timing-function: var(--ease-out);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -58,7 +92,9 @@ html {
   }
   *,
   *::before,
-  *::after {
+  *::after,
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
@@ -71,49 +107,35 @@ body {
   flex-direction: column;
   position: relative;
   isolation: isolate;
-  background-color: var(--paper);
+  background-color: var(--bg);
   color: var(--ink);
-  font-family: var(--font-body);
-  line-height: 1.85;
+  font-family: var(--font-serif);
+  line-height: 1.88;
   /* 中文不需要连字，关掉避免奇怪的合并 */
   font-variant-ligatures: none;
 }
 
-/* 色彩与纸纹已融合进背景图，避免独立纹理重复产生接缝。 */
 body::before {
   content: '';
   position: fixed;
   inset: 0;
   z-index: -2;
   pointer-events: none;
-  background-color: var(--paper);
-  background-image: var(--watercolor-bg);
-  background-position: center top;
-  background-repeat: no-repeat;
-  background-size: cover;
+  background:
+    radial-gradient(60rem 36rem at 82% -8%, rgb(217 148 153 / 0.13), transparent 70%),
+    radial-gradient(48rem 30rem at 14% 0%, rgb(91 107 130 / 0.08), transparent 68%);
 }
 
-/* 知识笔记列表与文章共用用户提供的纸张背景，按视口固定，长文滚动不拉伸。 */
-body[data-category='knowledge'] {
-  --knowledge-wash: rgb(245 239 227 / 0.25);
-}
-
-body[data-category='knowledge']::before {
-  background-image: linear-gradient(var(--knowledge-wash), var(--knowledge-wash)), var(--knowledge-bg);
-  background-position: center;
-}
-
-@media (max-width: 40rem) {
-  :root {
-    --watercolor-bg: url('../assets/backgrounds/watercolor-light-mobile.webp');
-  }
+html[data-theme='dusk'] body::before {
+  background:
+    radial-gradient(60rem 38rem at 80% -10%, rgb(217 148 153 / 0.10), transparent 70%),
+    radial-gradient(50rem 34rem at 18% 4%, rgb(142 169 196 / 0.07), transparent 68%);
 }
 
 @media print {
   :root {
-    --paper: #fff;
+    --bg: #fff;
     --ink: #111;
-    --title-brush: none;
   }
 
   body::before {
@@ -127,12 +149,27 @@ body[data-category='knowledge']::before {
   width: 100%;
   max-width: var(--shell);
   margin-inline: auto;
-  padding-inline: 1.25rem;
+  padding-inline: 2rem;
+}
+
+@media (max-width: 40rem) {
+  .shell {
+    padding-inline: 1.25rem;
+  }
 }
 
 main {
   flex: 1;
   padding-block: 2.5rem 4rem;
+}
+
+/* 固定顶栏脱离文档流后，正文和页脚仍占首页网格的第二、三行。 */
+.home-scene > main {
+  grid-row: 2;
+}
+
+.home-scene > footer {
+  grid-row: 3;
 }
 
 .skip-link {
@@ -142,7 +179,7 @@ main {
   z-index: 100;
   padding: 0.5rem 1rem;
   background: var(--ink);
-  color: var(--paper);
+  color: var(--bg);
   font-family: var(--font-mono);
   font-size: 0.8rem;
 }
@@ -156,7 +193,7 @@ main {
 h1,
 h2,
 h3 {
-  font-family: var(--font-display);
+  font-family: var(--font-serif);
   font-weight: 600;
   line-height: 1.35;
   letter-spacing: 0.015em;
@@ -197,7 +234,7 @@ a {
   text-decoration-color: var(--rule);
   text-decoration-thickness: 1px;
   text-underline-offset: 0.25em;
-  transition: text-decoration-color 0.15s ease, color 0.15s ease;
+  transition: text-decoration-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
 }
 
 a:hover {
@@ -212,7 +249,7 @@ a:hover {
 
 ::selection {
   background: var(--accent);
-  color: var(--paper);
+  color: var(--on-accent);
 }
 
 hr {
@@ -232,7 +269,7 @@ hr {
 .meta {
   font-family: var(--font-mono);
   font-size: 0.78rem;
-  color: var(--ink-faint);
+  color: var(--ink-subtle);
   letter-spacing: 0.02em;
 }
 
@@ -243,14 +280,14 @@ hr {
   letter-spacing: 0.06em;
   padding: 0.1em 0.5em;
   border: 1px solid currentColor;
-  color: var(--accent-warm);
+  color: var(--accent);
   text-decoration: none;
   white-space: nowrap;
 }
 
 a.stamp:hover {
-  background: var(--accent-warm);
-  color: var(--paper);
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
 .tag {
@@ -262,7 +299,7 @@ a.stamp:hover {
 
 .tag::before {
   content: '#';
-  color: var(--ink-faint);
+  color: var(--ink-subtle);
 }
 
 .tag:hover {
@@ -274,7 +311,7 @@ a.stamp:hover {
   font-size: 0.78rem;
   font-weight: 600;
   letter-spacing: 0.14em;
-  color: var(--ink-faint);
+  color: var(--ink-subtle);
   text-transform: uppercase;
   margin: 0 0 1.25rem;
   padding-bottom: 0.5rem;
@@ -284,7 +321,7 @@ a.stamp:hover {
 .empty-note {
   font-family: var(--font-ui);
   font-size: 0.85rem;
-  color: var(--ink-faint);
+  color: var(--ink-subtle);
   border: 1px dashed var(--rule);
   padding: 1.5rem;
   text-align: center;
@@ -342,7 +379,7 @@ a.stamp:hover {
   display: block;
   font-family: var(--font-mono);
   font-size: 0.76rem;
-  color: var(--ink-faint);
+  color: var(--ink-subtle);
   text-align: center;
 }
 
@@ -350,7 +387,7 @@ a.stamp:hover {
   width: 100%;
   border-collapse: collapse;
   font-size: 0.9rem;
-  background: var(--paper-raised);
+  background: var(--bg-elevated);
 }
 
 .prose th,
@@ -362,7 +399,7 @@ a.stamp:hover {
 
 .prose th {
   font-family: var(--font-mono);
-  background: var(--paper-raised);
+  background: var(--bg-subtle);
 }
 
 /* 行内代码 */
@@ -370,14 +407,14 @@ a.stamp:hover {
   font-family: var(--font-mono);
   font-size: 0.86em;
   padding: 0.15em 0.35em;
-  background: var(--paper-raised);
+  background: var(--bg-subtle);
   border: 1px solid var(--rule-soft);
 }
 
 /* 标题锚点 */
 .prose :is(h2, h3, h4) > a.anchor {
   text-decoration: none;
-  color: var(--ink-faint);
+  color: var(--ink-subtle);
   opacity: 0;
   margin-left: 0.4em;
   font-weight: 400;
@@ -389,11 +426,23 @@ a.stamp:hover {
 
 /* ---------- 代码块 ---------- */
 
+.astro-code,
+.astro-code span {
+  color: var(--shiki-light);
+  background-color: transparent;
+}
+
+html[data-theme='dusk'] .astro-code,
+html[data-theme='dusk'] .astro-code span {
+  color: var(--shiki-dark);
+}
+
 .prose pre {
   padding: 1rem 1.1rem;
   overflow-x: auto;
   border: 1px solid var(--rule);
-  background-color: var(--paper-raised);
+  background-color: var(--bg-subtle);
+  border-radius: var(--radius-md);
   font-size: 0.84rem;
   line-height: 1.65;
   /* 代码可以比正文宽 */
@@ -422,12 +471,12 @@ a.stamp:hover {
   font-size: 0.68rem;
   letter-spacing: 0.05em;
   padding: 0.2em 0.5em;
-  color: var(--ink-faint);
-  background: var(--paper-raised);
+  color: var(--ink-subtle);
+  background: var(--bg-elevated);
   border: 1px solid var(--rule);
   cursor: pointer;
   opacity: 0;
-  transition: opacity 0.15s ease;
+  transition: opacity var(--dur-fast) var(--ease-out);
 }
 
 .code-block:hover .copy-btn,
@@ -438,6 +487,10 @@ a.stamp:hover {
 .copy-btn:hover {
   color: var(--accent);
   border-color: var(--accent);
+}
+
+@media (hover: none) {
+  .copy-btn { opacity: 1; }
 }
 
 /* ---------- 文本图表 ---------- */
@@ -452,6 +505,10 @@ a.stamp:hover {
   padding: 1rem;
   border: 1px solid var(--rule);
   background: #fff;
+}
+
+html[data-theme='dusk'] .prose .diagram-canvas {
+  background: #f4eff0;
 }
 
 /* 保留 SVG 的自然宽度：复杂时序图在窄屏可横向滚动，不会被压成看不清的小图。 */
@@ -469,7 +526,7 @@ a.stamp:hover {
 .diagram-source {
   margin-top: 0.75rem;
   border: 1px dashed var(--rule);
-  background: var(--paper-raised);
+  background: var(--bg-elevated);
 }
 
 .diagram-source summary {

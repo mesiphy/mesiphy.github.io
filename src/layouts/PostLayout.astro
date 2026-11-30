@@ -14,11 +14,11 @@ interface Props {
 
 const { post, headings, prev, next } = Astro.props;
 const { title, description, date, updated, tags, draft } = post.data;
-const category = categoryByName(post.data.category);
-const minutes = readingTime(post.body ?? '');
+const category = categoryByName(post.data.category)!;
+const minutes = readingTime(post.body!);
 ---
 
-<BaseLayout {title} {description} type="article" publishedDate={date} currentCategory={category?.slug} fullWidth>
+<BaseLayout {title} {description} type="article" publishedDate={date} currentCategory={category.slug} fullWidth>
   <div class="layout">
     <article class="article">
       <header class="head">
@@ -31,7 +31,7 @@ const minutes = readingTime(post.body ?? '');
         <h1>{title}</h1>
         <p class="head-desc">{description}</p>
         <div class="head-tail">
-          {category && <a href={category.href} class="stamp">{category.name}</a>}
+          <a href={category.href} class="stamp">{category.name}</a>
           {
             tags.map((tag) => (
               <a href={`/tags/${encodeURIComponent(tag)}/`} class="tag">
@@ -92,21 +92,16 @@ const minutes = readingTime(post.body ?? '');
   .layout {
     display: grid;
     gap: 3rem;
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: minmax(0, var(--measure));
   }
 
   /* 侧边目录只在有横向空间时出现，窄屏直接不渲染。
      左对齐而非居中：正文左边缘要跟报头的站名对齐 */
   @media (min-width: 67rem) {
     .layout {
-      grid-template-columns: minmax(0, var(--column)) 13rem;
+      grid-template-columns: minmax(0, var(--measure)) 13rem;
       justify-content: start;
     }
-  }
-
-  /* 文章正文占满内容列，不受 --measure 那套更窄的行宽约束 */
-  .article .prose {
-    max-width: none;
   }
 
   .article {
@@ -138,14 +133,10 @@ const minutes = readingTime(post.body ?? '');
     font-family: var(--font-mono);
     font-size: 0.78rem;
     letter-spacing: 0.04em;
-    color: var(--ink-faint);
+    color: var(--ink-subtle);
   }
 
   .head h1 {
-    position: relative;
-    isolation: isolate;
-    display: inline-block;
-    padding-bottom: 0.16em;
     font-size: clamp(2.3rem, 4vw, 3.3rem);
     line-height: 1.24;
     margin-bottom: 0.75rem;
@@ -153,17 +144,11 @@ const minutes = readingTime(post.body ?? '');
 
   .head h1::after {
     content: '';
-    position: absolute;
-    z-index: -1;
-    left: -0.02em;
-    right: -0.06em;
-    bottom: 0.03em;
-    height: 0.16em;
-    background-image: var(--title-brush);
-    background-position: center;
-    background-repeat: no-repeat;
-    background-size: 100% 100%;
-    opacity: 0.7;
+    display: block;
+    width: 2.5rem;
+    height: 2px;
+    margin-top: .65rem;
+    background: var(--accent);
   }
 
   .head-desc {
@@ -171,15 +156,7 @@ const minutes = readingTime(post.body ?? '');
     max-width: var(--measure);
     color: var(--ink-soft);
     font-size: 1.02rem;
-    line-height: 1.85;
-  }
-
-  /* 摘要保持 --measure 的窄行宽（更适合快速扫读），但正文放开后
-     两者落差过大，宽屏下给摘要一个上限更高的行宽 */
-  @media (min-width: 67rem) {
-    .head-desc {
-      max-width: min(var(--column), 52em);
-    }
+    line-height: 1.88;
   }
 
   .head-tail {
@@ -193,7 +170,7 @@ const minutes = readingTime(post.body ?? '');
     margin: 0.9rem 0 0;
     font-family: var(--font-mono);
     font-size: 0.74rem;
-    color: var(--ink-faint);
+    color: var(--ink-subtle);
   }
 
   .adjacent {
@@ -223,7 +200,7 @@ const minutes = readingTime(post.body ?? '');
     font-family: var(--font-mono);
     font-size: 0.72rem;
     letter-spacing: 0.06em;
-    color: var(--ink-faint);
+    color: var(--ink-subtle);
     margin-bottom: 0.25rem;
   }
 
@@ -244,29 +221,28 @@ const minutes = readingTime(post.body ?? '');
 </style>
 
 <script>
-  // 给每个代码块加一键复制。构建时不生成按钮，运行时注入，
-  // 这样没有 JS 的环境依然能正常阅读代码。
-  for (const pre of document.querySelectorAll<HTMLPreElement>('.prose pre')) {
-    const wrapper = document.createElement('div');
-    wrapper.className = 'code-block';
-    pre.parentNode?.insertBefore(wrapper, pre);
-    wrapper.appendChild(pre);
+  document.addEventListener('astro:page-load', () => {
+    for (const pre of document.querySelectorAll<HTMLPreElement>('.article .prose pre')) {
+      if (pre.closest('.code-block')) continue;
+      const wrapper = document.createElement('div');
+      wrapper.className = 'code-block';
+      pre.before(wrapper);
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'copy-btn';
+      button.textContent = '复制';
+      button.setAttribute('aria-label', '复制代码');
+      wrapper.append(pre, button);
 
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'copy-btn';
-    button.textContent = '复制';
-    button.setAttribute('aria-label', '复制代码');
-    wrapper.appendChild(button);
-
-    button.addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText(pre.innerText);
-        button.textContent = '已复制';
-      } catch {
-        button.textContent = '复制失败';
-      }
-      setTimeout(() => (button.textContent = '复制'), 1600);
-    });
-  }
+      button.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(pre.innerText);
+          button.textContent = '已复制';
+        } catch {
+          button.textContent = '复制失败';
+        }
+        setTimeout(() => (button.textContent = '复制'), 1600);
+      });
+    }
+  });
 </script>

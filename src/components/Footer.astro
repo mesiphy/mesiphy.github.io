@@ -1,71 +1,38 @@
 ---
-import { SITE_AUTHOR } from '../consts';
+import { FOOTER_LINKS, SITE_AUTHOR, SITE_TITLE } from '../consts';
 
 const year = new Date().getFullYear();
 ---
 
 <footer class="shell">
-  <div class="perf">
-    <span>· · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · ·</span>
-  </div>
-  <div class="meta">
-    <p>© {year} {SITE_AUTHOR} · 惚恍，探索仍在继续</p>
-    <p class="links">
-      <a href="/about/">关于</a>
-      <span aria-hidden="true">·</span>
-      <a href="/rss.xml">RSS</a>
-      <span aria-hidden="true">·</span>
-      <a href="https://github.com/mesiphy" rel="me">GitHub</a>
-    </p>
+  <div class="footer-row">
+    <small>© {year} {SITE_AUTHOR} · {SITE_TITLE}</small>
+    <nav aria-label="页脚导航">
+      {FOOTER_LINKS.map((link, index) => (
+        <>
+          {index > 0 && <span aria-hidden="true">·</span>}
+          <a href={link.href} rel={'external' in link ? 'me external' : undefined}>{link.label}</a>
+        </>
+      ))}
+    </nav>
   </div>
 </footer>
 
 <style>
-  footer {
-    margin-top: 4rem;
-    padding-bottom: 3rem;
-  }
-
-  /* 模拟连续打印纸的撕裂虚线 */
-  .perf {
-    overflow: hidden;
-    white-space: nowrap;
-    color: var(--ink-faint);
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
-    line-height: 1;
-    margin-bottom: 1rem;
-    user-select: none;
-  }
-
-  .meta {
+  footer { margin-top: 4rem; padding-bottom: 3rem; }
+  .footer-row {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
     justify-content: space-between;
-    gap: 0.5rem 1.5rem;
+    gap: .5rem 1.5rem;
+    border-top: 1px solid var(--rule);
+    padding-top: 1rem;
+    color: var(--ink-subtle);
+    font: .76rem/1.8 var(--font-ui);
   }
-
-  .meta p {
-    margin: 0;
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    letter-spacing: 0.03em;
-    color: var(--ink-faint);
-  }
-
-  .links {
-    display: flex;
-    gap: 0.6rem;
-  }
-
-  .links a {
-    color: var(--ink-muted);
-    border: none;
-    text-decoration: none;
-  }
-
-  .links a:hover {
-    color: var(--stamp);
-  }
+  small { font: inherit; }
+  nav { display: flex; flex-wrap: wrap; gap: .55rem; }
+  a { color: var(--ink-soft); text-decoration: none; }
+  a:hover { color: var(--accent-hover); }
 </style>

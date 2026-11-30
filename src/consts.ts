@@ -1,6 +1,7 @@
 export const SITE_TITLE = '惚恍';
+export const SITE_MOTTO = '道之为物，惟恍惟惚。惚兮恍兮，其中有象；恍兮惚兮，其中有物。';
 export const SITE_DESCRIPTION =
-  'mesiphy 的个人站点。留下音乐与心绪，记录学习、技术实践、产品思考和正在发生的项目。';
+  'mesiphy 的个人站点。于混沌与概率之间，留存清晰之象，造出可用之物。';
 export const SITE_AUTHOR = 'mesiphy';
 export const SITE_URL = 'https://mesiphy.github.io';
 
@@ -17,18 +18,21 @@ export const CATEGORIES = [
     name: '知识笔记',
     slug: 'knowledge',
     href: '/knowledge/',
+    poeticLabel: '格物 · 知识笔记',
     description: '读书、学习，记录通用技术与工具实践。',
   },
   {
     name: '惚恍',
     slug: 'huhuang',
     href: '/huhuang/',
+    poeticLabel: '观心 · 惚恍',
     description: '个人感悟、情绪与自我理解，留下尚未成形的思考。',
   },
   {
     name: 'AI',
     slug: 'ai',
     href: '/ai/',
+    poeticLabel: '智与器 · AI',
     description: 'AI 学习、辅助编程、产品方法与项目实践。',
   },
 ] as const;
@@ -47,18 +51,24 @@ export function categoryByName(name: string) {
 }
 
 export const NAV_LINKS = [
-  { href: '/', label: '首页' },
-  { href: '/music/', label: '音乐' },
-  ...CATEGORIES.map(({ href, name }) => ({ href, label: name })),
-];
+  { href: '/projects/', label: '有物', title: '作品与产品实践' },
+  { href: '/posts/', label: '有象', title: '文章与思考' },
+  { href: '/about/', label: '行迹', title: '关于与联系' },
+] as const;
 
 export const CONTENT_NAV_LINKS = [
-  { href: '/posts/', label: '全部文章' },
-  { href: '/graph/', label: '脉络' },
+  { href: '/posts/', label: '全部有象' },
   { href: '/archive/', label: '归档' },
   { href: '/tags/', label: '标签' },
-  { href: '/search/', label: '搜索' },
-];
+] as const;
+
+export const FOOTER_LINKS = [
+  { href: '/music/', label: '留声' },
+  { href: '/archive/', label: '归档' },
+  { href: '/tags/', label: '标签' },
+  { href: '/rss.xml', label: 'RSS' },
+  { href: 'https://github.com/mesiphy', label: 'GitHub', external: true },
+] as const;
 
 /**
  * 知识脉络图：每个栏目一张外部生成的图片，在 /graph/ 展示。

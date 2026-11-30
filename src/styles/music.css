@@ -1,15 +1,14 @@
 /* 音乐首页、专辑与单曲共用插画；居中裁切，窄屏保留画面中央的人物。 */
 body[data-section='music'] {
-  --music-wash: rgb(245 239 227 / 0.38);
-  /* 插画下方颜色较深，辅助文字也需要足够的对比度。 */
-  --ink-muted: #40484f;
-  --ink-soft: #40484f;
-  --ink-faint: #495159;
+  --music-wash: rgb(247 243 241 / 0.62);
 }
 
-body[data-section='music']::before {
-  background-image: linear-gradient(var(--music-wash), var(--music-wash)), var(--music-bg);
-  background-position: center;
+html[data-theme='dusk'] body[data-section='music'] {
+  --music-wash: rgb(22 18 26 / 0.72);
+}
+
+:root body[data-section='music']::before {
+  background: linear-gradient(var(--music-wash), var(--music-wash)), var(--music-bg) center / cover no-repeat;
 }
 
 .music-page { max-width: 68rem; margin-inline: auto; }
@@ -29,13 +28,13 @@ body[data-section='music']::before {
 .music-detail-head .meta { margin: .4rem 0; line-height: 1.8; }
 .music-detail-description { color: var(--ink-soft); margin: 1rem 0; }
 .music-source { display: inline-block; color: var(--accent); font: .85rem/1.8 var(--font-ui); margin-right: 1.25rem; }
-.music-source-primary { display: inline-flex; align-items: center; gap: .6rem; padding: .65rem 1.1rem; border: 1px solid var(--accent); border-radius: 8px; color: #fff; background: var(--accent); text-decoration: none; }
-.music-source-primary:hover { color: #fff; background: var(--ink); border-color: var(--ink); }
+.music-source-primary { display: inline-flex; align-items: center; gap: .6rem; padding: .65rem 1.1rem; border: 1px solid var(--accent); border-radius: var(--radius-sm); color: var(--on-accent); background: var(--accent); text-decoration: none; }
+.music-source-primary:hover { color: var(--on-accent); background: var(--accent-hover); border-color: var(--accent-hover); }
 .music-source-primary:focus-visible, .music-back:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
 .music-note { max-width: 48rem; margin-top: 2.5rem; }
 .music-note > h2 { font-size: 1.5rem; padding-bottom: 1rem; margin-bottom: 1.5rem; border-bottom: 1px solid var(--rule); }
 .music-note .prose { max-width: none; overflow-wrap: anywhere; }
-.music-draft { color: var(--accent-warm); font: .8rem/1.7 var(--font-ui); }
+.music-draft { color: var(--accent); font: .8rem/1.7 var(--font-ui); }
 .music-album-description { max-width: 48rem; margin-bottom: 2.5rem; }
 @media (max-width: 40rem) {
   .music-album-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }

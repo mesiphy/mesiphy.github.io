@@ -1,4 +1,5 @@
 ---
+import { ClientRouter } from 'astro:transitions';
 import { SITE_TITLE, SITE_DESCRIPTION, SITE_AUTHOR } from '../consts';
 import '@fontsource/noto-serif-sc/400.css';
 import '@fontsource/noto-serif-sc/600.css';
@@ -25,7 +26,8 @@ const socialImage = image ? new URL(image, Astro.site) : undefined;
 
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta name="color-scheme" content="only light" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext x='16' y='27' text-anchor='middle' font-family='serif' font-size='29' fill='%239C5B63'%3E惚%3C/text%3E%3C/svg%3E" />
 <title>{pageTitle}</title>
 <meta name="description" content={description} />
 <meta name="author" content={SITE_AUTHOR} />
@@ -45,3 +47,14 @@ const socialImage = image ? new URL(image, Astro.site) : undefined;
 <link rel="sitemap" href="/sitemap-index.xml" />
 <link rel="alternate" type="application/rss+xml" title={SITE_TITLE} href="/rss.xml" />
 <meta name="generator" content={Astro.generator} />
+<ClientRouter />
+<script is:inline>
+  (() => {
+    const apply = (doc) => {
+      const saved = localStorage.getItem('theme');
+      doc.documentElement.dataset.theme = saved === 'dusk' ? 'dusk' : 'mist';
+    };
+    apply(document);
+    document.addEventListener('astro:before-swap', (e) => apply(e.newDocument));
+  })();
+</script>
