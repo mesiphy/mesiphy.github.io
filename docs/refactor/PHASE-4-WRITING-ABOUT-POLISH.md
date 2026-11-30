@@ -46,6 +46,7 @@
 14. 顺手合入 Phase 1 & Phase 2 验收发现的极小视觉打磨（不扩范围）：
     - `src/styles/global.css`：晨雾态 `--glass-bg` 从 `rgb(247 243 241 / 0.80)` 微调至 `rgb(247 243 241 / 0.88)`，让首页滚动越过深色石板带时顶栏对比度更锐利；
     - `src/pages/index.astro`：幕二卡片标题与封面图同样支持点击进入项目页；幕三 `.thought-source` 改为纵向 flex 并给 `.text-link` 加 `margin-top: auto`，使三张卡片底部「阅读全文 →」严格齐平；
+    - `src/pages/projects/learnbranch.astro`：`@media (max-width: 46rem)` 下将 `.comparison` 切为单列（分隔线改 `border-block-start`），避免手机端窄列文字单字折行；
     - `src/styles/music.css`：晨雾态底部蒙层改为 `linear-gradient(180deg, rgb(247 243 241 / 0.62), rgb(247 243 241 / 0.80))`，提升 `/music/` 浅色页脚对比度；
     - `src/layouts/PostLayout.astro`：桌面侧边目录列宽从 `13rem` 略增至 `14.5rem`，避免长中文标题孤字折行；
     - `src/pages/search.astro`：给内联 `astro:page-load` 监听加 1 行一次性标记（如 `if (!window.__pfInit)`）避免重复软导航至 `/search/` 时叠加监听器。
