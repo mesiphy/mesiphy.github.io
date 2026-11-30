@@ -1,40 +1,332 @@
 ---
 import BaseHead from '../components/BaseHead.astro';
+import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
-import { SITE_TITLE, SITE_AUTHOR } from '../consts';
+import { SITE_MOTTO, SITE_TITLE } from '../consts';
+import { PROJECTS } from '../data/projects';
 import { HOME } from '../home.config';
-const year = new Date().getFullYear();
+import { formatDate, getPosts, isoDate, postUrl } from '../lib/posts';
+
+const postsById = new Map((await getPosts()).map((post) => [post.id, post]));
+const thoughts = [
+  {
+    id: 'agent-coding-early-vs-maintenance',
+    theme: '自主权与维护成本',
+    quote: '人类最重要的权利，是自主权。失去对创造过程的控制，产出的东西与你还有什么关系？',
+  },
+  {
+    id: 'learnbranch-building-process',
+    theme: '从线性对话到认知树',
+    quote: '最重要的转向不是换框架，而是从‘图谱就是产品’转向‘人能否读清、判断并带走知识’。',
+  },
+  {
+    id: 'emotion-model-training',
+    theme: '以模型观照人的情绪',
+    quote: '自我修养不是压抑输出，而是重训练参数——让情绪成为准确感知世界的传感器。',
+  },
+].map(({ id, theme, quote }) => {
+  const post = postsById.get(id);
+  if (!post) throw new Error(`首页「有象」缺少已发布文章：${id}`);
+  return { post, theme, quote };
+});
 ---
 <!doctype html>
 <html lang="zh-CN">
   <head><BaseHead title={SITE_TITLE} image={HOME.desktopImage} /></head>
-  <body class="home-scene" style={`--home-position: ${HOME.desktopPosition}; --home-mobile-position: ${HOME.mobilePosition}`}>
+  <body>
     <a href="#main" class="skip-link">跳到正文</a>
-    <picture class="backdrop" aria-hidden="true">
-      <source media="(max-width: 40rem)" srcset={HOME.mobileImage} />
-      <img src={HOME.desktopImage} alt="" fetchpriority="high" decoding="async" />
-    </picture>
     <Header immersive />
-    <main id="main" class="home-main" aria-label="首页" tabindex="-1"></main>
-    <footer class="home-footer">
-      <span>© {year} {SITE_AUTHOR}</span>
-      <div><a href="/about/">关于</a><span aria-hidden="true">·</span><a href="https://github.com/mesiphy" rel="me">GitHub</a></div>
-    </footer>
+    <main id="main" tabindex="-1">
+      <section class="hero-twilight" aria-labelledby="hero-title">
+        <picture class="hero-backdrop">
+          <img src={HOME.desktopImage} alt="" fetchpriority="high" />
+        </picture>
+        <div class="sky-stars" aria-hidden="true">
+          <i></i><i></i><i></i><i></i><i></i><i></i>
+        </div>
+        <div class="shell">
+          <div class="hero-copy">
+            <p class="hero-mark">惚恍 · MESIPHY</p>
+            <h1 id="hero-title">
+              {SITE_MOTTO.split(/(?<=[。；])/u).map((line) => <span>{line}</span>)}
+            </h1>
+            <p class="hero-cite">——《道德经 · 第二十一章》</p>
+            <p class="hero-intro">在模型与概率的惚恍之间，确立人的边界，留存清晰之象，造出可用之物。</p>
+            <div class="hero-actions">
+              <a href="#works" class="hero-cta-primary">观其有物 ↓</a>
+              <a href="/posts/" class="hero-cta-ghost">读有象 →</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="works" class="home-section shell" aria-labelledby="works-title" data-reveal>
+        <header class="section-head">
+          <p class="eyebrow">01 · 恍兮惚兮，其中有物</p>
+          <div class="section-heading">
+            <h2 id="works-title">有物 <small>作品与产品实践</small></h2>
+            <a href="/projects/">全部作品 →</a>
+          </div>
+          <p class="section-intro">把问题从模糊的直觉，推演为可运行、可验证的真实工具。</p>
+        </header>
+        <div class="project-list">
+          {PROJECTS.map((project) => {
+            const hasDarkCover = project.coverLight !== project.coverDark;
+            return (
+              <article class="project-card" data-reveal>
+                <div class="project-copy">
+                  <p class="meta">{project.meta}</p>
+                  <h3 transition:name={`project-title-${project.slug}`}>{project.name}</h3>
+                  <p class="project-subtitle">{project.subtitle}</p>
+                  <p class="project-tagline">{project.tagline}</p>
+                  <ul class="highlights">
+                    {project.highlights.map((highlight) => <li>{highlight}</li>)}
+                  </ul>
+                  <a class="text-link" href={project.href}>{project.cta} →</a>
+                </div>
+                <div class="project-visual" transition:name={`project-hero-${project.slug}`}>
+                  <img class:list={{ 'shot-light': hasDarkCover }} src={project.coverLight} alt={project.coverAlt} loading="lazy" />
+                  {hasDarkCover && <img class="shot-dark" src={project.coverDark} alt={project.coverAlt} loading="lazy" />}
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </section>
+
+      <section class="home-section shell" aria-labelledby="thoughts-title" data-reveal>
+        <header class="section-head">
+          <p class="eyebrow">02 · 惚兮恍兮，其中有象</p>
+          <div class="section-heading">
+            <h2 id="thoughts-title">有象 <small>思考与文章</small></h2>
+            <a href="/posts/">全部文章 →</a>
+          </div>
+          <p class="section-intro">记录 AI 协作的真实代价、人机认知形态，以及对自我的模型化观察。</p>
+        </header>
+        <div class="thought-list">
+          {thoughts.map(({ theme, quote, post }) => (
+            <article class="thought-card" data-reveal>
+              <p class="eyebrow">{theme}</p>
+              <blockquote>“{quote}”</blockquote>
+              <div class="thought-source">
+                <h3>{post.data.title}</h3>
+                <time class="meta" datetime={isoDate(post.data.date)}>{formatDate(post.data.date)}</time>
+                <a class="text-link" href={postUrl(post)} aria-label={`阅读全文：${post.data.title}`}>阅读全文 →</a>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section class="home-outro shell" aria-labelledby="outro-title" data-reveal>
+        <h2 id="outro-title">这里的文字与器物，都在持续生长。</h2>
+        <p>如果你想了解这些项目背后的来龙去脉，或者只是想聊聊 AI 时代的产品与思考，欢迎继续走进去看看。</p>
+        <nav class="outro-links" aria-label="继续探索">
+          <a href="/about/">行迹与关于</a>
+          <a href="/music/">听一段留声</a>
+          <a href="https://github.com/mesiphy" rel="me external">GitHub ↗</a>
+        </nav>
+      </section>
+    </main>
+    <Footer />
   </body>
 </html>
+
 <style>
-  :global(body.home-scene) { display: grid; grid-template-rows: auto 1fr auto; min-height: 100svh; background: #403437; color: #f8f7f3; --accent: #f8f7f3; }
-  :global(body.home-scene)::before { display: none; }
-  .backdrop { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
-  .backdrop::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgb(28 17 28 / .46), rgb(28 17 28 / .38) 42%, rgb(18 19 27 / .25) 68%, rgb(18 19 27 / .45)); }
-  .backdrop img { width: 100%; height: 100%; object-fit: cover; object-position: var(--home-position); }
-  .home-main { padding: 0; }
-  .home-footer { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1.5rem 2.25rem; color: rgb(255 255 255 / .85); font-family: var(--font-ui); font-size: .75rem; }
-  .home-footer div { display: flex; gap: .7rem; }
-  .home-footer a { color: inherit; text-decoration: none; }
-  .home-footer a:hover { color: #fff; }
-  @media (max-width: 40rem) {
-    .backdrop img { object-position: var(--home-mobile-position); }
-    .home-footer { padding: 1.25rem; font-size: .7rem; }
+  main { padding: 0; background: var(--bg); }
+  p, ul, blockquote { margin: 0; }
+
+  .hero-twilight {
+    position: relative;
+    isolation: isolate;
+    min-height: 100svh;
+    overflow: hidden;
+    color: #FAF4F1;
+  }
+  .hero-backdrop, .hero-twilight::before, .sky-stars {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .hero-backdrop { z-index: -3; }
+  .hero-backdrop img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; }
+  .hero-twilight::before {
+    content: '';
+    z-index: -2;
+    background:
+      linear-gradient(180deg, rgb(24 16 26 / 0.34) 28%, transparent 72%),
+      linear-gradient(90deg, transparent 28%, rgb(24 16 26 / 0.28) 65%, rgb(24 16 26 / 0.42));
+  }
+  .hero-twilight::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    z-index: -1;
+    height: clamp(6rem, 15vh, 10rem);
+    background: linear-gradient(180deg, transparent, var(--bg));
+    pointer-events: none;
+  }
+  .sky-stars { z-index: -1; }
+  .sky-stars i {
+    position: absolute;
+    width: 2px;
+    height: 2px;
+    border-radius: 50%;
+    background: rgb(255 249 245 / 0.85);
+    opacity: 0.55;
+  }
+  .sky-stars i:nth-child(1) { left: 9%; top: 24%; --period: 5.1s; }
+  .sky-stars i:nth-child(2) { left: 21%; top: 12%; --period: 6.4s; }
+  .sky-stars i:nth-child(3) { left: 37%; top: 35%; --period: 4.2s; }
+  .sky-stars i:nth-child(4) { left: 49%; top: 9%; --period: 7.5s; }
+  .sky-stars i:nth-child(5) { left: 77%; top: 16%; --period: 5.8s; }
+  .sky-stars i:nth-child(6) { left: 91%; top: 32%; --period: 6.9s; }
+  .sky-stars i:nth-child(3n) { width: 3px; height: 3px; }
+  @keyframes starlight {
+    0%, 100% { opacity: 0.25; }
+    50% { opacity: 0.9; }
+  }
+
+  .hero-copy {
+    width: 52%;
+    margin-inline-start: auto;
+    padding-block: 18vh 3rem;
+    text-shadow: 0 1px 5px rgb(24 16 26 / 0.55);
+  }
+  .hero-mark { color: rgb(255 247 244 / 0.72); font: 0.74rem/1.5 var(--font-mono); letter-spacing: 0.22em; }
+  .hero-copy h1 { margin-block: 0.8rem 0.4rem; font-size: clamp(1.55rem, 2.7vw, 2.35rem); line-height: 1.65; }
+  .hero-copy h1 span { display: block; }
+  .hero-cite { color: rgb(255 244 240 / 0.68); font-size: 0.78rem; }
+  .hero-intro { max-width: 28em; margin-top: 1rem; color: rgb(255 246 242 / 0.86); font-size: 1rem; line-height: 1.7; }
+  .hero-actions, .outro-links { display: flex; flex-wrap: wrap; align-items: center; }
+  .hero-actions { gap: 1.35rem; margin-top: 1.4rem; }
+  .hero-actions a { color: inherit; font: 0.86rem/1.5 var(--font-ui); }
+  .hero-actions a:focus-visible { outline-color: #FAF4F1; }
+  .hero-cta-primary {
+    padding: 0.6rem 1.2rem;
+    border: 1px solid rgb(255 247 244 / 0.48);
+    border-radius: var(--radius-pill);
+    background: rgb(255 247 244 / 0.12);
+    backdrop-filter: blur(10px);
+    text-decoration: none;
+  }
+  .hero-cta-primary:hover { background: rgb(255 247 244 / 0.22); }
+  .hero-cta-ghost { text-decoration-color: rgb(255 247 244 / 0.42); }
+  .hero-cta-ghost:hover { text-decoration-color: currentColor; }
+
+  .home-section { padding-block-start: clamp(3.5rem, 7vw, 6rem); }
+  .section-head { margin-bottom: 1.65rem; }
+  .eyebrow { color: var(--accent); font: 0.74rem/1.6 var(--font-mono); letter-spacing: 0.09em; }
+  .section-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.5rem 1rem; margin-block: 0.45rem; }
+  .section-heading h2 { font-size: clamp(1.75rem, 3.2vw, 2.55rem); }
+  .section-heading small { margin-inline-start: 0.35rem; color: var(--ink-subtle); font: 0.8rem var(--font-ui); }
+  .section-heading a, .text-link { color: var(--accent); font: 0.85rem/1.6 var(--font-ui); text-decoration: none; }
+  .section-heading a:hover, .text-link:hover { color: var(--accent-hover); text-decoration: underline; }
+  .section-intro { color: var(--ink-soft); font-size: 0.95rem; }
+
+  .project-list, .thought-list { display: grid; gap: 1.35rem; }
+  .project-card, .thought-card {
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-lg);
+    background: var(--bg-elevated);
+  }
+  .project-card {
+    display: grid;
+    grid-template-columns: 5fr 6fr;
+    overflow: hidden;
+    box-shadow: var(--shadow-card);
+    transition: transform var(--dur-mid) var(--ease-out), border-color var(--dur-mid) var(--ease-out);
+  }
+  .project-card:nth-child(even) { grid-template-columns: 6fr 5fr; }
+  .project-card:nth-child(even) .project-visual { order: -1; }
+  .project-card:is(:hover, :focus-within) { border-color: color-mix(in srgb, var(--accent) 55%, var(--rule)); }
+  .project-copy { align-self: center; padding: clamp(1.35rem, 3.2vw, 2.8rem); }
+  .project-copy h3 { margin-top: 0.6rem; font-size: clamp(1.45rem, 2.5vw, 2rem); }
+  .project-subtitle { color: var(--ink-soft); font: 0.86rem/1.75 var(--font-ui); }
+  .project-tagline { margin-block: 1rem; font-size: 1.05rem; line-height: 1.75; }
+  .highlights { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1.35rem; padding: 0; list-style: none; }
+  .highlights li, .outro-links a { border: 1px solid var(--rule); border-radius: var(--radius-pill); color: var(--ink-soft); }
+  .highlights li { padding: 0.18rem 0.55rem; font: 0.72rem/1.6 var(--font-ui); }
+  .project-visual {
+    display: grid;
+    place-items: center;
+    min-width: 0;
+    padding: clamp(1rem, 2.3vw, 2rem);
+    background: var(--bg-subtle);
+  }
+  .project-visual img {
+    display: block;
+    grid-area: 1 / 1;
+    width: 100%;
+    aspect-ratio: 3 / 2;
+    object-fit: contain;
+    filter: drop-shadow(0 5px 10px rgb(24 16 26 / 0.12));
+    transition: transform var(--dur-mid) var(--ease-out);
+  }
+  .project-visual .shot-dark, :global(html[data-theme='dusk']) .project-visual .shot-light { visibility: hidden; }
+  :global(html[data-theme='dusk']) .project-visual .shot-dark { visibility: visible; }
+
+  .thought-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .thought-card { display: flex; flex-direction: column; gap: 1.1rem; padding: clamp(1.2rem, 2.3vw, 2rem); }
+  .thought-card blockquote { font-size: 1.08rem; line-height: 1.8; }
+  .thought-source { margin-top: auto; padding-top: 1rem; border-top: 1px solid var(--rule); }
+  .thought-source h3 { color: var(--ink-soft); font: 0.9rem/1.6 var(--font-ui); }
+  .thought-source .meta { display: block; margin-block: 0.25rem 0.7rem; }
+  .thought-card .text-link { color: var(--ink-soft); }
+  .thought-card:is(:hover, :focus-within) .text-link { color: var(--accent-hover); }
+
+  .home-outro { padding-block: 5rem 2rem; text-align: center; }
+  .home-outro h2 { font-size: 1.3rem; font-weight: 400; }
+  .home-outro p { max-width: 35em; margin: 0.8rem auto 1.3rem; color: var(--ink-soft); font-size: 0.95rem; }
+  .outro-links { justify-content: center; gap: 0.6rem; }
+  .outro-links a { padding: 0.4rem 0.95rem; font: 0.82rem/1.6 var(--font-ui); text-decoration: none; }
+  .outro-links a:hover { border-color: var(--accent); color: var(--accent-hover); }
+
+  @media (width < 56rem) {
+    /* 下半屏留给人物；较矮的视口也为上下两部分保留空间。 */
+    .hero-twilight { display: grid; grid-template-rows: 1fr 1.1fr; }
+    .hero-copy { width: auto; padding-block: clamp(4.3rem, 9svh, 6rem) 1rem; }
+    .hero-copy h1 { margin-block: 0.45rem 0.15rem; }
+    .hero-intro { margin-top: 0.55rem; }
+    .hero-actions { margin-top: 0.7rem; }
+    .thought-list { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 48rem) {
+    .hero-backdrop img { object-position: 22% 55%; }
+    .project-card, .project-card:nth-child(even) { grid-template-columns: 1fr; }
+    .project-card:nth-child(even) .project-visual { order: 0; }
+  }
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .sky-stars i { animation: starlight var(--period) ease-in-out infinite; }
+    [data-reveal].reveal-pending { opacity: 0; }
+    [data-reveal].is-visible { animation: reveal-in var(--dur-reveal) var(--ease-out); }
+    @keyframes reveal-in {
+      from { opacity: 0; translate: 0 0.85rem; }
+      to { opacity: 1; translate: 0 0; }
+    }
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .project-card:hover { transform: translateY(-4px); }
+    .project-card:hover .project-visual img { transform: scale(1.015); }
   }
 </style>
+
+<script>
+  const observer = new IntersectionObserver((entries) => {
+    for (const { target, isIntersecting } of entries) {
+      if (!isIntersecting) continue;
+      target.classList.replace('reveal-pending', 'is-visible');
+      observer.unobserve(target);
+    }
+  }, { threshold: 0.12 });
+
+  document.addEventListener('astro:page-load', () => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    for (const el of document.querySelectorAll('[data-reveal]')) {
+      if (el.getBoundingClientRect().top < window.innerHeight) continue;
+      el.classList.add('reveal-pending');
+      observer.observe(el);
+    }
+  });
+  document.addEventListener('astro:before-swap', () => observer.disconnect());
+</script>
