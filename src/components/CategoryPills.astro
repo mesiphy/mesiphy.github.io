@@ -16,12 +16,29 @@ const links = [{ slug: 'all', href: '/posts/', poeticLabel: '全部' }, ...CATEG
   .category-pills { display: flex; flex-wrap: wrap; gap: .5rem; margin-block: 1.25rem 1.75rem; }
   a {
     padding: .35rem .9rem;
-    border: 1px solid var(--rule);
-    border-radius: var(--radius-pill);
-    color: var(--ink-soft);
-    font: .83rem/1.6 var(--font-ui);
+    border: 1.8px solid var(--ink);
+    border-radius: var(--radius-hand);
+    background: var(--card);
+    color: var(--ink);
+    font: 0.95rem/1.6 var(--font-hand);
     text-decoration: none;
     white-space: nowrap;
+    transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
   }
-  a:hover, a[aria-current='page'] { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+  a:is(:hover, :focus-visible, [aria-current='page']) {
+    background: var(--hl-sun);
+    color: #1e1b18;
+    box-shadow: 3px 3px 0 var(--ink);
+    transform: translate(-1px, -1px);
+  }
+  :global(html[data-theme='dusk']) a { border-color: var(--rule); }
+  :global(html[data-theme='dusk']) a:is(:hover, :focus-visible, [aria-current='page']) {
+    background: var(--accent-soft);
+    color: var(--accent);
+    box-shadow: none;
+    transform: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    a:is(:hover, :focus-visible, [aria-current='page']) { transform: none; }
+  }
 </style>

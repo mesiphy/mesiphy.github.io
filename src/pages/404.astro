@@ -4,27 +4,52 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
 <BaseLayout title="404" description="地址可能已经挪动，或者这段念头还未落成文字。" fullWidth>
   <div class="panel">
-    <p class="code">404</p>
+    <div class="code-row">
+      <p class="code"><span class="hand-swipe" aria-hidden="true"></span>404</p>
+      <svg class="puzzled" width="96" height="124" viewBox="0 0 96 124" aria-hidden="true" focusable="false"
+        fill="none" stroke="var(--ink)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M52 12 C53 5 65 5 65 12 C65 18 57 17 58 23" />
+        <path d="M45 33 C34 32 27 40 29 51 C30 62 39 67 49 64 C60 62 64 53 61 43 C59 36 53 32 45 33Z" />
+        <path d="M37 34 Q31 31 31 27 M43 33 Q39 26 42 23 M48 44 L54 42 M40 56 Q45 53 49 55" />
+        <g fill="var(--ink)" stroke="none">
+          <circle cx="58" cy="28" r="1.8" />
+          <circle cx="38" cy="48" r="2.2" />
+          <circle cx="52" cy="48" r="2.2" />
+        </g>
+        <path d="M45 65 Q42 78 47 91 M45 72 Q37 70 30 81 Q25 85 14 65 L7 64 M14 65 L15 60 M45 72 Q53 67 62 78 Q66 81 78 60 L86 58 M78 60 L77 54" />
+        <path d="M47 91 Q41 107 33 116 L26 117 M47 91 Q54 104 63 115 L71 114" />
+      </svg>
+    </div>
     <h1>这一页尚在惚恍之间</h1>
     <p class="note">地址可能已经挪动，或者这段念头还未落成文字。</p>
     <nav aria-label="继续浏览">
-      <a href="/">回暮色湖畔</a><span aria-hidden="true">·</span>
-      <a href="/projects/">观有物</a><span aria-hidden="true">·</span>
-      <a href="/posts/">读有象</a>
+      <a class="btn-hand" href="/">回暮色湖畔</a>
+      <a class="btn-hand btn-hand--paper" href="/projects/">观有物</a>
+      <a class="btn-hand btn-hand--paper" href="/posts/">读有象</a>
     </nav>
   </div>
 </BaseLayout>
 
 <style>
   .panel { padding-block: clamp(3rem, 10vh, 7rem); text-align: center; }
+  .code-row { display: flex; align-items: flex-end; justify-content: center; gap: 1rem; margin-bottom: 1rem; }
   .code {
-    margin: 0 0 1rem;
-    color: var(--ink-subtle);
-    font: 400 clamp(5rem, 15vw, 9rem)/1 var(--font-serif);
+    position: relative;
+    isolation: isolate;
+    margin: 0;
+    font: 400 clamp(5rem, 15vw, 9rem)/1 var(--font-display);
     letter-spacing: .06em;
   }
+  .code .hand-swipe { opacity: .65; }
+  .puzzled { width: clamp(3.8rem, 10vw, 6rem); height: auto; }
   h1 { font-size: clamp(1.65rem, 4vw, 2.7rem); }
   .note { margin: .8rem 0 1.75rem; color: var(--ink-soft); }
-  nav { display: flex; flex-wrap: wrap; justify-content: center; gap: .65rem; color: var(--ink-subtle); font: .9rem/1.7 var(--font-ui); }
-  nav a { color: var(--accent); }
+  nav { display: flex; flex-wrap: wrap; justify-content: center; gap: .85rem; }
+  :global(html[data-theme='dusk']) .code .hand-swipe { background: var(--accent-soft); }
+  :global(html[data-theme='dusk']) .btn-hand { border-color: var(--rule); box-shadow: none; }
+  :global(html[data-theme='dusk']) .btn-hand:not(.btn-hand--paper) { background: var(--accent); color: var(--on-accent); }
+  :global(html[data-theme='dusk']) .btn-hand:is(:hover, :focus-visible) { transform: none; border-color: var(--accent); }
+  @media (prefers-reduced-motion: reduce) {
+    .btn-hand:is(:hover, :active) { transform: none; }
+  }
 </style>

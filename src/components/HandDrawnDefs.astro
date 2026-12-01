@@ -1,0 +1,11 @@
+<svg class="hand-svg-defs" aria-hidden="true" width="0" height="0" focusable="false">
+  <defs>
+    {[0, 1, 2].map((index) => (
+      <filter id={`wobble-${index}`}>
+        <feTurbulence type="turbulence" baseFrequency="0.03" numOctaves="2" seed={index + 1} result="noise" />
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="2.2" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+    ))}
+  </defs>
+</svg>
+<div class="paper-grain" aria-hidden="true"></div>

@@ -11,6 +11,7 @@ const category = categoryByName(post.data.category)!;
 ---
 
 <article class="card">
+  <span class="hand-tape" aria-hidden="true"></span>
   <header class="card-meta">
     <time datetime={isoDate(post.data.date)} class="card-date">
       {formatDate(post.data.date)}
@@ -40,15 +41,39 @@ const category = categoryByName(post.data.category)!;
 
 <style>
   .card {
+    position: relative;
     padding: 1.15rem clamp(.85rem, 2.5vw, 1.5rem);
     margin-bottom: .9rem;
-    border: 1px solid var(--rule);
-    border-radius: var(--radius-md);
-    background: var(--bg-elevated);
-    transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-mid) var(--ease-out);
+    border: 2px solid var(--ink);
+    border-radius: 6px 12px 8px 5px;
+    background: var(--card);
+    box-shadow: 4px 4px 0 rgb(30 27 24 / 0.12);
+    transition: transform var(--dur-fast) var(--ease-out), translate var(--dur-fast) var(--ease-out),
+      box-shadow var(--dur-fast) var(--ease-out);
   }
-  .card:is(:hover, :focus-within) { border-color: var(--accent); box-shadow: var(--shadow-card); }
-  .card-category { color: var(--accent); font: .78rem var(--font-ui); text-decoration: none; }
+  .card:is(:hover, :focus-within) { box-shadow: 6px 6px 0 rgb(30 27 24 / 0.16); }
+  .hand-tape { width: 68px; height: 18px; top: -8px; right: 18px; transform: rotate(5deg); }
+
+  @media (width > 48rem) and (prefers-reduced-motion: no-preference) {
+    .card:nth-child(odd) { transform: rotate(-0.35deg); }
+    .card:nth-child(even) { transform: rotate(0.35deg); }
+    .card:is(:hover, :focus-within) { transform: none; translate: -2px -2px; }
+  }
+  :global(html[data-theme='dusk']) .card {
+    border: 1px solid var(--rule);
+    box-shadow: 0 2px 8px rgb(0 0 0 / 0.22);
+    transform: none;
+  }
+  :global(html[data-theme='dusk']) .hand-tape { display: none; }
+
+  .card-category {
+    padding: .08rem .55rem;
+    border-radius: var(--radius-hand);
+    background: var(--accent-soft);
+    color: var(--accent-hover);
+    font: .85rem/1.5 var(--font-hand);
+    text-decoration: none;
+  }
   .card-meta {
     display: flex;
     flex-wrap: wrap;
@@ -58,14 +83,15 @@ const category = categoryByName(post.data.category)!;
   }
 
   .card-date {
-    font-family: var(--font-mono);
-    font-size: 0.8125rem;
+    font-family: var(--font-hand);
+    font-size: .9rem;
     letter-spacing: 0.06em;
     color: var(--ink-subtle);
   }
 
   .card-title {
     margin: 0 0 0.5rem;
+    font-family: var(--font-display);
     font-size: clamp(1.18rem, 2.5vw, 1.55rem);
     line-height: 1.4;
   }
@@ -95,8 +121,8 @@ const category = categoryByName(post.data.category)!;
   }
 
   .card-tags a {
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
+    font-family: var(--font-hand);
+    font-size: .85rem;
     color: var(--ink-subtle);
     text-decoration: none;
   }

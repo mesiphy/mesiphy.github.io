@@ -8,17 +8,28 @@ interface Props {
 const { headings } = Astro.props;
 
 // 只取 h2 / h3。更深的层级在目录里会变成噪音。
-const items = headings.filter((h) => h.depth === 2 || h.depth === 3);
+let h2Count = 0;
+const items = headings
+  .filter((h) => h.depth === 2 || h.depth === 3)
+  .map((h) => ({ ...h, h2Index: h.depth === 2 ? ++h2Count : undefined }));
 ---
 
 {
   items.length > 1 && (
     <nav class="toc" aria-labelledby="toc-heading">
-      <p id="toc-heading" class="toc-title">目录</p>
+      <p id="toc-heading" class="toc-title">
+        目录
+        <svg viewBox="0 0 44 6" aria-hidden="true" focusable="false">
+          <path d="M1 3 Q6 0 12 3 T23 3 T33 3 T43 3" />
+        </svg>
+      </p>
       <ol>
-        {items.map((h) => (
-          <li class:list={['toc-item', `depth-${h.depth}`]}>
-            <a href={`#${h.slug}`}>{h.text}</a>
+        {items.map(({ depth, slug, text, h2Index }) => (
+          <li class:list={['toc-item', `depth-${depth}`]}>
+            <a href={`#${slug}`}>
+              <span class="toc-dot" aria-hidden="true">{h2Index}</span>
+              <span>{text}</span>
+            </a>
           </li>
         ))}
       </ol>
@@ -28,47 +39,112 @@ const items = headings.filter((h) => h.depth === 2 || h.depth === 3);
 
 <style>
   .toc {
-    font-family: var(--font-ui);
-    font-size: 0.76rem;
-    line-height: 1.6;
+    padding: 0.4rem;
+    font-family: var(--font-hand);
+    font-size: 0.92rem;
+    line-height: 1.4;
   }
 
   .toc-title {
-    margin: 0 0 0.6rem;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--ink-subtle);
-    padding-bottom: 0.4rem;
-    border-bottom: 1px solid var(--rule);
+    margin: 0 0 0.75rem;
+    font-family: var(--font-hand);
+    font-size: 0.95rem;
+    color: var(--ink);
+  }
+
+  .toc-title svg {
+    display: block;
+    width: 2.25rem;
+    height: 6px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
   }
 
   ol {
+    position: relative;
     list-style: none;
     margin: 0;
     padding: 0;
   }
 
-  .toc-item.depth-3 {
-    padding-left: 1em;
+  ol::before {
+    content: '';
+    position: absolute;
+    inset-block: 13px;
+    left: 12px;
+    border-left: 2px dotted rgb(30 27 24 / 0.3);
+    pointer-events: none;
   }
 
   a {
-    display: block;
-    padding: 0.2em 0;
-    color: var(--ink-subtle);
+    position: relative;
+    display: grid;
+    grid-template-columns: 26px minmax(0, 1fr);
+    align-items: center;
+    gap: 0.6rem;
+    padding-block: 0.25rem;
+    overflow-wrap: anywhere;
+    color: var(--ink-soft);
     text-decoration: none;
-    border-left: 2px solid transparent;
-    padding-left: 0.6em;
-    transition: color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
   }
 
-  a:hover {
+  .toc-dot {
+    display: grid;
+    place-items: center;
+    justify-self: center;
+    width: 26px;
+    height: 26px;
+    border: 1.8px solid var(--ink);
+    border-radius: var(--radius-circle-hand);
+    background: var(--card);
+    color: var(--ink);
+    font-family: var(--font-hand);
+    line-height: 1;
+  }
+
+  .depth-3 a {
+    column-gap: 0.95rem;
+    font-size: 0.84rem;
+  }
+
+  .depth-3 .toc-dot {
+    width: 9px;
+    height: 9px;
+    border-width: 1.5px;
+  }
+
+  a:is(:hover, :focus-visible),
+  a[aria-current='true'] {
     color: var(--ink);
   }
 
-  a[aria-current='true'] {
-    color: var(--accent);
-    border-left-color: var(--accent);
+  .depth-2 a[aria-current='true'] .toc-dot {
+    background: var(--hl-sun);
+    color: #1e1b18;
+    font-weight: 700;
+    box-shadow: 0 0 6px 2px rgb(255 216 77 / 0.35);
+  }
+
+  .depth-3 a[aria-current='true'] .toc-dot {
+    background: var(--hl-leaf);
+  }
+
+  :global(html[data-theme='dusk']) ol::before {
+    border-color: var(--rule);
+  }
+
+  :global(html[data-theme='dusk']) .toc-dot {
+    border-color: var(--ink-subtle);
+    color: var(--ink-soft);
+  }
+
+  :global(html[data-theme='dusk']) .toc-item a[aria-current='true'] .toc-dot {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--on-accent);
+    box-shadow: none;
   }
 </style>
 

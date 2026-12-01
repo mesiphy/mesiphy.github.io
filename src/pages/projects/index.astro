@@ -9,7 +9,7 @@ const description = '从真实的日常摩擦出发，通过问题定义、原�
   <div class="portfolio" data-pagefind-body>
     <header class="portfolio-head">
       <p class="eyebrow">恍兮惚兮，其中有物</p>
-      <h1>有物 <small>作品与产品实践</small></h1>
+      <h1><span><span class="hand-swipe" aria-hidden="true"></span>有物</span> <small>作品与产品实践</small></h1>
       <p class="intro">{description}</p>
     </header>
     <div class="project-list">
@@ -18,13 +18,15 @@ const description = '从真实的日常摩擦出发，通过问题定义、原�
         return (
           <article>
             <a class="project-card" href={project.href} aria-labelledby={`title-${project.slug}`}>
+              <span class="hand-tape tape-left" aria-hidden="true"></span>
+              <span class="hand-tape tape-right" aria-hidden="true"></span>
               <div class="project-copy">
                 <p class="meta">{project.meta}</p>
                 <h2 id={`title-${project.slug}`} transition:name={`project-title-${project.slug}`}>{project.name}</h2>
                 <p class="subtitle">{project.subtitle}</p>
                 <p class="tagline">{project.tagline}</p>
                 <ul>{project.highlights.map((highlight) => <li>{highlight}</li>)}</ul>
-                <span class="cta">{project.cta} →</span>
+                <span class="cta btn-hand btn-hand--paper">{project.cta} →</span>
               </div>
               <div class="project-cover" transition:name={`project-hero-${project.slug}`}>
                 <img class:list={{ 'shot-light': hasDarkCover }} src={project.coverLight} alt={project.coverAlt} />
@@ -42,36 +44,71 @@ const description = '从真实的日常摩擦出发，通过问题定义、原�
 <style>
   .portfolio { max-width: 72rem; margin-inline: auto; }
   .portfolio-head { padding-block: .5rem 1.6rem; }
-  .eyebrow { margin: 0 0 .5rem; color: var(--accent); font: .8rem/1.6 var(--font-mono); letter-spacing: .1em; }
+  .eyebrow { margin: 0 0 .5rem; color: var(--accent); font: .95rem/1.6 var(--font-hand); letter-spacing: .04em; }
   h1 { display: flex; align-items: baseline; flex-wrap: wrap; gap: .35rem 1rem; font-size: clamp(2.6rem, 5vw, 4rem); }
   h1 small, .subtitle { color: var(--ink-soft); font: .9rem/1.6 var(--font-ui); }
   .intro { max-width: 37em; margin: .75rem 0 0; color: var(--ink-soft); }
-  .project-list { display: grid; gap: 1.25rem; }
+  .project-list { display: grid; gap: 1.65rem; }
   .project-card {
+    position: relative;
     display: grid;
     grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-    overflow: hidden;
-    border: 1px solid var(--rule);
-    border-radius: var(--radius-lg);
-    background: var(--bg-elevated);
+    border: 2px solid var(--ink);
+    border-radius: 6px 12px 8px 5px;
+    background: var(--card);
     color: var(--ink);
     text-decoration: none;
     box-shadow: var(--shadow-card);
+    transition: transform var(--dur-fast) var(--ease-out), translate var(--dur-fast) var(--ease-out),
+      box-shadow var(--dur-fast) var(--ease-out);
   }
-  .project-card:is(:hover, :focus-visible) { border-color: var(--accent); }
+  .project-card:is(:hover, :focus-visible) {
+    box-shadow: 4px 4px 0 rgb(30 27 24 / 0.12), var(--shadow-card);
+  }
+  .hand-tape { top: -8px; width: 68px; height: 18px; }
+  .tape-left { left: 18px; transform: rotate(-6deg); }
+  .tape-right { right: 18px; transform: rotate(6deg); }
   .project-copy { align-self: center; padding: clamp(1.2rem, 3vw, 2.5rem); }
   .meta { margin: 0 0 .5rem; }
   h2 { font-size: clamp(1.65rem, 3vw, 2.5rem); }
   .subtitle { margin: .25rem 0 .9rem; }
   .tagline { margin: 0 0 1rem; line-height: 1.7; }
   ul { display: flex; flex-wrap: wrap; gap: .4rem; list-style: none; margin: 0 0 1.1rem; padding: 0; }
-  li { padding: .2rem .55rem; border-radius: var(--radius-pill); background: var(--bg-subtle); color: var(--ink-soft); font: .73rem/1.6 var(--font-ui); }
-  .cta { color: var(--accent); font: 600 .85rem/1.6 var(--font-ui); }
-  .project-cover { display: grid; place-items: center; padding: clamp(.85rem, 2.5vw, 2rem); background: var(--bg-subtle); }
-  .project-cover img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: contain; }
+  li {
+    padding: .2rem .55rem;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-hand);
+    background: var(--bg-subtle);
+    color: var(--ink-soft);
+    font: .85rem/1.5 var(--font-hand);
+  }
+  .project-card .cta { padding: .4rem .9rem; font-size: .95rem; transform: none; }
+  .project-cover { display: grid; place-items: center; min-width: 0; padding: clamp(.85rem, 2.5vw, 2rem); }
+  .project-cover img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 3 / 2;
+    object-fit: contain;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-sm);
+    background: var(--bg-subtle);
+  }
   .project-cover .shot-dark, :global(html[data-theme='dusk']) .project-cover .shot-light { display: none; }
   :global(html[data-theme='dusk']) .project-cover .shot-dark { display: block; }
   .closing { margin: 1.4rem 0 0; text-align: end; color: var(--ink-subtle); font: .85rem/1.6 var(--font-ui); }
+  @media (width > 48rem) and (prefers-reduced-motion: no-preference) {
+    article:nth-child(even) { --card-tilt: 0.6deg; }
+    .project-card { transform: rotate(var(--card-tilt, -0.6deg)); }
+    .project-card:is(:hover, :focus-visible) { transform: none; translate: -2px -2px; }
+  }
+  :global(html[data-theme='dusk']) .project-card {
+    border: 1px solid var(--rule);
+    box-shadow: var(--shadow-card);
+    transform: none;
+  }
+  :global(html[data-theme='dusk']) .hand-tape { display: none; }
+  :global(html[data-theme='dusk']) .hand-swipe { background: var(--accent-soft); }
+  :global(html[data-theme='dusk']) .cta { border: 1px solid var(--rule); box-shadow: none; }
   @media (max-width: 46rem) {
     .project-card { grid-template-columns: 1fr; }
   }

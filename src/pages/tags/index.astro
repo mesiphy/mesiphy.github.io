@@ -7,7 +7,7 @@ const tags = collectTags(posts);
 ---
 
 <BaseLayout title="标签" description="全部标签，按文章数排序。">
-  <h1 class="page-title">标签</h1>
+  <h1 class="page-title"><span class="hand-swipe" style="background: var(--hl-water)" aria-hidden="true"></span>标签</h1>
   <p class="page-sub meta">共 {tags.length} 个</p>
 
   {
@@ -30,6 +30,7 @@ const tags = collectTags(posts);
 
 <style>
   .page-title {
+    width: fit-content;
     margin-bottom: 0.35rem;
   }
 
@@ -48,23 +49,49 @@ const tags = collectTags(posts);
 
   .cloud a {
     display: inline-flex;
-    align-items: baseline;
+    align-items: center;
     gap: 0.4em;
-    padding: 0.3em 0.6em;
-    border: 1px solid var(--rule);
-    font-family: var(--font-mono);
-    font-size: 0.8rem;
+    padding: 0.3em 0.8em;
+    border: 1.8px solid var(--ink);
+    border-radius: var(--radius-hand);
+    background: var(--card);
+    box-shadow: 2px 2px 0 rgb(30 27 24 / 0.12);
+    font-family: var(--font-hand);
+    font-size: 0.96rem;
     text-decoration: none;
-    color: var(--ink-soft);
+    color: var(--ink);
+    transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out),
+      background-color var(--dur-fast) var(--ease-out);
   }
 
-  .cloud a:hover {
-    color: var(--accent);
-    border-color: var(--accent);
+  .cloud a:is(:hover, :focus-visible) {
+    transform: translate(-1px, -1px);
+    background: var(--hl-sun);
+    color: #1e1b18;
+    box-shadow: 3px 3px 0 var(--ink);
   }
 
   .count {
-    font-size: 0.68rem;
-    color: var(--ink-subtle);
+    padding: 0.05em 0.45em;
+    border-radius: var(--radius-circle-hand);
+    background: var(--paper-shade);
+    font-size: 0.78rem;
+    line-height: 1.35;
+    color: var(--ink-soft);
+  }
+
+  :global(html[data-theme='dusk']) .hand-swipe { opacity: 0.22; }
+  :global(html[data-theme='dusk']) .cloud a {
+    border-color: var(--rule);
+    box-shadow: none;
+  }
+  :global(html[data-theme='dusk']) .cloud a:is(:hover, :focus-visible) {
+    transform: none;
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--ink);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cloud a:is(:hover, :focus-visible) { transform: none; }
   }
 </style>

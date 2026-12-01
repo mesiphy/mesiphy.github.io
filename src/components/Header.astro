@@ -20,7 +20,12 @@ function isSecondaryCurrent(href: string) {
 
 <header class:list={['site-header', { immersive }]}>
   <div class="shell header-row">
-    <a href="/" class="wordmark">{SITE_TITLE}<small>mesiphy</small></a>
+    <a href="/" class="wordmark">
+      {SITE_TITLE}<small>mesiphy</small>
+      <svg class="wordmark-underline" viewBox="0 0 120 7" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        <path d="M2 5 Q18 2 37 4 T72 3.5 Q94 1.5 118 3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" vector-effect="non-scaling-stroke" />
+      </svg>
+    </a>
     <nav class="primary-nav" aria-label="主导航">
       <ul>{NAV_LINKS.map((link) => (
         <li><a href={link.href} title={link.title} aria-current={link === activeLink ? 'page' : undefined}>{link.label}</a></li>
@@ -46,6 +51,9 @@ function isSecondaryCurrent(href: string) {
       </button>
     </div>
   </div>
+  <svg class="header-edge" viewBox="0 0 1200 8" preserveAspectRatio="none" stroke="var(--ink)" aria-hidden="true" focusable="false">
+    <path d="M-4 4 Q54 1 123 4 T262 4 Q350 1 435 5 T591 4 Q663 1 745 4 T909 4 Q968 1 1051 4 T1204 3 V-4 H-4 Z" vector-effect="non-scaling-stroke" />
+  </svg>
 </header>
 {inContent && (
   <nav class="secondary shell" aria-label="内容导航">
@@ -63,12 +71,22 @@ function isSecondaryCurrent(href: string) {
     color: var(--ink);
     background: var(--glass-bg);
     backdrop-filter: blur(14px);
-    border-bottom: 1px solid var(--rule-soft);
-    transition: background-color var(--dur-mid) var(--ease-out), color var(--dur-mid) var(--ease-out),
-      border-color var(--dur-mid) var(--ease-out);
+    transition: background-color var(--dur-mid) var(--ease-out), color var(--dur-mid) var(--ease-out);
   }
   .site-header.immersive { position: fixed; inset-inline: 0; }
-  .immersive:not(.is-scrolled) { color: #fff; background: transparent; backdrop-filter: none; border-color: transparent; }
+  .immersive:not(.is-scrolled) { color: #fff; background: transparent; backdrop-filter: none; }
+  .header-edge {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    height: 6px;
+    fill: var(--glass-bg);
+    pointer-events: none;
+    transition: opacity var(--dur-mid) var(--ease-out);
+  }
+  :global(html[data-theme='dusk']) .header-edge { stroke: var(--rule); }
+  .immersive:not(.is-scrolled) .header-edge { opacity: 0; }
   .header-row {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
@@ -76,15 +94,41 @@ function isSecondaryCurrent(href: string) {
     gap: 1rem;
     min-height: 4rem;
   }
-  .wordmark { display: inline-flex; align-items: baseline; gap: .55rem; justify-self: start; font: 600 1.55rem/1.3 var(--font-serif); letter-spacing: .06em; }
-  .wordmark small { font: .67rem var(--font-mono); letter-spacing: .05em; opacity: .72; }
+  .wordmark { position: relative; display: inline-flex; align-items: baseline; gap: .55rem; justify-self: start; font: 400 1.55rem/1.3 var(--font-display); letter-spacing: .06em; }
+  .wordmark-underline { position: absolute; bottom: -.2rem; left: 0; width: 100%; height: 6px; opacity: .8; pointer-events: none; }
+  .wordmark small { font: .85rem/1 var(--font-hand); letter-spacing: .05em; opacity: .72; }
   a { color: inherit; text-decoration: none; }
   nav ul { display: flex; align-items: center; gap: 1.6rem; padding: 0; margin: 0; list-style: none; }
-  nav a { display: block; padding: .45rem .1rem; border-bottom: 2px solid transparent; white-space: nowrap; font: .9rem/1.5 var(--font-ui); letter-spacing: .08em; }
-  nav a[aria-current='page'] { color: var(--accent); border-color: currentColor; }
+  nav a {
+    position: relative;
+    isolation: isolate;
+    display: block;
+    padding: .45rem .1rem;
+    white-space: nowrap;
+    font: 1rem/1.5 var(--font-hand);
+    letter-spacing: .08em;
+    text-decoration: underline wavy transparent;
+    text-decoration-thickness: 1px;
+    text-underline-offset: .3em;
+  }
+  nav a[aria-current='page'] { color: var(--ink); }
+  nav a[aria-current='page']::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset-inline: -.06em;
+    bottom: .36em;
+    height: .32em;
+    border-radius: 4px 9px 3px 7px / 6px 3px 7px 2px;
+    background: var(--hl-sun);
+    transform: rotate(-2deg);
+    pointer-events: none;
+  }
+  :global(html[data-theme='dusk']) nav a[aria-current='page']::before { background: var(--accent); }
+  nav a:is(:hover, :focus-visible) { text-decoration-color: currentColor; }
   a:hover, button:hover { color: var(--accent-hover); }
-  .immersive:not(.is-scrolled) :is(a, button):hover { color: #fff; text-decoration: underline; }
-  .tools { display: flex; align-items: center; justify-self: end; gap: .2rem; }
+  .immersive:not(.is-scrolled) :is(a, button):hover { color: #fff; }
+  .tools { display: flex; align-items: center; justify-self: end; gap: .2rem; font: .9rem/1.4 var(--font-hand); }
   .icon-action, .theme-toggle {
     display: inline-flex;
     align-items: center;
@@ -95,7 +139,7 @@ function isSecondaryCurrent(href: string) {
     background: transparent;
     border: 0;
     border-radius: var(--radius-sm);
-    font: .8rem var(--font-ui);
+    font: inherit;
     cursor: pointer;
   }
   .icon-action:hover, .theme-toggle:hover { background: var(--accent-soft); }
@@ -104,7 +148,7 @@ function isSecondaryCurrent(href: string) {
   :global(html[data-theme='dusk']) .theme-toggle .to-mist { display: inline-flex; }
   .secondary { color: var(--ink-soft); }
   .secondary ul { gap: 1.4rem; padding-block: .5rem; border-bottom: 1px solid var(--rule-soft); }
-  .secondary a { padding-block: .25rem; font-size: .78rem; }
+  .secondary a { padding-block: .25rem; font-size: .85rem; }
 
   @media (max-width: 40rem) {
     .header-row { grid-template-columns: auto 1fr auto; min-height: 3.5rem; gap: .45rem; }

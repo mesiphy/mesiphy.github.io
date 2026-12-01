@@ -1,0 +1,92 @@
+---
+interface Props {
+  text: string;
+  flip?: boolean;
+  pose?: 'point' | 'cheer';
+}
+
+const { text, flip = false, pose = 'point' } = Astro.props;
+---
+
+<div class:list={['narrator-row', { 'is-flipped': flip }]}>
+  <p class="nar-bubble">{text}</p>
+  <svg class="nar-svg" width="68" height="90" viewBox="0 0 90 120" aria-hidden="true"
+    fill="none" stroke="var(--ink)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M47 19 C36 18 29 25 30 36 C30 46 38 53 48 52 C59 51 65 43 64 32 C63 23 56 18 47 19Z" />
+    <path d="M39 20 Q33 16 34 11 M46 19 Q42 11 46 6 M53 19 Q54 12 60 10" />
+    <g fill="var(--ink)" stroke="none">
+      <circle class="nar-eye" cx="39" cy="34" r="2.2" />
+      <circle class="nar-eye" cx="52" cy="33" r="2.2" />
+    </g>
+    <path d="M39 41 Q46 48 53 40 M46 53 Q43 68 47 82" />
+    {pose === 'point' ? (
+      <path d="M45 62 Q31 65 15 44 L8 38 M15 44 L16 50 M45 62 Q54 72 66 74" />
+    ) : (
+      <path d="M45 62 Q27 54 18 34 M45 62 Q63 54 74 32" />
+    )}
+    <path d="M47 82 Q41 98 31 111 L24 112 M47 82 Q53 98 63 110 L70 109" />
+  </svg>
+</div>
+
+<style>
+  .narrator-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.9rem;
+  }
+  .is-flipped { flex-direction: row-reverse; }
+  .nar-bubble {
+    position: relative;
+    margin: 0;
+    padding: 0.75rem 1rem;
+    background: var(--card);
+    border: 2px solid var(--ink);
+    border-radius: 18px 24px 16px 22px / 22px 16px 24px 18px;
+    box-shadow: 4px 4px 0 rgb(30 27 24 / 0.14);
+    font-family: var(--font-hand);
+    font-size: 1rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+  .nar-bubble::after {
+    content: '';
+    position: absolute;
+    bottom: 1rem;
+    right: -0.45rem;
+    width: 0.75rem;
+    height: 0.75rem;
+    box-sizing: border-box;
+    background: var(--card);
+    border: solid;
+    border-width: 2px 2px 0 0;
+    border-color: inherit;
+    transform: rotate(45deg);
+  }
+  .is-flipped .nar-bubble::after {
+    right: auto;
+    left: -0.45rem;
+    transform: rotate(-135deg);
+  }
+  .nar-svg { flex: none; }
+  .is-flipped .nar-svg { transform: scaleX(-1); }
+  :global(html[data-theme='dusk']) .nar-bubble {
+    border-color: var(--rule);
+    box-shadow: var(--shadow-card);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .nar-svg { animation: hand-bob 2.8s ease-in-out infinite; }
+    .nar-eye {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: nar-blink 4.2s ease-in-out infinite;
+    }
+    @keyframes hand-bob {
+      0%, 100% { translate: 0 0; }
+      50% { translate: 0 -2px; }
+    }
+    @keyframes nar-blink {
+      0%, 92%, 98%, 100% { transform: scaleY(1); }
+      95% { transform: scaleY(0.1); }
+    }
+  }
+</style>

@@ -8,7 +8,7 @@ const years = groupByYear(posts);
 ---
 
 <BaseLayout title="归档" description="按年份排列的全部文章。">
-  <h1 class="page-title">归档</h1>
+  <h1 class="page-title"><span class="hand-swipe" aria-hidden="true"></span>归档</h1>
   <p class="page-sub meta">共 {posts.length} 篇</p>
 
   {
@@ -20,6 +20,9 @@ const years = groupByYear(posts);
           <h2 class="year-label">
             {year}
             <span class="year-count">{yearPosts.length} 篇</span>
+            <svg class="year-underline" viewBox="0 0 480 8" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+              <path d="M1 4 Q14 1 29 4 T61 4 T94 3.5 T125 4.5 T160 4 T193 4 T228 3.5 T262 4.5 T298 4 T332 4 T369 3.5 T405 4.5 T441 4 T479 4" />
+            </svg>
           </h2>
           <ul class="entries">
             {yearPosts.map((post) => {
@@ -45,8 +48,11 @@ const years = groupByYear(posts);
 
 <style>
   .page-title {
+    width: fit-content;
     margin-bottom: 0.35rem;
   }
+
+  :global(html[data-theme='dusk']) .hand-swipe { background: var(--accent-soft); }
 
   .page-sub {
     margin: 0 0 2rem;
@@ -57,18 +63,37 @@ const years = groupByYear(posts);
   }
 
   .year-label {
+    position: relative;
     display: flex;
     align-items: baseline;
     justify-content: space-between;
+    font-family: var(--font-display);
     font-size: 1.5rem;
     letter-spacing: 0.04em;
-    color: var(--ink-subtle);
-    padding-bottom: 0.4rem;
-    border-bottom: 1px solid var(--rule);
+    padding-bottom: 0.55rem;
+  }
+
+  .year-underline {
+    position: absolute;
+    inset-inline-start: 0;
+    bottom: 0;
+    width: 100%;
+    height: 0.45rem;
+    fill: none;
+    stroke: var(--ink-subtle);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+  }
+
+  :global(html[data-theme='dusk']) .year-underline { stroke: var(--rule); }
+
+  .year-count, .entry-date, .entry-cat {
+    font-family: var(--font-hand);
   }
 
   .year-count {
-    font-size: 0.72rem;
+    color: var(--ink-soft);
+    font-size: 0.82rem;
     letter-spacing: 0.1em;
   }
 
@@ -88,8 +113,7 @@ const years = groupByYear(posts);
 
   .entry-date {
     flex: none;
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
+    font-size: 0.88rem;
     color: var(--ink-subtle);
     letter-spacing: 0.04em;
   }
@@ -105,9 +129,13 @@ const years = groupByYear(posts);
 
   .entry-cat {
     flex: none;
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
-    color: var(--ink-subtle);
+    padding: 0.05em 0.5em;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-hand);
+    background: var(--card);
+    font-size: 0.76rem;
+    line-height: 1.5;
+    color: var(--ink-soft);
   }
 
   @media (max-width: 32rem) {

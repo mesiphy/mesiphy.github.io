@@ -1,0 +1,102 @@
+---
+const track = 'M18 16 C0 48 0 84 18 120 S36 192 18 224';
+---
+
+<aside class="home-trail" aria-label="首页进度导航">
+  <svg class="trail-track" width="36" height="240" viewBox="0 0 36 240" aria-hidden="true"
+    fill="none" stroke-dasharray="1 10" stroke-width="2.4" stroke-linecap="round">
+    <path d={track} stroke="var(--ink)" opacity="0.28" />
+    <path class="trail-active-path" d={track} stroke="var(--accent)" />
+  </svg>
+  <a href="#works" class="trail-node" data-trail-target="works" data-active="true">
+    <span class="trail-label">01 有物</span><span class="trail-dot">1</span>
+  </a>
+  <a href="#thoughts" class="trail-node" data-trail-target="thoughts">
+    <span class="trail-label">02 有象</span><span class="trail-dot">2</span>
+  </a>
+  <a href="#outro" class="trail-node" data-trail-target="outro">
+    <span class="trail-label">03 行迹</span><span class="trail-dot">3</span>
+  </a>
+</aside>
+
+<style>
+  .home-trail { display: none; }
+  @media (min-width: 80rem) {
+    .home-trail {
+      position: fixed;
+      right: 1.25rem;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: space-between;
+      height: 240px;
+      padding-right: 2px;
+    }
+  }
+  .trail-track {
+    position: absolute;
+    top: 0;
+    right: 0;
+    pointer-events: none;
+  }
+  .trail-active-path {
+    clip-path: inset(0 0 calc((1 - var(--trail-progress, 0)) * 100%) 0);
+  }
+  .trail-node {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    text-decoration: none;
+  }
+  .trail-dot {
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-circle-hand);
+    border: 2px solid var(--ink);
+    background: var(--card);
+    color: var(--ink);
+    font-family: var(--font-hand);
+  }
+  [data-active='true'] .trail-dot {
+    background: var(--hl-sun);
+    color: #1e1b18;
+    box-shadow: 0 0 0 4px rgb(255 216 77 / 0.42);
+    font-weight: 700;
+  }
+  .trail-label {
+    font-family: var(--font-hand);
+    font-size: 0.85rem;
+    padding: 0.12rem 0.6rem;
+    border-radius: 999px;
+    background: var(--card);
+    border: 1.5px dashed var(--rule);
+    color: var(--ink-soft);
+    opacity: 0.7;
+  }
+  .trail-node:is([data-active='true'], :hover, :focus-visible) .trail-label {
+    opacity: 1;
+    border-style: solid;
+    border-color: var(--ink);
+    color: var(--ink);
+    box-shadow: 2px 2px 0 var(--ink);
+  }
+  :global(html[data-theme='dusk']) .trail-dot {
+    border-color: var(--rule);
+  }
+  :global(html[data-theme='dusk']) [data-active='true'] .trail-dot {
+    background: var(--accent);
+    color: var(--card);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 35%, transparent);
+  }
+  :global(html[data-theme='dusk']) .trail-node:is([data-active='true'], :hover, :focus-visible) .trail-label {
+    border-color: var(--rule);
+    box-shadow: 2px 2px 0 var(--rule);
+  }
+</style>

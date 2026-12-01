@@ -4,8 +4,11 @@ import { FOOTER_LINKS, SITE_AUTHOR, SITE_TITLE } from '../consts';
 const year = new Date().getFullYear();
 ---
 
-<footer class="shell">
-  <div class="footer-row">
+<footer>
+  <svg class="footer-edge" viewBox="0 0 1200 10" preserveAspectRatio="none" fill="var(--paper-shade)" stroke="var(--ink)" aria-hidden="true" focusable="false">
+    <path d="M-4 5 Q63 1 143 5 T297 4 Q381 1 457 6 T615 5 Q700 2 793 5 T957 4 Q1033 1 1102 5 T1204 4 V14 H-4 Z" vector-effect="non-scaling-stroke" />
+  </svg>
+  <div class="shell footer-row">
     <small>© {year} {SITE_AUTHOR} · {SITE_TITLE}</small>
     <nav aria-label="页脚导航">
       {FOOTER_LINKS.map((link, index) => (
@@ -19,17 +22,25 @@ const year = new Date().getFullYear();
 </footer>
 
 <style>
-  footer { margin-top: 4rem; padding-bottom: 3rem; }
+  footer { position: relative; margin-top: 4rem; padding-bottom: 3rem; background: var(--paper-shade); }
+  .footer-edge {
+    position: absolute;
+    bottom: 100%;
+    left: 0;
+    width: 100%;
+    height: 8px;
+    pointer-events: none;
+  }
+  :global(html[data-theme='dusk']) .footer-edge { stroke: var(--rule); }
   .footer-row {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
     justify-content: space-between;
     gap: .5rem 1.5rem;
-    border-top: 1px solid var(--rule);
     padding-top: 1rem;
-    color: var(--ink-subtle);
-    font: .76rem/1.8 var(--font-ui);
+    color: var(--ink-soft);
+    font: .9rem/1.8 var(--font-hand);
   }
   small { font: inherit; }
   nav { display: flex; flex-wrap: wrap; gap: .55rem; }

@@ -21,8 +21,11 @@ const milestones = [
 <BaseLayout title="行迹" description="关于 mesiphy、探索行迹与联系方式。">
   <header class="writing-head">
     <p class="eyebrow">关于与自述</p>
-    <h1>行迹</h1>
+    <h1><span class="hand-swipe" aria-hidden="true"></span>行迹</h1>
     <p>惚兮恍兮，其中有象；恍兮惚兮，其中有物。</p>
+    <svg class="head-divider" viewBox="0 0 600 10" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <path d="M1 5 C14 1 25 2 38 5 S66 8 80 5 S105 2 122 4 S148 8 166 5 S191 2 208 5 S235 8 252 5 S279 2 295 4 S322 8 340 5 S370 2 385 5 S413 8 430 5 S456 2 474 4 S502 8 518 5 S544 2 562 4 S586 7 599 5" />
+    </svg>
   </header>
 
   <div class="prose self-portrait">
@@ -42,7 +45,11 @@ const milestones = [
     <h2>与 AI 共作的方式</h2>
     <div class="principles">
       {principles.map(({ title, detail }) => (
-        <article><h3>{title}</h3><p>{detail}</p></article>
+        <article>
+          <span class="hand-tape" aria-hidden="true"></span>
+          <h3>{title}</h3>
+          <p>{detail}</p>
+        </article>
       ))}
     </div>
   </section>
@@ -76,20 +83,95 @@ const milestones = [
 </BaseLayout>
 
 <style>
+  .writing-head { padding-bottom: 0; border-bottom: 0; }
+  .writing-head h1 { width: fit-content; }
+  .head-divider {
+    display: block;
+    width: 100%;
+    height: 10px;
+    margin-top: 1rem;
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
   .self-portrait { margin-top: 1.5rem; }
   section { margin-top: clamp(2.2rem, 5vw, 3.4rem); }
   section h2 { margin-bottom: 1rem; }
   section h3 { font-size: 1.08rem; }
   section p { margin: .5rem 0 0; color: var(--ink-soft); font-size: .93rem; }
-  .principles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr)); gap: .75rem; }
-  .principles article { padding: 1.15rem; border: 1px solid var(--rule); border-radius: var(--radius-md); background: var(--bg-elevated); }
+  .principles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr)); gap: 1.2rem 1rem; }
+  .principles article {
+    position: relative;
+    padding: 1.15rem;
+    border: 2px solid var(--ink);
+    border-radius: 6px 12px 8px 5px;
+    background: var(--card);
+    box-shadow: 4px 4px 0 rgb(30 27 24 / 0.12);
+  }
+  .principles .hand-tape {
+    top: -.45rem;
+    inset-inline: 0;
+    width: 3.2rem;
+    height: .85rem;
+    margin-inline: auto;
+  }
+  @media (width > 48rem) {
+    .principles article { transform: rotate(var(--card-tilt, -0.7deg)); }
+    .principles article:nth-child(even) { --card-tilt: 0.7deg; }
+  }
   .timeline, .contact { margin: 0; padding: 0; list-style: none; }
-  .timeline li { position: relative; display: grid; grid-template-columns: auto 1fr; gap: 1rem; margin-inline-start: .25rem; padding: 0 0 1.4rem 1.15rem; border-inline-start: 1px solid var(--rule); }
+  .timeline li {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 1rem;
+    margin-inline-start: .5rem;
+    padding: 0 0 1.4rem 1.15rem;
+    border-inline-start: 2px dotted rgb(30 27 24 / 0.35);
+  }
   .timeline li:last-child { padding-bottom: 0; border-color: transparent; }
-  .timeline li::before { content: ''; position: absolute; top: .45rem; left: -.25rem; width: .45rem; height: .45rem; border-radius: 50%; background: var(--accent); }
-  time { color: var(--accent); font: .8rem/1.7 var(--font-mono); }
-  .contact { display: flex; flex-wrap: wrap; gap: .6rem 1.5rem; font: .9rem/1.8 var(--font-ui); }
+  .timeline li::before {
+    content: '';
+    position: absolute;
+    top: .4rem;
+    inset-inline-start: calc(-.36rem - 1px);
+    width: 0.72rem;
+    height: 0.72rem;
+    border: 2px solid var(--ink);
+    border-radius: var(--radius-circle-hand);
+    background: var(--hl-sun);
+  }
+  .timeline time { color: var(--accent); font: .92rem/1.7 var(--font-hand); }
+  .contact { display: flex; flex-wrap: wrap; gap: .6rem .75rem; font: .9rem/1.8 var(--font-ui); }
+  .contact a {
+    display: inline-block;
+    padding: 0.3rem 0.85rem;
+    border: 1.8px solid var(--ink);
+    border-radius: var(--radius-hand);
+    background: var(--card);
+    font-family: var(--font-hand);
+    text-decoration: none;
+    transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
+  }
+  .contact a:is(:hover, :focus-visible) { transform: translateY(-2px); background: var(--hl-sun); color: #1e1b18; }
   .contact button { margin-inline-start: .6rem; color: var(--accent); border: 1px solid var(--rule); border-radius: var(--radius-sm); background: var(--bg-elevated); font: inherit; cursor: pointer; }
+  :global(html[data-theme='dusk']) .hand-swipe { background: var(--accent-soft); }
+  :global(html[data-theme='dusk']) .head-divider { stroke: var(--rule); }
+  :global(html[data-theme='dusk']) .principles article { transform: none; border-color: var(--rule); box-shadow: none; }
+  :global(html[data-theme='dusk']) .hand-tape { display: none; }
+  :global(html[data-theme='dusk']) .timeline li:not(:last-child) { border-color: var(--ink-subtle); }
+  :global(html[data-theme='dusk']) .timeline li::before { border-color: var(--accent); background: var(--card); }
+  :global(html[data-theme='dusk']) .contact a { border-color: var(--rule); }
+  :global(html[data-theme='dusk']) .contact a:is(:hover, :focus-visible) {
+    transform: none;
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--ink);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .contact a:is(:hover, :focus-visible) { transform: none; }
+  }
 </style>
 
 <script>
