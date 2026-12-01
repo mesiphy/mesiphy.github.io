@@ -1,7 +1,7 @@
 export const SITE_TITLE = '惚恍';
 export const SITE_MOTTO = '道之为物，惟恍惟惚。惚兮恍兮，其中有象；恍兮惚兮，其中有物。';
 export const SITE_DESCRIPTION =
-  'mesiphy 的个人站点。于混沌与概率之间，留存清晰之象，造出可用之物。';
+  'mesiphy 的个人站点。积日累思，于混沌深处，涌现秩序，映照道迹。';
 export const SITE_AUTHOR = 'mesiphy';
 export const SITE_URL = 'https://mesiphy.github.io';
 

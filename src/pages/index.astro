@@ -1,4 +1,5 @@
 ---
+import '@fontsource/zhi-mang-xing/400.css';
 import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import HandDrawnDefs from '../components/HandDrawnDefs.astro';
@@ -11,6 +12,23 @@ import { SITE_MOTTO, SITE_TITLE } from '../consts';
 import { PROJECTS } from '../data/projects';
 import { HOME } from '../home.config';
 import { formatDate, getPosts, isoDate, postUrl } from '../lib/posts';
+
+const inscriptionCols = [
+  { chars: ['道', '之', '为', '物'], delays: [100, 215, 330, 445], shift: '0em', breakBefore: false },
+  { chars: ['惟', '恍', '惟', '惚'], delays: [670, 785, 900, 1015], shift: '0.3em', breakBefore: false },
+  { chars: ['惚', '兮', '恍', '兮'], delays: [1350, 1465, 1580, 1695], shift: '0.08em', breakBefore: true },
+  { chars: ['其', '中', '有', '象'], delays: [1920, 2035, 2150, 2265], shift: '0.4em', breakBefore: false },
+  { chars: ['恍', '兮', '惚', '兮'], delays: [2600, 2715, 2830, 2945], shift: '0.14em', breakBefore: true },
+  { chars: ['其', '中', '有', '物'], delays: [3170, 3285, 3400, 3515], shift: '0.44em', breakBefore: false },
+] as const;
+
+const charScale: Record<string, string> = {
+  道: '1.08',
+  象: '1.06',
+  物: '1.05',
+  之: '0.91',
+  兮: '0.91',
+};
 
 const narratorLines = {
   learnbranch: '把聊完即忘的线性对话，一笔一画理成可审核的知识树！',
@@ -59,29 +77,60 @@ const thoughts = [
         </div>
         <div class="shell">
           <div class="hero-copy">
-            <h1 id="hero-title">
-              {SITE_MOTTO.split(/(?<=[。；])/u).map((line) => <span>{line}</span>)}
-            </h1>
-            <p class="hero-cite">——《道德经 · 第二十一章》</p>
-            <p class="hero-intro">在模型与概率的惚恍之间，确立人的边界，留存清晰之象，造出可用之物。</p>
-            <div class="hero-actions">
-              <a href="#works" class="btn-hand">
-                观有物 ↓
-                <svg class="btn-scribble" viewBox="0 0 180 64" preserveAspectRatio="none" aria-hidden="true">
-                  <path d="M12 14 C56 3, 138 5, 166 20 C178 30, 170 50, 140 56 C96 63, 28 60, 10 44 C2 32, 6 18, 22 12" stroke-width="2.2" stroke-linecap="round" />
-                </svg>
-              </a>
-              <a href="/posts/" class="btn-hand btn-hand--paper">读有象 →</a>
+            <div class="calligraphy-stage" data-ink-stage>
+              <h1 id="hero-title" class="calligraphy-scroll" aria-label={SITE_MOTTO}>
+                {inscriptionCols.map((col) => (
+                  <span
+                    class:list={['ink-col', { 'is-clause-start': col.breakBefore }]}
+                    style={`--col-shift: ${col.shift}`}
+                    aria-hidden="true"
+                  >
+                    {col.chars.map((ch, idx) => (
+                      <span
+                        class="ink-char"
+                        style={`--d: ${col.delays[idx]}ms; --char-scale: ${charScale[ch] ?? '1'}`}
+                      >
+                        {ch}
+                      </span>
+                    ))}
+                  </span>
+                ))}
+              </h1>
+              <div class="calligraphy-colophon">
+                <p class="colophon-cite" style="--d: 3680ms">道德经廿一章</p>
+                <button
+                  type="button"
+                  class="hero-seal"
+                  style="--d: 3960ms"
+                  data-replay-ink
+                  title="轻点重观落墨"
+                  aria-label="重播书法落墨动画"
+                >
+                  <span>惚恍</span>
+                </button>
+              </div>
             </div>
-            <nav class="hero-guide" aria-label="站内速览">
-              <a href="#works">有物（{PROJECTS.length} 件作品）</a>
-              <span aria-hidden="true">·</span>
-              <a href="/posts/">有象（{allPosts.length} 篇文章）</a>
-              <span aria-hidden="true">·</span>
-              <a href="/graph/">星图</a>
-              <span aria-hidden="true">&amp;</span>
-              <a href="/music/">留声</a>
-            </nav>
+            <div class="hero-sub">
+              <p class="hero-intro">积日累思，于混沌深处，涌现秩序，映照道迹。</p>
+              <div class="hero-actions">
+                <a href="#works" class="btn-hand">
+                  观有物 ↓
+                  <svg class="btn-scribble" viewBox="0 0 180 64" preserveAspectRatio="none" aria-hidden="true">
+                    <path d="M12 14 C56 3, 138 5, 166 20 C178 30, 170 50, 140 56 C96 63, 28 60, 10 44 C2 32, 6 18, 22 12" stroke-width="2.2" stroke-linecap="round" />
+                  </svg>
+                </a>
+                <a href="/posts/" class="btn-hand btn-hand--paper">读有象 →</a>
+              </div>
+              <nav class="hero-guide" aria-label="站内速览">
+                <a href="#works">有物（{PROJECTS.length} 件作品）</a>
+                <span aria-hidden="true">·</span>
+                <a href="/posts/">有象（{allPosts.length} 篇文章）</a>
+                <span aria-hidden="true">·</span>
+                <a href="/graph/">星图</a>
+                <span aria-hidden="true">&amp;</span>
+                <a href="/music/">留声</a>
+              </nav>
+            </div>
           </div>
         </div>
         <a class="scroll-cue" href="#works">
@@ -210,11 +259,23 @@ const thoughts = [
   p, ul, blockquote { margin: 0; }
 
   .hero-twilight {
+    --ink-brush: #1d1714;
+    --ink-cite: #473b33;
+    --ink-sub: #2d241f;
+    --ink-guide: #4f4239;
+    --seal-red: #b2372f;
     position: relative;
     isolation: isolate;
     min-height: 100svh;
     overflow: hidden;
-    color: #FAF4F1;
+    color: var(--ink-brush);
+  }
+  :global(html[data-theme='dusk']) .hero-twilight {
+    --ink-brush: #f5ede3;
+    --ink-cite: rgb(245 237 227 / 0.76);
+    --ink-sub: rgb(248 241 234 / 0.9);
+    --ink-guide: rgb(245 237 227 / 0.78);
+    --seal-red: #cf4d44;
   }
   .hero-backdrop, .hero-twilight::before, .sky-stars {
     position: absolute;
@@ -227,9 +288,14 @@ const thoughts = [
     content: '';
     z-index: -2;
     background:
-      linear-gradient(180deg, rgb(30 23 19 / 0.34) 28%, transparent 72%),
-      linear-gradient(90deg, transparent 28%, rgb(30 23 19 / 0.28) 65%, rgb(30 23 19 / 0.42));
+      linear-gradient(180deg, rgb(28 22 18 / 0.42) 0%, rgb(28 22 18 / 0.14) 4.4rem, transparent 8.5rem),
+      radial-gradient(ellipse 46% 54% at 69% 44%, rgb(252 246 236 / 0.68) 0%, rgb(248 239 226 / 0.34) 58%, transparent 84%);
     transition: opacity 820ms var(--ease-out);
+  }
+  :global(html[data-theme='dusk']) .hero-twilight::before {
+    background:
+      linear-gradient(180deg, rgb(18 14 22 / 0.56) 0%, rgb(18 14 22 / 0.26) 45%, rgb(22 18 26 / 0.62) 100%),
+      radial-gradient(ellipse 48% 54% at 69% 44%, rgb(20 16 24 / 0.48) 0%, transparent 82%);
   }
   :global(html.is-mist-active) .hero-twilight::before {
     opacity: 0.42;
@@ -284,45 +350,194 @@ const thoughts = [
   }
 
   .hero-copy {
-    width: 52%;
+    width: min(36rem, 56%);
     margin-inline-start: auto;
-    padding-block: clamp(5.5rem, 15vh, 10.5rem) 5.5rem;
-    text-shadow: 0 2px 8px rgb(30 23 19 / 0.52);
+    padding-block: clamp(5rem, 12.5vh, 8.5rem) 4.8rem;
   }
-  .hero-copy h1 {
-    margin-block: 0 0.5rem;
-    font-family: var(--font-brush);
-    font-size: clamp(2rem, 3.6vw, 3.05rem);
-    line-height: 1.46;
+
+  /* ---------- 竖排题跋与落款朱印 ---------- */
+  .calligraphy-stage {
+    display: inline-flex;
+    flex-direction: row-reverse;
+    align-items: flex-start;
+    gap: clamp(0.75rem, 1.8vw, 1.35rem);
+    padding-block: 0.2rem 0.4rem;
+    filter: url(#ink-bleed);
+  }
+  .calligraphy-scroll {
+    display: inline-flex;
+    flex-direction: row-reverse;
+    align-items: flex-start;
+    gap: clamp(0.45rem, 1.25vw, 0.92rem);
+    margin: 0;
+    font-family: 'Zhi Mang Xing', var(--font-brush);
+    font-size: clamp(2.45rem, 3.85vw, 3.45rem);
+    font-weight: 400;
+    line-height: 1.16;
+    color: var(--ink-brush);
+    filter: drop-shadow(0 1px 10px rgb(252 246 236 / 0.55));
+  }
+  :global(html[data-theme='dusk']) .calligraphy-scroll {
+    filter: drop-shadow(0 2px 10px rgb(16 12 20 / 0.65));
+  }
+  .ink-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.06em;
+    padding-top: var(--col-shift, 0em);
+  }
+  .ink-col.is-clause-start {
+    margin-inline-end: clamp(0.22rem, 0.7vw, 0.52rem);
+  }
+  .ink-char {
+    display: inline-block;
+    transform: scale(var(--char-scale, 1));
+    transform-origin: center center;
+    user-select: none;
+  }
+  .calligraphy-colophon {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.65rem;
+    padding-top: clamp(2.1rem, 4.2vw, 3.2rem);
+    margin-inline-end: 0.15rem;
+  }
+  .colophon-cite {
+    writing-mode: vertical-rl;
+    letter-spacing: 0.18em;
+    font-family: 'LXGW WenKai', var(--font-hand);
+    font-size: clamp(0.86rem, 1.08vw, 0.98rem);
+    line-height: 1.2;
+    color: var(--ink-cite);
+    user-select: none;
+  }
+  .hero-seal {
+    display: inline-grid;
+    place-items: center;
+    padding: 0.28rem 0.24rem;
+    border: 2px solid var(--seal-red);
+    border-radius: 3px 6px 4px 5px;
+    background: color-mix(in srgb, var(--seal-red) 10%, transparent);
+    color: var(--seal-red);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--seal-red) 28%, transparent);
+    font-family: 'Ma Shan Zheng', var(--font-brush);
+    font-size: clamp(0.88rem, 1.05vw, 0.98rem);
+    line-height: 1.05;
+    writing-mode: vertical-rl;
     letter-spacing: 0.08em;
+    cursor: pointer;
+    transform: rotate(-2deg);
+    transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
   }
-  .hero-copy h1 span { display: block; }
-  .hero-cite {
-    color: rgb(255 244 240 / 0.8);
-    font-family: var(--font-brush);
-    font-size: clamp(0.98rem, 1.35vw, 1.15rem);
-    letter-spacing: 0.08em;
+  .hero-seal:is(:hover, :focus-visible) {
+    background: color-mix(in srgb, var(--seal-red) 20%, transparent);
+    transform: rotate(0deg) scale(1.06);
   }
-  .hero-intro { max-width: 28em; margin-top: 1rem; color: rgb(255 246 242 / 0.86); font-size: 1rem; line-height: 1.7; }
+
+  .hero-sub {
+    margin-top: clamp(1.1rem, 2.4vh, 1.6rem);
+  }
+  .hero-intro {
+    max-width: 28em;
+    color: var(--ink-sub);
+    font: clamp(0.96rem, 1.15vw, 1.04rem)/1.72 'LXGW WenKai', var(--font-hand);
+    text-shadow: 0 1px 10px rgb(252 246 236 / 0.7);
+  }
+  :global(html[data-theme='dusk']) .hero-intro {
+    text-shadow: 0 2px 8px rgb(16 12 20 / 0.65);
+  }
   .hero-actions, .outro-links { display: flex; flex-wrap: wrap; align-items: center; }
-  .hero-actions { gap: 1rem; margin-top: 1.4rem; text-shadow: none; }
-  .hero-actions a:focus-visible { outline-color: #FAF4F1; }
+  .hero-actions { gap: 1rem; margin-top: 1.15rem; }
   .hero-guide {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: .3rem .55rem;
-    margin-top: 1.15rem;
-    color: rgb(255 247 242 / 0.78);
-    font: .9rem/1.6 var(--font-hand);
+    margin-top: 1rem;
+    color: var(--ink-guide);
+    font: .9rem/1.6 'LXGW WenKai', var(--font-hand);
   }
   .hero-guide a {
-    color: rgb(255 249 244 / 0.92);
-    text-decoration-color: rgb(255 249 244 / 0.36);
+    color: var(--ink-sub);
+    text-decoration-color: color-mix(in srgb, var(--ink-sub) 34%, transparent);
   }
   .hero-guide a:hover {
+    color: var(--accent);
+    text-decoration-color: var(--accent);
+  }
+  :global(html[data-theme='dusk']) .hero-guide a:hover {
     color: var(--hl-sun);
     text-decoration-color: var(--hl-sun);
+  }
+
+  @keyframes ink-bloom {
+    0% {
+      opacity: 0;
+      filter: blur(7px);
+      transform: translate3d(2px, -5px, 0) scale(calc(var(--char-scale, 1) * 1.16));
+    }
+    55% {
+      opacity: 0.9;
+      filter: blur(1.1px);
+      transform: translate3d(0, 0, 0) scale(calc(var(--char-scale, 1) * 1.02));
+    }
+    100% {
+      opacity: 1;
+      filter: blur(0);
+      transform: translate3d(0, 0, 0) scale(var(--char-scale, 1));
+    }
+  }
+  @keyframes seal-stamp {
+    0% {
+      opacity: 0;
+      filter: blur(3px);
+      transform: scale(1.28) rotate(-7deg);
+    }
+    68% {
+      opacity: 0.96;
+      filter: blur(0);
+      transform: scale(0.96) rotate(-2deg);
+    }
+    100% {
+      opacity: 0.92;
+      filter: blur(0);
+      transform: scale(1) rotate(-2deg);
+    }
+  }
+  @keyframes sub-fade-up {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .ink-char {
+      opacity: 0;
+      animation: ink-bloom 680ms var(--ease-out) var(--d, 0ms) forwards;
+    }
+    .colophon-cite {
+      opacity: 0;
+      animation: ink-bloom 720ms var(--ease-out) var(--d, 3680ms) forwards;
+    }
+    .hero-seal {
+      opacity: 0;
+      animation: seal-stamp 520ms var(--ease-out) var(--d, 3960ms) forwards;
+    }
+    .hero-sub {
+      opacity: 0;
+      animation: sub-fade-up 760ms var(--ease-out) 1150ms forwards;
+    }
+    :global(html.is-mist-active) .ink-char,
+    :global(html.is-mist-active) .colophon-cite,
+    :global(html.is-mist-active) .hero-seal,
+    :global(html.is-mist-active) .hero-sub,
+    .calligraphy-stage.is-resetting .ink-char,
+    .calligraphy-stage.is-resetting .colophon-cite,
+    .calligraphy-stage.is-resetting .hero-seal {
+      animation: none !important;
+      opacity: 0;
+    }
   }
   .scroll-cue {
     position: absolute;
@@ -505,10 +720,21 @@ const thoughts = [
 
   @media (width < 56rem) {
     /* 下半屏留给人物；较矮的视口也为上下两部分保留空间。 */
-    .hero-twilight { display: grid; grid-template-rows: 1fr 1.1fr; }
-    .hero-copy { width: auto; padding-block: clamp(4.3rem, 9svh, 6rem) 1rem; }
-    .hero-copy h1 { margin-block: 0.45rem 0.15rem; }
-    .hero-intro { margin-top: 0.55rem; }
+    .hero-twilight { display: grid; grid-template-rows: auto 1fr; }
+    .hero-twilight::before {
+      background:
+        linear-gradient(180deg, rgb(28 22 18 / 0.42) 0%, rgb(28 22 18 / 0.12) 4rem, transparent 7.5rem),
+        radial-gradient(ellipse 84% 48% at 54% 28%, rgb(252 246 236 / 0.72) 0%, rgb(248 239 226 / 0.34) 62%, transparent 88%);
+    }
+    :global(html[data-theme='dusk']) .hero-twilight::before {
+      background:
+        linear-gradient(180deg, rgb(18 14 22 / 0.62) 0%, rgb(18 14 22 / 0.3) 45%, rgb(22 18 26 / 0.66) 100%);
+    }
+    .hero-copy { width: auto; padding-block: clamp(4.2rem, 8.5svh, 5.5rem) 1rem; }
+    .calligraphy-stage { gap: 0.6rem; }
+    .calligraphy-scroll { font-size: clamp(1.9rem, 7.2vw, 2.5rem); gap: clamp(0.28rem, 1.8vw, 0.55rem); }
+    .calligraphy-colophon { padding-top: 1.5rem; gap: 0.45rem; }
+    .hero-sub { margin-top: 0.65rem; }
     .hero-actions { margin-top: 0.7rem; }
     .cheat-sheet { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
     .cheat-item { gap: .7rem; }
@@ -574,6 +800,16 @@ const thoughts = [
     page = new AbortController();
     const { signal } = page;
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    const inkStage = main.querySelector<HTMLElement>('[data-ink-stage]');
+    const replayBtn = main.querySelector<HTMLButtonElement>('[data-replay-ink]');
+    if (inkStage && replayBtn) {
+      replayBtn.addEventListener('click', () => {
+        if (motion.matches) return;
+        inkStage.classList.add('is-resetting');
+        void inkStage.offsetWidth;
+        inkStage.classList.remove('is-resetting');
+      }, { signal });
+    }
     const targets = main.querySelectorAll<HTMLElement>('[data-reveal]');
     const reveal = (target: Element) => target.classList.add('is-visible');
     const observer = !motion.matches && typeof IntersectionObserver !== 'undefined'

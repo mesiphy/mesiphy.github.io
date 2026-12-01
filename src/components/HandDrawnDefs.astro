@@ -6,6 +6,10 @@
         <feDisplacementMap in="SourceGraphic" in2="noise" scale="2.2" xChannelSelector="R" yChannelSelector="G" />
       </filter>
     ))}
+    <filter id="ink-bleed" x="-8%" y="-8%" width="116%" height="116%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.065" numOctaves="2" seed="7" result="fiber" />
+      <feDisplacementMap in="SourceGraphic" in2="fiber" scale="1.15" xChannelSelector="R" yChannelSelector="G" />
+    </filter>
   </defs>
 </svg>
 <div class="paper-grain" aria-hidden="true"></div>
