@@ -421,10 +421,71 @@ hr {
 /* ---------- 通用小组件 ---------- */
 
 .writing-head { padding-block: .65rem 1.25rem; border-bottom: 1px solid var(--rule); }
-.writing-head h1 { margin: .25rem 0 .6rem; font-size: clamp(2.3rem, 5vw, 3.6rem); }
+.writing-head h1 { width: fit-content; margin: .25rem 0 .6rem; font-size: clamp(2.4rem, 5vw, 3.6rem); }
 .writing-head p { margin: 0; color: var(--ink-soft); }
-.writing-head .eyebrow { color: var(--accent); font: .78rem/1.6 var(--font-mono); letter-spacing: .08em; }
-.writing-head .meta { margin-top: .55rem; color: var(--ink-subtle); }
+.writing-head .eyebrow { color: var(--accent); font: .95rem/1.6 'LXGW WenKai', var(--font-hand); letter-spacing: .04em; }
+.writing-head .meta { margin-top: .55rem; color: var(--ink-subtle); font: .86rem/1.5 'LXGW WenKai', var(--font-hand); letter-spacing: .03em; }
+
+.hand-swipe.swipe-leaf { background: rgb(139 217 107 / 0.62); }
+html[data-theme='dusk'] .writing-head .hand-swipe { background: var(--accent-soft); }
+
+.writing-head .title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .55rem 1.2rem;
+  margin: .25rem 0 .6rem;
+}
+.writing-head .title-row h1 {
+  margin: 0;
+  flex: none;
+  line-height: 1.15;
+}
+.title-gloss {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .25rem .38rem;
+  padding-inline-start: 1rem;
+  border-inline-start: 1.8px solid var(--rule);
+  font: clamp(.96rem, 1.25vw, 1.06rem)/1.65 'LXGW WenKai', var(--font-hand);
+  color: var(--ink-soft);
+}
+.gloss-seal {
+  display: inline-grid;
+  place-items: center;
+  width: 1.5em;
+  height: 1.5em;
+  border: 1.5px solid var(--accent);
+  border-radius: 4px 7px 5px 6px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: .86em;
+  font-weight: 700;
+  line-height: 1;
+  transform: rotate(-2deg);
+}
+html[data-theme='dusk'] .gloss-seal { transform: none; }
+.title-gloss strong {
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: .03em;
+}
+.gloss-sep {
+  color: var(--ink-subtle);
+}
+@media (max-width: 38rem) {
+  .writing-head .title-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: .45rem;
+  }
+  .title-gloss {
+    padding-inline-start: .7rem;
+    border-inline-start-color: var(--accent-soft);
+    border-inline-start-width: 2px;
+  }
+}
 
 .meta {
   font-family: var(--font-mono);

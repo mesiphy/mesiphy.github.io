@@ -21,19 +21,19 @@ const allPosts = await getPosts();
 const postsById = new Map(allPosts.map((post) => [post.id, post]));
 const thoughts = [
   {
-    id: 'agent-coding-early-vs-maintenance',
-    theme: '自主权与维护成本',
-    quote: '人类最重要的权利，是自主权。失去对创造过程的控制，产出的东西与你还有什么关系？',
+    id: 'against-social-darwinism',
+    theme: '文明与人禽之辨',
+    quote: '我们常把文明理解为能力的扩张，但那根愈合的断骨提示另一件事：文明的本质，同样在于能力的自我限制。',
   },
   {
-    id: 'learnbranch-building-process',
-    theme: '从线性对话到认知树',
-    quote: '最重要的转向不是换框架，而是从‘图谱就是产品’转向‘人能否读清、判断并带走知识’。',
+    id: 'industrial-revolution-overview',
+    theme: '技术浪潮的历史参照',
+    quote: '泡沫往往是投资与成熟时间表的错配。技术能力、用户价值、企业盈利与投资回报，是四笔必须分开算的账。',
   },
   {
-    id: 'emotion-model-training',
-    theme: '以模型观照人的情绪',
-    quote: '自我修养不是压抑输出，而是重训练参数——让情绪成为准确感知世界的传感器。',
+    id: 'how-disposition-forms',
+    theme: '秉性与自我重塑',
+    quote: '一天就是一生的分形缩影。在无常的外境面前结果不由人算，但秉性，是人能够一点点重塑的那部分命运。',
   },
 ].map(({ id, theme, quote }) => {
   const post = postsById.get(id);
@@ -99,7 +99,7 @@ const thoughts = [
         <header class="section-head">
           <p class="eyebrow">Scene 01 / 02 · 恍兮惚兮，其中有物</p>
           <div class="section-heading">
-            <h2 id="works-title"><span class="hand-swipe" aria-hidden="true"></span>有物 <small>作品与产品实践</small></h2>
+            <h2 id="works-title"><span class="hand-swipe" aria-hidden="true"></span>有物 <small>实之根基 · 作品与造物</small></h2>
             <a href="/projects/">
               全部作品 →
               <svg class="section-underline" viewBox="0 0 96 8" preserveAspectRatio="none" aria-hidden="true">
@@ -157,7 +157,7 @@ const thoughts = [
         <header class="section-head">
           <p class="eyebrow">Scene 02 / 02 · 惚兮恍兮，其中有象</p>
           <div class="section-heading">
-            <h2 id="thoughts-title"><span class="hand-swipe" style="background: var(--hl-leaf)" aria-hidden="true"></span>有象 <small>思考与文章</small></h2>
+            <h2 id="thoughts-title"><span class="hand-swipe" style="background: var(--hl-leaf)" aria-hidden="true"></span>有象 <small>形之端倪 · 思考与文章</small></h2>
             <a href="/posts/">
               全部文章 →
               <svg class="section-underline" viewBox="0 0 96 8" preserveAspectRatio="none" aria-hidden="true">
@@ -165,7 +165,7 @@ const thoughts = [
               </svg>
             </a>
           </div>
-          <p class="section-intro">记录 AI 协作的真实代价、人机认知形态，以及对自我的模型化观察。</p>
+          <p class="section-intro">以技术史观照当下浪潮，在哲学批判与心性体察中厘清人的边界。</p>
         </header>
         <div class="cheat-sheet" data-reveal>
           <span class="hand-tape tape-left" aria-hidden="true"></span>

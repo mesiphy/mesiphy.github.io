@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import PostList from '../../../components/PostList.astro';
-import Pagination from '../../../components/Pagination.astro';
+import CategoryPills from '../../../components/CategoryPills.astro';
 import { getPosts } from '../../../lib/posts';
 import { PAGE_SIZE } from '../../../consts';
 
@@ -18,6 +18,7 @@ export async function getStaticPaths() {
         posts: posts.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE),
         current: page,
         total,
+        totalPosts: posts.length,
       },
     };
   });
@@ -27,25 +28,26 @@ interface Props {
   posts: Awaited<ReturnType<typeof getPosts>>;
   current: number;
   total: number;
+  totalPosts: number;
 }
 
-const { posts, current, total } = Astro.props;
+const { posts, current, total, totalPosts } = Astro.props;
 ---
 
-<BaseLayout title={`文章 · 第 ${current} 页`} description="全部文章列表。">
-  <h1 class="page-title">文章</h1>
-  <p class="page-sub meta">第 {current} 页，共 {total} 页</p>
-
-  <PostList {posts} />
-  <Pagination {current} {total} />
+<BaseLayout title={`有象 · 第 ${current} 页`} description="形之端倪——道中初显的脉络与形态。全部思考与文章列表。">
+  <header class="writing-head">
+    <p class="eyebrow">惚兮恍兮，其中有象</p>
+    <div class="title-row">
+      <h1><span class="hand-swipe swipe-leaf" aria-hidden="true"></span>有象</h1>
+      <p class="title-gloss">
+        <span class="gloss-seal" aria-hidden="true">象</span>
+        <strong>形之端倪</strong>
+        <span class="gloss-sep" aria-hidden="true">——</span>
+        <span>道中初显的脉络与形态。</span>
+      </p>
+    </div>
+    <p class="meta">思考与文章 · 共 {totalPosts} 篇（第 {current} / {total} 页）</p>
+  </header>
+  <CategoryPills active="all" />
+  <PostList {posts} {current} {total} />
 </BaseLayout>
-
-<style>
-  .page-title {
-    margin-bottom: 0.35rem;
-  }
-
-  .page-sub {
-    margin: 0 0 1.5rem;
-  }
-</style>

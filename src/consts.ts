@@ -19,21 +19,21 @@ export const CATEGORIES = [
     slug: 'knowledge',
     href: '/knowledge/',
     poeticLabel: '格物 · 知识笔记',
-    description: '读书、学习，记录通用技术与工具实践。',
+    description: '哲学典籍研读、思想批判、认知框架与历史规律笔记。',
   },
   {
     name: '惚恍',
     slug: 'huhuang',
     href: '/huhuang/',
     poeticLabel: '观心 · 惚恍',
-    description: '个人感悟、情绪与自我理解，留下尚未成形的思考。',
+    description: '自我觉察、心性修养、情绪机制与存在追问的哲学随笔。',
   },
   {
     name: 'AI',
     slug: 'ai',
     href: '/ai/',
     poeticLabel: '智与器 · AI',
-    description: 'AI 学习、辅助编程、产品方法与项目实践。',
+    description: '以技术史为镜，思考 AI 时代的生产组织、认知变迁与人机边界。',
   },
 ] as const;
 

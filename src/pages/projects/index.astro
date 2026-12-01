@@ -2,15 +2,23 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { PROJECTS } from '../../data/projects';
 
-const description = '从真实的日常摩擦出发，通过问题定义、原型推演与 AI 协作编排，把想法落成可运行、可验证的工具。';
+const description = '实之根基——道中凝成的质地与凭依。从真实的日常摩擦出发，把想法落成可运行、可验证的工具。';
 ---
 
 <BaseLayout title="有物" {description} fullWidth>
   <div class="portfolio" data-pagefind-body>
-    <header class="portfolio-head">
+    <header class="writing-head portfolio-head">
       <p class="eyebrow">恍兮惚兮，其中有物</p>
-      <h1><span><span class="hand-swipe" aria-hidden="true"></span>有物</span> <small>作品与产品实践</small></h1>
-      <p class="intro">{description}</p>
+      <div class="title-row">
+        <h1><span class="hand-swipe" aria-hidden="true"></span>有物</h1>
+        <p class="title-gloss">
+          <span class="gloss-seal" aria-hidden="true">物</span>
+          <strong>实之根基</strong>
+          <span class="gloss-sep" aria-hidden="true">——</span>
+          <span>道中凝成的质地与凭依。</span>
+        </p>
+      </div>
+      <p class="meta">作品与造物 · 共 {PROJECTS.length} 件</p>
     </header>
     <div class="project-list">
       {PROJECTS.map((project) => {
@@ -43,11 +51,8 @@ const description = '从真实的日常摩擦出发，通过问题定义、原�
 
 <style>
   .portfolio { max-width: 72rem; margin-inline: auto; }
-  .portfolio-head { padding-block: .5rem 1.6rem; }
-  .eyebrow { margin: 0 0 .5rem; color: var(--accent); font: .95rem/1.6 var(--font-hand); letter-spacing: .04em; }
-  h1 { display: flex; align-items: baseline; flex-wrap: wrap; gap: .35rem 1rem; font-size: clamp(2.6rem, 5vw, 4rem); }
-  h1 small, .subtitle { color: var(--ink-soft); font: .9rem/1.6 var(--font-ui); }
-  .intro { max-width: 37em; margin: .75rem 0 0; color: var(--ink-soft); }
+  .portfolio-head { margin-bottom: 1.75rem; }
+  .subtitle { color: var(--ink-soft); font: .9rem/1.6 var(--font-ui); }
   .project-list { display: grid; gap: 1.65rem; }
   .project-card {
     position: relative;

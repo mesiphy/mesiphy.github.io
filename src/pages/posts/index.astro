@@ -9,11 +9,19 @@ const posts = await getPosts();
 const total = Math.max(1, Math.ceil(posts.length / PAGE_SIZE));
 ---
 
-<BaseLayout title="有象" description="智与器、观心与格物，按时间倒序收录的文章与思考。">
+<BaseLayout title="有象" description="形之端倪——道中初显的脉络与形态。智与器、观心与格物，按时间倒序收录的文章与思考。">
   <header class="writing-head">
     <p class="eyebrow">惚兮恍兮，其中有象</p>
-    <h1>有象</h1>
-    <p class="meta">共 {posts.length} 篇</p>
+    <div class="title-row">
+      <h1><span class="hand-swipe swipe-leaf" aria-hidden="true"></span>有象</h1>
+      <p class="title-gloss">
+        <span class="gloss-seal" aria-hidden="true">象</span>
+        <strong>形之端倪</strong>
+        <span class="gloss-sep" aria-hidden="true">——</span>
+        <span>道中初显的脉络与形态。</span>
+      </p>
+    </div>
+    <p class="meta">思考与文章 · 共 {posts.length} 篇</p>
   </header>
   <CategoryPills active="all" />
   <PostList posts={posts.slice(0, PAGE_SIZE)} current={1} {total} />
