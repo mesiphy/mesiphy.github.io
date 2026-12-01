@@ -1,190 +1,1089 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { SITE_AUTHOR } from '../consts';
+import InkNarrator from '../components/home/InkNarrator.astro';
+import { CATEGORIES, SITE_AUTHOR } from '../consts';
+import { PROJECTS } from '../data/projects';
+import { getPosts } from '../lib/posts';
 
 // 填入真实邮箱后自动渲染带一键复制的联系行。
 const PUBLIC_EMAIL = '';
+
+const posts = await getPosts();
+
+const focusTopics = ['AI 协作编排', '桌面效率工具', '认知与阅读', '人机边界'];
+
 const principles = [
-  { title: '问题先于工具', detail: '先厘清真实痛点与边界，再决定是否需要 AI、用何种形态承载。' },
-  { title: '人机各守其位', detail: '让 AI 承担原型探索与样板加速，人牢牢守住架构取舍、上下文质量与最终验收的自主权。' },
-  { title: '以物证思', detail: '比起停留在概念推演，更相信把想法做成可运行的器物，在真实摩擦中修正判断。' },
-];
+  {
+    index: '01',
+    tone: 'sun',
+    title: '问题先于工具',
+    detail: '先厘清真实痛点与边界，再决定是否需要 AI、用何种形态承载。',
+  },
+  {
+    index: '02',
+    tone: 'leaf',
+    title: '人机各守其位',
+    detail: '让 AI 承担原型探索与样板加速，人牢牢守住架构取舍、上下文质量与最终验收的自主权。',
+  },
+  {
+    index: '03',
+    tone: 'water',
+    title: '以物证思',
+    detail: '比起停留在概念推演，更相信把想法做成可运行的器物，在真实摩擦中修正判断。',
+  },
+] as const;
+
 const milestones = [
-  { period: '2026.09', title: '逸扉面板 EffiPanel 优化预览', detail: '将高频的启动、检索和剪贴操作收进一个快捷键可呼出的桌面效率中枢。' },
-  { period: '2026.08', title: 'LearnBranch 从插件走到桌面', detail: '从 Obsidian 插件演进至 Tauri 桌面应用，把分支追问、人工审核与本地归档串成闭环。' },
-  { period: '2026.08', title: '用 Astro 搭建「惚恍」', detail: '给写过的文章和做过的工具留一个自己的地方，并用 Markdown 持续记录。' },
+  {
+    period: '2026.09',
+    title: '逸扉面板 EffiPanel 优化预览',
+    detail: '将高频的启动、检索和剪贴操作收进一个快捷键可呼出的桌面效率中枢。',
+    href: '/projects/effipanel/',
+    linkLabel: '查看作品',
+  },
+  {
+    period: '2026.08',
+    title: 'LearnBranch 从插件走到桌面',
+    detail: '从 Obsidian 插件演进至 Tauri 桌面应用，把分支追问、人工审核与本地归档串成闭环。',
+    href: '/projects/learnbranch/',
+    linkLabel: '查看案例',
+  },
+  {
+    period: '2026.08',
+    title: '用 Astro 搭建「惚恍」',
+    detail: '给写过的文章和做过的工具留一个自己的地方，并用 Markdown 持续记录。',
+    href: '/posts/',
+    linkLabel: '翻翻有象',
+  },
   // 过往经历：取消下一行注释，填入真实年月与经历，按时间倒序排列。
-  // { period: 'YYYY.MM', title: '经历名称', detail: '这段经历的具体经过。' },
+  // { period: 'YYYY.MM', title: '经历名称', detail: '这段经历的具体经过。', href: '', linkLabel: '' },
 ];
 ---
 
-<BaseLayout title="行迹" description="关于 mesiphy、探索行迹与联系方式。">
-  <header class="writing-head">
-    <p class="eyebrow">关于与自述</p>
-    <h1><span class="hand-swipe" aria-hidden="true"></span>行迹</h1>
-    <p>惚兮恍兮，其中有象；恍兮惚兮，其中有物。</p>
-    <svg class="head-divider" viewBox="0 0 600 10" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-      <path d="M1 5 C14 1 25 2 38 5 S66 8 80 5 S105 2 122 4 S148 8 166 5 S191 2 208 5 S235 8 252 5 S279 2 295 4 S322 8 340 5 S370 2 385 5 S413 8 430 5 S456 2 474 4 S502 8 518 5 S544 2 562 4 S586 7 599 5" />
-    </svg>
-  </header>
+<BaseLayout title="行迹" description="关于 mesiphy、探索行迹与联系方式。" fullWidth>
+  <div class="about-page">
+    <section class="about-spread" aria-label="自述与站主档案">
+      <div class="about-intro-col">
+        <header class="writing-head about-head">
+          <p class="eyebrow">关于与自述 · 惚恍手记</p>
+          <h1><span class="hand-swipe" aria-hidden="true"></span>行迹</h1>
+          <p class="about-motto">惚兮恍兮，其中有象；恍兮惚兮，其中有物。</p>
+          <svg class="head-divider" viewBox="0 0 600 10" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            <path d="M1 5 C14 1 25 2 38 5 S66 8 80 5 S105 2 122 4 S148 8 166 5 S191 2 208 5 S235 8 252 5 S279 2 295 4 S322 8 340 5 S370 2 385 5 S413 8 430 5 S456 2 474 4 S502 8 518 5 S544 2 562 4 S586 7 599 5" />
+          </svg>
+        </header>
 
-  <div class="prose self-portrait">
-    <p>
-      这里是 {SITE_AUTHOR} 的个人站点，记录探索与思考的过程。
-    </p>
-    <p>
-      我把学过的东西记下来，把做过的东西摊开，也记录那些暂时还没有答案的问题。很多认识不会在写下一篇文章时就结束，很多项目也不会在发布一个版本后真正完成。
-    </p>
-    <p>
-      所以这里记录的，与其说是结论，不如说是过程：学习如何延伸，想法如何变化，一个问题又如何生长出新的问题。
-    </p>
-    <p>它写给未来的自己。如果恰好也能给路过的人提供一点线索，那很好。</p>
+        <div class="letter-sheet" data-about-reveal>
+          <span class="hand-tape letter-tape" aria-hidden="true"></span>
+          <span class="letter-seal" aria-hidden="true">手记 · 自述</span>
+          <svg class="letter-quote-mark" width="34" height="24" viewBox="0 0 34 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M13 4 C7 6 4 11 4 17 C4 20 6.5 21.5 9.5 21 C12.5 20.5 13.5 18 13 15.5 C12.5 13.2 10 12.8 8 13.5" />
+            <path d="M29 4 C23 6 20 11 20 17 C20 20 22.5 21.5 25.5 21 C28.5 20.5 29.5 18 29 15.5 C28.5 13.2 26 12.8 24 13.5" />
+          </svg>
+          <div class="prose self-portrait">
+            <p>
+              这里是 {SITE_AUTHOR} 的个人站点，记录探索与思考的过程。
+            </p>
+            <p>
+              我把学过的东西记下来，把做过的东西摊开，也记录那些暂时还没有答案的问题。很多认识不会在写下一篇文章时就结束，很多项目也不会在发布一个版本后真正完成。
+            </p>
+            <p>
+              所以这里记录的，与其说是结论，不如说是过程：学习如何延伸，想法如何变化，一个问题又如何生长出新的问题。
+            </p>
+            <p class="letter-closing">
+              <span>它写给未来的自己。如果恰好也能给路过的人提供一点线索，那很好。</span>
+            </p>
+          </div>
+          <p class="letter-sign">—— {SITE_AUTHOR}</p>
+        </div>
+      </div>
+
+      <aside class="dossier-card" aria-label="站主档案卡" data-about-reveal>
+        <span class="hand-tape dossier-tape-a" aria-hidden="true"></span>
+        <span class="hand-tape dossier-tape-b" aria-hidden="true"></span>
+
+        <div class="dossier-identity">
+          <img src="/favicon.svg" width="54" height="54" alt="" class="dossier-emblem" />
+          <div>
+            <p class="dossier-tag">站主名片</p>
+            <h2 class="dossier-name">{SITE_AUTHOR}</h2>
+          </div>
+          <span class="dossier-stamp" aria-hidden="true">惚恍</span>
+        </div>
+
+        <p class="dossier-bio">新时代黎明前的实践、思考与胡说八道。</p>
+
+        <div class="dossier-stats" aria-label="站内足迹统计">
+          <a href="/projects/" class="stat-tile stat-sun">
+            <strong>{PROJECTS.length}</strong>
+            <span>件有物</span>
+          </a>
+          <a href="/posts/" class="stat-tile stat-leaf">
+            <strong>{posts.length}</strong>
+            <span>篇有象</span>
+          </a>
+          <a href="/graph/" class="stat-tile stat-water">
+            <strong>{CATEGORIES.length}</strong>
+            <span>幅星图</span>
+          </a>
+        </div>
+
+        <div class="dossier-focus">
+          <p class="dossier-label">近期琢磨</p>
+          <ul class="focus-tags">
+            {focusTopics.map((topic) => <li>{topic}</li>)}
+          </ul>
+        </div>
+
+        <div class="dossier-foot">
+          <a href="/music/" class="music-ticket">
+            <span class="ticket-note" aria-hidden="true">♪</span>
+            <span>累了也可以去「留声」听会儿歌</span>
+            <span class="ticket-arrow" aria-hidden="true">→</span>
+          </a>
+        </div>
+      </aside>
+    </section>
+
+    <section class="about-section" aria-labelledby="principles-heading" data-about-reveal>
+      <div class="section-head">
+        <span class="section-num" aria-hidden="true">01</span>
+        <h2 id="principles-heading">
+          <span class="hand-swipe swipe-leaf" aria-hidden="true"></span>与 AI 共作的方式
+        </h2>
+      </div>
+      <div class="principles">
+        {principles.map(({ index, tone, title, detail }) => (
+          <article class={`principle-card tone-${tone}`}>
+            <span class="hand-tape" aria-hidden="true"></span>
+            <div class="principle-top">
+              <span class="principle-index" aria-hidden="true">{index}</span>
+              <h3>{title}</h3>
+            </div>
+            <p>{detail}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section class="journey-spread" aria-label="行迹时间线与联系方式">
+      <div class="timeline-col" data-about-reveal>
+        <div class="section-head">
+          <span class="section-num" aria-hidden="true">02</span>
+          <h2>
+            <span class="hand-swipe swipe-water" aria-hidden="true"></span>行迹时间线
+          </h2>
+        </div>
+        <ol class="timeline">
+          {milestones.map(({ period, title, detail, href, linkLabel }) => (
+            <li>
+              <div class="milestone-card">
+                <div class="milestone-top">
+                  <time datetime={period.replace('.', '-')}>{period}</time>
+                  {href && linkLabel && (
+                    <a class="milestone-link" href={href}>
+                      {linkLabel} →
+                    </a>
+                  )}
+                </div>
+                <h3>{title}</h3>
+                <p>{detail}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+
+      <aside class="contact-col" data-about-reveal>
+        <div class="section-head">
+          <span class="section-num" aria-hidden="true">03</span>
+          <h2>
+            <span class="hand-swipe swipe-sugar" aria-hidden="true"></span>同行与联系
+          </h2>
+        </div>
+
+        <div class="about-narrator">
+          <InkNarrator text="写给未来的自己，也欢迎路过的同行者随便逛逛！" pose="cheer" flip />
+        </div>
+
+        <div class="contact-board">
+          <span class="hand-tape contact-tape" aria-hidden="true"></span>
+          <p class="contact-intro">如果你对这些作品、笔记或想法有共鸣，可以从下面这些入口找到我：</p>
+          <ul class="contact">
+            <li>
+              <a href={`https://github.com/${SITE_AUTHOR}`} rel="me external">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22" />
+                </svg>
+                <span>GitHub (@{SITE_AUTHOR})</span>
+                <span class="contact-arrow" aria-hidden="true">↗</span>
+              </a>
+            </li>
+            <li>
+              <a href="/rss.xml">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M4 11a9 9 0 0 1 9 9" />
+                  <path d="M4 4a16 16 0 0 1 16 16" />
+                  <circle cx="5" cy="19" r="1.5" fill="currentColor" />
+                </svg>
+                <span>RSS 订阅</span>
+                <span class="contact-arrow" aria-hidden="true">→</span>
+              </a>
+            </li>
+            <li>
+              <a href="/graph/">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="5" r="2.5" />
+                  <circle cx="5" cy="18" r="2.5" />
+                  <circle cx="19" cy="18" r="2.5" />
+                  <path d="M10.7 7.2 6.3 15.8M13.3 7.2l4.4 8.6" />
+                </svg>
+                <span>知识星图</span>
+                <span class="contact-arrow" aria-hidden="true">→</span>
+              </a>
+            </li>
+            <li>
+              <a href="/music/">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M9 18V5l12-2v13" />
+                  <circle cx="6" cy="18" r="3" />
+                  <circle cx="18" cy="16" r="3" />
+                </svg>
+                <span>留声 · 音乐角落</span>
+                <span class="contact-arrow" aria-hidden="true">→</span>
+              </a>
+            </li>
+            {PUBLIC_EMAIL && (
+              <li class="contact-email">
+                <a href={`mailto:${PUBLIC_EMAIL}`}>
+                  <span>{PUBLIC_EMAIL}</span>
+                </a>
+                <button type="button" id="copy-email" value={PUBLIC_EMAIL} aria-live="polite">
+                  复制邮箱
+                </button>
+              </li>
+            )}
+          </ul>
+        </div>
+      </aside>
+    </section>
   </div>
-
-  <section>
-    <h2>与 AI 共作的方式</h2>
-    <div class="principles">
-      {principles.map(({ title, detail }) => (
-        <article>
-          <span class="hand-tape" aria-hidden="true"></span>
-          <h3>{title}</h3>
-          <p>{detail}</p>
-        </article>
-      ))}
-    </div>
-  </section>
-
-  <section>
-    <h2>行迹时间线</h2>
-    <ol class="timeline">
-      {milestones.map(({ period, title, detail }) => (
-        <li>
-          <time datetime={period.replace('.', '-')}>{period}</time>
-          <div><h3>{title}</h3><p>{detail}</p></div>
-        </li>
-      ))}
-    </ol>
-  </section>
-
-  <section>
-    <h2>同行与联系</h2>
-    <ul class="contact">
-      <li><a href={`https://github.com/${SITE_AUTHOR}`} rel="me external">GitHub (@{SITE_AUTHOR})</a></li>
-      <li><a href="/rss.xml">RSS 订阅</a></li>
-      <li><a href="/music/">留声 · 音乐角落</a></li>
-      {PUBLIC_EMAIL && (
-        <li>
-          <a href={`mailto:${PUBLIC_EMAIL}`}>{PUBLIC_EMAIL}</a>
-          <button type="button" id="copy-email" value={PUBLIC_EMAIL} aria-live="polite">复制邮箱</button>
-        </li>
-      )}
-    </ul>
-  </section>
 </BaseLayout>
 
 <style>
-  .writing-head { padding-bottom: 0; border-bottom: 0; }
-  .writing-head h1 { width: fit-content; }
+  .about-page {
+    max-width: 68rem;
+    margin-inline: auto;
+  }
+
+  /* ---------- 扉页双栏 ---------- */
+  .about-spread {
+    display: grid;
+    grid-template-columns: minmax(0, 1.38fr) minmax(17.5rem, 0.92fr);
+    align-items: start;
+    gap: clamp(1.75rem, 4vw, 3.2rem);
+  }
+
+  .about-head {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+
+  .about-head h1 {
+    width: fit-content;
+  }
+
+  .about-motto {
+    margin: 0.35rem 0 0;
+    font-family: var(--font-brush);
+    font-size: clamp(1.22rem, 2.2vw, 1.52rem);
+    letter-spacing: 0.06em;
+    color: var(--ink-soft);
+    line-height: 1.5;
+  }
+
   .head-divider {
     display: block;
     width: 100%;
     height: 10px;
-    margin-top: 1rem;
+    margin-top: 0.95rem;
     fill: none;
     stroke: var(--ink);
     stroke-width: 2;
     stroke-linecap: round;
   }
-  .self-portrait { margin-top: 1.5rem; }
-  section { margin-top: clamp(2.2rem, 5vw, 3.4rem); }
-  section h2 { margin-bottom: 1rem; }
-  section h3 { font-size: 1.08rem; }
-  section p { margin: .5rem 0 0; color: var(--ink-soft); font-size: .93rem; }
-  .principles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr)); gap: 1.2rem 1rem; }
-  .principles article {
+
+  /* 自述手笺卡 */
+  .letter-sheet {
     position: relative;
-    padding: 1.15rem;
+    margin-top: 1.55rem;
+    padding: clamp(1.35rem, 3vw, 2rem) clamp(1.25rem, 3vw, 2.1rem) 1.45rem;
+    background: var(--card);
     border: 2px solid var(--ink);
-    border-radius: 6px 12px 8px 5px;
+    border-radius: 8px 16px 10px 6px / 10px 6px 14px 8px;
+    box-shadow: 5px 5px 0 rgb(30 27 24 / 0.12);
+  }
+
+  .letter-tape {
+    top: -11px;
+    left: 26px;
+    width: 84px;
+    height: 22px;
+    transform: rotate(-3.5deg);
+  }
+
+  .letter-seal {
+    position: absolute;
+    top: 0.95rem;
+    right: 1.15rem;
+    padding: 0.12rem 0.55rem;
+    border: 1.5px solid var(--accent);
+    border-radius: 4px 8px 5px 7px;
+    color: var(--accent);
+    font-family: var(--font-hand);
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+    transform: rotate(2.5deg);
+    opacity: 0.85;
+  }
+
+  .letter-quote-mark {
+    display: block;
+    margin: 0.1rem 0 0.55rem -0.1rem;
+    color: var(--accent);
+    opacity: 0.55;
+    user-select: none;
+  }
+
+  .self-portrait {
+    max-width: none;
+    font-size: 0.98rem;
+    line-height: 1.92;
+  }
+
+  .self-portrait p:last-child {
+    margin-bottom: 0;
+  }
+
+  .letter-closing span {
+    background: linear-gradient(
+      180deg,
+      transparent 56%,
+      rgb(255 216 77 / 0.45) 56%,
+      rgb(255 216 77 / 0.45) 94%,
+      transparent 94%
+    );
+    padding-inline: 0.15em;
+    border-radius: 3px;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+
+  .letter-sign {
+    margin: 1rem 0 0;
+    text-align: right;
+    font-family: var(--font-hand);
+    font-size: 1.05rem;
+    color: var(--ink-soft);
+    letter-spacing: 0.04em;
+  }
+
+  /* 右侧站主档案卡 */
+  .dossier-card {
+    position: relative;
+    margin-top: 2.15rem;
+    padding: 1.55rem 1.4rem 1.35rem;
+    background: var(--card);
+    border: 2px solid var(--ink);
+    border-radius: 10px 6px 14px 8px / 8px 14px 6px 10px;
+    box-shadow: 6px 6px 0 rgb(30 27 24 / 0.13);
+    transition: transform var(--dur-mid) var(--ease-out), box-shadow var(--dur-mid) var(--ease-out);
+  }
+
+  @media (min-width: 56rem) and (prefers-reduced-motion: no-preference) {
+    .dossier-card {
+      transform: rotate(1.1deg);
+    }
+    .dossier-card:hover {
+      transform: rotate(0deg) translateY(-2px);
+      box-shadow: 8px 8px 0 rgb(30 27 24 / 0.15);
+    }
+  }
+
+  .dossier-tape-a {
+    top: -11px;
+    left: 18px;
+    width: 68px;
+    height: 20px;
+    transform: rotate(-8deg);
+  }
+
+  .dossier-tape-b {
+    top: -10px;
+    right: 18px;
+    width: 64px;
+    height: 19px;
+    transform: rotate(7deg);
+  }
+
+  .dossier-identity {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+  }
+
+  .dossier-emblem {
+    flex: none;
+    border-radius: 50%;
+    filter: drop-shadow(0 3px 6px rgb(90 70 40 / 0.22));
+  }
+
+  .dossier-tag {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+  }
+
+  .dossier-name {
+    margin: 0.05rem 0 0;
+    font-family: var(--font-display);
+    font-size: 1.6rem;
+    line-height: 1.15;
+  }
+
+  .dossier-stamp {
+    margin-left: auto;
+    padding: 0.2rem 0.42rem;
+    border: 1.8px solid var(--accent);
+    border-radius: 5px;
+    color: var(--accent);
+    font-family: var(--font-brush);
+    font-size: 1.05rem;
+    line-height: 1.1;
+    writing-mode: vertical-rl;
+    letter-spacing: 0.1em;
+  }
+
+  .dossier-bio {
+    margin: 1rem 0 0;
+    padding-block: 0.85rem;
+    border-block: 1.5px dashed var(--rule);
+    font-family: var(--font-hand);
+    font-size: 1.02rem;
+    line-height: 1.6;
+    color: var(--ink);
+  }
+
+  .dossier-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.55rem;
+    margin-top: 1rem;
+  }
+
+  .stat-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0.62rem 0.35rem;
+    border: 1.8px solid var(--ink);
+    border-radius: 6px 10px 7px 9px;
+    text-decoration: none;
+    color: #1e1b18;
+    box-shadow: 2.5px 2.5px 0 rgb(30 27 24 / 0.14);
+    transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
+  }
+
+  .stat-sun {
+    background: rgb(255 216 77 / 0.44);
+  }
+  .stat-leaf {
+    background: rgb(139 217 107 / 0.36);
+  }
+  .stat-water {
+    background: rgb(116 199 242 / 0.36);
+  }
+
+  .stat-tile:is(:hover, :focus-visible) {
+    color: #1e1b18;
+    transform: translate(-1.5px, -2px);
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+
+  .stat-tile strong {
+    font-family: var(--font-display);
+    font-size: 1.45rem;
+    font-weight: 400;
+    line-height: 1.15;
+  }
+
+  .stat-tile span {
+    margin-top: 0.15rem;
+    font-family: var(--font-hand);
+    font-size: 0.8rem;
+    line-height: 1.3;
+  }
+
+  .dossier-focus {
+    margin-top: 1.05rem;
+  }
+
+  .dossier-label {
+    margin: 0 0 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    color: var(--ink-subtle);
+  }
+
+  .focus-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.42rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .focus-tags li {
+    padding: 0.15rem 0.58rem;
+    background: var(--paper);
+    border: 1.4px solid var(--rule);
+    border-radius: var(--radius-hand);
+    font-family: var(--font-hand);
+    font-size: 0.84rem;
+    color: var(--ink-soft);
+  }
+
+  .dossier-foot {
+    margin-top: 1.1rem;
+    padding-top: 0.9rem;
+    border-top: 1.5px dashed var(--rule);
+  }
+
+  .music-ticket {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.5rem 0.75rem;
+    background: var(--paper);
+    border: 1.6px dashed var(--ink);
+    border-radius: 8px;
+    font-family: var(--font-hand);
+    font-size: 0.88rem;
+    color: var(--ink);
+    text-decoration: none;
+    transition: background-color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+  }
+
+  .music-ticket:is(:hover, :focus-visible) {
+    background: rgb(255 216 77 / 0.42);
+    color: #1e1b18;
+    transform: translateY(-1.5px);
+  }
+
+  .ticket-note {
+    color: var(--accent);
+    font-size: 1rem;
+  }
+
+  .ticket-arrow {
+    margin-left: auto;
+    color: var(--accent);
+  }
+
+  /* ---------- 章节标题 ---------- */
+  .about-section,
+  .journey-spread {
+    margin-top: clamp(2.6rem, 5.5vw, 3.8rem);
+  }
+
+  .section-head {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    margin-bottom: 1.35rem;
+  }
+
+  .section-num {
+    display: grid;
+    place-items: center;
+    width: 2.05rem;
+    height: 2.05rem;
+    flex: none;
+    border: 2px solid var(--ink);
+    border-radius: var(--radius-circle-hand);
+    background: var(--card);
+    box-shadow: 2.5px 2.5px 0 rgb(30 27 24 / 0.14);
+    font-family: var(--font-hand);
+    font-size: 0.92rem;
+    line-height: 1;
+    color: var(--ink);
+  }
+
+  .section-head h2 {
+    width: fit-content;
+    font-size: clamp(1.38rem, 2.4vw, 1.72rem);
+  }
+
+  .swipe-leaf {
+    background: rgb(139 217 107 / 0.6);
+  }
+  .swipe-water {
+    background: rgb(116 199 242 / 0.52);
+  }
+  .swipe-sugar {
+    background: rgb(255 179 92 / 0.56);
+  }
+
+  /* ---------- 与 AI 共作的方式 ---------- */
+  .principles {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+
+  .principle-card {
+    position: relative;
+    padding: 1.4rem 1.25rem 1.25rem;
+    border: 2px solid var(--ink);
+    border-radius: 6px 14px 8px 6px;
     background: var(--card);
     box-shadow: 4px 4px 0 rgb(30 27 24 / 0.12);
+    transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
   }
-  .principles .hand-tape {
-    top: -.45rem;
+
+  .principle-card .hand-tape {
+    top: -0.5rem;
     inset-inline: 0;
-    width: 3.2rem;
-    height: .85rem;
+    width: 3.6rem;
+    height: 0.92rem;
     margin-inline: auto;
   }
-  @media (width > 48rem) {
-    .principles article { transform: rotate(var(--card-tilt, -0.7deg)); }
-    .principles article:nth-child(even) { --card-tilt: 0.7deg; }
+
+  .principle-top {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    margin-bottom: 0.65rem;
   }
-  .timeline, .contact { margin: 0; padding: 0; list-style: none; }
+
+  .principle-index {
+    display: inline-grid;
+    place-items: center;
+    width: 1.7rem;
+    height: 1.7rem;
+    flex: none;
+    border: 1.8px solid var(--ink);
+    border-radius: var(--radius-circle-hand);
+    font-family: var(--font-hand);
+    font-size: 0.84rem;
+    line-height: 1;
+    color: #1e1b18;
+  }
+
+  .tone-sun .principle-index {
+    background: var(--hl-sun);
+  }
+  .tone-leaf .principle-index {
+    background: var(--hl-leaf);
+  }
+  .tone-water .principle-index {
+    background: var(--hl-water);
+  }
+
+  .principle-card h3 {
+    font-size: 1.15rem;
+    line-height: 1.3;
+  }
+
+  .principle-card p {
+    margin: 0;
+    color: var(--ink-soft);
+    font-size: 0.92rem;
+    line-height: 1.78;
+  }
+
+  @media (min-width: 52rem) and (prefers-reduced-motion: no-preference) {
+    .principle-card:nth-child(1) {
+      transform: rotate(-0.8deg);
+    }
+    .principle-card:nth-child(2) {
+      transform: rotate(0.55deg);
+    }
+    .principle-card:nth-child(3) {
+      transform: rotate(-0.65deg);
+    }
+    .principle-card:hover {
+      transform: rotate(0deg) translateY(-3px);
+      box-shadow: 6px 6px 0 rgb(30 27 24 / 0.15);
+    }
+  }
+
+  /* ---------- 行迹时间线 + 同行与联系 ---------- */
+  .journey-spread {
+    display: grid;
+    grid-template-columns: minmax(0, 1.32fr) minmax(17.5rem, 0.95fr);
+    align-items: start;
+    gap: clamp(1.75rem, 4vw, 3.2rem);
+  }
+
+  .timeline {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
   .timeline li {
     position: relative;
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 1rem;
-    margin-inline-start: .5rem;
-    padding: 0 0 1.4rem 1.15rem;
-    border-inline-start: 2px dotted rgb(30 27 24 / 0.35);
+    margin-inline-start: 0.55rem;
+    padding: 0 0 1.25rem 1.45rem;
+    border-inline-start: 2px dotted rgb(30 27 24 / 0.36);
   }
-  .timeline li:last-child { padding-bottom: 0; border-color: transparent; }
+
+  .timeline li:last-child {
+    padding-bottom: 0;
+    border-color: transparent;
+  }
+
   .timeline li::before {
     content: '';
     position: absolute;
-    top: .4rem;
-    inset-inline-start: calc(-.36rem - 1px);
-    width: 0.72rem;
-    height: 0.72rem;
+    top: 1.05rem;
+    inset-inline-start: calc(-0.44rem - 1px);
+    width: 0.88rem;
+    height: 0.88rem;
     border: 2px solid var(--ink);
     border-radius: var(--radius-circle-hand);
     background: var(--hl-sun);
+    box-shadow: 0 0 0 3px var(--paper);
   }
-  .timeline time { color: var(--accent); font: .92rem/1.7 var(--font-hand); }
-  .contact { display: flex; flex-wrap: wrap; gap: .6rem .75rem; font: .9rem/1.8 var(--font-ui); }
-  .contact a {
+
+  .milestone-card {
+    padding: 1rem 1.2rem;
+    background: var(--card);
+    border: 2px solid var(--ink);
+    border-radius: 6px 12px 9px 6px;
+    box-shadow: 4px 4px 0 rgb(30 27 24 / 0.1);
+    transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
+  }
+
+  .milestone-card:hover {
+    transform: translate(-1.5px, -1.5px);
+    box-shadow: 6px 6px 0 rgb(30 27 24 / 0.14);
+  }
+
+  .milestone-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.4rem;
+  }
+
+  .milestone-card time {
     display: inline-block;
-    padding: 0.3rem 0.85rem;
+    padding: 0.08rem 0.6rem;
+    background: var(--tape);
+    color: #1e1b18;
+    font-family: var(--font-hand);
+    font-size: 0.88rem;
+    line-height: 1.5;
+    transform: rotate(-1.5deg);
+  }
+
+  .milestone-link {
+    font-family: var(--font-hand);
+    font-size: 0.86rem;
+    color: var(--accent);
+    text-decoration: none;
+    border-bottom: 1.5px dashed currentColor;
+  }
+
+  .milestone-link:hover {
+    color: var(--accent-hover);
+  }
+
+  .milestone-card h3 {
+    font-size: 1.12rem;
+    line-height: 1.35;
+  }
+
+  .milestone-card p {
+    margin: 0.4rem 0 0;
+    color: var(--ink-soft);
+    font-size: 0.91rem;
+    line-height: 1.72;
+  }
+
+  /* 右栏：旁白 + 同行卡 */
+  .about-narrator {
+    margin-bottom: 1.15rem;
+  }
+
+  .contact-board {
+    position: relative;
+    padding: 1.3rem 1.25rem 1.2rem;
+    background: var(--card);
+    border: 2px solid var(--ink);
+    border-radius: 10px 7px 12px 8px;
+    box-shadow: 4px 4px 0 rgb(30 27 24 / 0.12);
+  }
+
+  .contact-tape {
+    top: -10px;
+    right: 22px;
+    width: 72px;
+    height: 20px;
+    transform: rotate(4deg);
+  }
+
+  .contact-intro {
+    margin: 0 0 0.95rem;
+    color: var(--ink-soft);
+    font-size: 0.9rem;
+    line-height: 1.7;
+  }
+
+  .contact {
+    display: grid;
+    gap: 0.6rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .contact a {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.52rem 0.85rem;
     border: 1.8px solid var(--ink);
+    border-radius: var(--radius-hand);
+    background: var(--paper);
+    font-family: var(--font-hand);
+    font-size: 0.95rem;
+    color: var(--ink);
+    text-decoration: none;
+    transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out),
+      box-shadow var(--dur-fast) var(--ease-out);
+  }
+
+  .contact a:is(:hover, :focus-visible) {
+    transform: translate(-1.5px, -1.5px);
+    background: var(--hl-sun);
+    color: #1e1b18;
+    box-shadow: 3px 3px 0 var(--ink);
+  }
+
+  .contact-arrow {
+    margin-left: auto;
+    color: var(--accent);
+  }
+
+  .contact a:is(:hover, :focus-visible) .contact-arrow {
+    color: #1e1b18;
+  }
+
+  .contact-email {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .contact-email a {
+    flex: 1;
+  }
+
+  .contact button {
+    padding: 0.48rem 0.75rem;
+    color: var(--accent);
+    border: 1.6px solid var(--ink);
     border-radius: var(--radius-hand);
     background: var(--card);
     font-family: var(--font-hand);
-    text-decoration: none;
-    transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
+    font-size: 0.88rem;
+    cursor: pointer;
   }
-  .contact a:is(:hover, :focus-visible) { transform: translateY(-2px); background: var(--hl-sun); color: #1e1b18; }
-  .contact button { margin-inline-start: .6rem; color: var(--accent); border: 1px solid var(--rule); border-radius: var(--radius-sm); background: var(--bg-elevated); font: inherit; cursor: pointer; }
-  :global(html[data-theme='dusk']) .hand-swipe { background: var(--accent-soft); }
-  :global(html[data-theme='dusk']) .head-divider { stroke: var(--rule); }
-  :global(html[data-theme='dusk']) .principles article { transform: none; border-color: var(--rule); box-shadow: none; }
-  :global(html[data-theme='dusk']) .hand-tape { display: none; }
-  :global(html[data-theme='dusk']) .timeline li:not(:last-child) { border-color: var(--ink-subtle); }
-  :global(html[data-theme='dusk']) .timeline li::before { border-color: var(--accent); background: var(--card); }
-  :global(html[data-theme='dusk']) .contact a { border-color: var(--rule); }
+
+  /* 轻柔滚动入场（使用独立 translate 属性，避免覆盖卡片倾角和 hover） */
+  @media (prefers-reduced-motion: no-preference) {
+    .about-page.reveal-ready [data-about-reveal] {
+      opacity: 0;
+      translate: 0 14px;
+      transition: opacity 520ms var(--ease-out), translate 520ms var(--ease-out),
+        transform var(--dur-mid) var(--ease-out), box-shadow var(--dur-mid) var(--ease-out);
+    }
+    .about-page.reveal-ready [data-about-reveal].is-shown {
+      opacity: 1;
+      translate: none;
+    }
+  }
+
+  /* ---------- 响应式 ---------- */
+  @media (max-width: 56rem) {
+    .about-spread,
+    .journey-spread {
+      grid-template-columns: 1fr;
+    }
+    .dossier-card {
+      margin-top: 0;
+    }
+    .principles {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* ---------- 暮色模式 ---------- */
+  :global(html[data-theme='dusk']) .hand-swipe,
+  :global(html[data-theme='dusk']) .swipe-leaf,
+  :global(html[data-theme='dusk']) .swipe-water,
+  :global(html[data-theme='dusk']) .swipe-sugar {
+    background: var(--accent-soft);
+  }
+
+  :global(html[data-theme='dusk']) .head-divider {
+    stroke: var(--rule);
+  }
+
+  :global(html[data-theme='dusk']) .hand-tape {
+    display: none;
+  }
+
+  :global(html[data-theme='dusk']) .letter-sheet,
+  :global(html[data-theme='dusk']) .dossier-card,
+  :global(html[data-theme='dusk']) .principle-card,
+  :global(html[data-theme='dusk']) .milestone-card,
+  :global(html[data-theme='dusk']) .contact-board {
+    transform: none;
+    border: 1px solid var(--rule);
+    box-shadow: var(--shadow-card);
+  }
+
+  :global(html[data-theme='dusk']) .letter-closing span {
+    background: var(--accent-soft);
+  }
+
+  :global(html[data-theme='dusk']) .section-num,
+  :global(html[data-theme='dusk']) .principle-card .principle-index {
+    border-color: var(--rule);
+    background: var(--bg-subtle);
+    color: var(--accent);
+    box-shadow: none;
+  }
+
+  :global(html[data-theme='dusk']) .stat-tile {
+    background: var(--bg-subtle);
+    border: 1px solid var(--rule);
+    color: var(--ink);
+    box-shadow: none;
+  }
+
+  :global(html[data-theme='dusk']) .stat-tile:is(:hover, :focus-visible) {
+    border-color: var(--accent);
+    color: var(--accent);
+    transform: none;
+    box-shadow: none;
+  }
+
+  :global(html[data-theme='dusk']) .music-ticket,
+  :global(html[data-theme='dusk']) .contact a {
+    background: var(--bg-subtle);
+    border: 1px solid var(--rule);
+    color: var(--ink);
+    box-shadow: none;
+  }
+
+  :global(html[data-theme='dusk']) .music-ticket:is(:hover, :focus-visible),
   :global(html[data-theme='dusk']) .contact a:is(:hover, :focus-visible) {
     transform: none;
     border-color: var(--accent);
     background: var(--accent-soft);
     color: var(--ink);
+    box-shadow: none;
   }
+
+  :global(html[data-theme='dusk']) .timeline li:not(:last-child) {
+    border-color: var(--rule);
+  }
+
+  :global(html[data-theme='dusk']) .timeline li::before {
+    border-color: var(--accent);
+    background: var(--card);
+    box-shadow: 0 0 0 3px var(--bg);
+  }
+
+  :global(html[data-theme='dusk']) .milestone-card time {
+    background: var(--bg-subtle);
+    color: var(--accent);
+    border-radius: var(--radius-sm);
+    transform: none;
+  }
+
   @media (prefers-reduced-motion: reduce) {
-    .contact a:is(:hover, :focus-visible) { transform: none; }
+    .dossier-card,
+    .principle-card,
+    .milestone-card,
+    .stat-tile,
+    .contact a {
+      transform: none !important;
+    }
   }
 </style>
 
 <script>
+  let aboutController: AbortController | undefined;
+
   document.addEventListener('astro:page-load', () => {
+    aboutController?.abort();
+    aboutController = new AbortController();
+    const { signal } = aboutController;
+
     const button = document.querySelector<HTMLButtonElement>('#copy-email');
-    if (!button) return;
-    button.addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText(button.value);
-        button.textContent = '已复制';
-      } catch {
-        button.textContent = '请手动复制邮箱';
-      }
-    });
+    if (button) {
+      button.addEventListener(
+        'click',
+        async () => {
+          try {
+            await navigator.clipboard.writeText(button.value);
+            button.textContent = '已复制';
+          } catch {
+            button.textContent = '请手动复制邮箱';
+          }
+        },
+        { signal },
+      );
+    }
+
+    const page = document.querySelector<HTMLElement>('.about-page');
+    if (!page) return;
+    const targets = page.querySelectorAll<HTMLElement>('[data-about-reveal]');
+    if (!targets.length) return;
+
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
+      targets.forEach((el) => el.classList.add('is-shown'));
+      return;
+    }
+
+    page.classList.add('reveal-ready');
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (signal.aborted) return;
+        for (const { target, isIntersecting } of entries) {
+          if (!isIntersecting) continue;
+          target.classList.add('is-shown');
+          observer.unobserve(target);
+        }
+      },
+      { rootMargin: '0px 0px -8% 0px', threshold: 0.05 },
+    );
+
+    targets.forEach((el) => observer.observe(el));
+    signal.addEventListener('abort', () => observer.disconnect(), { once: true });
   });
+
+  document.addEventListener('astro:before-swap', () => aboutController?.abort());
 </script>

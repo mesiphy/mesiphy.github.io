@@ -41,6 +41,7 @@
   --dur-reveal: 650ms;
 
   --font-display: 'Caveat Brush', 'ZCOOL KuaiLe', 'LXGW WenKai', 'Wawati SC', 'HanziPen SC', cursive;
+  --font-brush: 'Ma Shan Zheng', 'Xingkai SC', 'Baoli SC', 'Kaiti SC', 'STKaiti', serif;
   --font-hand: 'Patrick Hand', 'LXGW WenKai', 'HanziPen SC', 'Hannotate SC', 'Kaiti SC', cursive;
   --font-text: 'Atkinson Hyperlegible', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB',
     'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
@@ -481,15 +482,50 @@ hr {
 }
 
 .prose > hr {
+  position: relative;
   width: 100%;
+  height: 1.6rem;
+  margin-block: 2.2rem;
+  border: 0;
+  display: grid;
+  place-items: center;
+}
+
+.prose > hr::before {
+  content: '';
+  position: absolute;
+  inset-inline: 8%;
+  top: 50%;
+  height: 1.5px;
+  background: linear-gradient(90deg, transparent, rgb(30 27 24 / 0.24) 24%, rgb(30 27 24 / 0.24) 76%, transparent);
+}
+
+.prose > hr::after {
+  content: '✦ · ✦';
+  position: relative;
+  padding-inline: 0.75rem;
+  background: var(--paper);
+  color: var(--accent);
+  font-family: var(--font-hand);
+  font-size: 0.84rem;
+  letter-spacing: 0.16em;
+  line-height: 1;
+}
+
+html[data-theme='dusk'] .prose > hr::before {
+  background: linear-gradient(90deg, transparent, var(--rule) 24%, var(--rule) 76%, transparent);
+}
+
+html[data-theme='dusk'] .prose > hr::after {
+  background: var(--bg);
 }
 
 .prose > * + h2 {
-  margin-top: 1.5rem;
+  margin-top: 2.15rem;
 }
 
 .prose > * + h3 {
-  margin-top: 1rem;
+  margin-top: 1.35rem;
 }
 
 .prose h2,
@@ -559,31 +595,160 @@ html[data-theme='dusk'] .prose mark {
   background: var(--accent-soft);
 }
 
+.prose :is(p, li) strong {
+  font-weight: 700;
+  padding-inline: 0.08em;
+  border-radius: 3px;
+  background: linear-gradient(
+    180deg,
+    transparent 68%,
+    rgb(255 216 77 / 0.34) 68%,
+    rgb(255 216 77 / 0.34) 95%,
+    transparent 95%
+  );
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+html[data-theme='dusk'] .prose :is(p, li) strong {
+  background: none;
+  color: var(--ink);
+}
+
 .prose ul,
 .prose ol {
-  padding-left: 1.4em;
+  padding-left: 0.2em;
+  list-style: none;
+}
+
+.prose ul ul,
+.prose ul ol,
+.prose ol ul,
+.prose ol ol {
+  margin: 0.45em 0 0;
+}
+
+.prose ul > li {
+  position: relative;
+  padding-left: 1.45em;
+}
+
+.prose ul > li::before {
+  content: '';
+  position: absolute;
+  left: 0.32em;
+  top: 0.72em;
+  width: 0.46em;
+  height: 0.46em;
+  border: 1.6px solid var(--ink);
+  border-radius: 3px 5px 4px 5px;
+  background: var(--hl-sun);
+  transform: rotate(14deg);
+}
+
+.prose ul ul > li::before {
+  background: var(--card);
+  border-color: var(--accent);
+  border-radius: 50%;
+  transform: none;
+}
+
+.prose ol {
+  counter-reset: prose-ol;
+}
+
+.prose ol > li {
+  counter-increment: prose-ol;
+  position: relative;
+  padding-left: 2.05em;
+}
+
+.prose ol > li::before {
+  content: counter(prose-ol);
+  position: absolute;
+  left: 0.05em;
+  top: 0.34em;
+  display: grid;
+  place-items: center;
+  width: 1.45em;
+  height: 1.45em;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius-circle-hand);
+  background: var(--card);
+  box-shadow: 1.5px 1.5px 0 rgb(30 27 24 / 0.12);
+  color: var(--ink);
+  font-family: var(--font-hand);
+  font-size: 0.78em;
+  line-height: 1;
+}
+
+html[data-theme='dusk'] .prose ul > li::before {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+html[data-theme='dusk'] .prose ul ul > li::before {
+  background: transparent;
+}
+
+html[data-theme='dusk'] .prose ol > li::before {
+  border-color: var(--rule);
+  background: var(--bg-subtle);
+  color: var(--accent);
+  box-shadow: none;
 }
 
 .prose li + li {
-  margin-top: 0.4em;
+  margin-top: 0.48em;
 }
 
 .prose blockquote {
+  position: relative;
   margin-inline: 0;
-  padding: 0.95rem 1.25rem;
+  padding: 1.15rem 1.35rem 1.05rem 1.55rem;
   background: var(--card);
   border: 2px solid var(--ink);
   border-radius: 16px 22px 14px 20px / 20px 14px 22px 16px;
   box-shadow: 4px 4px 0 rgb(30 27 24 / 0.14);
   font-family: var(--font-hand);
   font-size: 1.08rem;
-  line-height: 1.65;
+  line-height: 1.68;
   color: var(--ink);
   transform: rotate(-0.4deg);
 }
 
+.prose blockquote::before {
+  content: '“';
+  position: absolute;
+  top: -0.05rem;
+  left: 0.42rem;
+  font-family: Georgia, 'Noto Serif SC', serif;
+  font-size: 2.3rem;
+  line-height: 1;
+  color: var(--accent);
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.prose blockquote::after {
+  content: '';
+  position: absolute;
+  top: -8px;
+  right: 22px;
+  width: 62px;
+  height: 16px;
+  background: var(--tape);
+  transform: rotate(4deg);
+  box-shadow: 0 2px 4px -2px rgb(90 70 40 / 0.3);
+  pointer-events: none;
+}
+
 html[data-theme='dusk'] .prose blockquote {
   transform: none;
+}
+
+html[data-theme='dusk'] .prose blockquote::after {
+  display: none;
 }
 
 @media (max-width: 48rem) {
@@ -609,8 +774,9 @@ html[data-theme='dusk'] .prose blockquote {
 .prose figcaption,
 .prose img + em {
   display: block;
-  font-family: var(--font-mono);
-  font-size: 0.76rem;
+  margin-top: 0.45rem;
+  font-family: var(--font-hand);
+  font-size: 0.84rem;
   color: var(--ink-subtle);
   text-align: center;
 }
@@ -635,19 +801,31 @@ html[data-theme='dusk'] .prose blockquote {
 
 .prose th,
 .prose td {
-  border: 1px solid rgb(30 27 24 / 0.32);
-  padding: 0.5em 0.7em;
+  border: 1px solid rgb(30 27 24 / 0.28);
+  padding: 0.58em 0.78em;
   text-align: left;
 }
 
 .prose th {
   font-family: var(--font-hand);
   font-size: 0.96rem;
-  background: var(--paper-shade);
+  background: rgb(255 232 160 / 0.36);
+}
+
+.prose tbody tr:hover td {
+  background: rgb(255 232 160 / 0.14);
 }
 
 html[data-theme='dusk'] .prose :is(th, td) {
   border-color: var(--rule);
+}
+
+html[data-theme='dusk'] .prose th {
+  background: var(--bg-subtle);
+}
+
+html[data-theme='dusk'] .prose tbody tr:hover td {
+  background: rgb(255 255 255 / 0.03);
 }
 
 /* 行内代码 */

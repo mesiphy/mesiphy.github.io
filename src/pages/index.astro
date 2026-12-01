@@ -5,6 +5,7 @@ import HandDrawnDefs from '../components/HandDrawnDefs.astro';
 import Header from '../components/Header.astro';
 import HomeScrollTrail from '../components/home/HomeScrollTrail.astro';
 import InkNarrator from '../components/home/InkNarrator.astro';
+import WelcomeMist from '../components/home/WelcomeMist.astro';
 import SearchModal from '../components/SearchModal.astro';
 import { SITE_MOTTO, SITE_TITLE } from '../consts';
 import { PROJECTS } from '../data/projects';
@@ -16,7 +17,8 @@ const narratorLines = {
   effipanel: 'Alt+Space 瞬呼！剪贴、截图、算草稿不离键盘一次搞定。',
 } as const;
 
-const postsById = new Map((await getPosts()).map((post) => [post.id, post]));
+const allPosts = await getPosts();
+const postsById = new Map(allPosts.map((post) => [post.id, post]));
 const thoughts = [
   {
     id: 'agent-coding-early-vs-maintenance',
@@ -44,6 +46,7 @@ const thoughts = [
   <head><BaseHead title={SITE_TITLE} image={HOME.desktopImage} /></head>
   <body>
     <HandDrawnDefs />
+    <WelcomeMist />
     <a href="#main" class="skip-link">跳到正文</a>
     <Header immersive />
     <main id="main" tabindex="-1">
@@ -56,8 +59,6 @@ const thoughts = [
         </div>
         <div class="shell">
           <div class="hero-copy">
-            <p class="hero-badge">(恍兮惚兮 · 水墨手账)</p>
-            <p class="hero-mark">惚恍 · MESIPHY</p>
             <h1 id="hero-title">
               {SITE_MOTTO.split(/(?<=[。；])/u).map((line) => <span>{line}</span>)}
             </h1>
@@ -65,13 +66,22 @@ const thoughts = [
             <p class="hero-intro">在模型与概率的惚恍之间，确立人的边界，留存清晰之象，造出可用之物。</p>
             <div class="hero-actions">
               <a href="#works" class="btn-hand">
-                观其有物 ↓
+                观有物 ↓
                 <svg class="btn-scribble" viewBox="0 0 180 64" preserveAspectRatio="none" aria-hidden="true">
                   <path d="M12 14 C56 3, 138 5, 166 20 C178 30, 170 50, 140 56 C96 63, 28 60, 10 44 C2 32, 6 18, 22 12" stroke-width="2.2" stroke-linecap="round" />
                 </svg>
               </a>
               <a href="/posts/" class="btn-hand btn-hand--paper">读有象 →</a>
             </div>
+            <nav class="hero-guide" aria-label="站内速览">
+              <a href="#works">有物（{PROJECTS.length} 件作品）</a>
+              <span aria-hidden="true">·</span>
+              <a href="/posts/">有象（{allPosts.length} 篇文章）</a>
+              <span aria-hidden="true">·</span>
+              <a href="/graph/">星图</a>
+              <span aria-hidden="true">&amp;</span>
+              <a href="/music/">留声</a>
+            </nav>
           </div>
         </div>
         <a class="scroll-cue" href="#works">
@@ -219,6 +229,29 @@ const thoughts = [
     background:
       linear-gradient(180deg, rgb(30 23 19 / 0.34) 28%, transparent 72%),
       linear-gradient(90deg, transparent 28%, rgb(30 23 19 / 0.28) 65%, rgb(30 23 19 / 0.42));
+    transition: opacity 820ms var(--ease-out);
+  }
+  :global(html.is-mist-active) .hero-twilight::before {
+    opacity: 0.42;
+  }
+  :global(.site-header.immersive),
+  :global(.home-trail) {
+    transition: background-color var(--dur-mid) var(--ease-out), color var(--dur-mid) var(--ease-out),
+      opacity 720ms var(--ease-out) 180ms;
+  }
+  .hero-copy,
+  .scroll-cue {
+    transition: opacity 780ms var(--ease-out) 160ms, transform 780ms var(--ease-out) 160ms;
+  }
+  :global(html.is-mist-active) .hero-copy,
+  :global(html.is-mist-active) .scroll-cue,
+  :global(html.is-mist-active .site-header.immersive),
+  :global(html.is-mist-active .home-trail) {
+    opacity: 0;
+    pointer-events: none;
+  }
+  :global(html.is-mist-active) .hero-copy {
+    transform: translateY(10px);
   }
   .hero-twilight::after {
     content: '';
@@ -253,28 +286,44 @@ const thoughts = [
   .hero-copy {
     width: 52%;
     margin-inline-start: auto;
-    padding-block: clamp(4.8rem, 13vh, 9.5rem) 5.5rem;
-    text-shadow: 0 1px 5px rgb(30 23 19 / 0.55);
+    padding-block: clamp(5.5rem, 15vh, 10.5rem) 5.5rem;
+    text-shadow: 0 2px 8px rgb(30 23 19 / 0.52);
   }
-  .hero-badge {
-    display: inline-block;
-    margin-bottom: .7rem;
-    padding: .1rem .65rem;
-    border-radius: 4px 12px 6px 12px / 8px 4px 10px 6px;
-    background: var(--hl-leaf);
-    color: #1e1b18;
-    font: .88rem/1.5 var(--font-hand);
-    transform: rotate(-1.6deg);
-    text-shadow: none;
+  .hero-copy h1 {
+    margin-block: 0 0.5rem;
+    font-family: var(--font-brush);
+    font-size: clamp(2rem, 3.6vw, 3.05rem);
+    line-height: 1.46;
+    letter-spacing: 0.08em;
   }
-  .hero-mark { color: rgb(255 247 244 / 0.72); font: 0.74rem/1.5 var(--font-mono); letter-spacing: 0.22em; }
-  .hero-copy h1 { margin-block: 0.8rem 0.4rem; font-size: clamp(1.55rem, 2.7vw, 2.35rem); line-height: 1.65; }
   .hero-copy h1 span { display: block; }
-  .hero-cite { color: rgb(255 244 240 / 0.68); font-size: 0.78rem; }
+  .hero-cite {
+    color: rgb(255 244 240 / 0.8);
+    font-family: var(--font-brush);
+    font-size: clamp(0.98rem, 1.35vw, 1.15rem);
+    letter-spacing: 0.08em;
+  }
   .hero-intro { max-width: 28em; margin-top: 1rem; color: rgb(255 246 242 / 0.86); font-size: 1rem; line-height: 1.7; }
   .hero-actions, .outro-links { display: flex; flex-wrap: wrap; align-items: center; }
   .hero-actions { gap: 1rem; margin-top: 1.4rem; text-shadow: none; }
   .hero-actions a:focus-visible { outline-color: #FAF4F1; }
+  .hero-guide {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .3rem .55rem;
+    margin-top: 1.15rem;
+    color: rgb(255 247 242 / 0.78);
+    font: .9rem/1.6 var(--font-hand);
+  }
+  .hero-guide a {
+    color: rgb(255 249 244 / 0.92);
+    text-decoration-color: rgb(255 249 244 / 0.36);
+  }
+  .hero-guide a:hover {
+    color: var(--hl-sun);
+    text-decoration-color: var(--hl-sun);
+  }
   .scroll-cue {
     position: absolute;
     left: 50%;

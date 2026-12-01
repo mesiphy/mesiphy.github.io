@@ -69,6 +69,15 @@ export function isoDate(date: Date): string {
 }
 
 /**
+ * 中英混排的粗略字数统计（中文字符 + 英文词数）。
+ */
+export function wordCount(body: string): number {
+  const cjk = (body.match(/[一-鿿]/g) ?? []).length;
+  const words = (body.match(/[A-Za-z0-9]+/g) ?? []).length;
+  return cjk + words;
+}
+
+/**
  * 中英混排的粗略阅读时间。中文按字数、英文按词数分别计，再取和。
  * 只是给读者一个量级参考，不追求精确。
  */

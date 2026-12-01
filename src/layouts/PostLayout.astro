@@ -3,7 +3,7 @@ import type { MarkdownHeading } from 'astro';
 import BaseLayout from './BaseLayout.astro';
 import TableOfContents from '../components/TableOfContents.astro';
 import { categoryByName } from '../consts';
-import { formatDate, isoDate, postUrl, readingTime, type Post } from '../lib/posts';
+import { formatDate, isoDate, postUrl, readingTime, wordCount, type Post } from '../lib/posts';
 
 interface Props {
   post: Post;
@@ -16,38 +16,58 @@ const { post, headings, prev, next } = Astro.props;
 const { title, description, date, updated, tags, draft } = post.data;
 const category = categoryByName(post.data.category)!;
 const minutes = readingTime(post.body!);
+const words = wordCount(post.body!);
+const wordsLabel = words >= 1000 ? `约 ${(words / 1000).toFixed(1)} 千字` : `约 ${words} 字`;
+
+const categoryTints: Record<string, string> = {
+  ai: 'rgb(255 216 77 / 0.58)',
+  knowledge: 'rgb(116 199 242 / 0.44)',
+  huhuang: 'rgb(195 168 245 / 0.46)',
+};
+const catTint = categoryTints[category.slug] ?? 'rgb(255 216 77 / 0.56)';
 ---
 
 <BaseLayout {title} {description} type="article" publishedDate={date} currentCategory={category.slug} fullWidth>
-  <div class="layout">
+  <div class="layout" style={`--cat-tint: ${catTint}`}>
     <article class="article">
       <div class="read-progress" aria-hidden="true"></div>
+
       <header class="head">
-        <p class="head-meta">
-          <time datetime={isoDate(date)}>{formatDate(date)}</time>
-          <span aria-hidden="true">·</span>
-          <span>约 {minutes} 分钟</span>
-          {draft && <span class="stamp stamp-draft">草稿</span>}
-        </p>
-        <h1><span class="head-title-hl">{title}</span></h1>
-        <p class="head-desc">{description}</p>
-        <div class="head-tail">
-          <a href={category.href} class="head-category">{category.poeticLabel}</a>
-          {
-            tags.map((tag) => (
-              <a href={`/tags/${encodeURIComponent(tag)}/`} class="tag">
-                {tag}
-              </a>
-            ))
-          }
-        </div>
-        {
-          updated && (
-            <p class="head-updated">
-              最后修订于 <time datetime={isoDate(updated)}>{formatDate(updated)}</time>
+        <div class="head-sheet">
+          <div class="head-bar">
+            <p class="head-meta">
+              <time datetime={isoDate(date)}>{formatDate(date)}</time>
+              <span aria-hidden="true">·</span>
+              <span>约 {minutes} 分钟</span>
+              <span aria-hidden="true">·</span>
+              <span>{wordsLabel}</span>
+              {draft && <span class="stamp stamp-draft">草稿</span>}
             </p>
-          )
-        }
+            <a href={category.href} class="head-category">{category.poeticLabel}</a>
+          </div>
+
+          <h1><span class="head-title-hl">{title}</span></h1>
+
+          <p class="head-desc">{description}</p>
+
+          <div class="head-tail">
+            {
+              tags.map((tag) => (
+                <a href={`/tags/${encodeURIComponent(tag)}/`} class="tag">
+                  {tag}
+                </a>
+              ))
+            }
+            {
+              updated && (
+                <span class="head-updated">
+                  修订于 <time datetime={isoDate(updated)}>{formatDate(updated)}</time>
+                </span>
+              )
+            }
+          </div>
+        </div>
+
         <svg class="head-divider" viewBox="0 0 600 10" preserveAspectRatio="none" aria-hidden="true" focusable="false">
           <path d="M1 5 C14 1 25 2 38 5 S66 8 80 5 S105 2 122 4 S148 8 166 5 S191 2 208 5 S235 8 252 5 S279 2 295 4 S322 8 340 5 S370 2 385 5 S413 8 430 5 S456 2 474 4 S502 8 518 5 S544 2 562 4 S586 7 599 5" />
         </svg>
@@ -58,17 +78,35 @@ const minutes = readingTime(post.body!);
         <slot />
       </div>
 
+      <aside class="article-colophon" aria-label="文末尾签">
+        <span class="hand-tape colophon-tape" aria-hidden="true"></span>
+        <div class="colophon-left">
+          <img src="/favicon.svg" width="38" height="38" alt="" class="colophon-emblem" />
+          <div>
+            <p class="colophon-title">
+              <span class="colophon-seal" aria-hidden="true">完</span>
+              收于「<a href={category.href}>{category.poeticLabel}</a>」
+            </p>
+            <p class="colophon-note">写给未来的自己，也留给路过的同行者。</p>
+          </div>
+        </div>
+        <div class="colophon-actions">
+          <button type="button" class="colophon-btn" data-copy-link aria-live="polite">复制链接</button>
+          <a class="colophon-btn colophon-btn--ghost" href="/graph/">看知识星图 →</a>
+        </div>
+      </aside>
+
       {
         (prev || next) && (
           <nav class="adjacent" aria-label="上下篇">
             {prev && (
-              <a href={postUrl(prev)}>
+              <a href={postUrl(prev)} class="adjacent-prev">
                 <span class="adjacent-label">← 上一篇</span>
                 <span class="adjacent-title">{prev.data.title}</span>
               </a>
             )}
             {next && (
-              <a href={postUrl(next)} class="align-end">
+              <a href={postUrl(next)} class="adjacent-next align-end">
                 <span class="adjacent-label">下一篇 →</span>
                 <span class="adjacent-title">{next.data.title}</span>
               </a>
@@ -78,9 +116,33 @@ const minutes = readingTime(post.body!);
       }
     </article>
 
-    <aside class="sidebar">
+    <aside class="sidebar" aria-label="手记目录与阅读进度">
       <div class="sidebar-inner">
-        <TableOfContents {headings} />
+        <div class="side-card">
+          <span class="hand-tape side-tape" aria-hidden="true"></span>
+
+          <div class="side-progress-box">
+            <div class="side-progress-head">
+              <span>阅读进度</span>
+              <strong class="side-pct" data-read-pct>0%</strong>
+            </div>
+            <div class="side-progress-track" aria-hidden="true">
+              <span class="side-progress-fill" data-read-fill></span>
+            </div>
+          </div>
+
+          <div class="side-toc-scroll">
+            <TableOfContents {headings} />
+          </div>
+
+          <div class="side-actions">
+            <button type="button" class="side-action-btn" data-scroll-top>↑ 回到顶部</button>
+            <div class="side-links">
+              <a href="/posts/">← 全部有象</a>
+              <a href="/graph/">✦ 星图</a>
+            </div>
+          </div>
+        </div>
       </div>
     </aside>
   </div>
@@ -98,18 +160,19 @@ const minutes = readingTime(post.body!);
     transform: scaleX(0);
     pointer-events: none;
   }
+
   .layout {
     display: grid;
-    gap: 3rem;
+    gap: clamp(2rem, 3.8vw, 3.4rem);
     grid-template-columns: minmax(0, var(--measure));
+    justify-content: center;
   }
 
-  /* 侧边目录只在有横向空间时出现，窄屏直接不渲染。
-     左对齐而非居中：正文左边缘要跟报头的站名对齐 */
+  /* 宽屏居中排布正文与右侧手账索引卡，消除右侧大块留白 */
   @media (min-width: 67rem) {
     .layout {
-      grid-template-columns: minmax(0, var(--measure)) 14.5rem;
-      justify-content: start;
+      grid-template-columns: minmax(0, var(--measure)) minmax(15.5rem, 17rem);
+      justify-content: center;
     }
   }
 
@@ -117,73 +180,87 @@ const minutes = readingTime(post.body!);
     min-width: 0;
   }
 
-  .sidebar {
-    display: none;
+  /* ---------- 文章头封 ---------- */
+  .head {
+    margin-bottom: 2.1rem;
   }
 
-  @media (min-width: 67rem) {
-    .sidebar {
-      display: block;
-    }
-    .sidebar-inner {
-      position: sticky;
-      top: 5rem;
-      max-height: calc(100vh - 7rem);
-      overflow-y: auto;
-    }
+  .head-sheet {
+    position: relative;
+    padding: clamp(1.25rem, 2.8vw, 1.85rem) clamp(1.15rem, 2.8vw, 1.85rem) 1.35rem;
+    background: var(--card);
+    border: 2px solid var(--ink);
+    border-radius: 8px 14px 10px 6px / 10px 6px 14px 8px;
+    box-shadow: 5px 5px 0 rgb(30 27 24 / 0.12);
+  }
+
+  .head-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem;
+    margin-bottom: 1rem;
   }
 
   .head-meta {
     display: inline-flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.5rem;
-    margin: 0 0 0.75rem;
-    padding: 0.25rem 0.9rem;
+    gap: 0.45rem;
+    margin: 0;
+    padding: 0.22rem 0.85rem;
     background: var(--tape);
     color: #1e1b18;
     font-family: var(--font-hand);
-    font-size: 0.92rem;
+    font-size: 0.88rem;
     transform: rotate(-1.2deg);
     box-shadow: 0 4px 8px -6px rgb(90 70 40 / 0.5);
   }
 
-  .head {
-    margin-bottom: 2rem;
+  .head-category {
+    display: inline-block;
+    padding: 0.18rem 0.72rem;
+    border: 1.6px solid var(--ink);
+    border-radius: var(--radius-hand);
+    background: var(--cat-tint);
+    color: #1e1b18;
+    font: 0.86rem/1.45 var(--font-hand);
+    text-decoration: none;
+    box-shadow: 2px 2px 0 rgb(30 27 24 / 0.14);
+    transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
   }
 
-  .head-divider {
-    display: block;
-    width: 100%;
-    height: 10px;
-    margin-top: 1.5rem;
-    fill: none;
-    stroke: var(--ink);
-    stroke-width: 2;
-    stroke-linecap: round;
+  .head-category:is(:hover, :focus-visible) {
+    color: #1e1b18;
+    transform: translate(-1px, -1px);
+    box-shadow: 3px 3px 0 var(--ink);
   }
 
   .head h1 {
     font-family: var(--font-display);
-    font-size: clamp(2.3rem, 4vw, 3.3rem);
-    line-height: 1.24;
-    margin-bottom: 0.75rem;
+    font-size: clamp(2rem, 3.6vw, 2.95rem);
+    line-height: 1.26;
+    margin-bottom: 0.9rem;
   }
 
   .head-title-hl {
     display: inline;
     padding-inline: 0.12em;
-    background: linear-gradient(180deg, transparent 58%, rgb(255 216 77 / 0.65) 58%, rgb(255 216 77 / 0.65) 92%, transparent 92%);
+    background: linear-gradient(180deg, transparent 60%, var(--cat-tint) 60%, var(--cat-tint) 93%, transparent 93%);
     -webkit-box-decoration-break: clone;
     box-decoration-break: clone;
   }
 
   .head-desc {
-    margin: 0 0 1rem;
-    max-width: var(--measure);
+    margin: 0 0 1.05rem;
+    padding: 0.72rem 0.95rem;
+    background: var(--paper);
+    border-left: 3.5px solid var(--accent);
+    border-radius: 0 8px 8px 0;
     color: var(--ink-soft);
-    font-size: 1.02rem;
-    line-height: 1.88;
+    font-size: 0.96rem;
+    line-height: 1.82;
   }
 
   .head-tail {
@@ -193,39 +270,157 @@ const minutes = readingTime(post.body!);
     gap: 0.45rem;
   }
 
-  .head-category,
   .head-tail .tag {
     padding: 0.12em 0.65em;
-    border: 1px solid var(--rule);
+    border: 1.4px solid var(--rule);
     border-radius: var(--radius-hand);
-    background: var(--card);
+    background: var(--paper);
     color: var(--ink-soft);
-    font: 0.88rem/1.5 var(--font-hand);
+    font: 0.84rem/1.5 var(--font-hand);
     text-decoration: none;
+    transition: border-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out),
+      transform var(--dur-fast) var(--ease-out);
   }
 
-  .head-category {
-    background: var(--accent-soft);
+  .head-tail .tag:is(:hover, :focus-visible) {
+    border-color: var(--ink);
     color: var(--accent);
-  }
-
-  .head-tail a:is(:hover, :focus-visible) {
-    border-color: currentColor;
-    color: var(--accent);
+    transform: translateY(-1px);
   }
 
   .head-updated {
-    margin: 0.9rem 0 0;
+    margin-left: auto;
     font-family: var(--font-mono);
-    font-size: 0.74rem;
+    font-size: 0.72rem;
     color: var(--ink-subtle);
   }
 
+  .head-divider {
+    display: block;
+    width: 100%;
+    height: 10px;
+    margin-top: 1.45rem;
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+
+  /* ---------- 文末手记尾签 ---------- */
+  .article-colophon {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 1.25rem;
+    margin-top: 2.8rem;
+    padding: 1.15rem 1.3rem;
+    background: var(--card);
+    border: 2px solid var(--ink);
+    border-radius: 10px 7px 12px 8px;
+    box-shadow: 4px 4px 0 rgb(30 27 24 / 0.12);
+  }
+
+  .colophon-tape {
+    top: -10px;
+    left: 22px;
+    width: 68px;
+    height: 18px;
+    transform: rotate(-3deg);
+  }
+
+  .colophon-left {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    min-width: 0;
+  }
+
+  .colophon-emblem {
+    flex: none;
+    border-radius: 50%;
+    filter: drop-shadow(0 2px 5px rgb(90 70 40 / 0.2));
+  }
+
+  .colophon-title {
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    font-family: var(--font-hand);
+    font-size: 0.96rem;
+    color: var(--ink);
+  }
+
+  .colophon-seal {
+    display: inline-grid;
+    place-items: center;
+    width: 1.6rem;
+    height: 1.6rem;
+    border: 1.6px solid var(--accent);
+    border-radius: 4px;
+    color: var(--accent);
+    font-family: var(--font-brush);
+    font-size: 1rem;
+    line-height: 1;
+  }
+
+  .colophon-title a {
+    color: var(--accent);
+    text-decoration: none;
+    border-bottom: 1.5px dashed currentColor;
+  }
+
+  .colophon-note {
+    margin: 0.2rem 0 0;
+    font-size: 0.84rem;
+    color: var(--ink-subtle);
+  }
+
+  .colophon-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+  }
+
+  .colophon-btn {
+    padding: 0.36rem 0.82rem;
+    border: 1.8px solid var(--ink);
+    border-radius: var(--radius-hand);
+    background: var(--hl-sun);
+    color: #1e1b18;
+    font-family: var(--font-hand);
+    font-size: 0.88rem;
+    line-height: 1.4;
+    text-decoration: none;
+    cursor: pointer;
+    box-shadow: 2.5px 2.5px 0 var(--ink);
+    transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
+  }
+
+  .colophon-btn--ghost {
+    background: var(--paper);
+    color: var(--ink);
+  }
+
+  .colophon-btn:is(:hover, :focus-visible) {
+    transform: translate(-1.5px, -1.5px);
+    box-shadow: 4px 4px 0 var(--ink);
+    color: #1e1b18;
+  }
+
+  .colophon-btn--ghost:is(:hover, :focus-visible) {
+    color: var(--accent);
+  }
+
+  /* ---------- 上下篇 ---------- */
   .adjacent {
     display: grid;
-    gap: .85rem;
+    gap: 1rem;
     grid-template-columns: 1fr;
-    margin-top: 3.5rem;
+    margin-top: 1.8rem;
   }
 
   @media (min-width: 40rem) {
@@ -239,7 +434,8 @@ const minutes = readingTime(post.body!);
   }
 
   .adjacent a {
-    padding: .85rem 1rem;
+    position: relative;
+    padding: 0.95rem 1.1rem;
     border: 2px solid var(--ink);
     border-radius: var(--radius-hand);
     background: var(--card);
@@ -248,8 +444,17 @@ const minutes = readingTime(post.body!);
     transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
   }
 
+  @media (min-width: 48rem) and (prefers-reduced-motion: no-preference) {
+    .adjacent-prev {
+      transform: rotate(-0.45deg);
+    }
+    .adjacent-next {
+      transform: rotate(0.45deg);
+    }
+  }
+
   .adjacent a:is(:hover, :focus-visible) {
-    transform: translate(-2px, -2px);
+    transform: translate(-2px, -2px) rotate(0deg);
     box-shadow: var(--shadow-ink-lg);
   }
 
@@ -263,7 +468,8 @@ const minutes = readingTime(post.body!);
   }
 
   .adjacent-title {
-    font-size: 0.92rem;
+    font-family: var(--font-hand);
+    font-size: 0.98rem;
     color: var(--ink);
   }
 
@@ -271,10 +477,158 @@ const minutes = readingTime(post.body!);
     color: var(--accent);
   }
 
+  /* ---------- 右侧手账索引卡 ---------- */
+  .sidebar {
+    display: none;
+  }
+
+  @media (min-width: 67rem) {
+    .sidebar {
+      display: block;
+    }
+    .sidebar-inner {
+      position: sticky;
+      top: 5.1rem;
+    }
+  }
+
+  .side-card {
+    position: relative;
+    padding: 1.2rem 1.05rem 1rem;
+    background: var(--card);
+    border: 2px solid var(--ink);
+    border-radius: 8px 14px 10px 7px / 10px 7px 14px 8px;
+    box-shadow: 5px 5px 0 rgb(30 27 24 / 0.12);
+    transition: transform var(--dur-mid) var(--ease-out), box-shadow var(--dur-mid) var(--ease-out);
+  }
+
+  @media (min-width: 67rem) and (prefers-reduced-motion: no-preference) {
+    .side-card {
+      transform: rotate(0.45deg);
+    }
+    .side-card:hover {
+      transform: rotate(0deg);
+      box-shadow: 6px 6px 0 rgb(30 27 24 / 0.15);
+    }
+  }
+
+  .side-tape {
+    top: -10px;
+    inset-inline: 0;
+    margin-inline: auto;
+    width: 72px;
+    height: 19px;
+    transform: rotate(-2deg);
+  }
+
+  .side-progress-box {
+    padding-bottom: 0.8rem;
+    margin-bottom: 0.85rem;
+    border-bottom: 1.5px dashed var(--rule);
+  }
+
+  .side-progress-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    font-family: var(--font-hand);
+    font-size: 0.86rem;
+    color: var(--ink-soft);
+    margin-bottom: 0.42rem;
+  }
+
+  .side-pct {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--accent);
+  }
+
+  .side-progress-track {
+    height: 8px;
+    padding: 1px;
+    background: var(--paper);
+    border: 1.5px solid var(--ink);
+    border-radius: var(--radius-pill);
+    overflow: hidden;
+  }
+
+  .side-progress-fill {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: var(--hl-sun);
+    border-radius: var(--radius-pill);
+    transform-origin: left;
+    transform: scaleX(0);
+  }
+
+  .side-toc-scroll {
+    max-height: calc(100vh - 20rem);
+    overflow-y: auto;
+    padding-right: 0.25rem;
+  }
+
+  .side-actions {
+    margin-top: 0.85rem;
+    padding-top: 0.8rem;
+    border-top: 1.5px dashed var(--rule);
+    display: grid;
+    gap: 0.55rem;
+  }
+
+  .side-action-btn {
+    width: 100%;
+    padding: 0.35rem 0.65rem;
+    border: 1.6px solid var(--ink);
+    border-radius: var(--radius-hand);
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-hand);
+    font-size: 0.86rem;
+    cursor: pointer;
+    transition: background-color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+  }
+
+  .side-action-btn:is(:hover, :focus-visible) {
+    background: var(--hl-sun);
+    color: #1e1b18;
+    transform: translateY(-1px);
+  }
+
+  .side-links {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--font-hand);
+    font-size: 0.84rem;
+  }
+
+  .side-links a {
+    color: var(--ink-soft);
+    text-decoration: none;
+  }
+
+  .side-links a:hover {
+    color: var(--accent);
+  }
+
+  /* ---------- 暮色模式 ---------- */
   :global(html[data-theme='dusk']) .read-progress {
     height: 2px;
     background: var(--accent);
     border-bottom: 0;
+  }
+
+  :global(html[data-theme='dusk']) .hand-tape {
+    display: none;
+  }
+
+  :global(html[data-theme='dusk']) .head-sheet,
+  :global(html[data-theme='dusk']) .article-colophon,
+  :global(html[data-theme='dusk']) .side-card {
+    transform: none;
+    border: 1px solid var(--rule);
+    box-shadow: var(--shadow-card);
   }
 
   :global(html[data-theme='dusk']) .head-meta {
@@ -285,15 +639,59 @@ const minutes = readingTime(post.body!);
     box-shadow: none;
   }
 
+  :global(html[data-theme='dusk']) .head-category {
+    background: var(--accent-soft);
+    border: 1px solid var(--rule);
+    color: var(--accent);
+    box-shadow: none;
+  }
+
   :global(html[data-theme='dusk']) .head-title-hl {
     background: none;
+  }
+
+  :global(html[data-theme='dusk']) .head-desc {
+    background: var(--bg-subtle);
+    border-left-color: var(--accent);
+  }
+
+  :global(html[data-theme='dusk']) .head-tail .tag {
+    background: var(--bg-subtle);
+    border-color: var(--rule);
   }
 
   :global(html[data-theme='dusk']) .head-divider {
     stroke: var(--rule);
   }
 
+  :global(html[data-theme='dusk']) .side-progress-track {
+    background: var(--bg-subtle);
+    border-color: var(--rule);
+  }
+
+  :global(html[data-theme='dusk']) .side-progress-fill {
+    background: var(--accent);
+  }
+
+  :global(html[data-theme='dusk']) .side-action-btn,
+  :global(html[data-theme='dusk']) .colophon-btn {
+    background: var(--bg-subtle);
+    border: 1px solid var(--rule);
+    color: var(--ink);
+    box-shadow: none;
+  }
+
+  :global(html[data-theme='dusk']) .side-action-btn:is(:hover, :focus-visible),
+  :global(html[data-theme='dusk']) .colophon-btn:is(:hover, :focus-visible) {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--ink);
+    transform: none;
+    box-shadow: none;
+  }
+
   :global(html[data-theme='dusk']) .adjacent a {
+    transform: none;
     border: 1px solid var(--rule);
     box-shadow: none;
   }
@@ -305,7 +703,10 @@ const minutes = readingTime(post.body!);
 
   @media (max-width: 40rem) {
     .head h1 {
-      font-size: clamp(2.15rem, 10vw, 2.8rem);
+      font-size: clamp(1.85rem, 8.5vw, 2.55rem);
+    }
+    .head-updated {
+      margin-left: 0;
     }
   }
 </style>
@@ -316,16 +717,56 @@ const minutes = readingTime(post.body!);
     controller?.abort();
     controller = new AbortController();
     const { signal } = controller;
+
     const bar = document.querySelector<HTMLElement>('.read-progress');
-    if (!bar) return;
-    const update = () => requestAnimationFrame(() => {
-      if (signal.aborted) return;
-      const distance = bar.parentElement!.getBoundingClientRect().bottom + scrollY - innerHeight;
-      bar.style.transform = `scaleX(${distance > 0 ? Math.min(1, Math.max(0, scrollY / distance)) : 1})`;
-    });
-    window.addEventListener('scroll', update, { passive: true, signal });
-    window.addEventListener('resize', update, { signal });
-    update();
+    const sideFill = document.querySelector<HTMLElement>('[data-read-fill]');
+    const sidePct = document.querySelector<HTMLElement>('[data-read-pct]');
+
+    if (bar) {
+      const update = () =>
+        requestAnimationFrame(() => {
+          if (signal.aborted) return;
+          const distance = bar.parentElement!.getBoundingClientRect().bottom + scrollY - innerHeight;
+          const ratio = distance > 0 ? Math.min(1, Math.max(0, scrollY / distance)) : 1;
+          bar.style.transform = `scaleX(${ratio})`;
+          if (sideFill) sideFill.style.transform = `scaleX(${ratio})`;
+          if (sidePct) sidePct.textContent = `${Math.round(ratio * 100)}%`;
+        });
+      window.addEventListener('scroll', update, { passive: true, signal });
+      window.addEventListener('resize', update, { signal });
+      update();
+    }
+
+    const topBtn = document.querySelector<HTMLButtonElement>('[data-scroll-top]');
+    if (topBtn) {
+      topBtn.addEventListener(
+        'click',
+        () => {
+          const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+          window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+        },
+        { signal },
+      );
+    }
+
+    const copyLinkBtn = document.querySelector<HTMLButtonElement>('[data-copy-link]');
+    if (copyLinkBtn) {
+      copyLinkBtn.addEventListener(
+        'click',
+        async () => {
+          try {
+            await navigator.clipboard.writeText(window.location.href);
+            copyLinkBtn.textContent = '已复制 ✓';
+          } catch {
+            copyLinkBtn.textContent = '复制失败';
+          }
+          setTimeout(() => {
+            if (!signal.aborted) copyLinkBtn.textContent = '复制链接';
+          }, 1800);
+        },
+        { signal },
+      );
+    }
 
     const prose = document.querySelector('.article .prose');
     if (!prose) return;
