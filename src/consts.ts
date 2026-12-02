@@ -51,8 +51,8 @@ export function categoryByName(name: string) {
 }
 
 export const NAV_LINKS = [
-  { href: '/projects/', label: '有物', title: '作品与产品实践' },
   { href: '/posts/', label: '有象', title: '文章与思考' },
+  { href: '/projects/', label: '有物', title: '作品与产品实践' },
   { href: '/about/', label: '行迹', title: '关于与联系' },
 ] as const;
 

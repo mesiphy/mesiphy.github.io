@@ -1,6 +1,6 @@
 # 惚恍
 
-mesiphy 的个人站点。首页从暮色湖畔展开，依次展示代表作、文章切片和联系入口。主导航为「有物」「有象」「行迹」，页脚可进入留声、星图、归档、标签、RSS 与 GitHub。[访问惚恍](https://mesiphy.github.io/)
+mesiphy 的个人站点。首页从暮色湖畔展开，依次展示有象思考、代表作品和联系入口。主导航为「有象」「有物」「行迹」，页脚可进入留声、星图、归档、标签、RSS 与 GitHub。[访问惚恍](https://mesiphy.github.io/)
 
 本站使用 Astro 静态构建，文章和音乐感想以 Markdown 保存，支持晨雾与暮色双主题。主站由 GitHub Pages 托管，也支持 Cloudflare Workers Static Assets。
 
@@ -71,9 +71,9 @@ wrangler.jsonc          Cloudflare Workers 静态托管配置
 
 | 入口 | 内容与维护位置 |
 | --- | --- |
-| 首页 `/` | 湖畔首屏、代表作、有象摘录和联系入口。作品标题、封面及行动链接均可进入案例。 |
-| 有物 `/projects/` | 卡片来自 `src/data/projects.ts`。LearnBranch 与逸扉面板的案例正文在 `src/pages/projects/`。 |
+| 首页 `/` | 湖畔首屏、有象思想切片与三脉书目、有物代表作及联系入口。作品标题、封面及行动链接均可进入案例。 |
 | 有象 `/posts/` | 分类胶囊通往智与器 · AI（`/ai/`）、观心 · 惚恍（`/huhuang/`）和格物 · 知识笔记（`/knowledge/`）。各栏目按日期倒序展示，文章详情提供阅读进度、目录及同栏目上下篇。 |
+| 有物 `/projects/` | 卡片来自 `src/data/projects.ts`。LearnBranch 与逸扉面板的案例正文在 `src/pages/projects/`。 |
 | 行迹 `/about/` | 作者自述、与 AI 共作的方式、公开行迹及联系方式。补充经历时在 `milestones` 中填写年月、标题、详情。填入 `PUBLIC_EMAIL` 后会显示邮箱与复制按钮。 |
 | 留声 `/music/` | 歌曲卡片、曲目搜索、标签筛选与专辑入口。专辑在 `/music/albums/<id>/`，单曲与感想在 `/music/<id>/`。 |
 | 星图 `/graph/` | 按栏目与共享标签浏览文章。星图的维护方式见下文。 |

@@ -1,6 +1,6 @@
 # 网站更新指南（Agent）
 
-本站为 Astro 静态网站。以下路径均相对项目根目录；修改源文件，不修改 `dist/`。字段规则以 `src/content.config.ts` 为准。主导航的有物、有象、行迹分别通往 `/projects/`、`/posts/`、`/about/`。页脚提供留声、星图、归档、标签、RSS 与 GitHub，链接配置在 `src/consts.ts`。
+本站为 Astro 静态网站。以下路径均相对项目根目录；修改源文件，不修改 `dist/`。字段规则以 `src/content.config.ts` 为准。主导航的有象、有物、行迹分别通往 `/posts/`、`/projects/`、`/about/`。页脚提供留声、星图、归档、标签、RSS 与 GitHub，链接配置在 `src/consts.ts`。
 
 ## 1. 新增或修改文章
 

@@ -8,10 +8,10 @@ import HomeScrollTrail from '../components/home/HomeScrollTrail.astro';
 import InkNarrator from '../components/home/InkNarrator.astro';
 import WelcomeMist from '../components/home/WelcomeMist.astro';
 import SearchModal from '../components/SearchModal.astro';
-import { SITE_MOTTO, SITE_TITLE } from '../consts';
+import { SITE_MOTTO, SITE_TITLE, categoryByName } from '../consts';
 import { PROJECTS } from '../data/projects';
 import { HOME } from '../home.config';
-import { formatDate, getPosts, isoDate, postUrl } from '../lib/posts';
+import { formatDate, getPosts, groupByCategory, isoDate, postUrl, readingTime } from '../lib/posts';
 
 const inscriptionCols = [
   { chars: ['道', '之', '为', '物'], delays: [100, 215, 330, 445], shift: '0em', breakBefore: false },
@@ -30,33 +30,57 @@ const charScale: Record<string, string> = {
   兮: '0.91',
 };
 
-const narratorLines = {
-  learnbranch: '把聊完即忘的线性对话，一笔一画理成可审核的知识树！',
-  effipanel: 'Alt+Space 瞬呼！剪贴、截图、算草稿不离键盘一次搞定。',
-} as const;
-
 const allPosts = await getPosts();
 const postsById = new Map(allPosts.map((post) => [post.id, post]));
 const thoughts = [
   {
     id: 'against-social-darwinism',
     theme: '文明与人禽之辨',
+    tone: 'leaf' as const,
     quote: '我们常把文明理解为能力的扩张，但那根愈合的断骨提示另一件事：文明的本质，同样在于能力的自我限制。',
   },
   {
     id: 'industrial-revolution-overview',
     theme: '技术浪潮的历史参照',
+    tone: 'water' as const,
     quote: '泡沫往往是投资与成熟时间表的错配。技术能力、用户价值、企业盈利与投资回报，是四笔必须分开算的账。',
   },
   {
     id: 'how-disposition-forms',
     theme: '秉性与自我重塑',
+    tone: 'sun' as const,
     quote: '一天就是一生的分形缩影。在无常的外境面前结果不由人算，但秉性，是人能够一点点重塑的那部分命运。',
   },
-].map(({ id, theme, quote }) => {
+].map(({ id, theme, tone, quote }) => {
   const post = postsById.get(id);
   if (!post) throw new Error(`首页「有象」缺少已发布文章：${id}`);
-  return { post, theme, quote };
+  const category = categoryByName(post.data.category)!;
+  const minutes = readingTime(post.body ?? '');
+  return { post, category, theme, tone, quote, minutes };
+});
+
+const featuredIds = new Set(thoughts.map(({ post }) => post.id));
+const streamOrder = ['knowledge', 'ai', 'huhuang'] as const;
+const streamTones: Record<string, 'leaf' | 'water' | 'sun'> = {
+  knowledge: 'leaf',
+  ai: 'water',
+  huhuang: 'sun',
+};
+const rawGroups = groupByCategory(allPosts);
+const thoughtStreams = [
+  ...streamOrder
+    .map((slug) => rawGroups.find((g) => g.category.slug === slug))
+    .filter((g): g is NonNullable<typeof g> => Boolean(g)),
+  ...rawGroups.filter((g) => !streamOrder.includes(g.category.slug as (typeof streamOrder)[number])),
+].map(({ category, posts }) => {
+  const rest = posts.filter((p) => !featuredIds.has(p.id));
+  const featured = posts.filter((p) => featuredIds.has(p.id));
+  return {
+    category,
+    total: posts.length,
+    items: [...rest, ...featured].slice(0, 3),
+    tone: streamTones[category.slug] ?? 'leaf',
+  };
 });
 ---
 <!doctype html>
@@ -113,18 +137,18 @@ const thoughts = [
             <div class="hero-sub">
               <p class="hero-intro">积日累思，于混沌深处，涌现秩序，映照道迹。</p>
               <div class="hero-actions">
-                <a href="#works" class="btn-hand">
-                  观有物 ↓
+                <a href="#thoughts" class="btn-hand">
+                  读有象 ↓
                   <svg class="btn-scribble" viewBox="0 0 180 64" preserveAspectRatio="none" aria-hidden="true">
                     <path d="M12 14 C56 3, 138 5, 166 20 C178 30, 170 50, 140 56 C96 63, 28 60, 10 44 C2 32, 6 18, 22 12" stroke-width="2.2" stroke-linecap="round" />
                   </svg>
                 </a>
-                <a href="/posts/" class="btn-hand btn-hand--paper">读有象 →</a>
+                <a href="#works" class="btn-hand btn-hand--paper">观有物 ↓</a>
               </div>
               <nav class="hero-guide" aria-label="站内速览">
-                <a href="#works">有物（{PROJECTS.length} 件作品）</a>
-                <span aria-hidden="true">·</span>
                 <a href="/posts/">有象（{allPosts.length} 篇文章）</a>
+                <span aria-hidden="true">·</span>
+                <a href="/projects/">有物（{PROJECTS.length} 件作品）</a>
                 <span aria-hidden="true">·</span>
                 <a href="/graph/">星图</a>
                 <span aria-hidden="true">&amp;</span>
@@ -133,7 +157,7 @@ const thoughts = [
             </div>
           </div>
         </div>
-        <a class="scroll-cue" href="#works">
+        <a class="scroll-cue" href="#thoughts">
           <span>慢慢往下滑</span>
           <svg width="33" height="39" viewBox="0 0 33 39" fill="none" stroke="currentColor"
             stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -144,9 +168,101 @@ const thoughts = [
 
       <HomeScrollTrail />
 
+      <section id="thoughts" class="home-section shell" aria-labelledby="thoughts-title" data-reveal>
+        <header class="section-head">
+          <p class="eyebrow">Scene 01 / 02 · 惚兮恍兮，其中有象</p>
+          <div class="section-heading">
+            <h2 id="thoughts-title"><span class="hand-swipe" style="background: var(--hl-leaf)" aria-hidden="true"></span>有象 <small>形之端倪 · 思考与文章</small></h2>
+            <a href="/posts/">
+              全部 {allPosts.length} 篇文章 →
+              <svg class="section-underline" viewBox="0 0 96 8" preserveAspectRatio="none" aria-hidden="true">
+                <path data-draw-stroke d="M2 4 Q9 7 17 4 T33 4 T49 4 T65 4 T81 4 Q88 6 94 3" />
+              </svg>
+            </a>
+          </div>
+          <p class="section-intro">以技术史观照当下浪潮，在哲学批判与心性体察中厘清人的边界。</p>
+        </header>
+
+        <div class="thought-triptych">
+          {thoughts.map(({ theme, tone, quote, post, category, minutes }, index) => (
+            <article class:list={['thought-card', `tone-${tone}`]} data-reveal>
+              <span class="hand-tape thought-tape" aria-hidden="true"></span>
+              <header class="thought-top">
+                <span class="thought-number">{String(index + 1).padStart(2, '0')}</span>
+                <div class="thought-heading">
+                  <a class="thought-cat" href={category.href}>{category.poeticLabel}</a>
+                  <h3><a href={postUrl(post)}>{theme}</a></h3>
+                </div>
+              </header>
+              <blockquote class="thought-quote">
+                <svg class="thought-quote-mark" width="28" height="20" viewBox="0 0 34 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M13 4 C7 6 4 11 4 17 C4 20 6.5 21.5 9.5 21 C12.5 20.5 13.5 18 13 15.5 C12.5 13.2 10 12.8 8 13.5" />
+                  <path d="M29 4 C23 6 20 11 20 17 C20 20 22.5 21.5 25.5 21 C28.5 20.5 29.5 18 29 15.5 C28.5 13.2 26 12.8 24 13.5" />
+                </svg>
+                <p>{quote}</p>
+              </blockquote>
+              <footer class="thought-source">
+                <a class="thought-post-title" href={postUrl(post)}>{post.data.title}</a>
+                <div class="thought-foot-row">
+                  <span class="meta">
+                    <time datetime={isoDate(post.data.date)}>{formatDate(post.data.date)}</time>
+                    <span aria-hidden="true"> · </span>
+                    <span>约 {minutes} 分钟</span>
+                  </span>
+                  <a class="read-link" href={postUrl(post)} aria-label={`阅读全文：${post.data.title}`}>展卷细读 →</a>
+                </div>
+              </footer>
+            </article>
+          ))}
+        </div>
+
+        <div class="thought-streams" data-reveal>
+          <span class="hand-tape tape-left" aria-hidden="true"></span>
+          <span class="hand-tape tape-right" aria-hidden="true"></span>
+          <div class="streams-grid">
+            {thoughtStreams.map(({ category, total, items, tone }) => (
+              <section class:list={['stream-col', `tone-${tone}`]} aria-labelledby={`stream-${category.slug}`}>
+                <header class="stream-head">
+                  <div class="stream-title-row">
+                    <h3 id={`stream-${category.slug}`}>
+                      <a href={category.href}><span class="stream-dot" aria-hidden="true"></span>{category.poeticLabel}</a>
+                    </h3>
+                    <span class="stream-count">{total} 篇</span>
+                  </div>
+                  <p class="stream-desc">{category.description}</p>
+                </header>
+                <ul class="stream-list">
+                  {items.map((item) => (
+                    <li>
+                      <a href={postUrl(item)}>
+                        <span class="stream-post-title">{item.data.title}</span>
+                        <time datetime={isoDate(item.data.date)}>{formatDate(item.data.date).slice(5)}</time>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+                <a class="stream-more" href={category.href}>进入「{category.name}」栏目 →</a>
+              </section>
+            ))}
+          </div>
+          <div class="streams-bar">
+            <InkNarrator text="每篇文章都是一颗星点，循着共同标签还能在「思想星图」里串起脉络！" pose="point" />
+            <div class="streams-actions">
+              <a class="btn-hand" href="/posts/">
+                翻阅全部有象 →
+                <svg class="btn-scribble" viewBox="0 0 132 48" preserveAspectRatio="none" aria-hidden="true">
+                  <ellipse cx="66" cy="24" rx="63" ry="21" transform="rotate(-2 66 24)" vector-effect="non-scaling-stroke" />
+                </svg>
+              </a>
+              <a class="btn-hand btn-hand--paper" href="/graph/">漫游思想星图 →</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section id="works" class="home-section shell" aria-labelledby="works-title" data-reveal>
         <header class="section-head">
-          <p class="eyebrow">Scene 01 / 02 · 恍兮惚兮，其中有物</p>
+          <p class="eyebrow">Scene 02 / 02 · 恍兮惚兮，其中有物</p>
           <div class="section-heading">
             <h2 id="works-title"><span class="hand-swipe" aria-hidden="true"></span>有物 <small>实之根基 · 作品与造物</small></h2>
             <a href="/projects/">
@@ -156,45 +272,33 @@ const thoughts = [
               </svg>
             </a>
           </div>
-          <p class="section-intro">把问题从模糊的直觉，推演为可运行、可验证的真实工具。</p>
+          <p class="section-intro">以物证思——把日常思考与真实摩擦，顺手打磨成可运行、可验证的小工具。</p>
         </header>
-        <div class="project-list">
+        <div class="works-grid">
           {PROJECTS.map((project, i) => {
             const hasDarkCover = project.coverLight !== project.coverDark;
             return (
-              <article class="story-scene" data-reveal>
-                <div class="story-card">
-                  <span class="hand-tape tape-left" aria-hidden="true"></span>
-                  <span class="hand-tape tape-right" aria-hidden="true"></span>
-                  <a href={project.href} class="story-visual" aria-label={`查看${project.name}`} transition:name={`project-hero-${project.slug}`}>
-                    <img class:list={{ 'shot-light': hasDarkCover }} src={project.coverLight} alt={project.coverAlt} loading="lazy" />
-                    {hasDarkCover && <img class="shot-dark" src={project.coverDark} alt={project.coverAlt} loading="lazy" />}
-                  </a>
-                  <div class="story-callout" aria-hidden="true">
-                    {project.highlights[0]}
-                    <svg class="callout-pointer" viewBox="0 0 78 48" fill="none" stroke="currentColor"
-                      stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                      <path data-draw-stroke d="M3 43 C22 48 52 39 49 26 C46 15 32 29 44 32 Q59 36 69 4 L57 11 M69 4 L70 17" />
-                    </svg>
+              <article class:list={['work-card', i % 2 === 1 && 'is-even']} data-reveal>
+                <span class="hand-tape work-tape" aria-hidden="true"></span>
+                <a href={project.href} class="work-thumb" aria-label={`查看${project.name}`} transition:name={`project-hero-${project.slug}`}>
+                  <img class:list={{ 'shot-light': hasDarkCover }} src={project.coverLight} alt={project.coverAlt} loading="lazy" />
+                  {hasDarkCover && <img class="shot-dark" src={project.coverDark} alt={project.coverAlt} loading="lazy" />}
+                </a>
+                <div class="work-body">
+                  <p class="work-meta">{project.meta}</p>
+                  <div class="work-title-row">
+                    <h3 transition:name={`project-title-${project.slug}`}>
+                      <span class="hand-swipe" style={i % 2 === 1 ? 'background: var(--hl-water)' : undefined} aria-hidden="true"></span><a href={project.href}>{project.name}</a>
+                    </h3>
+                    <span class="work-subtitle">{project.subtitle}</span>
                   </div>
-                </div>
-                <div class="project-copy">
-                  <p class="meta">{project.meta}</p>
-                  <h3 transition:name={`project-title-${project.slug}`}>
-                    <span class="hand-swipe" style={i % 2 === 1 ? 'background: var(--hl-water)' : undefined} aria-hidden="true"></span><a href={project.href}>{project.name}</a>
-                  </h3>
-                  <p class="project-subtitle">{project.subtitle}</p>
-                  <p class="project-tagline">{project.tagline}</p>
-                  <ul class="highlights">
-                    {project.highlights.map((highlight) => <li>{highlight}</li>)}
-                  </ul>
-                  <InkNarrator text={narratorLines[project.slug]} flip={i % 2 === 1} pose={i % 2 === 0 ? 'point' : 'cheer'} />
-                  <a class="btn-hand btn-hand--paper" href={project.href}>
-                    {project.cta} →
-                    <svg class="btn-scribble" viewBox="0 0 132 48" preserveAspectRatio="none" aria-hidden="true">
-                      <ellipse cx="66" cy="24" rx="63" ry="21" transform="rotate(-2 66 24)" vector-effect="non-scaling-stroke" />
-                    </svg>
-                  </a>
+                  <p class="work-tagline">{project.tagline}</p>
+                  <div class="work-foot">
+                    <ul class="highlights">
+                      {project.highlights.map((highlight) => <li>{highlight}</li>)}
+                    </ul>
+                    <a class="work-cta" href={project.href}>{project.cta} →</a>
+                  </div>
                 </div>
               </article>
             );
@@ -202,43 +306,9 @@ const thoughts = [
         </div>
       </section>
 
-      <section id="thoughts" class="home-section shell" aria-labelledby="thoughts-title" data-reveal>
-        <header class="section-head">
-          <p class="eyebrow">Scene 02 / 02 · 惚兮恍兮，其中有象</p>
-          <div class="section-heading">
-            <h2 id="thoughts-title"><span class="hand-swipe" style="background: var(--hl-leaf)" aria-hidden="true"></span>有象 <small>形之端倪 · 思考与文章</small></h2>
-            <a href="/posts/">
-              全部文章 →
-              <svg class="section-underline" viewBox="0 0 96 8" preserveAspectRatio="none" aria-hidden="true">
-                <path data-draw-stroke d="M2 4 Q9 7 17 4 T33 4 T49 4 T65 4 T81 4 Q88 6 94 3" />
-              </svg>
-            </a>
-          </div>
-          <p class="section-intro">以技术史观照当下浪潮，在哲学批判与心性体察中厘清人的边界。</p>
-        </header>
-        <div class="cheat-sheet" data-reveal>
-          <span class="hand-tape tape-left" aria-hidden="true"></span>
-          <span class="hand-tape tape-right" aria-hidden="true"></span>
-          {thoughts.map(({ theme, quote, post }, index) => (
-            <article class="cheat-item">
-              <header class="thought-head">
-                <span class="thought-number">{String(index + 1).padStart(2, '0')}</span>
-                <h3>{theme}</h3>
-              </header>
-              <blockquote>“{quote}”</blockquote>
-              <div class="thought-source">
-                <p>{post.data.title}</p>
-                <time class="meta" datetime={isoDate(post.data.date)}>{formatDate(post.data.date)}</time>
-                <a class="read-link" href={postUrl(post)} aria-label={`阅读全文：${post.data.title}`}>阅读全文 →</a>
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
-
       <section id="outro" class="home-outro shell" aria-labelledby="outro-title" data-reveal>
         <h2 id="outro-title">这里的文字与器物，都在持续生长。</h2>
-        <p>如果你想了解这些项目背后的来龙去脉，或者只是想聊聊 AI 时代的产品与思考，欢迎继续走进去看看。</p>
+        <p>如果你想了解这些文字与作品背后的来龙去脉，或者只是想聊聊 AI 时代的思考与实践，欢迎继续走进去看看。</p>
         <nav class="outro-links" aria-label="继续探索">
           <a class="btn-hand btn-hand--paper" href="/about/">行迹与关于</a>
           <a class="btn-hand btn-hand--paper" href="/music/">听一段留声</a>
@@ -575,30 +645,6 @@ const thoughts = [
   }
   .section-intro { color: var(--ink-soft); font-size: .95rem; }
 
-  .project-list { display: grid; gap: clamp(3rem, 7vw, 6rem); }
-  .story-scene {
-    --scene-color: var(--hl-sun);
-    --card-tilt: -1.2deg;
-    display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-    align-items: center;
-    gap: clamp(2rem, 5vw, 4.5rem);
-  }
-  .story-scene:nth-child(even) {
-    --scene-color: var(--hl-water);
-    --card-tilt: 1.2deg;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
-  }
-  .story-scene:nth-child(even) .story-card { order: 1; }
-  .story-card {
-    position: relative;
-    padding: clamp(0.9rem, 2vw, 1.5rem);
-    border: 1.5px solid var(--rule);
-    border-radius: 5px 9px 6px 4px;
-    background: var(--card);
-    box-shadow: var(--shadow-card);
-    transform: rotate(var(--card-tilt));
-  }
   .hand-tape {
     z-index: 1;
     top: -.65rem;
@@ -608,92 +654,341 @@ const thoughts = [
   }
   .tape-left { left: 1.15rem; transform: rotate(-8deg); }
   .tape-right { right: 1.15rem; transform: rotate(8deg); }
-  .story-visual {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    overflow: hidden;
-    border: 2px solid var(--ink);
-    border-radius: 5px 8px 4px 7px;
-    background: var(--paper-shade);
-  }
-  .story-visual img {
-    display: block;
-    grid-area: 1 / 1;
-    width: 100%;
-    aspect-ratio: 3 / 2;
-    object-fit: contain;
-  }
-  .story-visual .shot-dark, :global(html[data-theme='dusk']) .story-visual .shot-light { visibility: hidden; }
-  :global(html[data-theme='dusk']) .story-visual .shot-dark { visibility: visible; }
-  .story-callout {
-    position: relative;
-    width: fit-content;
-    max-width: 100%;
-    margin-top: .85rem;
-    padding: .12rem .65rem;
-    border: 1.8px solid var(--ink);
-    border-radius: var(--radius-hand);
-    background: var(--scene-color);
-    box-shadow: 3px 3px 0 var(--ink);
-    color: #1e1b18;
-    font: .92rem/1.5 var(--font-hand);
-    transform: rotate(-2deg);
-    pointer-events: none;
-  }
-  .callout-pointer {
-    position: absolute;
-    left: calc(100% + .4rem);
-    bottom: 45%;
-    width: 4rem;
-    height: 2.6rem;
-    color: var(--ink);
-  }
-  .story-scene:nth-child(even) .story-callout { margin-inline-start: auto; transform: rotate(2deg); }
-  .story-scene:nth-child(even) .callout-pointer {
-    right: calc(100% + .4rem);
-    left: auto;
-    transform: scaleX(-1);
-  }
-  .project-copy .meta { color: var(--ink-soft); font: .9rem/1.5 var(--font-hand); }
-  .project-copy h3 { width: fit-content; margin-block: .35rem .2rem; font-size: clamp(1.7rem, 3vw, 2.5rem); }
-  .project-copy h3 a { text-decoration: none; }
-  .project-subtitle { color: var(--ink-soft); font: 1rem/1.6 var(--font-hand); }
-  .project-tagline { margin-block: .75rem; line-height: 1.75; }
-  .highlights { display: flex; flex-wrap: wrap; gap: .35rem; margin-bottom: .85rem; padding: 0; list-style: none; }
-  .highlights li { padding: .1rem .55rem; border: 1px solid var(--rule); border-radius: var(--radius-hand); background: var(--card); color: var(--ink-soft); font: .78rem/1.6 var(--font-ui); }
-  .project-copy .btn-hand { margin-top: .85rem; }
 
-  .cheat-sheet {
-    position: relative;
+  /* ---------- Scene 01 · 有象（思想三折笺 + 三脉书目） ---------- */
+  .tone-leaf { --tone-color: var(--hl-leaf); }
+  .tone-water { --tone-color: var(--hl-water); }
+  .tone-sun { --tone-color: var(--hl-sun); }
+
+  .thought-triptych {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: clamp(1rem, 2vw, 1.5rem);
-    padding: clamp(1.3rem, 2.8vw, 2.2rem);
-    border: 2px solid var(--ink);
-    border-radius: 6px 11px 8px 4px;
-    background: var(--card);
-    box-shadow: 6px 6px 0 rgb(30 27 24 / 0.14);
-    transform: rotate(-0.5deg);
+    gap: clamp(1.1rem, 2.2vw, 1.65rem);
   }
-  .cheat-item { display: flex; flex-direction: column; gap: 1rem; }
-  .cheat-item + .cheat-item { padding-inline-start: clamp(1rem, 2vw, 1.5rem); border-inline-start: 1px dashed var(--rule); }
-  .thought-head { display: flex; align-items: center; gap: .65rem; }
-  .thought-head h3 { font-family: var(--font-display); font-size: 1.18rem; }
+  .thought-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: clamp(1.25rem, 2.3vw, 1.7rem);
+    border: 2px solid var(--ink);
+    border-radius: 7px 14px 9px 6px;
+    background: var(--card);
+    box-shadow: 5px 5px 0 rgb(30 27 24 / 0.13);
+    transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
+  }
+  .thought-tape {
+    inset-inline: 0;
+    margin-inline: auto;
+    width: 4.1rem;
+    height: 1.05rem;
+    transform: rotate(-2.5deg);
+  }
+  .thought-card:nth-child(2) .thought-tape { transform: rotate(2deg); }
+  .thought-top {
+    display: flex;
+    align-items: flex-start;
+    gap: .7rem;
+  }
   .thought-number {
     display: grid;
     flex: none;
     place-items: center;
     width: 2.15rem;
     height: 2.15rem;
+    margin-top: .12rem;
     border: 2px solid var(--ink);
     border-radius: var(--radius-circle-hand);
-    background: var(--paper-shade);
-    font: 1.15rem/1 var(--font-hand);
+    background: var(--tone-color, var(--hl-leaf));
+    color: #1e1b18;
+    font: 1.1rem/1 var(--font-hand);
   }
-  .cheat-item blockquote { font: 1.12rem/1.65 var(--font-hand); }
-  .thought-source { display: grid; justify-items: start; gap: .3rem; margin-top: auto; padding-top: .8rem; border-top: 1px solid var(--rule); }
-  .thought-source p { color: var(--ink-soft); font: .9rem/1.55 var(--font-ui); }
-  .read-link { margin-top: .2rem; font: 1rem/1.5 var(--font-hand); text-decoration: underline var(--hl-sun) .22em; text-underline-offset: .18em; }
+  .thought-heading {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: .15rem;
+    min-width: 0;
+  }
+  .thought-cat {
+    padding: .05rem .5rem;
+    border-radius: var(--radius-hand);
+    background: color-mix(in srgb, var(--tone-color, var(--hl-leaf)) 30%, var(--paper-shade));
+    color: var(--ink);
+    font: .8rem/1.5 var(--font-hand);
+    text-decoration: none;
+  }
+  .thought-cat:hover { color: var(--accent); }
+  .thought-heading h3 { font-family: var(--font-display); font-size: 1.24rem; line-height: 1.3; }
+  .thought-heading h3 a { text-decoration: none; }
+  .thought-quote {
+    display: flex;
+    flex-direction: column;
+    gap: .35rem;
+    font: 1.08rem/1.7 'LXGW WenKai', var(--font-hand);
+    color: var(--ink);
+  }
+  .thought-quote-mark {
+    flex: none;
+    color: var(--accent);
+    opacity: .5;
+  }
+  .thought-source {
+    display: flex;
+    flex-direction: column;
+    gap: .45rem;
+    margin-top: auto;
+    padding-top: .85rem;
+    border-top: 1px dashed var(--rule);
+  }
+  .thought-post-title {
+    color: var(--ink-soft);
+    font: .9rem/1.5 var(--font-ui);
+    text-decoration: none;
+  }
+  .thought-post-title:hover { color: var(--accent); }
+  .thought-foot-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .4rem .75rem;
+  }
+  .read-link {
+    font: .98rem/1.4 var(--font-hand);
+    text-decoration: underline var(--tone-color, var(--hl-sun)) .22em;
+    text-underline-offset: .18em;
+  }
+
+  .thought-streams {
+    position: relative;
+    margin-top: clamp(1.4rem, 2.8vw, 2rem);
+    padding: clamp(1.3rem, 2.6vw, 2rem);
+    border: 2px solid var(--ink);
+    border-radius: 6px 11px 8px 4px;
+    background: var(--card);
+    box-shadow: 6px 6px 0 rgb(30 27 24 / 0.12);
+  }
+  .streams-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(1.1rem, 2.2vw, 1.75rem);
+  }
+  .stream-col {
+    display: flex;
+    flex-direction: column;
+    gap: .85rem;
+    min-width: 0;
+  }
+  .stream-col + .stream-col {
+    padding-inline-start: clamp(1.1rem, 2.2vw, 1.75rem);
+    border-inline-start: 1px dashed var(--rule);
+  }
+  .stream-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+  }
+  .stream-title-row h3 {
+    font-family: var(--font-display);
+    font-size: 1.16rem;
+  }
+  .stream-title-row h3 a {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    text-decoration: none;
+  }
+  .stream-dot {
+    width: .62rem;
+    height: .62rem;
+    flex: none;
+    border: 1.6px solid var(--ink);
+    border-radius: var(--radius-circle-hand);
+    background: var(--tone-color, var(--hl-leaf));
+  }
+  .stream-count {
+    padding: .05rem .5rem;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-hand);
+    background: var(--paper-shade);
+    color: var(--ink-subtle);
+    font: .78rem/1.5 var(--font-hand);
+    white-space: nowrap;
+  }
+  .stream-desc {
+    margin-top: .25rem;
+    color: var(--ink-soft);
+    font-size: .84rem;
+    line-height: 1.6;
+  }
+  .stream-list {
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+    padding: 0;
+    list-style: none;
+  }
+  .stream-list a {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: .65rem;
+    padding: .36rem .5rem;
+    margin-inline: -.5rem;
+    border-radius: var(--radius-sm);
+    text-decoration: none;
+    transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+  }
+  .stream-list a:is(:hover, :focus-visible) {
+    background: color-mix(in srgb, var(--tone-color, var(--hl-sun)) 22%, transparent);
+    color: var(--accent-hover);
+  }
+  .stream-post-title {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: .9rem;
+    line-height: 1.5;
+  }
+  .stream-list time {
+    flex: none;
+    color: var(--ink-subtle);
+    font: .75rem/1.4 var(--font-mono);
+  }
+  .stream-more {
+    margin-top: auto;
+    width: fit-content;
+    font: .92rem/1.5 var(--font-hand);
+    color: var(--accent);
+    text-decoration: none;
+  }
+  .stream-more:hover { text-decoration: underline; }
+  .streams-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 1.5rem;
+    margin-top: 1.35rem;
+    padding-top: 1.15rem;
+    border-top: 1.5px dashed var(--rule);
+  }
+  .streams-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .75rem;
+  }
+
+  /* ---------- Scene 02 · 有物（轻巧双列作品卡） ---------- */
+  .works-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(1.25rem, 2.6vw, 2rem);
+  }
+  .work-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: clamp(1rem, 2vw, 1.35rem);
+    border: 2px solid var(--ink);
+    border-radius: 6px 12px 8px 5px;
+    background: var(--card);
+    box-shadow: 4px 4px 0 rgb(30 27 24 / 0.12);
+    transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
+  }
+  .work-tape {
+    top: -.55rem;
+    left: 1.35rem;
+    width: 4.1rem;
+    height: 1.05rem;
+    transform: rotate(-5deg);
+  }
+  .work-card.is-even .work-tape {
+    left: auto;
+    right: 1.35rem;
+    transform: rotate(5deg);
+  }
+  .work-thumb {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    overflow: hidden;
+    border: 1.6px solid var(--ink);
+    border-radius: 4px 7px 4px 6px;
+    background: var(--paper-shade);
+  }
+  .work-thumb img {
+    display: block;
+    grid-area: 1 / 1;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    max-height: 13.5rem;
+    object-fit: contain;
+  }
+  .work-thumb .shot-dark, :global(html[data-theme='dusk']) .work-thumb .shot-light { visibility: hidden; }
+  :global(html[data-theme='dusk']) .work-thumb .shot-dark { visibility: visible; }
+  .work-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: .45rem;
+  }
+  .work-meta { color: var(--ink-subtle); font: .84rem/1.4 var(--font-hand); }
+  .work-title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: .3rem .65rem;
+  }
+  .work-title-row h3 {
+    width: fit-content;
+    font-size: clamp(1.38rem, 2.2vw, 1.72rem);
+  }
+  .work-title-row h3 a { text-decoration: none; }
+  .work-subtitle { color: var(--ink-soft); font: .92rem/1.5 var(--font-hand); }
+  .work-tagline { color: var(--ink-soft); font-size: .92rem; line-height: 1.68; }
+  .work-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .6rem .9rem;
+    margin-top: auto;
+    padding-top: .65rem;
+    border-top: 1px dashed var(--rule);
+  }
+  .highlights { display: flex; flex-wrap: wrap; gap: .32rem; padding: 0; list-style: none; }
+  .highlights li {
+    padding: .08rem .5rem;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-hand);
+    background: var(--paper-shade);
+    color: var(--ink-soft);
+    font: .75rem/1.55 var(--font-ui);
+  }
+  .work-cta {
+    flex: none;
+    font: .98rem/1.4 var(--font-hand);
+    text-decoration: underline var(--hl-sun) .2em;
+    text-underline-offset: .18em;
+  }
+
+  @media (min-width: 56rem) and (prefers-reduced-motion: no-preference) {
+    .thought-card:nth-child(1) { transform: rotate(-0.55deg); }
+    .thought-card:nth-child(2) { transform: rotate(0.45deg); }
+    .thought-card:nth-child(3) { transform: rotate(-0.45deg); }
+    .work-card:nth-child(1) { transform: rotate(-0.45deg); }
+    .work-card:nth-child(2) { transform: rotate(0.45deg); }
+    .thought-card:is(:hover, :focus-within),
+    .work-card:is(:hover, :focus-within) {
+      transform: rotate(0deg) translateY(-3px);
+      box-shadow: 7px 7px 0 rgb(30 27 24 / 0.16);
+    }
+  }
 
   .home-outro { padding-block: clamp(4rem, 8vw, 7rem) 2rem; text-align: center; }
   .home-outro h2 { font-size: clamp(1.4rem, 2.7vw, 2rem); }
@@ -708,14 +1003,35 @@ const thoughts = [
   }
   :global(html[data-theme='dusk']) .hand-tape { opacity: 0.22; }
   :global(html[data-theme='dusk']) .hand-swipe { opacity: .32; }
-  :global(html[data-theme='dusk']) .cheat-sheet,
-  :global(html[data-theme='dusk']) .story-visual,
-  :global(html[data-theme='dusk']) .story-callout { border-color: var(--rule); }
-  :global(html[data-theme='dusk']) .story-callout { box-shadow: 3px 3px 0 rgb(0 0 0 / .55); }
-  :global(html[data-theme='dusk']) .cheat-sheet { box-shadow: var(--shadow-ink-lg); }
+  :global(html[data-theme='dusk']) .thought-card,
+  :global(html[data-theme='dusk']) .thought-streams,
+  :global(html[data-theme='dusk']) .work-card,
+  :global(html[data-theme='dusk']) .work-thumb { border-color: var(--rule); }
+  :global(html[data-theme='dusk']) .thought-card,
+  :global(html[data-theme='dusk']) .thought-streams,
+  :global(html[data-theme='dusk']) .work-card { box-shadow: var(--shadow-card); }
+  :global(html[data-theme='dusk']) .thought-cat {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  :global(html[data-theme='dusk']) .stream-list a:is(:hover, :focus-visible) {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
 
   @media (min-width: 80rem) {
     main .shell { width: calc(100% - 13rem); }
+  }
+
+  @media (width < 64rem) {
+    .thought-triptych,
+    .streams-grid { grid-template-columns: minmax(0, 1fr); }
+    .stream-col + .stream-col {
+      padding: 1.15rem 0 0;
+      border-inline-start: 0;
+      border-top: 1px dashed var(--rule);
+    }
+    .stream-post-title { white-space: normal; }
   }
 
   @media (width < 56rem) {
@@ -736,21 +1052,12 @@ const thoughts = [
     .calligraphy-colophon { padding-top: 1.5rem; gap: 0.45rem; }
     .hero-sub { margin-top: 0.65rem; }
     .hero-actions { margin-top: 0.7rem; }
-    .cheat-sheet { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
-    .cheat-item { gap: .7rem; }
-    .cheat-item + .cheat-item { padding: 1.25rem 0 0; border-inline-start: 0; border-top: 1px dashed var(--rule); }
   }
   @media (max-width: 52rem) {
-    .story-scene, .story-scene:nth-child(even) { grid-template-columns: minmax(0, 1fr); gap: 1.4rem; }
-    .story-card, .cheat-sheet { transform: none; }
-    .story-scene:nth-child(even) .story-card { order: 0; }
+    .works-grid { grid-template-columns: minmax(0, 1fr); }
   }
   @media (max-width: 48rem) {
     .hero-backdrop img { object-position: 22% 55%; }
-  }
-  @media (width < 40rem) {
-    .story-callout { overflow: clip; }
-    .callout-pointer { display: none; }
   }
   @media screen and (prefers-reduced-motion: no-preference) {
     .sky-stars i { animation: starlight var(--period) ease-in-out infinite; }
@@ -776,7 +1083,7 @@ const thoughts = [
       stroke-dashoffset: calc(var(--stroke-length, 0px) * var(--stroke-hidden, 0));
       transition: stroke-dashoffset var(--reveal-time, 0s) var(--ease-out);
     }
-    .story-card, .cheat-sheet, .home-outro h2 {
+    .thought-card, .thought-streams, .work-card, .home-outro h2 {
       translate: 0 var(--paper-lift, 0rem);
       transition: translate var(--reveal-time, 0s) var(--ease-out);
     }
