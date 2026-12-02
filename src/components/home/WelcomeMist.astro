@@ -1,38 +1,37 @@
 ---
 import { SITE_TITLE } from '../../consts';
-
-const tags = [
-  { label: '有象（文章）', tone: 'leaf' },
-  { label: '有物（作品）', tone: 'sun' },
-  { label: '星图 & 留声', tone: 'water' },
-] as const;
 ---
 
 <div id="welcome-mist" class="welcome-mist" role="dialog" aria-modal="false" aria-label="欢迎来到惚恍">
   <div class="mist-haze mist-haze-a" aria-hidden="true"></div>
   <div class="mist-haze mist-haze-b" aria-hidden="true"></div>
   <div class="mist-card">
-    <div class="mist-emblem">
-      <img src="/favicon.svg" alt="" width="64" height="64" decoding="sync" />
+    <p class="mist-greet">
+      <span class="greet-seal" aria-hidden="true"></span>
+      <span class="for-desk">过路人 · 案头一卷</span>
+      <span class="for-palm">过路人 · 掌中一卷</span>
+    </p>
+    <div class="mist-main">
+      <div class="mist-emblem">
+        <img src="/favicon.svg" alt="" width="64" height="64" decoding="sync" />
+      </div>
+      <p class="mist-brand">
+        <span class="mist-title">{SITE_TITLE}</span>
+        <svg class="mist-wave" viewBox="0 0 116 8" fill="none" aria-hidden="true">
+          <path d="M2 5 Q26 1.5 58 4.8 T114 3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+        </svg>
+      </p>
+      <p class="mist-kicker">mesiphy 的个人站</p>
+      <p class="mist-tagline">
+        <span class="mist-hl">新时代黎明前的<wbr />实践、思考与胡说八道</span>
+      </p>
     </div>
-    <p class="mist-brand">
-      <span class="mist-title">{SITE_TITLE}</span>
-      <svg class="mist-wave" viewBox="0 0 116 8" fill="none" aria-hidden="true">
-        <path d="M2 5 Q26 1.5 58 4.8 T114 3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-      </svg>
-    </p>
-    <p class="mist-kicker">mesiphy 的个人站</p>
-    <p class="mist-tagline">
-      <span class="mist-hl">新时代黎明前的<wbr />实践、思考与胡说八道</span>
-    </p>
-    <ul class="mist-tags" aria-label="站点内容">
-      {tags.map(({ label, tone }) => (
-        <li class:list={['mist-tag', `tone-${tone}`]}>{label}</li>
-      ))}
-    </ul>
     <div class="mist-foot" aria-hidden="true">
       <div class="mist-progress"><span></span></div>
-      <p class="mist-hint">轻点或滑动即刻散雾</p>
+      <p class="mist-hint">
+        <span class="for-desk">轻点散雾</span>
+        <span class="for-palm">轻触散雾</span>
+      </p>
     </div>
   </div>
 </div>
@@ -130,7 +129,40 @@ const tags = [
     text-align: center;
     max-width: min(44rem, 100%);
     padding-block: 0.5rem;
-    animation: mist-enter 560ms var(--ease-out) both;
+  }
+
+  .mist-greet {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0 0 clamp(1.1rem, 2.8vh, 1.55rem);
+    padding: 0.34rem 1.05rem;
+    border: 1.8px solid var(--ink);
+    border-radius: var(--radius-hand);
+    background: color-mix(in srgb, var(--hl-sun) 28%, rgb(255 253 246 / 0.94));
+    box-shadow: 3.5px 3.5px 0 rgb(30 27 24 / 0.14);
+    font-family: var(--font-hand);
+    font-size: clamp(1.04rem, 1.8vw, 1.22rem);
+    line-height: 1.45;
+    letter-spacing: 0.08em;
+    color: var(--ink);
+    rotate: -0.8deg;
+    animation: mist-greet-in 460ms var(--ease-out) both;
+  }
+
+  .greet-seal {
+    width: 0.48rem;
+    height: 0.48rem;
+    flex: none;
+    border-radius: var(--radius-circle-hand);
+    background: var(--accent);
+  }
+
+  .mist-main {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    animation: mist-stage-in 580ms var(--ease-out) 420ms both;
   }
 
   .mist-emblem {
@@ -183,7 +215,7 @@ const tags = [
   }
 
   .mist-tagline {
-    margin: 0 0 clamp(0.95rem, 2.4vh, 1.35rem);
+    margin: 0 0 clamp(1.15rem, 2.8vh, 1.65rem);
     font-family: var(--font-hand);
     font-size: clamp(1.1rem, 2.15vw, 1.42rem);
     line-height: 1.6;
@@ -199,48 +231,12 @@ const tags = [
     box-decoration-break: clone;
   }
 
-  .mist-tags {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.55rem 0.7rem;
-    margin: 0 0 clamp(1.1rem, 2.8vh, 1.65rem);
-    padding: 0;
-    list-style: none;
-  }
-
-  .mist-tag {
-    padding: 0.24rem 0.85rem;
-    border: 1.6px solid var(--ink);
-    border-radius: var(--radius-hand);
-    background: rgb(255 253 246 / 0.88);
-    box-shadow: 3px 3px 0 rgb(30 27 24 / 0.14);
-    font-family: var(--font-hand);
-    font-size: 0.96rem;
-    line-height: 1.45;
-    color: var(--ink);
-  }
-
-  .mist-tag.tone-sun {
-    background: color-mix(in srgb, var(--hl-sun) 36%, rgb(255 253 246 / 0.9));
-    transform: rotate(-1.2deg);
-  }
-
-  .mist-tag.tone-leaf {
-    background: color-mix(in srgb, var(--hl-leaf) 32%, rgb(255 253 246 / 0.9));
-    transform: rotate(0.9deg);
-  }
-
-  .mist-tag.tone-water {
-    background: color-mix(in srgb, var(--hl-water) 32%, rgb(255 253 246 / 0.9));
-    transform: rotate(-0.8deg);
-  }
-
   .mist-foot {
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 0.45rem;
+    animation: mist-stage-in 480ms var(--ease-out) 620ms both;
   }
 
   .mist-progress {
@@ -257,16 +253,30 @@ const tags = [
     width: 100%;
     background: var(--accent);
     transform-origin: left center;
-    animation: mist-countdown 2450ms linear forwards;
+    animation: mist-countdown 2430ms linear 620ms both;
   }
 
   .mist-hint {
     margin: 0;
     font-family: var(--font-hand);
-    font-size: 0.82rem;
-    letter-spacing: 0.04em;
+    font-size: 0.84rem;
+    letter-spacing: 0.06em;
     color: #4b433b;
     text-shadow: 0 1px 10px rgb(246 240 226 / 0.95);
+  }
+
+  .for-palm {
+    display: none;
+  }
+
+  @media (hover: none) and (pointer: coarse) {
+    .for-desk {
+      display: none;
+    }
+
+    .for-palm {
+      display: inline;
+    }
   }
 
   :global(html[data-theme='dusk']) .welcome-mist {
@@ -295,9 +305,10 @@ const tags = [
     background: linear-gradient(180deg, transparent 60%, rgb(217 148 153 / 0.32) 60%, rgb(217 148 153 / 0.32) 92%, transparent 92%);
   }
 
-  :global(html[data-theme='dusk']) .mist-tag {
+  :global(html[data-theme='dusk']) .mist-greet {
     border-color: var(--rule);
-    background: rgb(30 25 36 / 0.82);
+    background: color-mix(in srgb, var(--accent) 16%, rgb(30 25 36 / 0.88));
+    color: var(--ink);
     box-shadow: var(--shadow-card);
   }
 
@@ -305,9 +316,30 @@ const tags = [
     background: rgb(239 232 228 / 0.18);
   }
 
-  @keyframes mist-enter {
-    from { opacity: 0; transform: translateY(10px) scale(0.985); }
-    to { opacity: 1; transform: translateY(0) scale(1); }
+  @keyframes mist-greet-in {
+    from {
+      opacity: 0;
+      filter: blur(4px);
+      translate: 0 8px;
+      scale: 0.97;
+    }
+    to {
+      opacity: 1;
+      filter: blur(0);
+      translate: 0 0;
+      scale: 1;
+    }
+  }
+
+  @keyframes mist-stage-in {
+    from {
+      opacity: 0;
+      translate: 0 10px;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
   }
 
   @keyframes mist-countdown {
@@ -332,7 +364,7 @@ const tags = [
 
 <script>
   const STORAGE_KEY = 'huhuang:welcomed';
-  const HOLD_MS = 2450;
+  const HOLD_MS = 3050;
   const DISSOLVE_MS = 960;
 
   let mistController: AbortController | undefined;
