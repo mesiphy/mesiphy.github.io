@@ -1,5 +1,6 @@
 ---
 import '@fontsource/zhi-mang-xing/400.css';
+import { render } from 'astro:content';
 import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import HandDrawnDefs from '../components/HandDrawnDefs.astro';
@@ -11,7 +12,7 @@ import SearchModal from '../components/SearchModal.astro';
 import { SITE_MOTTO, SITE_TITLE, categoryByName } from '../consts';
 import { PROJECTS } from '../data/projects';
 import { HOME } from '../home.config';
-import { formatDate, getPosts, groupByCategory, isoDate, postUrl, readingTime } from '../lib/posts';
+import { formatDate, getPosts, groupByCategory, isoDate, postUrl, readingTime, wordCount } from '../lib/posts';
 
 const inscriptionCols = [
   { chars: ['道', '之', '为', '物'], delays: [80, 170, 260, 350], shift: '0em', breakBefore: false },
@@ -32,6 +33,29 @@ const charScale: Record<string, string> = {
 
 const allPosts = await getPosts();
 const postsById = new Map(allPosts.map((post) => [post.id, post]));
+
+const flagshipPost = postsById.get('dissolving-the-intelligence-filter');
+if (!flagshipPost) throw new Error('首页「卷首长文」缺少已发布文章：dissolving-the-intelligence-filter');
+const { headings: flagshipHeadings } = await render(flagshipPost);
+const flagshipWords = wordCount(flagshipPost.body ?? '');
+const [flagshipLeadTitle, ...flagshipSubParts] = flagshipPost.data.title.split('：');
+const flagship = {
+  post: flagshipPost,
+  category: categoryByName(flagshipPost.data.category)!,
+  leadTitle: flagshipLeadTitle,
+  subTitle: flagshipSubParts.join('：'),
+  lead: '蒸汽机曾终结延续数千年的体力崇拜，AI 则正在击碎优绩社会最后的神龛。当物质匮乏与心智稀缺同时松动，从工业契约、单维应试到“分别心”本能，一切惯性都走到了重审关口。',
+  minutes: readingTime(flagshipPost.body ?? ''),
+  wordsLabel: flagshipWords >= 1000 ? `约 ${(flagshipWords / 1000).toFixed(1)} 千字` : `约 ${flagshipWords} 字`,
+  chapters: flagshipHeadings
+    .filter((h) => h.depth === 2)
+    .map((h, i) => ({
+      num: String(i + 1).padStart(2, '0'),
+      slug: h.slug,
+      label: h.text.replace(/^[一二三四五六七八九十]+、/u, ''),
+    })),
+};
+
 const thoughts = [
   {
     id: 'against-social-darwinism',
@@ -59,7 +83,7 @@ const thoughts = [
   return { post, category, theme, tone, quote, minutes };
 });
 
-const featuredIds = new Set(thoughts.map(({ post }) => post.id));
+const featuredIds = new Set([flagship.post.id, ...thoughts.map(({ post }) => post.id)]);
 const streamOrder = ['knowledge', 'ai', 'huhuang'] as const;
 const streamTones: Record<string, 'leaf' | 'water' | 'sun'> = {
   knowledge: 'leaf',
@@ -183,6 +207,63 @@ const thoughtStreams = [
           </div>
           <p class="section-intro">以技术史观照当下浪潮，在哲学批判与心性体察中厘清人的边界。</p>
         </header>
+
+        <article class="thought-flagship" aria-labelledby="flagship-title" data-reveal>
+          <span class="hand-tape tape-left" aria-hidden="true"></span>
+          <span class="hand-tape tape-right" aria-hidden="true"></span>
+          <div class="flagship-main">
+            <header class="flagship-bar">
+              <div class="flagship-badges">
+                <span class="flagship-seal">卷首长文</span>
+                <a class="thought-cat tone-sun" href={flagship.category.href}>{flagship.category.poeticLabel}</a>
+                <span class="flagship-bridge">贯通三脉</span>
+              </div>
+              <span class="flagship-meta">
+                <time datetime={isoDate(flagship.post.data.date)}>{formatDate(flagship.post.data.date)}</time>
+                <span aria-hidden="true"> · </span>
+                <span>约 {flagship.minutes} 分钟</span>
+                <span aria-hidden="true"> · </span>
+                <span>{flagship.wordsLabel}</span>
+              </span>
+            </header>
+
+            <h3 id="flagship-title" class="flagship-title">
+              <a href={postUrl(flagship.post)}>
+                <span class="flagship-title-hl">{flagship.leadTitle}</span>{flagship.subTitle && <span class="flagship-title-sub">：{flagship.subTitle}</span>}
+              </a>
+            </h3>
+
+            <p class="flagship-lead">{flagship.lead}</p>
+
+            <footer class="flagship-foot">
+              <ul class="flagship-tags" aria-label="文章标签">
+                {flagship.post.data.tags.map((tag) => (
+                  <li><a href={`/tags/${encodeURIComponent(tag)}/`}>#{tag}</a></li>
+                ))}
+              </ul>
+              <a class="btn-hand flagship-cta" href={postUrl(flagship.post)}>展卷通读全文 →</a>
+            </footer>
+          </div>
+
+          <aside class="flagship-chapters" aria-label="卷首长文章节脉络">
+            <p class="flagship-chapters-head">
+              <span>全篇五折 · 点选直达</span>
+              <svg viewBox="0 0 56 6" aria-hidden="true" focusable="false">
+                <path d="M1 3 Q8 0 15 3 T29 3 T43 3 T55 3" />
+              </svg>
+            </p>
+            <ol class="flagship-chapter-list">
+              {flagship.chapters.map(({ num, slug, label }) => (
+                <li>
+                  <a href={`${postUrl(flagship.post)}#${slug}`}>
+                    <span class="chapter-num" aria-hidden="true">{num}</span>
+                    <span class="chapter-label">{label}</span>
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </aside>
+        </article>
 
         <div class="thought-triptych">
           {thoughts.map(({ theme, tone, quote, post, category, minutes }, index) => (
@@ -673,10 +754,204 @@ const thoughtStreams = [
   .tape-left { left: 1.15rem; transform: rotate(-8deg); }
   .tape-right { right: 1.15rem; transform: rotate(8deg); }
 
-  /* ---------- Scene 01 · 有象（思想三折笺 + 三脉书目） ---------- */
+  /* ---------- Scene 01 · 有象（卷首长文 + 思想三折笺 + 三脉书目） ---------- */
   .tone-leaf { --tone-color: var(--hl-leaf); }
   .tone-water { --tone-color: var(--hl-water); }
   .tone-sun { --tone-color: var(--hl-sun); }
+
+  .thought-flagship {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1.32fr) minmax(19rem, 0.98fr);
+    gap: clamp(1.35rem, 2.6vw, 2rem);
+    margin-bottom: clamp(1.35rem, 2.6vw, 1.9rem);
+    padding: clamp(1.35rem, 2.8vw, 2.05rem);
+    border: 2px solid var(--ink);
+    border-radius: 9px 15px 10px 6px / 10px 6px 14px 8px;
+    background: var(--card);
+    box-shadow: 6px 6px 0 rgb(30 27 24 / 0.14);
+    transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
+  }
+  .flagship-main {
+    display: flex;
+    flex-direction: column;
+    gap: .95rem;
+    min-width: 0;
+  }
+  .flagship-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem .85rem;
+  }
+  .flagship-badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .45rem;
+  }
+  .flagship-seal {
+    display: inline-block;
+    padding: .1rem .58rem;
+    border: 1.7px solid var(--accent);
+    border-radius: 4px 8px 5px 7px;
+    background: color-mix(in srgb, var(--accent) 10%, transparent);
+    color: var(--accent);
+    font: .82rem/1.45 var(--font-hand);
+    letter-spacing: .06em;
+    transform: rotate(-1.5deg);
+  }
+  .flagship-bridge {
+    color: var(--ink-subtle);
+    font: .82rem/1.45 var(--font-hand);
+  }
+  .flagship-bridge::before {
+    content: '· ';
+  }
+  .flagship-meta {
+    padding: .16rem .7rem;
+    background: var(--tape);
+    color: #1e1b18;
+    font: .82rem/1.45 var(--font-hand);
+    transform: rotate(-1deg);
+  }
+  .flagship-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.52rem, 2.55vw, 2.1rem);
+    line-height: 1.32;
+  }
+  .flagship-title a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .flagship-title a:is(:hover, :focus-visible) {
+    color: var(--accent);
+  }
+  .flagship-title-hl {
+    padding-inline: .1em;
+    background: linear-gradient(180deg, transparent 58%, rgb(255 216 77 / 0.56) 58%, rgb(255 216 77 / 0.56) 93%, transparent 93%);
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  .flagship-title-sub {
+    font-size: .9em;
+  }
+  .flagship-lead {
+    padding: .78rem 1rem;
+    background: var(--paper);
+    border-left: 3.5px solid var(--accent);
+    border-radius: 0 8px 8px 0;
+    color: var(--ink-soft);
+    font: .96rem/1.76 'LXGW WenKai', var(--font-hand);
+    text-wrap: pretty;
+  }
+  .flagship-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem 1rem;
+    margin-top: auto;
+    padding-top: .35rem;
+  }
+  .flagship-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem .6rem;
+    padding: 0;
+    list-style: none;
+  }
+  .flagship-tags a {
+    color: var(--ink-subtle);
+    font: .84rem/1.5 var(--font-hand);
+    text-decoration: none;
+  }
+  .flagship-tags a:hover { color: var(--accent); }
+  .flagship-cta {
+    flex: none;
+    padding: .46rem 1.05rem;
+    font: .95rem/1.35 'LXGW WenKai', var(--font-hand);
+  }
+
+  .flagship-chapters {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: .7rem;
+    padding-inline-start: clamp(1.2rem, 2.4vw, 1.85rem);
+    border-inline-start: 1.5px dashed var(--rule);
+    min-width: 0;
+  }
+  .flagship-chapters-head {
+    display: flex;
+    flex-direction: column;
+    gap: .2rem;
+    color: var(--ink-subtle);
+    font: .86rem/1.4 var(--font-hand);
+  }
+  .flagship-chapters-head svg {
+    width: 3.1rem;
+    height: 6px;
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+  }
+  .flagship-chapter-list {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: .42rem;
+    padding: 0;
+    list-style: none;
+  }
+  .flagship-chapter-list::before {
+    content: '';
+    position: absolute;
+    inset-block: 12px;
+    left: 12px;
+    border-left: 1.8px dotted var(--rule);
+    pointer-events: none;
+  }
+  .flagship-chapter-list a {
+    position: relative;
+    display: grid;
+    grid-template-columns: 25px minmax(0, 1fr);
+    align-items: center;
+    gap: .55rem;
+    padding: .24rem .4rem .24rem 0;
+    border-radius: var(--radius-sm);
+    color: var(--ink-soft);
+    font: .87rem/1.45 var(--font-hand);
+    text-decoration: none;
+    transition: color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
+  }
+  .chapter-num {
+    display: grid;
+    place-items: center;
+    width: 25px;
+    height: 25px;
+    border: 1.6px solid var(--ink);
+    border-radius: var(--radius-circle-hand);
+    background: var(--card);
+    color: var(--ink);
+    font: .78rem/1 var(--font-hand);
+    transition: background-color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+  }
+  .chapter-label {
+    min-width: 0;
+  }
+  .flagship-chapter-list a:is(:hover, :focus-visible) {
+    color: var(--ink);
+    background: color-mix(in srgb, var(--hl-sun) 20%, transparent);
+  }
+  .flagship-chapter-list a:is(:hover, :focus-visible) .chapter-num {
+    background: var(--hl-sun);
+    color: #1e1b18;
+    transform: scale(1.06);
+  }
 
   .thought-triptych {
     display: grid;
@@ -996,11 +1271,13 @@ const thoughtStreams = [
   }
 
   @media (min-width: 56rem) and (prefers-reduced-motion: no-preference) {
+    .thought-flagship { transform: rotate(-0.25deg); }
     .thought-card:nth-child(1) { transform: rotate(-0.55deg); }
     .thought-card:nth-child(2) { transform: rotate(0.45deg); }
     .thought-card:nth-child(3) { transform: rotate(-0.45deg); }
     .work-card:nth-child(1) { transform: rotate(-0.45deg); }
     .work-card:nth-child(2) { transform: rotate(0.45deg); }
+    .thought-flagship:is(:hover, :focus-within),
     .thought-card:is(:hover, :focus-within),
     .work-card:is(:hover, :focus-within) {
       transform: rotate(0deg) translateY(-3px);
@@ -1021,13 +1298,36 @@ const thoughtStreams = [
   }
   :global(html[data-theme='dusk']) .hand-tape { opacity: 0.22; }
   :global(html[data-theme='dusk']) .hand-swipe { opacity: .32; }
+  :global(html[data-theme='dusk']) .thought-flagship,
   :global(html[data-theme='dusk']) .thought-card,
   :global(html[data-theme='dusk']) .thought-streams,
   :global(html[data-theme='dusk']) .work-card,
   :global(html[data-theme='dusk']) .work-thumb { border-color: var(--rule); }
+  :global(html[data-theme='dusk']) .thought-flagship,
   :global(html[data-theme='dusk']) .thought-card,
   :global(html[data-theme='dusk']) .thought-streams,
   :global(html[data-theme='dusk']) .work-card { box-shadow: var(--shadow-card); }
+  :global(html[data-theme='dusk']) .flagship-meta {
+    background: var(--bg-subtle);
+    color: var(--ink-soft);
+    border-radius: var(--radius-pill);
+    transform: none;
+  }
+  :global(html[data-theme='dusk']) .flagship-title-hl { background: none; }
+  :global(html[data-theme='dusk']) .flagship-lead { background: var(--bg-subtle); }
+  :global(html[data-theme='dusk']) .chapter-num {
+    border-color: var(--ink-subtle);
+    color: var(--ink-soft);
+  }
+  :global(html[data-theme='dusk']) .flagship-chapter-list a:is(:hover, :focus-visible) {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  :global(html[data-theme='dusk']) .flagship-chapter-list a:is(:hover, :focus-visible) .chapter-num {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--on-accent);
+  }
   :global(html[data-theme='dusk']) .thought-cat {
     background: var(--accent-soft);
     color: var(--accent);
@@ -1042,8 +1342,14 @@ const thoughtStreams = [
   }
 
   @media (width < 64rem) {
+    .thought-flagship,
     .thought-triptych,
     .streams-grid { grid-template-columns: minmax(0, 1fr); }
+    .flagship-chapters {
+      padding: 1.15rem 0 0;
+      border-inline-start: 0;
+      border-top: 1.5px dashed var(--rule);
+    }
     .stream-col + .stream-col {
       padding: 1.15rem 0 0;
       border-inline-start: 0;
@@ -1131,7 +1437,7 @@ const thoughtStreams = [
       stroke-dashoffset: calc(var(--stroke-length, 0px) * var(--stroke-hidden, 0));
       transition: stroke-dashoffset var(--reveal-time, 0s) var(--ease-out);
     }
-    .thought-card, .thought-streams, .work-card, .home-outro h2 {
+    .thought-flagship, .thought-card, .thought-streams, .work-card, .home-outro h2 {
       translate: 0 var(--paper-lift, 0rem);
       transition: translate var(--reveal-time, 0s) var(--ease-out);
     }

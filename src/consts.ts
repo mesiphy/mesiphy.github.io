@@ -26,14 +26,14 @@ export const CATEGORIES = [
     slug: 'huhuang',
     href: '/huhuang/',
     poeticLabel: '观心 · 惚恍',
-    description: '自我觉察、心性修养、认知直觉与内在价值的哲学随笔。',
+    description: '自我觉察、心性修养、情绪机制与存在追问的哲学随笔。',
   },
   {
     name: 'AI',
     slug: 'ai',
     href: '/ai/',
     poeticLabel: '智与器 · AI',
-    description: '以技术史为镜，思考 AI 时代的生产组织、技术周期与人机边界。',
+    description: '以技术史为镜，思考 AI 时代的生产组织、认知变迁与价值重塑。',
   },
 ] as const;
 
