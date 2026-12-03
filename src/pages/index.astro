@@ -14,12 +14,12 @@ import { HOME } from '../home.config';
 import { formatDate, getPosts, groupByCategory, isoDate, postUrl, readingTime } from '../lib/posts';
 
 const inscriptionCols = [
-  { chars: ['道', '之', '为', '物'], delays: [100, 215, 330, 445], shift: '0em', breakBefore: false },
-  { chars: ['惟', '恍', '惟', '惚'], delays: [670, 785, 900, 1015], shift: '0.3em', breakBefore: false },
-  { chars: ['惚', '兮', '恍', '兮'], delays: [1350, 1465, 1580, 1695], shift: '0.08em', breakBefore: true },
-  { chars: ['其', '中', '有', '象'], delays: [1920, 2035, 2150, 2265], shift: '0.4em', breakBefore: false },
-  { chars: ['恍', '兮', '惚', '兮'], delays: [2600, 2715, 2830, 2945], shift: '0.14em', breakBefore: true },
-  { chars: ['其', '中', '有', '物'], delays: [3170, 3285, 3400, 3515], shift: '0.44em', breakBefore: false },
+  { chars: ['道', '之', '为', '物'], delays: [80, 170, 260, 350], shift: '0em', breakBefore: false },
+  { chars: ['惟', '恍', '惟', '惚'], delays: [520, 610, 700, 790], shift: '0.3em', breakBefore: false },
+  { chars: ['惚', '兮', '恍', '兮'], delays: [1040, 1130, 1220, 1310], shift: '0.08em', breakBefore: true },
+  { chars: ['其', '中', '有', '象'], delays: [1480, 1570, 1660, 1750], shift: '0.4em', breakBefore: false },
+  { chars: ['恍', '兮', '惚', '兮'], delays: [2000, 2090, 2180, 2270], shift: '0.14em', breakBefore: true },
+  { chars: ['其', '中', '有', '物'], delays: [2440, 2530, 2620, 2710], shift: '0.44em', breakBefore: false },
 ] as const;
 
 const charScale: Record<string, string> = {
@@ -94,6 +94,7 @@ const thoughtStreams = [
     <main id="main" tabindex="-1">
       <section class="hero-twilight" aria-labelledby="hero-title">
         <picture class="hero-backdrop">
+          <source media="(max-width: 48rem) and (orientation: portrait), (max-width: 34rem)" srcset={HOME.mobileImage} />
           <img src={HOME.desktopImage} alt="" fetchpriority="high" />
         </picture>
         <div class="sky-stars" aria-hidden="true">
@@ -121,11 +122,11 @@ const thoughtStreams = [
                 ))}
               </h1>
               <div class="calligraphy-colophon">
-                <p class="colophon-cite" style="--d: 3680ms">道德经廿一章</p>
+                <p class="colophon-cite" style="--d: 2920ms">道德经廿一章</p>
                 <button
                   type="button"
                   class="hero-seal"
-                  style="--d: 3960ms"
+                  style="--d: 3200ms"
                   data-replay-ink
                   title="轻点重观落墨"
                   aria-label="重播书法落墨动画"
@@ -577,8 +578,16 @@ const thoughtStreams = [
     }
   }
   @keyframes sub-fade-up {
-    from { opacity: 0; transform: translateY(8px); }
-    to { opacity: 1; transform: translateY(0); }
+    0% {
+      opacity: 0;
+      filter: blur(4px);
+      translate: 0 5px;
+    }
+    100% {
+      opacity: 1;
+      filter: blur(0);
+      translate: 0 0;
+    }
   }
 
   @media screen and (prefers-reduced-motion: no-preference) {
@@ -588,20 +597,25 @@ const thoughtStreams = [
     }
     .colophon-cite {
       opacity: 0;
-      animation: ink-bloom 720ms var(--ease-out) var(--d, 3680ms) forwards;
+      animation: ink-bloom 720ms var(--ease-out) var(--d, 2920ms) forwards;
     }
     .hero-seal {
       opacity: 0;
-      animation: seal-stamp 520ms var(--ease-out) var(--d, 3960ms) forwards;
+      animation: seal-stamp 520ms var(--ease-out) var(--d, 3200ms) forwards;
     }
     .hero-sub {
       opacity: 0;
-      animation: sub-fade-up 760ms var(--ease-out) 1150ms forwards;
+      animation: sub-fade-up 920ms cubic-bezier(0.37, 0, 0.24, 1) 3600ms forwards;
+    }
+    .scroll-cue {
+      opacity: 0;
+      animation: sub-fade-up 860ms cubic-bezier(0.37, 0, 0.24, 1) 3900ms forwards;
     }
     :global(html.is-mist-active) .ink-char,
     :global(html.is-mist-active) .colophon-cite,
     :global(html.is-mist-active) .hero-seal,
     :global(html.is-mist-active) .hero-sub,
+    :global(html.is-mist-active) .scroll-cue,
     .calligraphy-stage.is-resetting .ink-char,
     .calligraphy-stage.is-resetting .colophon-cite,
     .calligraphy-stage.is-resetting .hero-seal {
@@ -620,7 +634,11 @@ const thoughtStreams = [
     color: var(--ink);
     font: .94rem/1.3 var(--font-hand);
     text-decoration: none;
+    text-shadow: 0 1px 10px rgb(252 246 236 / 0.85);
     transform: translateX(-50%);
+  }
+  :global(html[data-theme='dusk']) .scroll-cue {
+    text-shadow: 0 2px 8px rgb(16 12 20 / 0.72);
   }
   .scroll-cue svg { transform-origin: 20% 5%; }
 
@@ -1058,6 +1076,18 @@ const thoughtStreams = [
   }
   @media (max-width: 48rem) {
     .hero-backdrop img { object-position: 22% 55%; }
+  }
+  @media (max-width: 48rem) and (orientation: portrait), (max-width: 34rem) {
+    .hero-backdrop img { object-position: 50% 100%; }
+    .hero-twilight::before {
+      background:
+        linear-gradient(180deg, rgb(32 24 20 / 0.54) 0%, rgb(32 24 20 / 0.22) 3.8rem, transparent 7.2rem),
+        radial-gradient(ellipse 88% 46% at 52% 28%, rgb(252 246 236 / 0.45) 0%, transparent 86%);
+    }
+    :global(html[data-theme='dusk']) .hero-twilight::before {
+      background:
+        linear-gradient(180deg, rgb(18 14 22 / 0.64) 0%, rgb(18 14 22 / 0.32) 45%, rgb(22 18 26 / 0.66) 100%);
+    }
   }
   @media screen and (prefers-reduced-motion: no-preference) {
     .sky-stars i { animation: starlight var(--period) ease-in-out infinite; }
