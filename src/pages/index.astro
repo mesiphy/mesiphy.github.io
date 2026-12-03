@@ -1053,23 +1053,41 @@ const thoughtStreams = [
   }
 
   @media (width < 56rem) {
-    /* 下半屏留给人物；较矮的视口也为上下两部分保留空间。 */
+    /* 下半屏留给人物；竖排题跋居右上，与左下观湖背影对角呼应。 */
     .hero-twilight { display: grid; grid-template-rows: auto 1fr; }
     .hero-twilight::before {
       background:
         linear-gradient(180deg, rgb(28 22 18 / 0.42) 0%, rgb(28 22 18 / 0.12) 4rem, transparent 7.5rem),
-        radial-gradient(ellipse 84% 48% at 54% 28%, rgb(252 246 236 / 0.72) 0%, rgb(248 239 226 / 0.34) 62%, transparent 88%);
+        radial-gradient(ellipse 84% 48% at 64% 26%, rgb(252 246 236 / 0.72) 0%, rgb(248 239 226 / 0.34) 62%, transparent 88%);
     }
     :global(html[data-theme='dusk']) .hero-twilight::before {
       background:
         linear-gradient(180deg, rgb(18 14 22 / 0.62) 0%, rgb(18 14 22 / 0.3) 45%, rgb(22 18 26 / 0.66) 100%);
     }
-    .hero-copy { width: auto; padding-block: clamp(4.2rem, 8.5svh, 5.5rem) 1rem; }
-    .calligraphy-stage { gap: 0.6rem; }
+    .hero-copy {
+      display: flex;
+      flex-direction: column;
+      width: min(100%, 28rem);
+      margin-inline-start: auto;
+      padding-block: clamp(4.2rem, 8.5svh, 5.5rem) 1rem;
+    }
+    .calligraphy-stage {
+      align-self: flex-end;
+      margin-inline-end: clamp(0.15rem, 1.5vw, 0.45rem);
+      gap: 0.6rem;
+    }
     .calligraphy-scroll { font-size: clamp(1.9rem, 7.2vw, 2.5rem); gap: clamp(0.28rem, 1.8vw, 0.55rem); }
     .calligraphy-colophon { padding-top: 1.5rem; gap: 0.45rem; }
-    .hero-sub { margin-top: 0.65rem; }
-    .hero-actions { margin-top: 0.7rem; }
+    .hero-sub {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-top: 0.85rem;
+      text-align: center;
+    }
+    .hero-intro { text-wrap: balance; }
+    .hero-actions { justify-content: center; margin-top: 0.75rem; }
+    .hero-guide { justify-content: center; }
   }
   @media (max-width: 52rem) {
     .works-grid { grid-template-columns: minmax(0, 1fr); }
@@ -1082,7 +1100,7 @@ const thoughtStreams = [
     .hero-twilight::before {
       background:
         linear-gradient(180deg, rgb(32 24 20 / 0.54) 0%, rgb(32 24 20 / 0.22) 3.8rem, transparent 7.2rem),
-        radial-gradient(ellipse 88% 46% at 52% 28%, rgb(252 246 236 / 0.45) 0%, transparent 86%);
+        radial-gradient(ellipse 84% 46% at 64% 26%, rgb(252 246 236 / 0.48) 0%, transparent 86%);
     }
     :global(html[data-theme='dusk']) .hero-twilight::before {
       background:
