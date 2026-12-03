@@ -9,15 +9,23 @@ const posts = await getPosts();
 const counts = new Map(groupByCategory(posts).map(({ category, posts }) => [category.name, posts.length]));
 const illustrated = getCategoryGraphs(counts).filter(({ image }) => image);
 const starGraph = illustrated.length ? undefined : buildStarGraph(posts);
-const title = starGraph ? '思想星图' : GRAPH.title;
-const description = starGraph ? '每颗星都是一篇文章，循着栏目与共同标签，可以从一个念头读到另一个。' : GRAPH.description;
+const title = GRAPH.title;
+const description = GRAPH.description;
 ---
 
 <BaseLayout {title} {description} fullWidth>
   <header class="writing-head">
-    <p class="eyebrow">有象</p>
-    <h1>{title}</h1>
-    <p>{description}</p>
+    <p class="eyebrow">有象 · 脉络图谱</p>
+    <div class="title-row">
+      <h1><span class="hand-swipe" style="background: var(--hl-air)" aria-hidden="true"></span>{title}</h1>
+      <p class="title-gloss">
+        <span class="gloss-seal" aria-hidden="true">星</span>
+        <strong>星连成脉</strong>
+        <span class="gloss-sep" aria-hidden="true">——</span>
+        <span>循着三脉与共同母题，从一个念头读到另一个。</span>
+      </p>
+    </div>
+    <p class="meta">共 {posts.length} 颗文章星点 · 3 脉星区</p>
   </header>
 
   {starGraph ? (
@@ -29,12 +37,12 @@ const description = starGraph ? '每颗星都是一篇文章，循着栏目与�
             {starGraph.bridges.map(({ from, to }) => <line x1={from.x} y1={from.y} x2={to.x} y2={to.y} />)}
           </g>
           {starGraph.sectors.map(({ category, x, y, nodes, trail }) => (
-            <g id={category.slug} role="group" aria-label={category.poeticLabel}>
+            <g id={category.slug} role="group" aria-label={`${category.name} · ${category.subtitle}`}>
               {nodes.length > 0 && <polyline class="trail" points={trail} />}
               <g class="center" aria-hidden="true">
                 <circle cx={x} cy={y} r="15" class="halo" />
                 <circle cx={x} cy={y} r="5" />
-                <text x={x} y={y + 36}>{category.poeticLabel}</text>
+                <text x={x} y={y + 36}>{category.name} · {category.subtitle}</text>
               </g>
               {nodes.map(({ post, x, y, label }) => (
                 <a class="star" href={postUrl(post)} aria-label={post.data.title}>
@@ -48,7 +56,7 @@ const description = starGraph ? '每颗星都是一篇文章，循着栏目与�
           ))}
         </svg>
       </div>
-      <figcaption>实线连接栏目内相邻的文章，虚线连接跨栏目且标签相同的文章。<span> 可左右滑动查看全图。</span></figcaption>
+      <figcaption>实线串联同一脉内的文章，虚线连接跨脉且共享母题标签的文章。<span> 可左右滑动查看全图。</span></figcaption>
     </figure>
   ) : (
     <div class="stack">

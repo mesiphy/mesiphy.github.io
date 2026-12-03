@@ -14,6 +14,8 @@ const posts = defineCollection({
     date: z.coerce.date(),
     description: z.string(),
     category: z.enum(CATEGORY_NAMES),
+    /** 可选：连载或专题名称（如「工业革命启示录」），与跨栏标签解耦 */
+    series: z.string().trim().min(1).optional(),
     tags: z.array(z.string()).default([]),
     draft: z.boolean().default(false),
     /** 可选：显著修订后填写，会在文章页显示 */

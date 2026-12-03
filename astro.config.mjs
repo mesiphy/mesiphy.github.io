@@ -7,10 +7,13 @@ import satteriDiagrams from './src/plugins/satteri-diagrams.mjs';
 // 纯静态跳转页可同时用于 GitHub Pages 和 Cloudflare 静态托管。
 const redirects = {
   '/writing/': '/posts/',
-  '/categories/knowledge/': '/knowledge/',
+  '/knowledge/': '/lunshi/',
+  '/huhuang/': '/guanxin/',
+  '/ai/': '/gewu/',
+  '/categories/knowledge/': '/lunshi/',
   '/categories/tech/': '/posts/',
-  '/categories/ai-product/': '/ai/',
-  '/categories/huxi-huangxi/': '/huhuang/',
+  '/categories/ai-product/': '/gewu/',
+  '/categories/huxi-huangxi/': '/guanxin/',
 };
 
 // 用户站（仓库名 mesiphy.github.io）部署在域名根路径，因此不需要配置 base。

@@ -6,8 +6,12 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 const isDev = import.meta.env.DEV;
 ---
 
-<BaseLayout title="搜索" description="全文搜索站内文章和音乐感想。">
-  <h1 class="page-title">搜索</h1>
+<BaseLayout title="站内检索" description="全文检索站内文章、作品案例与留声手记。">
+  <header class="writing-head search-head">
+    <p class="eyebrow">全站检索</p>
+    <h1><span class="hand-swipe" aria-hidden="true"></span>站内检索</h1>
+    <p class="meta">支持检索「有象」文章、「有物」案例与「留声」手记</p>
+  </header>
 
   {
     isDev ? (
@@ -21,7 +25,7 @@ const isDev = import.meta.env.DEV;
         <link rel="stylesheet" href="/pagefind/pagefind-ui.css" />
         <div id="search" class="search-mount">
           <noscript>
-            <p class="empty-note">全文搜索需要 JavaScript。可以改用 <a href="/archive/">归档</a> 或 <a href="/tags/">标签</a> 浏览。</p>
+            <p class="empty-note">全文搜索需要 JavaScript。可以改用 <a href="/archive/">编年</a> 或 <a href="/tags/">标签</a> 浏览。</p>
           </noscript>
         </div>
         <script is:inline src="/pagefind/pagefind-ui.js"></script>
@@ -35,7 +39,7 @@ const isDev = import.meta.env.DEV;
               showImages: false,
               resetStyles: false,
               translations: {
-                placeholder: '搜索文章与音乐感想',
+                placeholder: '搜索文章、作品案例与留声手记',
                 clear_search: '清空',
                 load_more: '加载更多',
                 search_label: '站内搜索',
@@ -83,7 +87,7 @@ const isDev = import.meta.env.DEV;
 </style>
 
 <style>
-  .page-title {
-    margin-bottom: 1.5rem;
+  .search-head {
+    margin-bottom: 1.65rem;
   }
 </style>

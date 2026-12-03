@@ -6,11 +6,10 @@ const { immersive = false, currentCategory: activeCategory } = Astro.props;
 const path = Astro.url.pathname;
 const activeLink = NAV_LINKS.find(({ href }) =>
   path.startsWith(href) || (href === '/posts/' && (
-    path.startsWith('/archive/') || path.startsWith('/tags/') || Boolean(activeCategory)
+    path.startsWith('/archive/') || path.startsWith('/tags/') || path.startsWith('/graph/') || Boolean(activeCategory)
   ))
 );
-const inContent = activeLink?.href === '/posts/'
-  || path.startsWith('/graph/') || path.startsWith('/search/');
+const inContent = activeLink?.href === '/posts/';
 
 function isSecondaryCurrent(href: string) {
   if (href === '/posts/') return path === href || path.startsWith('/posts/page/');

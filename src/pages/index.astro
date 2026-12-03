@@ -58,52 +58,37 @@ const flagship = {
 
 const thoughts = [
   {
-    id: 'against-social-darwinism',
-    theme: '文明与人禽之辨',
-    tone: 'leaf' as const,
-    quote: '我们常把文明理解为能力的扩张，但那根愈合的断骨提示另一件事：文明的本质，同样在于能力的自我限制。',
-  },
-  {
     id: 'industrial-revolution-overview',
     theme: '技术浪潮的历史参照',
-    tone: 'water' as const,
     quote: '泡沫往往是投资与成熟时间表的错配。技术能力、用户价值、企业盈利与投资回报，是四笔必须分开算的账。',
+  },
+  {
+    id: 'against-social-darwinism',
+    theme: '文明与人禽之辨',
+    quote: '我们常把文明理解为能力的扩张，但那根愈合的断骨提示另一件事：文明的本质，同样在于能力的自我限制。',
   },
   {
     id: 'how-disposition-forms',
     theme: '秉性与自我重塑',
-    tone: 'sun' as const,
     quote: '一天就是一生的分形缩影。在无常的外境面前结果不由人算，但秉性，是人能够一点点重塑的那部分命运。',
   },
-].map(({ id, theme, tone, quote }) => {
+].map(({ id, theme, quote }) => {
   const post = postsById.get(id);
   if (!post) throw new Error(`首页「有象」缺少已发布文章：${id}`);
   const category = categoryByName(post.data.category)!;
   const minutes = readingTime(post.body ?? '');
-  return { post, category, theme, tone, quote, minutes };
+  return { post, category, theme, tone: category.tone, quote, minutes };
 });
 
 const featuredIds = new Set([flagship.post.id, ...thoughts.map(({ post }) => post.id)]);
-const streamOrder = ['knowledge', 'ai', 'huhuang'] as const;
-const streamTones: Record<string, 'leaf' | 'water' | 'sun'> = {
-  knowledge: 'leaf',
-  ai: 'water',
-  huhuang: 'sun',
-};
-const rawGroups = groupByCategory(allPosts);
-const thoughtStreams = [
-  ...streamOrder
-    .map((slug) => rawGroups.find((g) => g.category.slug === slug))
-    .filter((g): g is NonNullable<typeof g> => Boolean(g)),
-  ...rawGroups.filter((g) => !streamOrder.includes(g.category.slug as (typeof streamOrder)[number])),
-].map(({ category, posts }) => {
+const thoughtStreams = groupByCategory(allPosts).map(({ category, posts }) => {
   const rest = posts.filter((p) => !featuredIds.has(p.id));
   const featured = posts.filter((p) => featuredIds.has(p.id));
   return {
     category,
     total: posts.length,
     items: [...rest, ...featured].slice(0, 3),
-    tone: streamTones[category.slug] ?? 'leaf',
+    tone: category.tone,
   };
 });
 ---
@@ -215,7 +200,7 @@ const thoughtStreams = [
             <header class="flagship-bar">
               <div class="flagship-badges">
                 <span class="flagship-seal">卷首长文</span>
-                <a class="thought-cat tone-sun" href={flagship.category.href}>{flagship.category.poeticLabel}</a>
+                <a class:list={['thought-cat', `tone-${flagship.category.tone}`]} href={flagship.category.href}>{flagship.category.name}</a>
                 <span class="flagship-bridge">贯通三脉</span>
               </div>
               <span class="flagship-meta">
@@ -272,7 +257,7 @@ const thoughtStreams = [
               <header class="thought-top">
                 <span class="thought-number">{String(index + 1).padStart(2, '0')}</span>
                 <div class="thought-heading">
-                  <a class="thought-cat" href={category.href}>{category.poeticLabel}</a>
+                  <a class="thought-cat" href={category.href}>{category.name}</a>
                   <h3><a href={postUrl(post)}>{theme}</a></h3>
                 </div>
               </header>
@@ -307,7 +292,11 @@ const thoughtStreams = [
                 <header class="stream-head">
                   <div class="stream-title-row">
                     <h3 id={`stream-${category.slug}`}>
-                      <a href={category.href}><span class="stream-dot" aria-hidden="true"></span>{category.poeticLabel}</a>
+                      <a href={category.href}>
+                        <span class="stream-dot" aria-hidden="true"></span>
+                        <span>{category.name}</span>
+                        <small>{category.subtitle}</small>
+                      </a>
                     </h3>
                     <span class="stream-count">{total} 篇</span>
                   </div>
@@ -323,15 +312,15 @@ const thoughtStreams = [
                     </li>
                   ))}
                 </ul>
-                <a class="stream-more" href={category.href}>进入「{category.name}」栏目 →</a>
+                <a class="stream-more" href={category.href}>进入「{category.name}」→</a>
               </section>
             ))}
           </div>
           <div class="streams-bar">
-            <InkNarrator text="每篇文章都是一颗星点，循着共同标签还能在「思想星图」里串起脉络！" pose="point" />
+            <InkNarrator text="每篇文章都是一颗星点，循着共同母题还能在「思想星图」里串起脉络！" pose="point" />
             <div class="streams-actions">
               <a class="btn-hand" href="/posts/">
-                翻阅全部有象 →
+                翻阅全部文章 →
                 <svg class="btn-scribble" viewBox="0 0 132 48" preserveAspectRatio="none" aria-hidden="true">
                   <ellipse cx="66" cy="24" rx="63" ry="21" transform="rotate(-2 66 24)" vector-effect="non-scaling-stroke" />
                 </svg>
@@ -1089,11 +1078,16 @@ const thoughtStreams = [
   }
   .stream-title-row h3 a {
     display: inline-flex;
-    align-items: center;
-    gap: .45rem;
+    align-items: baseline;
+    gap: .4rem;
     text-decoration: none;
   }
+  .stream-title-row h3 small {
+    font: .82rem/1.4 var(--font-hand);
+    color: var(--ink-subtle);
+  }
   .stream-dot {
+    align-self: center;
     width: .62rem;
     height: .62rem;
     flex: none;

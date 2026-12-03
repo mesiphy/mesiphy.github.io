@@ -1,6 +1,6 @@
 # 惚恍
 
-mesiphy 的个人站点。首页从暮色湖畔展开，依次展示有象思考、代表作品和联系入口。主导航为「有象」「有物」「行迹」，页脚可进入留声、星图、归档、标签、RSS 与 GitHub。[访问惚恍](https://mesiphy.github.io/)
+mesiphy 的个人站点。首页从水墨山径展开，依次展示有象思考、有物代表作品和联系入口。主导航为「有象」「有物」「行迹」，有象二级导航切换全部文章、编年、标签与星图，页脚可进入留声、星图、RSS 与 GitHub。[访问惚恍](https://mesiphy.github.io/)
 
 本站使用 Astro 静态构建，文章和音乐感想以 Markdown 保存，支持晨雾与暮色双主题。主站由 GitHub Pages 托管，也支持 Cloudflare Workers Static Assets。
 
@@ -50,7 +50,7 @@ content/music/          单曲元数据和感想
 public/                 直接拷贝到站点根目录的静态资源（robots.txt、正文里引用的图片等）
 src/
   assets/backgrounds/   留声栏目使用的背景插画 music-scene.png
-  assets/graph/         知识脉络图（走 Astro 资源管线，会被自动压缩）
+  assets/graph/         思想星图手绘图（走 Astro 资源管线，会被自动压缩）
   data/projects.ts      有物与首页共用的项目摘要和双主题封面
   consts.ts             站点标题、分类登记表、导航、每页条数、脉络图配置
   content.config.ts     frontmatter 的 schema 校验
@@ -72,13 +72,13 @@ wrangler.jsonc          Cloudflare Workers 静态托管配置
 | 入口 | 内容与维护位置 |
 | --- | --- |
 | 首页 `/` | 湖畔首屏、有象思想切片与三脉书目、有物代表作及联系入口。作品标题、封面及行动链接均可进入案例。 |
-| 有象 `/posts/` | 分类胶囊通往智与器 · AI（`/ai/`）、观心 · 惚恍（`/huhuang/`）和格物 · 知识笔记（`/knowledge/`）。各栏目按日期倒序展示，文章详情提供阅读进度、目录及同栏目上下篇。 |
+| 有象 `/posts/` | 分类胶囊通往格物 · 技术与系统（`/gewu/`）、论世 · 思想与秩序（`/lunshi/`）和观心 · 心性与认知（`/guanxin/`）。各栏目按日期倒序展示，文章详情提供阅读进度、目录及同栏目上下篇。 |
 | 有物 `/projects/` | 卡片来自 `src/data/projects.ts`。LearnBranch 与逸扉面板的案例正文在 `src/pages/projects/`。 |
 | 行迹 `/about/` | 作者自述、与 AI 共作的方式、公开行迹及联系方式。补充经历时在 `milestones` 中填写年月、标题、详情。填入 `PUBLIC_EMAIL` 后会显示邮箱与复制按钮。 |
 | 留声 `/music/` | 歌曲卡片、曲目搜索、标签筛选与专辑入口。专辑在 `/music/albums/<id>/`，单曲与感想在 `/music/<id>/`。 |
-| 星图 `/graph/` | 按栏目与共享标签浏览文章。星图的维护方式见下文。 |
+| 星图 `/graph/` | 按三脉与共享母题标签浏览文章。星图的维护方式见下文。 |
 
-主导航与页脚链接在 `src/consts.ts`。内容辅助导航通往全部有象、归档和标签，`/ai/#projects` 保留通往有物的入口。
+主导航与页脚链接在 `src/consts.ts`。有象辅助导航通往全部文章、编年、标签和星图，`/gewu/#projects` 保留通往有物的入口。
 
 晨雾为默认主题。顶栏的「暮 / 晨」切换按钮会保存选择，跨页沿用。双主题 Token 在 `src/styles/global.css` 的 `:root` 与 `html[data-theme='dusk']` 中，包括背景、文字、强调色、分隔线和顶栏玻璃底色。圆角、字体和动效时长也在此处维护。
 
@@ -89,10 +89,13 @@ wrangler.jsonc          Cloudflare Workers 静态托管配置
 | 旧地址 | 新地址 |
 | --- | --- |
 | `/writing/` | `/posts/` |
-| `/categories/knowledge/` | `/knowledge/` |
-| `/categories/tech/` | `/posts/`（原文章已拆入知识笔记与 AI） |
-| `/categories/ai-product/` | `/ai/` |
-| `/categories/huxi-huangxi/` | `/huhuang/` |
+| `/knowledge/` | `/lunshi/` |
+| `/huhuang/` | `/guanxin/` |
+| `/ai/` | `/gewu/` |
+| `/categories/knowledge/` | `/lunshi/` |
+| `/categories/tech/` | `/posts/` |
+| `/categories/ai-product/` | `/gewu/` |
+| `/categories/huxi-huangxi/` | `/guanxin/` |
 
 文章地址仍为 `/posts/<id>/`。归档、标签、搜索、脉络与 RSS 地址不变；旧入口不加入站点地图。
 
@@ -157,8 +160,9 @@ draft: true
 title: 文章标题
 date: 2026-08-04
 description: 一两句话说清这篇讲什么。会出现在列表页、搜索结果和分享卡片里。
-category: 知识笔记
-tags: [Git, 工程实践]
+category: 格物
+series: 专题名称（可选）
+tags: [系统与反馈, 人机与组织]
 draft: false
 ---
 
@@ -172,14 +176,15 @@ frontmatter 字段说明：
 | `title` | 是 | 文章标题 |
 | `date` | 是 | 发布日期，`YYYY-MM-DD` |
 | `description` | 是 | 摘要，用于列表页和 SEO |
-| `category` | 是 | 必须是 `知识笔记` / `惚恍` / `AI` 之一，写错构建会直接失败 |
-| `tags` | 否 | 数组，自由添加，默认空 |
+| `category` | 是 | 必须是 `格物` / `论世` / `观心` 之一，写错构建会直接失败 |
+| `series` | 否 | 连载或专题名（如 `工业革命启示录`），与跨栏母题标签分离 |
+| `tags` | 否 | 跨栏母题标签数组，用于串联相关文章并绘制思想星图虚线，默认空 |
 | `draft` | 否 | `true` 时只在 `npm run dev` 可见，不会发布到线上 |
-| `updated` | 否 | 显著修订后填写，会在文章页显示"最后修订于" |
+| `updated` | 否 | 显著修订后填写，会在文章页显示"修订于" |
 
-每篇文章只有一个主栏目，按主要讨论的问题归类；标签用于交叉主题，使用 AI 辅助创作本身不决定栏目归属。通用产品方法和 AI 产品项目归 AI，Git、建站与读书笔记归知识笔记，情绪和自我理解归惚恍。
+每篇文章只有一个主栏目，按核心问题域归入三脉：技术史、系统工程、数理机制与 AI 范式归 `格物`；典籍思想批判、伦理底线与社会秩序归 `论世`；道禅修养、情绪模型与认知重塑归 `观心`。标签用于串联跨栏交叉母题。
 
-栏目登记在 `src/consts.ts` 的 `CATEGORIES`。其中 `name` 用于 frontmatter 校验，`slug` 与 `href` 决定栏目地址，`poeticLabel` 用于栏目标题和分类胶囊。
+栏目登记在 `src/consts.ts` 的 `CATEGORIES`。其中 `name` 为二字正名（用于 frontmatter 校验、卡片角标与尾签），`subtitle` 为分流副注，`slug` 与 `href` 决定栏目地址。
 
 `draft: true` 的文章不会出现在构建后的站点，包括列表、归档、标签、RSS 和搜索索引；公开 Git 仓库中的源文件仍然可见，草稿标记不是隐私保护。
 
@@ -210,9 +215,9 @@ App --> User: 登录成功
 
 | 文件名示例 | 对应栏目 |
 | --- | --- |
-| `knowledge-graph-knowledge.png` | 格物 · 知识笔记 |
-| `knowledge-graph-huhuang.png` | 观心 · 惚恍 |
-| `knowledge-graph-ai.png` | 智与器 · AI |
+| `knowledge-graph-gewu.png` | 格物 · 技术与系统 |
+| `knowledge-graph-lunshi.png` | 论世 · 思想与秩序 |
+| `knowledge-graph-guanxin.png` | 观心 · 心性与认知 |
 
 构建时只要检测到手绘图，页面就优先展示已有图片。支持 PNG、JPG、JPEG、WebP、AVIF、SVG，取图优先级见 `src/lib/graph.ts`。建议位图宽度至少 1600px，Astro 会生成多档尺寸。图注的更新日期取自文件修改时间。
 

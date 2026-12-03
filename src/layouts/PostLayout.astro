@@ -13,18 +13,12 @@ interface Props {
 }
 
 const { post, headings, prev, next } = Astro.props;
-const { title, description, date, updated, tags, draft } = post.data;
+const { title, description, date, updated, series, tags, draft } = post.data;
 const category = categoryByName(post.data.category)!;
 const minutes = readingTime(post.body!);
 const words = wordCount(post.body!);
 const wordsLabel = words >= 1000 ? `约 ${(words / 1000).toFixed(1)} 千字` : `约 ${words} 字`;
-
-const categoryTints: Record<string, string> = {
-  ai: 'rgb(255 216 77 / 0.58)',
-  knowledge: 'rgb(116 199 242 / 0.44)',
-  huhuang: 'rgb(195 168 245 / 0.46)',
-};
-const catTint = categoryTints[category.slug] ?? 'rgb(255 216 77 / 0.56)';
+const catTint = category.tint;
 ---
 
 <BaseLayout {title} {description} type="article" publishedDate={date} currentCategory={category.slug} fullWidth>
@@ -43,7 +37,13 @@ const catTint = categoryTints[category.slug] ?? 'rgb(255 216 77 / 0.56)';
               <span>{wordsLabel}</span>
               {draft && <span class="stamp stamp-draft">草稿</span>}
             </p>
-            <a href={category.href} class="head-category">{category.poeticLabel}</a>
+            <div class="head-badges">
+              {series && <span class="head-series">连载 · {series}</span>}
+              <a href={category.href} class="head-category">
+                <strong>{category.name}</strong>
+                <small>{category.subtitle}</small>
+              </a>
+            </div>
           </div>
 
           <h1><span class="head-title-hl">{title}</span></h1>
@@ -85,14 +85,14 @@ const catTint = categoryTints[category.slug] ?? 'rgb(255 216 77 / 0.56)';
           <div>
             <p class="colophon-title">
               <span class="colophon-seal" aria-hidden="true">完</span>
-              收于「<a href={category.href}>{category.poeticLabel}</a>」
+              收于「<a href={category.href}>{category.name}</a>」
             </p>
             <p class="colophon-note">写给未来的自己，也留给路过的同行者。</p>
           </div>
         </div>
         <div class="colophon-actions">
           <button type="button" class="colophon-btn" data-copy-link aria-live="polite">复制链接</button>
-          <a class="colophon-btn colophon-btn--ghost" href="/graph/">看知识星图 →</a>
+          <a class="colophon-btn colophon-btn--ghost" href="/graph/">看思想星图 →</a>
         </div>
       </aside>
 
@@ -138,7 +138,7 @@ const catTint = categoryTints[category.slug] ?? 'rgb(255 216 77 / 0.56)';
           <div class="side-actions">
             <button type="button" class="side-action-btn" data-scroll-top>↑ 回到顶部</button>
             <div class="side-links">
-              <a href="/posts/">← 全部有象</a>
+              <a href="/posts/">← 全部文章</a>
               <a href="/graph/">✦ 星图</a>
             </div>
           </div>
@@ -218,8 +218,26 @@ const catTint = categoryTints[category.slug] ?? 'rgb(255 216 77 / 0.56)';
     box-shadow: 0 4px 8px -6px rgb(90 70 40 / 0.5);
   }
 
+  .head-badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .head-series {
+    padding: 0.14rem 0.62rem;
+    border: 1.4px dashed var(--rule);
+    border-radius: var(--radius-hand);
+    background: var(--paper);
+    color: var(--ink-soft);
+    font: 0.82rem/1.45 var(--font-hand);
+  }
+
   .head-category {
-    display: inline-block;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.35rem;
     padding: 0.18rem 0.72rem;
     border: 1.6px solid var(--ink);
     border-radius: var(--radius-hand);
@@ -230,6 +248,9 @@ const catTint = categoryTints[category.slug] ?? 'rgb(255 216 77 / 0.56)';
     box-shadow: 2px 2px 0 rgb(30 27 24 / 0.14);
     transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
   }
+
+  .head-category strong { font-weight: 700; }
+  .head-category small { font-size: 0.78rem; opacity: 0.82; }
 
   .head-category:is(:hover, :focus-visible) {
     color: #1e1b18;
@@ -637,6 +658,11 @@ const catTint = categoryTints[category.slug] ?? 'rgb(255 216 77 / 0.56)';
     border-radius: var(--radius-pill);
     transform: none;
     box-shadow: none;
+  }
+
+  :global(html[data-theme='dusk']) .head-series {
+    background: var(--bg-subtle);
+    border-color: var(--rule);
   }
 
   :global(html[data-theme='dusk']) .head-category {

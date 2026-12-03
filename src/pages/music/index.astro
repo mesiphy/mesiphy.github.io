@@ -6,9 +6,21 @@ import { getMusicCatalog, albumTracks } from '../../lib/music';
 import '../../styles/music.css';
 const { albums, tracks } = await getMusicCatalog();
 ---
-<BaseLayout title="音乐" description="把声音留下，也把每一次聆听与创作时的心绪留下。" fullWidth>
+<BaseLayout title="留声" description="声留心绪——把声音留下，也把每一次聆听与创作时的心绪留下。" fullWidth>
   <div class="music-page">
-    <header class="music-head"><h1>音乐</h1><p>把声音留下，也把心绪留下。</p></header>
+    <header class="writing-head music-head">
+      <p class="eyebrow">弦外余音 · 聆听与手记</p>
+      <div class="title-row">
+        <h1><span class="hand-swipe" style="background: var(--hl-sugar)" aria-hidden="true"></span>留声</h1>
+        <p class="title-gloss">
+          <span class="gloss-seal" aria-hidden="true">声</span>
+          <strong>声留心绪</strong>
+          <span class="gloss-sep" aria-hidden="true">——</span>
+          <span>把声音留下，也把心绪留下。</span>
+        </p>
+      </div>
+      <p class="meta">单曲手记 · 共 {tracks.length} 首</p>
+    </header>
     <TrackList {tracks} {albums} filterable layout="grid" />
     <section class="music-albums" aria-labelledby="album-heading">
       <h2 id="album-heading">专辑</h2>

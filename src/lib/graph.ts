@@ -5,7 +5,7 @@ import { CATEGORIES, GRAPH, graphAlt } from '../consts';
 import { groupByCategory, type Post } from './posts';
 
 /**
- * 知识脉络图的解析。图片是外部生成后丢进 src/assets/graph/ 的，
+ * 思想脉络图的解析。图片是外部生成后丢进 src/assets/graph/ 的，
  * 这里负责在构建时把它们找出来，顺带读出「更新于」日期。
  *
  * 只在构建期（SSG）跑，所以可以直接用 node:fs。
@@ -115,9 +115,9 @@ export function getCategoryGraphs(counts: Map<string, number>): CategoryGraph[] 
 /** 三个星区各沿一条椭圆轨道排列，同日文章用 id 确定先后。 */
 export function buildStarGraph(posts: Post[]) {
   const regions = {
-    ai: { x: 250, y: 255, rx: 150, ry: 168 },
-    huhuang: { x: 695, y: 390, rx: 134, ry: 82 },
-    knowledge: { x: 692, y: 144, rx: 138, ry: 84 },
+    gewu: { x: 250, y: 255, rx: 150, ry: 168 },
+    lunshi: { x: 692, y: 144, rx: 138, ry: 84 },
+    guanxin: { x: 695, y: 390, rx: 134, ry: 82 },
   };
   const sectors = groupByCategory(posts).map(({ category, posts: items }) => {
     const { x, y, rx, ry } = regions[category.slug];

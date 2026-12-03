@@ -12,9 +12,7 @@ html[data-theme='dusk'] body[data-section='music'] {
 }
 
 .music-page { max-width: 68rem; margin-inline: auto; }
-.music-head { padding: .2rem 0 2rem; }
-.music-head h1 { font-size: clamp(2.5rem, 5vw, 3.6rem); letter-spacing: .06em; line-height: 1.35; }
-.music-head > p { color: var(--ink-soft); margin: .65rem 0 0; font-size: 1rem; }
+.music-head { margin-bottom: 1.85rem; }
 .music-albums { margin-top: 3rem; }
 .music-albums h2 { font-size: 1.65rem; margin-bottom: 1.2rem; }
 .music-album-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 2rem; }

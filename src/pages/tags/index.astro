@@ -6,9 +6,20 @@ const posts = await getPosts();
 const tags = collectTags(posts);
 ---
 
-<BaseLayout title="标签" description="全部标签，按文章数排序。">
-  <h1 class="page-title"><span class="hand-swipe" style="background: var(--hl-water)" aria-hidden="true"></span>标签</h1>
-  <p class="page-sub meta">共 {tags.length} 个</p>
+<BaseLayout title="标签" description="草蛇灰线——跨越三脉、串联不同文章的思想母题。">
+  <header class="writing-head tags-head">
+    <p class="eyebrow">有象 · 母题索引</p>
+    <div class="title-row">
+      <h1><span class="hand-swipe" style="background: var(--hl-water)" aria-hidden="true"></span>标签</h1>
+      <p class="title-gloss">
+        <span class="gloss-seal" aria-hidden="true">脉</span>
+        <strong>草蛇灰线</strong>
+        <span class="gloss-sep" aria-hidden="true">——</span>
+        <span>跨越三脉、串联不同文章的思想母题。</span>
+      </p>
+    </div>
+    <p class="meta">共 {tags.length} 个母题标签</p>
+  </header>
 
   {
     tags.length === 0 ? (
@@ -29,13 +40,8 @@ const tags = collectTags(posts);
 </BaseLayout>
 
 <style>
-  .page-title {
-    width: fit-content;
-    margin-bottom: 0.35rem;
-  }
-
-  .page-sub {
-    margin: 0 0 1.75rem;
+  .tags-head {
+    margin-bottom: 1.75rem;
   }
 
   .cloud {

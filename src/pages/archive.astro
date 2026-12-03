@@ -7,9 +7,20 @@ const posts = await getPosts();
 const years = groupByYear(posts);
 ---
 
-<BaseLayout title="归档" description="按年份排列的全部文章。">
-  <h1 class="page-title"><span class="hand-swipe" aria-hidden="true"></span>归档</h1>
-  <p class="page-sub meta">共 {posts.length} 篇</p>
+<BaseLayout title="编年" description="积日累思——按年份编排归档的全部文章。">
+  <header class="writing-head archive-head">
+    <p class="eyebrow">有象 · 时间轴</p>
+    <div class="title-row">
+      <h1><span class="hand-swipe" aria-hidden="true"></span>编年</h1>
+      <p class="title-gloss">
+        <span class="gloss-seal" aria-hidden="true">年</span>
+        <strong>积日累思</strong>
+        <span class="gloss-sep" aria-hidden="true">——</span>
+        <span>按年份归档的全部文章。</span>
+      </p>
+    </div>
+    <p class="meta">共 {posts.length} 篇文章</p>
+  </header>
 
   {
     years.length === 0 ? (
@@ -35,7 +46,11 @@ const years = groupByYear(posts);
                   <a href={postUrl(post)} class="entry-title">
                     {post.data.title}
                   </a>
-                  {category && <span class="entry-cat">{category.name}</span>}
+                  {category && (
+                    <a href={category.href} class="entry-cat" style={`--cat-tint: ${category.tint}`}>
+                      {category.name}
+                    </a>
+                  )}
                 </li>
               );
             })}
@@ -47,15 +62,8 @@ const years = groupByYear(posts);
 </BaseLayout>
 
 <style>
-  .page-title {
-    width: fit-content;
-    margin-bottom: 0.35rem;
-  }
-
-  :global(html[data-theme='dusk']) .hand-swipe { background: var(--accent-soft); }
-
-  .page-sub {
-    margin: 0 0 2rem;
+  .archive-head {
+    margin-bottom: 1.75rem;
   }
 
   .year + .year {
@@ -129,12 +137,22 @@ const years = groupByYear(posts);
 
   .entry-cat {
     flex: none;
-    padding: 0.05em 0.5em;
+    padding: 0.05em 0.55em;
     border: 1px solid var(--rule);
     border-radius: var(--radius-hand);
-    background: var(--card);
+    background: var(--cat-tint, var(--card));
     font-size: 0.76rem;
     line-height: 1.5;
+    color: #1e1b18;
+    text-decoration: none;
+  }
+
+  .entry-cat:hover {
+    color: var(--accent-hover);
+  }
+
+  :global(html[data-theme='dusk']) .entry-cat {
+    background: var(--card);
     color: var(--ink-soft);
   }
 

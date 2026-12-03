@@ -3,19 +3,31 @@ import { CATEGORIES, type CategorySlug } from '../consts';
 
 interface Props { active: 'all' | CategorySlug }
 const { active } = Astro.props;
-const links = [{ slug: 'all', href: '/posts/', poeticLabel: '全部' }, ...CATEGORIES.slice().reverse()];
 ---
 
-<nav class="category-pills" aria-label="有象分类">
-  {links.map(({ slug, href, poeticLabel }) => (
-    <a {href} aria-current={active === slug ? 'page' : undefined}>{poeticLabel}</a>
+<nav class="category-pills" aria-label="有象三脉筛选">
+  <a href="/posts/" aria-current={active === 'all' ? 'page' : undefined}>
+    <strong>全部</strong>
+  </a>
+  {CATEGORIES.map(({ slug, href, name, subtitle, tint }) => (
+    <a
+      {href}
+      style={`--pill-tint: ${tint}`}
+      aria-current={active === slug ? 'page' : undefined}
+    >
+      <strong>{name}</strong>
+      <small>{subtitle}</small>
+    </a>
   ))}
 </nav>
 
 <style>
-  .category-pills { display: flex; flex-wrap: wrap; gap: .5rem; margin-block: 1.25rem 1.75rem; }
+  .category-pills { display: flex; flex-wrap: wrap; gap: .55rem; margin-block: 1.25rem 1.75rem; }
   a {
-    padding: .35rem .9rem;
+    display: inline-flex;
+    align-items: baseline;
+    gap: .42rem;
+    padding: .35rem .92rem;
     border: 1.8px solid var(--ink);
     border-radius: var(--radius-hand);
     background: var(--card);
@@ -23,13 +35,22 @@ const links = [{ slug: 'all', href: '/posts/', poeticLabel: '全部' }, ...CATEG
     font: 0.95rem/1.6 var(--font-hand);
     text-decoration: none;
     white-space: nowrap;
-    transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
+    transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
+  }
+  strong { font-weight: 700; letter-spacing: .04em; }
+  small {
+    font-size: .82rem;
+    color: var(--ink-subtle);
+    transition: color var(--dur-fast) var(--ease-out);
   }
   a:is(:hover, :focus-visible, [aria-current='page']) {
-    background: var(--hl-sun);
+    background: var(--pill-tint, var(--hl-sun));
     color: #1e1b18;
     box-shadow: 3px 3px 0 var(--ink);
     transform: translate(-1px, -1px);
+  }
+  a:is(:hover, :focus-visible, [aria-current='page']) small {
+    color: rgb(30 27 24 / 0.76);
   }
   :global(html[data-theme='dusk']) a { border-color: var(--rule); }
   :global(html[data-theme='dusk']) a:is(:hover, :focus-visible, [aria-current='page']) {
@@ -37,6 +58,9 @@ const links = [{ slug: 'all', href: '/posts/', poeticLabel: '全部' }, ...CATEG
     color: var(--accent);
     box-shadow: none;
     transform: none;
+  }
+  :global(html[data-theme='dusk']) a:is(:hover, :focus-visible, [aria-current='page']) small {
+    color: var(--ink-soft);
   }
   @media (prefers-reduced-motion: reduce) {
     a:is(:hover, :focus-visible, [aria-current='page']) { transform: none; }

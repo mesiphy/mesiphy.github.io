@@ -1,8 +1,8 @@
-每个栏目一张知识脉络图，放进这个目录，按栏目 slug 命名：
+每个栏目一张思想脉络图，放进这个目录，按栏目 slug 命名：
 
-    knowledge-graph-knowledge.png 知识笔记
-    knowledge-graph-huhuang.png   惚恍
-    knowledge-graph-ai.png        AI
+    knowledge-graph-gewu.png    格物 · 技术与系统
+    knowledge-graph-lunshi.png  论世 · 思想与秩序
+    knowledge-graph-guanxin.png 观心 · 心性与认知
 
 - 支持 png / jpg / jpeg / webp / avif / svg，同名多扩展名时的取用优先级见 src/lib/graph.ts
 - 换图就是覆盖同名文件，不需要改代码；重新构建后生效

@@ -10,13 +10,14 @@ const { post } = Astro.props;
 const category = categoryByName(post.data.category)!;
 ---
 
-<article class="card">
+<article class="card" style={`--card-tint: ${category.tint}`}>
   <span class="hand-tape" aria-hidden="true"></span>
   <header class="card-meta">
     <time datetime={isoDate(post.data.date)} class="card-date">
       {formatDate(post.data.date)}
     </time>
-    <a href={category.href} class="card-category">{category.poeticLabel}</a>
+    <a href={category.href} class="card-category">{category.name}</a>
+    {post.data.series && <span class="card-series">连载 · {post.data.series}</span>}
     {post.data.draft && <span class="stamp stamp-draft">草稿</span>}
   </header>
 
@@ -68,11 +69,27 @@ const category = categoryByName(post.data.category)!;
 
   .card-category {
     padding: .08rem .55rem;
+    border: 1px solid rgb(30 27 24 / 0.16);
     border-radius: var(--radius-hand);
-    background: var(--accent-soft);
-    color: var(--accent-hover);
-    font: .85rem/1.5 var(--font-hand);
+    background: var(--card-tint, var(--accent-soft));
+    color: #1e1b18;
+    font: .84rem/1.5 var(--font-hand);
     text-decoration: none;
+  }
+  .card-category:hover {
+    color: var(--accent-hover);
+  }
+  :global(html[data-theme='dusk']) .card-category {
+    border-color: var(--rule);
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .card-series {
+    padding: .05rem .5rem;
+    border: 1px dashed var(--rule);
+    border-radius: var(--radius-hand);
+    color: var(--ink-soft);
+    font: .8rem/1.5 var(--font-hand);
   }
   .card-meta {
     display: flex;
