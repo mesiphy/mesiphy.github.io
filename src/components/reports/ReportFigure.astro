@@ -1,0 +1,256 @@
+---
+interface Props {
+  id?: string;
+  title: string;
+  subtitle?: string;
+  source: string;
+  credit?: string;
+  minWidth?: string;
+}
+
+const {
+  id,
+  title,
+  subtitle,
+  source,
+  credit = '作者原创分析',
+  minWidth = '640px',
+} = Astro.props;
+---
+
+<figure class="report-figure" id={id} data-report-figure>
+  <div class="rf-head">
+    <div class="rf-titles">
+      <span class="rf-title">{title}</span>
+      {subtitle && <span class="rf-sub">{subtitle}</span>}
+    </div>
+    <button
+      type="button"
+      class="rf-zoom-btn"
+      data-svg-zoom
+      data-figure-title={title}
+      data-figure-note={source}
+      aria-label={`放大查看${title}`}
+      data-pagefind-ignore
+    >
+      <svg
+        width="14"
+        height="14"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <circle cx="11" cy="11" r="7" />
+        <path d="m21 21-4.3-4.3M11 8v6M8 11h6" />
+      </svg>
+      <span>放大看图</span>
+    </button>
+  </div>
+
+  <div
+    class="rf-viewport"
+    style={`--rf-min-w: ${minWidth}`}
+    data-svg-surface
+    tabindex="0"
+    role="group"
+    aria-label={`${title}（点击可无损放大查看）`}
+  >
+    <slot />
+  </div>
+
+  <p class="rf-mobile-hint" aria-hidden="true" data-pagefind-ignore>
+    ← 左右滑动查看完整图谱 · 点击「放大看图」可无损缩放 →
+  </p>
+
+  <figcaption class="rf-caption">
+    <span>{source}</span>
+    <span>制图：{credit}</span>
+  </figcaption>
+</figure>
+
+<style>
+  .report-figure {
+    margin: 1.75rem 0 2rem;
+    padding: 1.15rem 1.2rem 0.95rem;
+    background: var(--card);
+    border: 1.5px solid var(--rule);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .rf-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
+    margin-bottom: 0.85rem;
+    padding-bottom: 0.7rem;
+    border-bottom: 1px solid var(--rule-soft);
+  }
+
+  .rf-titles {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    min-width: 0;
+  }
+
+  .rf-title {
+    font-family: var(--font-serif);
+    font-size: 0.96rem;
+    font-weight: 600;
+    line-height: 1.45;
+    color: var(--ink);
+  }
+
+  .rf-sub {
+    font-size: 0.78rem;
+    line-height: 1.5;
+    color: var(--ink-subtle);
+  }
+
+  .rf-zoom-btn {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 2rem;
+    padding: 0.28rem 0.68rem;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-pill);
+    background: var(--bg-subtle);
+    color: var(--ink-soft);
+    font-family: var(--font-hand);
+    font-size: 0.78rem;
+    line-height: 1;
+    cursor: pointer;
+    white-space: nowrap;
+    transition:
+      border-color var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out),
+      background-color var(--dur-fast) var(--ease-out);
+  }
+
+  .rf-zoom-btn:hover,
+  .rf-zoom-btn:focus-visible {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--card);
+  }
+
+  .rf-viewport {
+    position: relative;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 0.65rem;
+    background: #fcfaf4;
+    border: 1px solid var(--rule-soft);
+    border-radius: var(--radius-md);
+    cursor: zoom-in;
+  }
+
+  .rf-viewport:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .rf-viewport :global(svg) {
+    display: block;
+    width: 100%;
+    height: auto;
+    font-family: 'Atkinson Hyperlegible', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC',
+      sans-serif;
+  }
+
+  .rf-mobile-hint {
+    display: none;
+    margin: 0.45rem 0 0;
+    text-align: center;
+    font-family: var(--font-hand);
+    font-size: 0.75rem;
+    color: var(--ink-subtle);
+  }
+
+  .rf-caption {
+    margin-top: 0.7rem;
+    padding-top: 0.6rem;
+    border-top: 1px dashed var(--rule);
+    display: flex;
+    justify-content: space-between;
+    gap: 0.4rem 1rem;
+    flex-wrap: wrap;
+    font-size: 0.76rem;
+    line-height: 1.55;
+    color: var(--ink-subtle);
+  }
+
+  /* 暮色主题保留柔和浅纸图面，避免 9 张彩色图谱在暗底上对比度崩塌 */
+  :global(html[data-theme='dusk']) .rf-viewport {
+    background: #f4eff0;
+    border-color: var(--rule);
+  }
+
+  @media (max-width: 44rem) {
+    .report-figure {
+      padding: 0.9rem 0.85rem 0.8rem;
+      margin: 1.35rem 0 1.6rem;
+    }
+
+    .rf-head {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0.5rem;
+    }
+
+    .rf-zoom-btn {
+      align-self: flex-start;
+      min-height: 2.25rem;
+      padding-inline: 0.8rem;
+    }
+
+    .rf-viewport {
+      padding: 0.45rem;
+    }
+
+    .rf-viewport :global(svg) {
+      min-width: var(--rf-min-w, 640px);
+    }
+
+    .rf-mobile-hint {
+      display: block;
+    }
+  }
+
+  @media print {
+    .report-figure {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      box-shadow: none;
+      margin: 1rem 0 1.15rem;
+      padding: 0.75rem 0.85rem 0.6rem;
+    }
+
+    .rf-zoom-btn,
+    .rf-mobile-hint {
+      display: none !important;
+    }
+
+    .rf-viewport {
+      overflow: visible;
+      padding: 0;
+      border: 0;
+      background: #ffffff;
+    }
+
+    .rf-viewport :global(svg) {
+      min-width: 0 !important;
+      width: 100%;
+    }
+  }
+</style>

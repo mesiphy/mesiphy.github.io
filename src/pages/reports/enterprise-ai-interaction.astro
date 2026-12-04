@@ -1,0 +1,2963 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ReportFigure from '../../components/reports/ReportFigure.astro';
+import ChartsPart1 from '../../components/reports/enterprise-ai/ChartsPart1.astro';
+import ChartsPart2 from '../../components/reports/enterprise-ai/ChartsPart2.astro';
+
+const title = '穿越交互噪音：企业级 AI 产品交互形态全景研究';
+const description =
+  '制约企业 AI 回报率的已不再是模型智商，而是交互容器错配。本文以 Bitter Lesson 三分法与四维企业级标尺梳理 6 组主流交互形态与商业化拐点，并以 Kimi 多端矩阵为切片，剖析当下人与 Agent 交互的四大深层困境与演进方向。';
+const publishedDate = new Date('2026-12-04');
+
+const tocItems = [
+  { href: '#exec-summary', label: '核心观点速览', level: 1 },
+  { href: '#chapter-1', label: '一、定标尺与演进规律', level: 1 },
+  { href: '#sec-1-1', label: '1.1 投入狂飙与回报剪刀差', level: 2 },
+  { href: '#sec-1-2', label: '1.2 Bitter Lesson 三分法', level: 2 },
+  { href: '#sec-1-3', label: '1.3 企业级四维检验标尺', level: 2 },
+  { href: '#chapter-2', label: '二、主流交互形态拆解', level: 1 },
+  { href: '#sec-2-1', label: '2.1 全景图谱与总览矩阵', level: 2 },
+  { href: '#sec-2-2', label: '2.2 纯对话流：意图路由层', level: 2 },
+  { href: '#sec-2-3', label: '2.3 共编工作区与原生交付', level: 2 },
+  { href: '#sec-2-4', label: '2.4 内嵌插件 vs. 桌面 Agent', level: 2 },
+  { href: '#sec-2-5', label: '2.5 异步多 Agent 与集群', level: 2 },
+  { href: '#sec-2-6', label: '2.6 拖拽编排 vs. Skills+MCP', level: 2 },
+  { href: '#sec-2-7', label: '2.7 GUI 盲点接管与重语音', level: 2 },
+  { href: '#chapter-3', label: '三、两大企业任务横评', level: 1 },
+  { href: '#sec-3-1', label: '3.1 横评维度设计逻辑', level: 2 },
+  { href: '#sec-3-2', label: '3.2 任务A：财报建模与局改', level: 2 },
+  { href: '#sec-3-3', label: '3.3 任务B：竞品周报自动化', level: 2 },
+  { href: '#sec-3-4', label: '3.4 三大行业共性观测锚点', level: 2 },
+  { href: '#chapter-4', label: '四、商业化与竞争格局', level: 1 },
+  { href: '#sec-4-1', label: '4.1 三角博弈与 NDR 飞轮', level: 2 },
+  { href: '#sec-4-2', label: '4.2 纯坐席模式的隐性危机', level: 2 },
+  { href: '#sec-4-3', label: '4.3 三大阵营生态位格局', level: 2 },
+  { href: '#chapter-5', label: '五、人与 Agent 交互深析', level: 1 },
+  { href: '#sec-5-1', label: '5.1 为何以 Kimi 矩阵作切片', level: 2 },
+  { href: '#sec-5-2', label: '5.2 当下人机交互四大痛点', level: 2 },
+  { href: '#sec-5-3', label: '5.3 四重架构演进与改进方向', level: 2 },
+  { href: '#sec-5-4', label: '5.4 战略克制清单', level: 2 },
+] as const;
+---
+
+<BaseLayout {title} {description} type="article" {publishedDate} currentCategory="gewu" fullWidth>
+  <div class="report-page">
+    <div class="report-progress" aria-hidden="true"></div>
+
+    <nav class="report-crumb" aria-label="研报关联导航" data-pagefind-ignore>
+      <a href="/gewu/">← 返回格物</a>
+      <span class="crumb-sep" aria-hidden="true">·</span>
+      <a href="/posts/enterprise-ai-interaction-report/">精炼导读文章 →</a>
+    </nav>
+
+    <div class="report-layout">
+      <!-- PC 左侧粘性目录栏 -->
+      <aside class="report-sidebar" aria-label="研报目录与阅读进度" data-pagefind-ignore>
+        <div class="sidebar-card">
+          <div class="sidebar-brand">
+            <span class="brand-dot" aria-hidden="true"></span>
+            <span>格物 · 行业研究专题</span>
+          </div>
+
+          <div class="side-progress-box">
+            <div class="side-progress-head">
+              <span>阅读进度</span>
+              <strong data-read-pct>0%</strong>
+            </div>
+            <div class="side-progress-track" aria-hidden="true">
+              <span class="side-progress-fill" data-read-fill></span>
+            </div>
+          </div>
+
+          <p class="toc-heading">全五章目录导航</p>
+          <ul class="toc-list">
+            {tocItems.map((item) => (
+              <li>
+                <a
+                  href={item.href}
+                  class:list={['toc-link', item.level === 1 ? 'toc-l1' : 'toc-l2']}
+                  data-toc-link
+                  data-toc-target={item.href.slice(1)}
+                >
+                  {item.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+
+          <div class="sidebar-actions">
+            <button type="button" class="btn-report-primary" data-print-report>打印 / 另存高清 PDF</button>
+            <div class="side-action-row">
+              <button type="button" class="btn-report-ghost" data-scroll-top>↑ 回到顶部</button>
+              <a class="btn-report-ghost" href="/posts/enterprise-ai-interaction-report/">精炼版</a>
+            </div>
+            <p class="sidebar-meta">
+              全 5 章 · 9 张原创图谱<br />
+              数据口径：2025–2026 公开研报与一线产品观察
+            </p>
+          </div>
+        </div>
+      </aside>
+
+      <!-- 主研报内容（接入 Pagefind 站内全文检索） -->
+      <article class="report-paper" data-pagefind-body>
+        <header class="report-hero">
+          <svg
+            class="hero-bg-svg"
+            viewBox="0 0 900 320"
+            preserveAspectRatio="xMidYMid slice"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true"
+          >
+            <defs>
+              <pattern id="hero-grid" width="36" height="36" patternUnits="userSpaceOnUse">
+                <path d="M 36 0 L 0 0 0 36" fill="none" stroke="rgba(226,232,240,0.14)" stroke-width="0.8" />
+              </pattern>
+              <linearGradient id="hero-sig-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#74c7f2" stop-opacity="0.15" />
+                <stop offset="50%" stop-color="#8bd96b" stop-opacity="0.92" />
+                <stop offset="100%" stop-color="#ffd84d" stop-opacity="0.92" />
+              </linearGradient>
+            </defs>
+            <rect width="900" height="320" fill="url(#hero-grid)" />
+            <g fill="#fb7185" opacity="0.42">
+              <circle cx="540" cy="70" r="3" />
+              <circle cx="590" cy="140" r="2.5" />
+              <circle cx="635" cy="52" r="3.5" />
+              <circle cx="670" cy="195" r="2.5" />
+              <circle cx="725" cy="90" r="3" />
+              <circle cx="760" cy="235" r="3.5" />
+              <circle cx="815" cy="155" r="2.5" />
+              <circle cx="850" cy="75" r="3" />
+              <circle cx="615" cy="255" r="2" />
+            </g>
+            <g fill="#fbbf24" opacity="0.42">
+              <circle cx="565" cy="185" r="3" />
+              <circle cx="655" cy="128" r="2.5" />
+              <circle cx="745" cy="168" r="3" />
+              <circle cx="805" cy="215" r="2.5" />
+              <circle cx="865" cy="125" r="2" />
+            </g>
+            <path d="M 460 275 C 550 250, 620 190, 710 132 C 775 90, 835 62, 900 44" fill="none" stroke="url(#hero-sig-grad)" stroke-width="3.5" />
+            <path d="M 460 275 C 550 250, 620 190, 710 132 C 775 90, 835 62, 900 44" fill="none" stroke="#8bd96b" stroke-width="10" opacity="0.16" />
+            <circle cx="710" cy="132" r="6" fill="#8bd96b" />
+            <circle cx="710" cy="132" r="14" fill="#8bd96b" opacity="0.22" />
+            <circle cx="835" cy="62" r="5" fill="#ffd84d" />
+          </svg>
+
+          <div class="hero-inner">
+            <div class="hero-kicker">
+              <span>格物 · 深度行业研究专题</span>
+              <span aria-hidden="true">·</span>
+              <span>ENTERPRISE AI INTERACTION 2025–2026</span>
+            </div>
+            <h1>穿越交互噪音：2025–2026 企业级 AI 产品交互形态全景研究</h1>
+            <p class="hero-subtitle">
+              从“同步对话容器”到“代理式生产力底座”——基于第一性原理与 <em>The Bitter Lesson</em> 演进视角，系统辨析当下 AI 产品交互形态中的<strong>结构性趋势</strong>、<strong>阶段性过渡态</strong>与<strong>高危噪音</strong>，并以 Kimi 多端产品矩阵为现实切片，深度解剖当下人与 Agent 交互的结构性痛点与演进方向。
+            </p>
+            <div class="hero-meta-grid">
+              <div class="hero-meta-item">
+                <span class="hero-meta-label">研究篇幅</span>
+                <span class="hero-meta-val">全 5 章 · 9 张原创图谱</span>
+              </div>
+              <div class="hero-meta-item">
+                <span class="hero-meta-label">核心分析视角</span>
+                <span class="hero-meta-val">Bitter Lesson × 四维标尺</span>
+              </div>
+              <div class="hero-meta-item">
+                <span class="hero-meta-label">重点横评生态</span>
+                <span class="hero-meta-val">Claude / OpenAI / Kimi / M365 / 飞书豆包 / Dify·n8n</span>
+              </div>
+              <div class="hero-meta-item">
+                <span class="hero-meta-label">成稿日期</span>
+                <span class="hero-meta-val">2026 年 12 月</span>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <div class="report-body">
+          <!-- Executive Summary -->
+          <section class="exec-summary" id="exec-summary">
+            <div class="exec-header">
+              <h2 class="exec-title">Executive Summary｜核心观点速览</h2>
+              <span class="exec-tag">3 分钟抓核心结论</span>
+            </div>
+            <div class="exec-grid">
+              <div class="exec-card">
+                <div class="exec-card-num">INSIGHT 01 · 行业本质矛盾</div>
+                <h3>制约企业 AI 回报率的已不是模型智商，而是交互容器错配</h3>
+                <p>
+                  2026 年企业 AI 支出预计跃升至 <strong>1768 亿美元</strong>，Agent 已占约 <strong>80%</strong> Token 消耗；但麦肯锡显示 <strong>80%</strong> 员工认同个人提效的同时，仅 <strong>6%</strong> 企业实现显著 EBIT 利润增长。把强代理模型硬塞进聊天框，直接催生了吃掉红利的“返工税”。
+                </p>
+              </div>
+              <div class="exec-card">
+                <div class="exec-card-num">INSIGHT 02 · 方法论升级</div>
+                <h3>拒绝简单二分：用“结构性趋势 / 阶段性过渡态 / 高危噪音”做标尺</h3>
+                <p>
+                  许多前两年的热门交互（如静态 Prompt 表单、面向业务人员的繁复拖拽连线）并非当时做错，而是弱推理时代的<strong>临时脚手架</strong>。随着百万上下文与原生多智能体成熟，它们正被 <em>Bitter Lesson</em> 迅速吞噬。
+                </p>
+              </div>
+              <div class="exec-card">
+                <div class="exec-card-num">INSIGHT 03 · 行业收敛图景</div>
+                <h3>原生交付、桌面沙盒、异步熔断与 Skills+MCP 构成新范式底座</h3>
+                <p>
+                  穿越模型周期的企业级交互正收敛向四大支柱：<strong>人机共编出原生文件</strong>、<strong>本地桌面 Agent 消灭上下文搬运</strong>、<strong>异步集群配套 Elicitation 熔断审批</strong>，以及用 <strong>Skills + MCP</strong> 把个人技巧转化为组织资产；商业化正从纯坐席走向“治理底座 + 弹性算力池”。
+                </p>
+              </div>
+              <div class="exec-card">
+                <div class="exec-card-num">INSIGHT 04 · 人与 Agent 交互深层瓶颈</div>
+                <h3>跨端失忆、黑盒监督税、经验蒸发与签字责任断层</h3>
+                <p>
+                  以 Kimi 多端产品矩阵（Web / Work / Office 插件 / Swarm / Code）为现实横截面可见，当下人机交互的深水区矛盾已转向<strong>多端上下文断联</strong>、<strong>长链路控制的黑盒焦虑</strong>、<strong>10% 极客孤岛</strong>以及“Agent 出 80 分结果却由人背负 100% 签字责任”的信任断层。
+                </p>
+              </div>
+            </div>
+          </section>
+
+          <!-- ==================== CHAPTER 1 ==================== -->
+          <section id="chapter-1" class="chapter-section">
+            <div class="chapter-header">
+              <span class="chapter-num">CHAPTER 01</span>
+              <h2>定标尺：为什么决定企业 AI 生死的已不再是“模型智商”，而是“交互形态”？</h2>
+              <p class="chapter-lead">
+                在没有建立清晰的检验标尺之前，谈论任何 AI 交互的“趋势”或“噪音”都是主观臆断。本章先用 2025–2026 年的公开市场数据锚定行业痛点，再建立一套面向企业级知识工作的第一性原理判定框架。
+              </p>
+            </div>
+
+            <h3 id="sec-1-1"><span class="sec-idx">1.1</span> 行业拐点：投入狂飙与 6% 高绩效企业的残酷剪刀差</h3>
+            <p>
+              2025 至 2026 年，企业级 AI 正式走出了“概念验证（PoC）与个人尝鲜”的蜜月期，进入真金白银算总账的深水区。根据 Menlo Ventures 发布的企业级 AI 年度追踪报告，企业端 AI 部署支出在 2025 年达到 <strong>370 亿美元</strong>（同比增长 3.2 倍），至 2026 年估算已跃升至 <strong>1768 亿美元</strong>（单年跃升 5.4 倍）；企业实际支出普遍超出原定预算的 <strong>2.5 倍</strong>，且其中 <strong>55%</strong> 来自净新增预算而非存量 SaaS 替换。更值得警惕的变化发生在消费结构上：随着自主代理（AI Agents）越过可用拐点，<strong>Agent 已贡献约 80% 的平台 Token 消耗</strong>，其活跃度在超越人工问答后实现了 <strong>37 倍</strong> 的爆发式增长。
+            </p>
+            <p>
+              然而，与资本开支的狂热形成刺眼反差的，是企业财务报表上的“静默”。麦肯锡（McKinsey）《2025–2026 AI 现状报告》揭示了一道剧烈的<strong>生产力—利润剪刀差</strong>：高达 <strong>80%</strong> 的职场受访者认可 AI 提升了个人工作效率，但仅有 <strong>37%–39%</strong> 的组织观测到企业级 EBIT（息税前利润）的正向变化，而真正称得上“AI 高绩效企业”（AI 贡献 ≥5% EBIT 且影响显著）的比例更是低至 <strong>6%</strong>。与此同时，Gartner 发出预测预警：<strong>超过 40% 的 Agentic AI 项目可能在 2027 年底前被取消</strong>——其核心死因极少是“底层模型不够聪明”，而是<strong>递归调用导致的成本失控、演示能力与业务结果脱节，以及失控的权限与审计风险</strong>。
+            </p>
+
+            <ReportFigure
+              id="fig-1"
+              title="图 1｜2025–2026 企业级 AI 的“投入狂飙”与“回报剪刀差”双面板数据图"
+              subtitle="模型能力已显著外溢，决定 ROI 的核心分水岭在于工作流与交互重构"
+              source="注：左图整理自 Menlo Ventures《The State of Generative AI in the Enterprise 2025》及 2026 年度追踪报告；右图整理自 McKinsey《The State of AI 2025/2026》与 Gartner Agentic AI 取消率预测。"
+            >
+              <ChartsPart1 figure={1} />
+            </ReportFigure>
+
+            <p>
+              是什么造成了这道巨大的断层？麦肯锡给出了一组极具说服力的对照数字：在 6% 的高绩效企业中，<strong>近 75% 实质性重构了底层工作流与人机协同界面</strong>；而在普通企业中，这一比例仅有 <strong>25%</strong>。这一规律在工业史上并不陌生——正如<a href="/posts/industrial-revolution-overview/">《工业革命启示录》</a>中所梳理的电气化进程：早期工厂单纯把蒸汽机换成电动机，并未立刻兑现生产率跃迁；直到人们拆除头顶的传动皮带、围绕独立电机按工序流向重排整个车间，红利才在数十年后集中爆发。现实中，Microsoft 365 Copilot 的大规模推广也提供了同样的现代注脚：员工在旧工作流里外挂一个侧边聊天窗，生成看似流利的初稿，随后却不得不花同样甚至更长的时间核查幻觉、复制粘贴并重调格式——所谓的“<strong>返工税</strong>”（Rework Penalty）吃掉了绝大部分提效红利，最终迫使 CFO 在续约周期严格裁剪低活席位。
+            </p>
+
+            <div class="callout">
+              <div class="callout-label">核心破题判断｜为什么“交互形态”成为 2026 年企业 AI 的主战场？</div>
+              <p>
+                当主流前沿底座（Claude、GPT、Kimi、Gemini 等最新推理与长上下文序列）已经迈入百万级上下文与强工具调用时代，<strong>“模型能不能答对”已不再是第一瓶颈；“产品交互能否以最低摩擦承接真实上下文、约束执行边界并产出原生可流转结果”才是决定企业采纳深度与续费率（NDR）的生死线。</strong>把代理式引擎硬塞进纯对话框里，本质上是用马车车厢去拉喷气发动机。
+              </p>
+            </div>
+
+            <h3 id="sec-1-2"><span class="sec-idx">1.2</span> 摆脱二元对立：用“Bitter Lesson 三分法”替代拍脑袋预测</h3>
+            <p>
+              行业观察者常常习惯把 AI 交互粗暴地切分为“好/坏”或“趋势/噪音”。这种静态视角在技术迭代按季度计的 AI 行业极易失效——许多在 2023–2024 年广受追捧的交互设计，并不是当时产品经理犯了错，而是<strong>在模型推理脆弱、上下文受限、工具调用不稳的历史阶段，不得不搭建的“人类补偿性脚手架”</strong>。
+            </p>
+            <p>
+              强化学习先驱 Rich Sutton 在经典文章 <em>The Bitter Lesson（苦涩的教训）</em> 中指出：长期来看，依赖人类手工编码经验与复杂规则的方法，终将被借助算力规模持续进化的通用学习方法击败。这一规律在 AI 产品交互层同样冷酷地生效。因此，本报告提出一套动态的<strong>“三分法演进模型”</strong>：
+            </p>
+            <ul class="clean-list">
+              <li>
+                <span class="badge badge-signal">结构性趋势 · Signal</span>
+                <strong>随模型变强而价值放大的交互</strong>：它们解决的不是模型的短期缺陷，而是人类认知带宽、协作编辑习惯、企业权责边界与组织资产沉淀等<strong>永恒约束</strong>。即使明天模型智商再翻 10 倍，这类交互不仅不会被淘汰，反而会释放更大杠杆。
+              </li>
+              <li>
+                <span class="badge badge-scaffold">阶段性过渡态 · Scaffold</span>
+                <strong>随模型变强而被吞噬的脚手架</strong>：典型如强迫用户填写十几个字段的“Prompt 模板表单”、把业务知识拆成零碎问答的“Bot 广场”，以及让业务人员手工连线 30 个条件分支的“重型可视化编排画布”。一旦底层模型具备自主规划、长记忆与动态调用工具能力，这些繁琐交互便迅速退化为维护成本极高的技术债。
+              </li>
+              <li>
+                <span class="badge badge-noise">高危噪音 · Noise</span>
+                <strong>违背企业场景底层物理规律的伪需求</strong>：在发布会上视觉冲击力极强，但一旦放进开放式办公室、强监管金融/法务合规流、多人接力协作等真实企业环境，便在效率密度、容错成本或安全审计上全面失灵。
+              </li>
+            </ul>
+
+            <h3 id="sec-1-3"><span class="sec-idx">1.3</span> 四把企业级第一性原理检验标尺（The 4-Lens Enterprise Filter）</h3>
+            <p>
+              消费级（To C）产品追求的是“Aha Moment（惊艳感）”与低频娱乐/情绪价值，而企业级（To B）产品面对的是<strong>高频重复、容错率低、多人协作且“使用者 ≠ 买单者”</strong>的严肃生产现场。任何一种交互形态，在贴上“趋势”或“噪音”标签之前，都必须接受以下 4 把第一性原理标尺的穿透检验：
+            </p>
+
+            <div class="four-lens-grid">
+              <div class="lens-card">
+                <div class="lens-card-top">
+                  <span class="lens-num">01</span>
+                  <h4>上下文摩擦成本（Context Friction）</h4>
+                </div>
+                <p>企业知识天然散落在本地文件夹、Office 文档、ERP/CRM、代码库与聊天记录里。交互是强迫员工“人肉搬运资料喂给 AI”，还是让 AI 在受控权限下直达工作现场？</p>
+                <div class="lens-verdict"><strong>检验标准：</strong>上下文搬运步数越趋近于 0，越接近结构性趋势。</div>
+              </div>
+              <div class="lens-card">
+                <div class="lens-card-top">
+                  <span class="lens-num">02</span>
+                  <h4>可控性与纠偏成本（Control &amp; Rework）</h4>
+                </div>
+                <p>面对非确定性的概率模型，“完全黑盒一键生成”反而是企业噩梦。如果 AI 后台跑了 15 分钟产出 80 分结果却无法局部修正，人类审校与返工成本会瞬间吞噬全部提效。</p>
+                <div class="lens-verdict"><strong>检验标准：</strong>过程可见、中途可打断、结果可局部微调与溯源。</div>
+              </div>
+              <div class="lens-card">
+                <div class="lens-card-top">
+                  <span class="lens-num">03</span>
+                  <h4>交付物原生度（Artifact Fidelity）</h4>
+                </div>
+                <p>企业工作流以标准化载体交接：财务要带动态公式的 Excel，管理层要可直接改字的 PPT，研发要能通过 CI 的 PR。停留在“对话框 Markdown 文本”的产出永远只是半成品。</p>
+                <div class="lens-verdict"><strong>检验标准：</strong>交付物能否零损直接进入企业下一道流转环节。</div>
+              </div>
+              <div class="lens-card">
+                <div class="lens-card-top">
+                  <span class="lens-num">04</span>
+                  <h4>组织复利与治理边界（Org Leverage）</h4>
+                </div>
+                <p>仅靠 10% 极客员工精通 Prompt 无法撑起公司级采购续约。企业买单的前提是：个人空间与企业数据隔离、零训练合规、操作可审计，且明星员工的经验能低成本复制给全员。</p>
+                <div class="lens-verdict"><strong>检验标准：</strong>能否完成从“单人提效”到“可治理的组织资产”跃迁。</div>
+              </div>
+            </div>
+
+            <ReportFigure
+              id="fig-2"
+              title="图 2｜企业 AI 交互的“Bitter Lesson 三分法演进曲线”与四维检验标尺"
+              subtitle="区分“会被模型吞噬的过渡脚手架”与“随模型增值而放大的结构性交互”"
+              source="方法论说明：结合 Rich Sutton《The Bitter Lesson》技术演进逻辑与 To B 组织治理约束构建。"
+            >
+              <ChartsPart1 figure={2} />
+            </ReportFigure>
+          </section>
+
+          <!-- ==================== CHAPTER 2 ==================== -->
+          <section id="chapter-2" class="chapter-section">
+            <div class="chapter-header">
+              <span class="chapter-num">CHAPTER 02</span>
+              <h2>全景拆解：2025–2026 主流企业 AI 交互形态的真伪判定</h2>
+              <p class="chapter-lead">
+                基于第一章建立的“三分法 + 四维标尺”，本章对当前企业级 AI 市场中最具代表性的 6 大组交互形态进行逐一拆解，横跨 OpenAI、Anthropic、Microsoft 365、WPS AI、Kimi 企业版与 Dify/n8n 等一线产品实践，给出“该押注什么、该重构什么、该果断放弃什么”的通用判定。
+              </p>
+            </div>
+
+            <h3 id="sec-2-1"><span class="sec-idx">2.1</span> 全景定位图谱与核心判定矩阵</h3>
+            <p>
+              将第一章建立的两套分析工具合二为一——以<strong>“四维企业级标尺综合表现（企业工作流适配度与组织复利）”为横轴</strong>、以<strong>“Bitter Lesson 模型演进抗淘汰度”为纵轴</strong>，把当下活跃的主流交互形态投射到同一张二维坐标上，行业格局立刻变得清晰：真正的长期护城河高度集中在右上角，即那些既顺应强模型演化、又能无缝嵌入企业文件体系与治理边界的新形态；而左下角与中下区的拥挤赛道，正在经历残酷的出清与职能降级。
+            </p>
+
+            <ReportFigure
+              id="fig-3"
+              title="图 3｜2025–2026 企业 AI 交互形态全景判定四象限矩阵"
+              subtitle="绿色 = 结构性趋势 · 蓝色 = 分化双轨 · 琥珀色 = 阶段性过渡态 · 玫红色 = 高危噪音"
+              source="判定方法：依据四维标尺综合打分与 2025–2026 全球及国内头部产品公开演进轨迹落位。"
+            >
+              <ChartsPart1 figure={3} />
+            </ReportFigure>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th style="width:17%;">交互形态</th>
+                    <th style="width:14%;">最终判定</th>
+                    <th style="width:21%;">行业标杆产品代表</th>
+                    <th style="width:18%;">四维标尺核心表现</th>
+                    <th style="width:30%;">一句话穿透结论</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>纯对话流（Chat-only）</strong></td>
+                    <td><span class="badge badge-scaffold">职能退位</span></td>
+                    <td>早期 ChatGPT / Kimi 等网页问答窗</td>
+                    <td>入口摩擦低；交付原生度与局改能力差</td>
+                    <td>永远不会消亡，但从“主工作区”退位为<strong>意图总控路由入口</strong>；硬塞重交付是噪音。</td>
+                  </tr>
+                  <tr>
+                    <td><strong>共编工作区与原生文件交付</strong></td>
+                    <td><span class="badge badge-signal">结构性趋势</span></td>
+                    <td>OpenAI Canvas、Claude Artifacts、Kimi PPT/表格智能体</td>
+                    <td>交付原生度极高；大幅降低返工税</td>
+                    <td>打通对话到交付的最后一公里，核心壁垒在于<strong>局部精准编辑与无损导出原生格式</strong>。</td>
+                  </tr>
+                  <tr>
+                    <td><strong>软件内嵌 Copilot vs. 本地桌面 Agent</strong></td>
+                    <td><span class="badge badge-dual">双轨分化</span></td>
+                    <td>M365 Copilot / WPS AI / Kimi Office vs. Claude Cowork / Kimi Work</td>
+                    <td>上下文摩擦均极低；桌面端破除生态孤岛</td>
+                    <td>高频轻改靠内嵌，跨文件/跨网页/定时长链任务靠<strong>受控沙盒本地桌面 Agent</strong>。</td>
+                  </tr>
+                  <tr>
+                    <td><strong>异步多 Agent / 智能体集群</strong></td>
+                    <td><span class="badge badge-signal">结构性趋势</span></td>
+                    <td>OpenAI Deep Research、Anthropic Tasks、Kimi Agent Swarm</td>
+                    <td>任务吞吐量质变；成败系于可控与预算透明</td>
+                    <td>交互重心从“盯屏转圈”转向<strong>任务委派、过程观测、Elicitation 熔断与成本护栏</strong>。</td>
+                  </tr>
+                  <tr>
+                    <td><strong>拖拽编排画布 vs. Skills + MCP</strong></td>
+                    <td><span class="badge badge-scaffold">过渡态</span> → <span class="badge badge-signal">强趋势</span></td>
+                    <td>Dify / n8n vs. Skills over MCP / 企业共享技能库</td>
+                    <td>组织复利与 Bitter Lesson 抗性全面领先</td>
+                    <td>业务端手工画流程图正被强模型吞噬；<strong>自然语言 Skills + 确定性 Runtime 护栏</strong>胜出。</td>
+                  </tr>
+                  <tr>
+                    <td><strong>纯视觉 GUI 接管 / 办公重语音</strong></td>
+                    <td><span class="badge badge-noise">高危噪音</span></td>
+                    <td>无隔离 Computer Use / 语音对话办公模式</td>
+                    <td>审计失真、高脆性、高 Token 消耗</td>
+                    <td>企业系统连接必走 <strong>MCP/API + 本地沙盒</strong>；GUI 仅作无接口老系统最后兜底。</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="table-mobile-hint" aria-hidden="true" data-pagefind-ignore>← 左右滑动查看完整矩阵 →</p>
+
+            <!-- Interactive Filter Bar -->
+            <div class="filter-bar" aria-label="按判定类别筛选深度拆解卡片" data-pagefind-ignore>
+              <span class="filter-label">快速筛选拆解卡片：</span>
+              <button type="button" class="filter-btn active" data-filter="all" aria-pressed="true">全部 6 组形态</button>
+              <button type="button" class="filter-btn" data-filter="signal" aria-pressed="false">仅看结构性趋势</button>
+              <button type="button" class="filter-btn" data-filter="dual" aria-pressed="false">仅看双轨分化</button>
+              <button type="button" class="filter-btn" data-filter="scaffold" aria-pressed="false">仅看过渡态 / 退位</button>
+              <button type="button" class="filter-btn" data-filter="noise" aria-pressed="false">仅看高危噪音</button>
+            </div>
+
+            <!-- PARADIGM 1 -->
+            <article class="paradigm-card card-scaffold" data-category="scaffold" id="sec-2-2">
+              <div class="paradigm-head">
+                <h3><span class="sec-idx">2.2</span> 形态一｜纯对话流（Chat-only）：永不消亡，但正在从“主界面”退位为“意图路由层”</h3>
+                <span class="badge badge-scaffold">职能退位 · 硬塞重交付是噪音</span>
+              </div>
+              <div class="paradigm-reps">
+                <strong>代表演进：</strong>早期 ChatGPT / Kimi / Claude 网页问答框 → 如今普遍保留对话框作为顶层输入口，但将重度输出分流至独立工作区或后台任务流。
+              </div>
+              <p>
+                每隔半年行业就会响起“Chat UI 已死”的口号，但这一论断只对了一半。在企业办公中，人类的初始需求往往是模糊、非结构化的（例如“帮我看看这季华东区毛利率下滑是不是受退货率影响”），此时<strong>自然语言对话依然是认知门槛最低、表达带宽最灵活的“意图入口”</strong>，它绝不会消失。
+              </p>
+              <p>
+                真正沦为噪音的，是<strong>试图用一维线性聊天流承载二维复杂知识生产</strong>。当一份 30 页的行业尽调或一张 12 个工作表的财务模型需要在对话瀑布流中反复迭代 15 轮时，用户会立刻陷入“滚动灾难”：无法直观比对版本差异、难以锁定某一段落只改口径不动结构、每次微调都伴随全量重写带来的幻觉漂移，最终被迫手工复制回 Word/Excel 拼凑——这正是企业端“返工税”的最大温床。<strong>正确定位是：Chat 退居“总控台与意图路由器”，专业编辑与交付必须移交独立工作面。</strong>
+              </p>
+              <div class="lens-mini-grid">
+                <div class="lens-pill"><span class="lp-k">上下文摩擦</span><span class="lp-v lp-bad">高（频繁手动上传）</span></div>
+                <div class="lens-pill"><span class="lp-k">纠偏可控性</span><span class="lp-v lp-bad">差（全量重写易飘）</span></div>
+                <div class="lens-pill"><span class="lp-k">交付原生度</span><span class="lp-v lp-bad">低（纯文本需粘贴）</span></div>
+                <div class="lens-pill"><span class="lp-k">组织复利</span><span class="lp-v lp-mid">弱（散落个人对话）</span></div>
+              </div>
+            </article>
+
+            <!-- PARADIGM 2 -->
+            <article class="paradigm-card card-signal" data-category="signal" id="sec-2-3">
+              <div class="paradigm-head">
+                <h3><span class="sec-idx">2.3</span> 形态二｜人机共编工作区与原生文件交付：打通企业“最后一公里”的强趋势</h3>
+                <span class="badge badge-signal">结构性趋势 · Signal</span>
+              </div>
+              <div class="paradigm-reps">
+                <strong>代表产品：</strong>OpenAI Canvas、Anthropic Artifacts、Kimi 办公智能体（表格 / PPT / 文档智能体）、飞书智能创作等
+              </div>
+              <p>
+                如果说纯对话流解决了“想到”，那么人机共编工作区与原生文件交付解决的是企业唯一愿意付钱的环节——<strong>“交差”</strong>。OpenAI Canvas 与 Claude Artifacts 率先确立了“左侧意图对话 + 右侧实时产物渲染与划词局改”的双栏范式，将单次修改的颗粒度从“重写整篇”压缩到“精确修改某一段落/某几行代码”，直接击碎了全量返工痛点。
+              </p>
+              <p>
+                进入 2025–2026 年，这一趋势进一步向<strong>原生办公格式深水区</strong>演进。在真实的企业流转中，PDF 或网页预览往往不够用——财务部门需要能追溯单元格逻辑的 <code>.xlsx</code>，咨询与战略团队需要可继续套用母版微调的 <code>.pptx</code>。新一代办公交付智能体（如 Claude 原生文件生成与 Kimi 表格/PPT 智能体）已能直接基于长文本资料输出<strong>包含真实计算公式、数据透视表与可编辑版式的原生文件</strong>。这一交互之所以是强趋势，是因为无论模型推理能力如何演进，<strong>人类对最终交付物的审校权、局部修改权以及跨部门原生文件兼容性需求都是永恒的</strong>。
+              </p>
+              <div class="lens-mini-grid">
+                <div class="lens-pill"><span class="lp-k">上下文摩擦</span><span class="lp-v lp-mid">中（需结合本地直连）</span></div>
+                <div class="lens-pill"><span class="lp-k">纠偏可控性</span><span class="lp-v lp-good">极高（支持局部精修）</span></div>
+                <div class="lens-pill"><span class="lp-k">交付原生度</span><span class="lp-v lp-good">极高（真 Excel/PPT）</span></div>
+                <div class="lens-pill"><span class="lp-k">组织复利</span><span class="lp-v lp-good">高（模板与口径复用）</span></div>
+              </div>
+            </article>
+
+            <!-- PARADIGM 3 -->
+            <article class="paradigm-card card-dual" data-category="dual" id="sec-2-4">
+              <div class="paradigm-head">
+                <h3><span class="sec-idx">2.4</span> 形态三｜软件内嵌 Copilot vs. 本地系统级桌面 Agent：不是替代，而是双轨分化</h3>
+                <span class="badge badge-dual">双轨分化趋势 · 场景清晰分工</span>
+              </div>
+              <div class="paradigm-reps">
+                <strong>内嵌代表：</strong>Microsoft 365 Copilot、WPS AI、Kimi Office 插件、IDE 编程插件 &nbsp;|&nbsp; <strong>桌面系统代表：</strong>Claude Cowork、Kimi Work 桌面端
+              </div>
+              <p>
+                “AI 应该寄生在现有办公软件里，还是另起炉灶做独立客户端？”这是 2025–2026 年企业产品架构最核心的路线之争。一线实战给出的答案是：<strong>二者并非零和替代，而是按任务复杂度发生清晰的双轨分化</strong>。
+              </p>
+              <ul class="clean-list">
+                <li>
+                  <strong>内嵌 Copilot（守住高频轻操作）</strong>：寄生于 Office、WPS 或 IDE 中的侧边插件，最大优势是“零窗口切换”，适合原地润色段落、公式补全、单表分析等秒级微交互。但 Microsoft 365 Copilot 暴露出的天花板同样清晰：它被锁死在单一软件生态内，一旦任务横跨本地杂乱文件、外部网页与非同类 SaaS（如 ERP/CRM），能力便断崖式下跌；更棘手的是，直接挂载企业网盘极易触发历史目录权限混乱导致的<strong>“数据过曝（Oversharing）”危机</strong>。
+                </li>
+                <li>
+                  <strong>本地系统级桌面 Agent（2026 最具爆发力的跃迁）</strong>：以 <strong>Claude Cowork</strong> 与 <strong>Kimi Work 桌面端</strong>为代表，它们打破了浏览器沙盒的物理桎梏——用户在授权受控沙盒（如虚拟化沙盒或企业独立空间隔离）的前提下，允许 Agent 直接读写指定本地项目文件夹、调用浏览器扩展采集信息、在本地跑脚本清洗数据，并配置<strong>定时任务（Cron）</strong>周期性产出原生文件。这彻底消灭了知识工作者每天重复数十次的“下载→传网页→等输出→再下载覆写”的上下文搬运摩擦，成为承接跨软件、多文件重度任务的最优交互容器。
+                </li>
+              </ul>
+              <div class="lens-mini-grid">
+                <div class="lens-pill"><span class="lp-k">上下文摩擦</span><span class="lp-v lp-good">极低（直达文件现场）</span></div>
+                <div class="lens-pill"><span class="lp-k">纠偏可控性</span><span class="lp-v lp-good">高（沙盒读写+可控）</span></div>
+                <div class="lens-pill"><span class="lp-k">交付原生度</span><span class="lp-v lp-good">极高（直接落盘原生件）</span></div>
+                <div class="lens-pill"><span class="lp-k">组织复利</span><span class="lp-v lp-good">高（需配套企业空间）</span></div>
+              </div>
+            </article>
+
+            <!-- PARADIGM 4 -->
+            <article class="paradigm-card card-signal" data-category="signal" id="sec-2-5">
+              <div class="paradigm-head">
+                <h3><span class="sec-idx">2.5</span> 形态四｜异步多 Agent 与智能体集群：交互重心从“盯屏等待”转向“委派、观测与熔断”</h3>
+                <span class="badge badge-signal">结构性趋势 · 交互标准定义窗口期</span>
+              </div>
+              <div class="paradigm-reps">
+                <strong>代表产品：</strong>OpenAI Deep Research、Anthropic Background Tasks &amp; Elicitation、Kimi Agent Swarm（基于 PARL 并行架构）
+              </div>
+              <p>
+                当 OpenAI Deep Research 将单次研报生成拉长到 5–20 分钟深度检索、Anthropic 推出后台任务与多子代理协作、国内以 Kimi Agent Swarm 为代表实现主智能体动态调度数十个子智能体并行执行工具调用时，沿用了三年的“同步流式打字机交互”彻底过时了。没有人愿意死盯着屏幕看一个进度条转 15 分钟。
+              </p>
+              <p>
+                异步多 Agent 毫无疑问是拉动 80% Token 消耗的长期强趋势，但它在企业落地中正面临一场<strong>交互范式重建</strong>。直击 Gartner 40% 取消率预警的解法，在于把“放任黑盒狂奔”改造为具备四大支柱的<strong>可治理异步交互</strong>：① <strong>非阻塞任务队列与完成推送</strong>（人可随时切换处理其他工作）；② <strong>可观测执行树</strong>（随时展开查看子 Agent 正在查什么源、卡在哪一步，支持中途纠偏而非等跑完才发现方向全错）；③ <strong>高危节点 Elicitation（显式审批中断）</strong>（借鉴 Anthropic 的 Elicitation 机制，在涉及写数据库、外发邮件、大额 API 费用前自动暂停等待人类确认）；④ <strong>单任务 Token 预算上限与成本回显</strong>。谁先定义清楚这套“委派—观测—熔断—验收”的标准交互语言，谁就握住了企业级 Agent 时代的主导权。
+              </p>
+              <div class="lens-mini-grid">
+                <div class="lens-pill"><span class="lp-k">上下文摩擦</span><span class="lp-v lp-good">低（多源并行拉取）</span></div>
+                <div class="lens-pill"><span class="lp-k">纠偏可控性</span><span class="lp-v lp-mid">待定型（关键看熔断）</span></div>
+                <div class="lens-pill"><span class="lp-k">交付原生度</span><span class="lp-v lp-good">高（深度研报/工程）</span></div>
+                <div class="lens-pill"><span class="lp-k">组织复利</span><span class="lp-v lp-good">极高（吞吐量指数级）</span></div>
+              </div>
+            </article>
+
+            <ReportFigure
+              id="fig-4"
+              title="图 4｜人机协作时序范式迁移：同步对话流 vs. 人机共编 vs. 异步集群委派（含 Elicitation 熔断）"
+              subtitle="从“人服务于聊天框”演进为“人掌控目标设定、风险审批与组织沉淀”"
+              source="注：Elicitation（交互式审批中断）机制参考 Anthropic MCP/Agent 扩展协议，异步集群并行架构参考主流多智能体协作工程实践。"
+            >
+              <ChartsPart1 figure={4} />
+            </ReportFigure>
+
+            <!-- PARADIGM 5 -->
+            <article class="paradigm-card card-scaffold" data-category="scaffold" id="sec-2-6">
+              <div class="paradigm-head">
+                <h3><span class="sec-idx">2.6</span> 形态五｜重型拖拽 Workflow 画布 vs. 自然语言 Skills + MCP：Bitter Lesson 吞噬脚手架的教科书现场</h3>
+                <div class="head-badge-pair">
+                  <span class="badge badge-scaffold">业务端过渡态</span>
+                  <span class="badge badge-signal">Skills + MCP 为强趋势</span>
+                </div>
+              </div>
+              <div class="paradigm-reps">
+                <strong>演进对照：</strong>Dify / Coze / n8n 节点连线画布 &nbsp;vs.&nbsp; Anthropic <strong>Skills over MCP</strong>（<code>SKILL.md</code> 渐进式披露）、企业共享专属 Skills 与 Vibe Coding 轻应用
+              </div>
+              <p>
+                2024 年，几乎所有企业 AI 平台都在卷“低代码可视化 Workflow 画布”，试图让业务人员像搭乐高一样拖出 20–30 个条件分支、Prompt 节点与错误处理循环。但到了 2026 年，<em>The Bitter Lesson</em> 在这里展现得淋漓尽致：<strong>过去需要人工硬编码在画布里的意图路由、容错重试与多步拆解，如今已被强推理模型的原生 Agentic Loop 直接接管</strong>；反而是那些沉重的节点连线，成了阻碍模型自由发挥的“抽象陷阱”与高昂的维护负担——绝大多数业务员工根本不想为了提效先考一张“流程图架构师证”。
+              </p>
+              <p>
+                取代它的结构性新趋势，是 <strong>Skills（可复用业务技能包）+ MCP（标准化工具协议）+ 确定性 Runtime 护栏</strong> 的分层架构：
+              </p>
+              <ul class="clean-list">
+                <li>
+                  <strong>把“如何做业务”封装成自然语言 Skill</strong>：正如行业在 2026 年广泛推进的 <em>Skills over MCP</em> 实践（由工具服务商伴随接口下发 <code>SKILL.md</code> 操作手册并采用<strong>渐进式披露</strong>按需加载，不撑爆上下文），以及主流企业版平台将标准工作流沉淀为团队共享技能与轻应用（麦肯锡数据显示，已有 <strong>32%</strong> 的企业因内部可用 Coding Agent 自建工具而放弃采购外部零散软件）。
+                </li>
+                <li>
+                  <strong>拖拽式 Workflow 不会彻底归零，但将收缩至 IT 底层护栏</strong>：像 n8n 这类拥有上千种企业 API 连接器的确定性自动化引擎依然有价值，但其定位已从“替模型思考流程”退守为“替企业管住鉴权、限流、数据库事务写入与合规审计”的<strong>确定性底座（Guardrail &amp; Harness）</strong>。
+                </li>
+              </ul>
+              <div class="lens-mini-grid">
+                <div class="lens-pill"><span class="lp-k">Bitter Lesson 抗性</span><span class="lp-v lp-good">Skills 极强 / 业务连线弱</span></div>
+                <div class="lens-pill"><span class="lp-k">业务上手门槛</span><span class="lp-v lp-good">Skills 自然语言即用</span></div>
+                <div class="lens-pill"><span class="lp-k">确定性治理</span><span class="lp-v lp-good">需配套 MCP 权限网关</span></div>
+                <div class="lens-pill"><span class="lp-k">组织资产复利</span><span class="lp-v lp-good">极高（一键全员分发）</span></div>
+              </div>
+            </article>
+
+            <!-- PARADIGM 6 -->
+            <article class="paradigm-card card-noise" data-category="noise" id="sec-2-7">
+              <div class="paradigm-head">
+                <h3><span class="sec-idx">2.7</span> 形态六｜纯视觉 GUI 盲点接管与开放工位重语音：光环最盛、落地最脆的现阶段高危噪音</h3>
+                <span class="badge badge-noise">高危噪音 · 仅限极窄场景兜底</span>
+              </div>
+              <div class="paradigm-reps">
+                <strong>典型表现：</strong>无沙盒隔离的纯视觉 Computer Use（截屏识图→模拟鼠键操作 ERP/网页）、主打“全语音对话办公”的拟人化工作台
+              </div>
+              <p>
+                在科技发布会上，最容易收获满堂喝彩的交互永远是两个：对着电脑像《钢铁侠》里的贾维斯一样自然聊天，以及看着鼠标光标自己动起来替你点网页、填表单。但只要把它们放到真实企业 IT 与一线办公环境里过一遍四维标尺，就会发现二者在现阶段都是<strong>典型的“Demo 极炫、生产极脆”高危噪音</strong>。
+              </p>
+              <ul class="clean-list">
+                <li>
+                  <strong>纯视觉 GUI 接管（Computer Use）的四大企业硬伤</strong>：① <strong>审计与追责彻底失真</strong>——GUI Agent 借用人类员工的本地活跃会话与鼠标点击干活，企业安全系统根本无法区分操作来自员工本人还是 AI，直接击穿金融、政务、大型制造的合规红线；② <strong>脆弱性极高</strong>——网页改一个弹窗、变一下 CSS 布局或网络延迟 2 秒，坐标点击链条便全盘崩溃；③ <strong>糟糕的 Token 经济性</strong>——每走一步都要高频截屏送入多模态视觉推理，延迟以秒计、成本远高于结构化接口；④ <strong>致命的间接提示词注入（Indirect Prompt Injection）</strong>——屏幕上一封恶意邮件或网页文本就可能劫持拥有全系统键鼠权限的 Agent 执行删库或外泄操作。因此，<strong>结构化协议（MCP / API）+ 本地受控沙盒才是企业连接的主干道，纯 GUI 接管只应用于“完全没有接口的老旧遗留系统”做最后兜底</strong>。
+                </li>
+                <li>
+                  <strong>开放工位“重语音办公”的反人性悖论</strong>：语音交互在车载、步行录音纪要或私密移动场景确有价值，但在开放式格子间里，员工既不愿当众口述敏感商业数据，也难以忍受语音极低的线性信息吞吐速度——人眼扫读一张财务对比表只需 3 秒，听 AI 念完却要 2 分钟，更无法用语音精准框选某个图表做微调。
+                </li>
+              </ul>
+              <div class="lens-mini-grid">
+                <div class="lens-pill"><span class="lp-k">执行可靠性</span><span class="lp-v lp-bad">极脆（UI 微改即崩）</span></div>
+                <div class="lens-pill"><span class="lp-k">Token 经济性</span><span class="lp-v lp-bad">极差（高频视觉截屏）</span></div>
+                <div class="lens-pill"><span class="lp-k">审计与安全</span><span class="lp-v lp-bad">高危（冒充员工会话）</span></div>
+                <div class="lens-pill"><span class="lp-k">合理定位</span><span class="lp-v lp-mid">老旧无 API 系统兜底</span></div>
+              </div>
+            </article>
+
+            <ReportFigure
+              id="fig-5"
+              title="图 5｜企业系统触达三条技术交互路线深度对标：GUI 视觉点击 vs. CLI 终端 vs. MCP + Skills"
+              subtitle="决定企业级 Agent 能否走出 Demo、通过 CIO 安全评审的底层交互分水岭"
+              source="注：安全与协议特性综合参考 Linux Foundation Agentic AI Foundation（MCP 开源标准）、Cloud Security Alliance 及 2026 企业安全架构分析。"
+            >
+              <ChartsPart1 figure={5} />
+            </ReportFigure>
+
+            <div class="callout callout-emerald">
+              <div class="callout-label">第二章收束与推演引出｜从形态判定走向真实任务检验</div>
+              <p>
+                综合前两章的标尺与拆解，2025–2026 年企业级 AI 产品交互正在完成一次决定性的分工收敛：<strong>纯对话退居“意图总控入口”，内嵌插件承接高频微操作，受控沙盒桌面端与异步集群（Swarm + Elicitation）吞下跨文件长链路重活，共编工作区把关原生文件交付，最终通过 Skills + MCP 将个人隐性经验沉淀为全员共享、IT 可治理的组织资产。</strong>这套收敛图景在逻辑上环环相扣，但落回高压、高频改口径的真实企业办公现场，各大头部生态的实际差距究竟卡在哪些具体交互节点？下一章将通过两套重度基准任务给出端到端验证。
+              </p>
+            </div>
+          </section>
+
+          <!-- ==================== CHAPTER 3 ==================== -->
+          <section id="chapter-3" class="chapter-section">
+            <div class="chapter-header">
+              <span class="chapter-num">CHAPTER 03</span>
+              <h2>端到端交互摩擦拆解：两大典型企业任务跨生态横评</h2>
+              <p class="chapter-lead">
+                行业判断如果不能落回真实办公任务，就只是纸上谈兵。本章选取企业知识工作中“返工税”最高的两类重度场景，基于 2025–2026 各头部生态公开的真实交互链路，对 Claude 生态、ChatGPT Enterprise、Kimi 企业版矩阵以及 Microsoft 365 Copilot / Dify·n8n 进行平等的端到端摩擦拆解。
+              </p>
+            </div>
+
+            <h3 id="sec-3-1"><span class="sec-idx">3.1</span> 横评方法论：为什么必须考“中途改口径”与“周期复用”，而非“首轮惊艳度”？</h3>
+            <p>
+              市面上绝大多数 AI 产品评测停留在“输入一段 Prompt，看谁第一轮生成的文字更漂亮”。但在企业真实生产流里，<strong>首稿从来不是终点，而是协同与修改的起点</strong>。一次完整的商业交付往往横跨 3 个以上软件窗口、经历至少 2 轮领导或客户临时改口径，并且会在下周或下月反复执行。
+            </p>
+            <p>
+              因此，本章将第一章确立的<strong>四维企业级标尺</strong>进一步操作化为 <strong>8 项端到端交互检查点</strong>，嵌入两类极具代表性的企业级基准任务中：<strong>任务 A（重度文件交付与局部纠偏）</strong>重点检验“上下文导入、原生文件质量、临时改口径纠偏与隐私隔离”；<strong>任务 B（跨文件周期自动化与团队复用）</strong>重点检验“本地直连与定时调度、并行吞吐、异常熔断接管与 Skill 沉淀”。对照组选取 <strong>Claude 生态、ChatGPT Enterprise、Kimi 企业版矩阵</strong>三大独立 AI 原生阵营，第四对照列按任务形态精准匹配传统路径——任务 A 对标单文件内嵌代表 <strong>Microsoft 365 Copilot</strong>，任务 B 对标传统流程编排代表 <strong>Dify / n8n</strong>。
+            </p>
+
+            <!-- Benchmark Task A -->
+            <article class="task-card" id="sec-3-2">
+              <div class="task-head">
+                <div>
+                  <span class="task-tag">BENCHMARK TASK A · 重度文件交付与局部纠偏</span>
+                  <h3><span class="sec-idx">3.2</span> 任务 A：多源长财报动态建模 + 管理层 PPT + 2 轮临时口径变更</h3>
+                </div>
+                <span class="badge badge-signal">高频核心痛点：金融 / 咨询 / 战投</span>
+              </div>
+              <div class="task-scenario">
+                <strong>任务设定：</strong>一次性输入 3 家上市公司共 400+ 页年报 PDF 及 2 份业绩电话会纪要，要求输出：① 一份包含核心毛利率、费用率与现金流动态计算公式的对比 <code>.xlsx</code>；② 一份 10 页管理层汇报 <code>.pptx</code>；并在初稿完成后，模拟决策者临时提出两次修改——<em>“剔除非经常性损益重新算口径”</em>与<em>“将第 6 页柱状图换为折线图并补充风险提示”</em>。
+              </div>
+              <div class="eco-compare-grid">
+                <div class="eco-box">
+                  <div class="eco-title">Claude 生态 <span>Cowork 桌面端 + Artifacts</span></div>
+                  <p><strong>强项表现：</strong>通过 Cowork 直接挂载本地项目文件夹读取全部财报，免去网页上传摩擦，并能直接在本地生成规范原生 Office 文件，长文档逻辑一致性与合规审计接口（Compliance API）成熟。</p>
+                  <p><strong>关键摩擦点：</strong>本土中文财报格式习惯（如 A 股/港股特有科目排版、WPS 深度样式兼容）及本地化企业服务支撑仍有明显差距。</p>
+                </div>
+                <div class="eco-box">
+                  <div class="eco-title">ChatGPT Enterprise <span>Deep Research + Canvas</span></div>
+                  <p><strong>强项表现：</strong>Canvas 的双栏划词局部修改体验非常丝滑，适合针对文字分析段落与分析脚本进行多轮精细打磨；企业级 SOC 2 / EKM 安全体系完善。</p>
+                  <p><strong>关键摩擦点：</strong>Canvas 原生偏向文档与代码共编，遇到复杂多 Sheet 动态财务模型与高颜值可编辑中文 PPT 排版时，仍需频繁在对话文件导出与本地 Office 精修间来回切换。</p>
+                </div>
+                <div class="eco-box">
+                  <div class="eco-title">Kimi 企业版矩阵 <span>K3 百万上下文 + 表格/PPT 智能体 + Office 插件</span></div>
+                  <p><strong>强项表现：</strong>百万级上下文可一次性吞下全部中文长财报与纪要（配合 Kimi Work 本地挂载可免去网页逐个上传），减少切片丢数；表格与 PPT 智能体可直接产出含公式与透视表的原生文件，首稿交付完成度在中文商研场景优势明显。</p>
+                  <p><strong>关键摩擦点：</strong>一旦成品 <code>.xlsx/.pptx</code> 落盘并转入本地 WPS/Excel、准备通过 Kimi Office 插件执行第 2 轮临时改口径时，<strong>上游长财报推理链路与本地 Office 插件之间的上下文尚未完全无感延续</strong>，仍存在一次轻量的“重新解释背景与口径来源”的跨端断点。</p>
+                </div>
+                <div class="eco-box">
+                  <div class="eco-title">Microsoft 365 Copilot <span>Excel / PPT / Word 原生内嵌</span></div>
+                  <p><strong>强项表现：</strong>全程留在熟悉的 Office 界面中，零窗口切换，适合对既有单张表格进行快速公式补全或基于现成大纲套企业母版。</p>
+                  <p><strong>关键摩擦点：</strong>面对 400+ 页多份异构财报的跨文档深推理时容易出现口径遗漏与幻觉，引发显著的<strong>“返工税”</strong>；且若 SharePoint 历史目录权限未提前治理，极易触发敏感文件越权检索风险。</p>
+                </div>
+              </div>
+            </article>
+
+            <!-- Benchmark Task B -->
+            <article class="task-card" id="sec-3-3">
+              <div class="task-head">
+                <div>
+                  <span class="task-tag">BENCHMARK TASK B · 跨文件跨网页周期自动化与组织复用</span>
+                  <h3><span class="sec-idx">3.3</span> 任务 B：本地历史夹 + 5 家竞品官网动态追踪 → 周期周报沉淀全员复用</h3>
+                </div>
+                <span class="badge badge-dual">高频核心痛点：市场 / 战略 / 产品运营</span>
+              </div>
+              <div class="task-scenario">
+                <strong>任务设定：</strong>每周一早 8:30 自动读取电脑本地过去 4 周的历史竞品周报文件夹，同时联网抓取 5 家核心竞品过去 7 天的官网定价变更、新品发布与行业报道，生成增量差异对比周报落盘本地；随后要求市场部 15 名不懂代码的新同事也能一键复跑同一套追踪流程。
+              </div>
+              <div class="eco-compare-grid">
+                <div class="eco-box">
+                  <div class="eco-title">Claude 生态 <span>Cowork + Skills over MCP + Elicitation</span></div>
+                  <p><strong>强项表现：</strong>在“流程资产化”与“安全治理”上树立了行业标杆——支持将完整追踪 SOP 封装为 <code>SKILL.md</code> 在企业工作区统一分发，高危外部动作自动触发 <strong>Elicitation</strong> 确认，且本地运行于虚拟化沙盒内。</p>
+                  <p><strong>关键摩擦点：</strong>国内企业常用 SaaS（飞书、钉钉、微信生态、国内行业数据库）的官方 MCP 生态覆盖与本土网络访问体验存在天然壁垒。</p>
+                </div>
+                <div class="eco-box">
+                  <div class="eco-title">ChatGPT Enterprise <span>ChatGPT Agent + Scheduled Tasks</span></div>
+                  <p><strong>强项表现：</strong>云端虚拟浏览器操作开箱即用，无需复杂本地环境配置，且可与企业级共享工作区额度打通。</p>
+                  <p><strong>关键摩擦点：</strong>云端容器与员工电脑本地未同步的杂乱项目文件夹之间依然隔着一层上传墙，本地文件直接读写闭环弱于桌面端 Agent。</p>
+                </div>
+                <div class="eco-box">
+                  <div class="eco-title">Kimi 企业版矩阵 <span>Kimi Work 桌面端 + Cron + Agent Swarm</span></div>
+                  <p><strong>强项表现：</strong>本地文件夹挂载 + 定时任务（Cron）+ 浏览器扩展覆盖了跨本地与跨网页需求；面对“5 家竞品并行调研”，<strong>Agent Swarm 并行集群</strong>可将原本串行耗时数十分钟的检索压缩至分钟级。</p>
+                  <p><strong>关键摩擦点：</strong>① 后台无人值守运行浏览器扩展时，一旦触及登录墙、反爬拦截或改版弹窗，仍偶发重试消耗，亟需显式的<strong>熔断接管提示（Elicitation）</strong>；② 个人跑通的 Goal Mode 任务一键沉淀为“团队级带权限审核的可复用 Skill”仍有进一步降门槛空间。</p>
+                </div>
+                <div class="eco-box">
+                  <div class="eco-title">传统编排平台 <span>Dify / n8n 可视化工作流</span></div>
+                  <p><strong>强项表现：</strong>一旦由 IT 工程师接通稳定 API 与 Webhook，定时触发的确定性、日志监控与失败告警极其稳健，适合固化的后台数据管道。</p>
+                  <p><strong>关键摩擦点：</strong>前期搭建需手动拖曳大量解析、去重、异常分支节点，市场部普通运营几乎无法自行维护；一旦竞品页面结构变化或新增分析维度，修改流程图的维护成本极高。</p>
+                </div>
+              </div>
+            </article>
+
+            <ReportFigure
+              id="fig-6"
+              title="图 6｜两大企业基准任务 × 四大主流生态“端到端交互摩擦热力矩阵”"
+              subtitle="绿色 = 低摩擦/强优势 · 琥珀色 = 中摩擦/演进中 · 玫红色 = 高摩擦/核心短板"
+              source="核心发现：2026 年没有任何单一生态彻底消灭全部断层；行业胜负手正集中在本地直连（A1/B1）、跨端局改接力（A3）、异常熔断审批（B3）与轨迹转 Skill（B4）四大关键节点。"
+            >
+              <ChartsPart2 figure={6} />
+            </ReportFigure>
+
+            <!-- 3.4 Industry Common Observation Anchors -->
+            <div class="validation-panel" id="sec-3-4">
+              <div class="vp-header">
+                <span class="vp-badge">端到端验证锚点 · Validation Protocol</span>
+                <h3><span class="sec-idx">3.4</span> 决定下一代产品分水岭的三大行业共性观测指标</h3>
+              </div>
+              <p class="vp-lead">
+                综合任务 A 与任务 B 的链路拆解可见，头部大模型底座在单轮质量上已趋于焦灼，真正拉开企业体验与留存差距的，是能否在产品架构中把以下 3 个隐性摩擦断点转化为可度量的工程指标：
+              </p>
+              <div class="es-grid">
+                <div class="es-item">
+                  <strong>观测点 ① · 跨端局改上下文续接完整度</strong>
+                  <span>追踪“重型生产端（Web/桌面 Agent）落盘原生文件 → 轻量内嵌插件（Office/WPS）执行二轮改口径”时，上游引用源与推理口径的保留率及人工复述步数。</span>
+                </div>
+                <div class="es-item">
+                  <strong>观测点 ② · 并行效费比与异常熔断接管率</strong>
+                  <span>追踪多源并行任务与强串行分析任务下，智能体集群相对单线程的耗时压缩比、Token 消耗倍率，以及遇反爬/高危动作时由人类在熔断点接管的成功率。</span>
+                </div>
+                <div class="es-item">
+                  <strong>观测点 ③ · 个人轨迹向无代码团队成员的复用率</strong>
+                  <span>追踪资深员工跑通的复杂任务轨迹中，有多少比例能被抽象为参数化 Skill 并被无代码背景的团队新成员零报错复跑，以此衡量组织沉淀闭环的真实成熟度。</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ==================== CHAPTER 4 ==================== -->
+          <section id="chapter-4" class="chapter-section">
+            <div class="chapter-header">
+              <span class="chapter-num">CHAPTER 04</span>
+              <h2>商业化穿透与竞争格局：交互形态如何决定企业级 AI 的激活率与续费率（NDR）？</h2>
+              <p class="chapter-lead">
+                商业化与产品交互从来不是两张皮。本章从 2025–2026 企业级 AI SaaS 真实基准数据出发，拆解交互设计如何左右首单转化、席位激活与年度净留存（NDR），并分析纯坐席收费在 Agent 时代的深层张力与三大生态位格局。
+              </p>
+            </div>
+
+            <h3 id="sec-4-1"><span class="sec-idx">4.1</span> “使用者 ≠ 买单者”的三角博弈：安全促成首单，组织复利决定续约</h3>
+            <p>
+              在消费级市场，用户觉得好用就会掏钱；但在企业级市场，一个产品必须同时过三道关：<strong>一线员工要“低摩擦、快交差”，IT 与安全合规团队要“零训练、空间隔离、可审计”，而真正签字付钱的 CFO 与业务负责人只看“全员席位激活率与可归因 ROI”</strong>。
+            </p>
+            <p>
+              海外标杆案例（ChatGPT Enterprise、Claude Enterprise）及国内企业版实践清晰揭示了企业采购的两段式逻辑：<strong>第一年的首单签约，往往是由“收编 Shadow AI（影子 AI）”驱动的</strong>——当企业发现员工正源源不断地把敏感代码、财务报表和客户资料粘贴进个人账号时，IT 部门不得不紧急采购企业版，通过“企业/个人双空间隔离 + 零数据训练承诺 + 管理员席位回收”把风险关进笼子。
+            </p>
+            <p>
+              然而，<strong>“合规安全”只能卖出一单，却绝不可能自动带来第二年的续约与增购</strong>。2025–2026 年基准数据显示，AI/ML 产品的激活率中位数虽高达 <strong>54.8%</strong>（远超传统通用 SaaS 的 37.5%），但企业端真正意义上的激活不再是“员工登录过一次聊天框”，而是<strong>“完成首次成功的工作流委派（First Successful Delegation）”</strong>。如果交互停留在个人对话流，一家公司买了 100 个坐席，最终大概率只剩 10 个极客高频使用、90 个坐席沉睡——到了次年续约谈判桌，CFO 的第一刀就会精准砍向这些沉睡坐席。只有把 10% 极客探索出的最佳实践通过 <strong>Skills 与共享工作区</strong>低门槛复制给其余 90% 员工，企业版才能跨过续费死亡谷。
+            </p>
+
+            <ReportFigure
+              id="fig-7"
+              title="图 7｜企业级 AI 商业化四阶转化漏斗：从 Shadow AI 收编到 NDR &gt;120% 的交互飞轮"
+              subtitle="每一层商业指标跃迁，背后都有不可替代的交互载体与治理机制支撑"
+              source="数据来源：整理自 ICONIQ 2025–2026 Pacesetters 基准、IDC 商业化预测、Gartner 合约研究及企业级 SaaS 公开行业报告。"
+            >
+              <ChartsPart2 figure={7} />
+            </ReportFigure>
+
+            <h3 id="sec-4-2"><span class="sec-idx">4.2</span> 纯坐席模式的隐性危机：为什么“按人头收费”正在 Agent 时代失灵？</h3>
+            <p>
+              审视当前海内外主流企业级 AI 产品定价（如 Microsoft 365 Copilot 约 $30/座/月、海外主流独立模型企业版按席年付、国内如 Kimi Business 定价 ¥4,200/座/年且 2 座起售并配套离职待释放流转规则），“按坐席订阅”是建立企业级 PMF 与降低采购理解成本最快的方式，尤其精准适配券商投研、咨询、律所与研发等高客单密集知识团队。
+            </p>
+            <p>
+              但穿透到 Agentic 时代的长期商业化，<strong>纯按人头年付（Pure Seat-based）存在一道无法回避的“坐席收缩悖论”</strong>：
+            </p>
+            <ul class="clean-list">
+              <li>
+                <strong>算力消耗的极端二八分化</strong>：在并行智能体集群与后台定时任务（Cron）下，1 位重度分析师每周调度数十上百个子智能体消耗的算力成本，可能是 10 位轻度行政同事的 50 倍。纯按人头一刀切定价，要么迫使平台对重度用户设置硬配额上限（伤及最忠实的核心买家），要么造成高强度调用客户的毛利承压。
+              </li>
+              <li>
+                <strong>人头上限反噬增长空间</strong>：AI Agent 的本质是让 5 人团队干出 20 人的活。IDC 明确预测 <strong>70%</strong> 的软件厂商正在脱离纯按坐席计费；基准研究也显示，采用<strong>“平台基础坐席费 + 弹性 AI Credits/用量池”混合定价</strong>的厂商，其 NDR 普遍比纯按座软件高出约 <strong>10 个百分点</strong>（~108%+ vs. ~98%）。只有把增购锚点从“扩招多少人头”逐步解绑为“自动化执行了多少复杂任务”，独立 AI 厂商才能真正迈向 <strong>120%–130%+</strong> 的高净留存俱乐部。
+              </li>
+            </ul>
+
+            <h3 id="sec-4-3"><span class="sec-idx">4.3</span> 2026 企业级 AI 办公三大生态位格局（全球演进 × 国内落地）</h3>
+            <p>
+              从全球与国内市场拉通来看，企业级 AI 办公已分化出格局极其鲜明的三大阵营：依托 IM 与协同平台的<strong>协同套件融合派</strong>（如飞书+豆包、钉钉 AI、Google Workspace/Slack AI）、依托既有编辑软件基盘的<strong>存量办公内嵌派</strong>（如 WPS AI、Microsoft 365 Copilot），以及依托前沿模型与强代理吞吐切入高价值任务的<strong>独立深度代理派</strong>（如 Claude Enterprise、ChatGPT Enterprise、Kimi 企业版）。三者并非简单的存量绞杀，而是长期在组织的不同工作流层形成能力分工。
+            </p>
+
+            <ReportFigure
+              id="fig-8"
+              title="图 8｜2026 企业级 AI 办公三大生态位格局（全球演进 × 国内落地对照）"
+              subtitle="协同套件守住全员普惠流转，存量办公守住原地轻改，独立深度代理锚定复杂知识生产"
+              source="信息来源：整理自 2025–2026 公开产品与商业化资料（Anthropic、OpenAI、Microsoft、金山办公 WPS AI、字节飞书/豆包整合报道、Kimi Business 定价页）。"
+            >
+              <ChartsPart2 figure={8} />
+            </ReportFigure>
+          </section>
+
+          <!-- ==================== CHAPTER 5 (DEEP REWRITE) ==================== -->
+          <section id="chapter-5" class="chapter-section">
+            <div class="chapter-header">
+              <span class="chapter-num">CHAPTER 05</span>
+              <h2>现状切片与深度思考：从 Kimi 多端产品矩阵看当下“人与 Agent 交互”的深层困境与破局方向</h2>
+              <p class="chapter-lead">
+                前四章完成了对行业规律、交互范式与商业化逻辑的通用梳理。本章不再停留于宏观分类，而是选取<strong>国内产品形态最齐全的代表样本——Kimi 现有多端产品矩阵</strong>作为“微缩沙盘”，从真实一线使用摩擦切入，深度解剖当下整个行业在“人与 Agent 交互”深水区面对的四大结构性痛点与可行破局方向。
+              </p>
+            </div>
+
+            <h3 id="sec-5-1"><span class="sec-idx">5.1</span> 为何选择 Kimi 矩阵作为观察 2026 人机交互的切片？</h3>
+            <p>
+              在 2026 年的独立 AI 产品中，Kimi 几乎把前文归纳的全部“结构性趋势”触点都铺进了同一套产品矩阵里：<strong>Web 端与表格/PPT/文档智能体</strong>（对应人机共编与原生文件交付）、<strong>Kimi Work 桌面端</strong>（对应本地沙盒挂载、Goal Mode 目标委派与 Cron 定时调度）、<strong>Kimi Office 插件</strong>（对应 WPS/Office 内嵌原地微交互）、<strong>Agent Swarm</strong>（对应基于 PARL 并行架构的异步多智能体集群），以及面向研发的 <strong>Kimi Code</strong> CLI 工具与企业双空间隔离体系。
+            </p>
+            <p>
+              正因这套矩阵覆盖了从对话入口、桌面沙盒、原生文档到集群并行的完整光谱，<strong>它在当下真实使用中暴露出来的交互断点与张力，几乎就是整个行业现阶段“人与 Agent 交互”真实水位线的精准投影</strong>——许多问题并不只是某一家产品的工程未完成项，而是所有跨端、代理式 AI 产品共同面临的深层认知与控制论难题。
+            </p>
+
+            <h3 id="sec-5-2"><span class="sec-idx">5.2</span> 穿透表象：当下人与 Agent 交互的四大结构性痛点</h3>
+            <p>
+              跳出“某按钮位置合不合理”的表层界面挑刺，沿着真实复杂知识工作流走完闭环，当下人与 Agent 之间正卡在以下四道深水区矛盾上：
+            </p>
+
+            <div class="pain-grid">
+              <article class="pain-card">
+                <div class="pain-top">
+                  <span class="pain-num">PAIN 01 · 容器割裂与记忆断层</span>
+                  <span class="badge badge-noise">人按“任务”思考，产品按“端”切分</span>
+                </div>
+                <h4>痛点一：多端矩阵下的“心智分裂”与“上下文失忆”</h4>
+                <p>
+                  <strong>真实摩擦：</strong>面对“做季度财报模型并汇报”，用户常陷入认知迟疑——究竟该在 Web 端开表格智能体、在 Kimi Work 桌面端挂文件夹跑，还是直接在 WPS 里唤起 Kimi Office 插件？更致命的是，当用户用桌面端吞下 400 页 PDF 跑出带公式的 <code>.xlsx</code> 并落盘本地、再用 WPS/Excel 打开做第二轮临时改口径时，Office 插件面对的只是一个孤立的静态文件壳，上游全部的财报页码依据、计算口径与推理链条瞬间断联。
+                </p>
+                <p class="pain-root">
+                  <strong>本质矛盾：</strong>软件工程习惯按“浏览器 / 桌面 / Office 插件 / CLI”划分容器边界，但人的真实任务是连续流动的对象。跨端上下文一旦无法跟随产出物自动迁移，人类就不得不重新降格为不同 AI 容器之间的“肉身黏合剂”，重复搬运背景说明。
+                </p>
+              </article>
+
+              <article class="pain-card">
+                <div class="pain-top">
+                  <span class="pain-num">PAIN 02 · 自动化下的控制权悖论</span>
+                  <span class="badge badge-scaffold">“盯屏等待”变成了“黑盒监督税”</span>
+                </div>
+                <h4>痛点二：异步长链路中的“黑盒焦虑”与新型监督税</h4>
+                <p>
+                  <strong>真实摩擦：</strong>Kimi Agent Swarm 与 Kimi Work 的后台定时任务把人从同步流式等待中解放出来，却悄然制造了另一种焦虑：面对严格串行的分析任务盲目开集群会浪费算力与耗时；后台浏览器扩展遇到登录墙、反爬或弹窗时，如果缺乏显式中断提示，要么暗自空转重试，要么偏离目标继续生成看似合理的错误内容；而过长的原始工具调用日志让用户“既不敢不看，又根本看不过来”。
+                </p>
+                <p class="pain-root">
+                  <strong>本质矛盾：</strong>当执行时长从“5 秒”拉长到“15 分钟”、执行权限从“只读文本”扩大到“本地写盘与多节点并发”时，没有信任锚点的自动化不仅不省心，反而把执行时间转化成了更高的心理监督成本与重跑代价。
+                </p>
+              </article>
+
+              <article class="pain-card">
+                <div class="pain-top">
+                  <span class="pain-num">PAIN 03 · 隐性经验的一次性蒸发</span>
+                  <span class="badge badge-scaffold">个人对话气泡里的经验无法组织复利</span>
+                </div>
+                <h4>痛点三：“10% 极客孤岛”与团队资产沉淀断链</h4>
+                <p>
+                  <strong>真实摩擦：</strong>一位资深投研或运营同事花了两小时在 Goal Mode 里调通了一套“读取本地 4 周历史文件夹 + 抓取 5 家竞品官网 + 按固定口径落盘对比”的完整链路，产出极其惊艳。但当需要让部门另外 15 位不懂提示词工程的同事下周一按同一标准复跑时，所有口径约束、纠偏诀窍和文件结构规则都散落在那一次长会话的上下文气泡里，几乎无法零门槛平移复用。
+                </p>
+                <p class="pain-root">
+                  <strong>本质矛盾：</strong>当前人机交互依然深度绑定“即时对话线程（Thread-centric）”而非“可复用流程对象（Skill-centric）”。只要成功轨迹不能低摩擦地被脱敏、参数化并分发给组织，企业 AI 就永远只能服务 10% 的极客，跨不过次年续约的规模门槛。
+                </p>
+              </article>
+
+              <article class="pain-card">
+                <div class="pain-top">
+                  <span class="pain-num">PAIN 04 · 责任与信任的终极断层</span>
+                  <span class="badge badge-noise">Agent 出 80 分草稿，人负 100% 责任</span>
+                </div>
+                <h4>痛点四：认知外包与“签字责任”的剧烈不对称</h4>
+                <p>
+                  <strong>真实摩擦：</strong>在严肃企业现场，Agent 可以独立完成 80% 的检索、算表与成稿工作，但永远承担不了那 1% 的签字责任——发给客户的数据错了一位、汇报的口径少剔除一项损益，最终担责的是人类员工本人。而当前多数产物生成界面为了追求演示时的“丝滑全自动”，往往刻意隐藏中间推理分叉、原始页码引用与低置信度预警，交给人一个看起来无比精致、实则难以逐项核验的黑盒成品。
+                </p>
+                <p class="pain-root">
+                  <strong>本质矛盾：</strong>这与我在个人项目 <a href="/projects/learnbranch/">LearnBranch</a> 中坚持“AI 草稿必须经人工审核才能入库”出于同一条第一性原理——<strong>当界面让人既难以快速核查真伪、又难以局部修正细节时，人类就会陷入“要么盲信担风险、要么推翻自己重做”的信任僵局</strong>，甚至在长期认知外包中逐渐丧失自身判断与掌控感。
+                </p>
+              </article>
+            </div>
+
+            <h3 id="sec-5-3"><span class="sec-idx">5.3</span> 演进与改进方向：走向“以任务和信任为中心”的四重架构跃迁</h3>
+            <p>
+              回应上述四大深水区痛点，下一阶段企业级交互（以 Kimi 矩阵为具体落点，但同样适用于 Claude、ChatGPT 等所有代理式产品）的演进重心，不应是继续堆砌更拟人化的聊天外壳，而是完成以下四重架构转向：
+            </p>
+
+            <div class="rec-grid">
+              <article class="rec-card">
+                <div class="rec-top">
+                  <span class="rec-num">DIRECTION 01 · 以“任务对象”替代“软件容器”</span>
+                  <span class="badge badge-signal">打通多端接力协议（Task Handoff）</span>
+                </div>
+                <h4>方向一：建立跨端统一的“Task Context ID”，跑通重生产到原地精修的接力</h4>
+                <p>
+                  不再让用户纠结“该去哪个端”，而是明确三端分工后用统一任务上下文串成流水线：例如在 Kimi 矩阵中，<strong>Web 端</strong>作为轻意图入口与企业技能库总控台；<strong>Kimi Work 桌面端</strong>承接跨本地文件、定时任务与 Swarm 并行重生产；一旦产物 <code>.xlsx/.pptx</code> 落盘并被 WPS/Excel 打开，<strong>Kimi Office 插件</strong>通过文件写入的元数据识别对应的 <code>Task Context ID</code>，自动承接上游全部财报页码引用与口径定义。用户选中单元格原地追问“剔除非经常性损益重算”，插件无需重新上传原始 PDF 即可精准溯源局改，真正消灭“多端失忆”。
+                </p>
+              </article>
+
+              <article class="rec-card">
+                <div class="rec-top">
+                  <span class="rec-num">DIRECTION 02 · 把异步黑盒改造为“可校准信任界面”</span>
+                  <span class="badge badge-dual">智能路由 + 决策树 + Elicitation 熔断</span>
+                </div>
+                <h4>方向二：用“串并行智能降级 + 关键决策树 + 显式熔断审批”消除监督税</h4>
+                <p>
+                  异步多 Agent 交互要从“胆战心惊”变成“放心委派”，需要三道交互护栏：① <strong>执行前自动评估并行度</strong>——严格依赖前置推导的强串行任务自动降级单 Agent 执行，避免为炫技开集群空烧耗时与算力；② <strong>用结构化决策树替代流水账日志</strong>——只把关键分支选择、数据源命中状态与当前预算进度暴露给人类观测，支持单节点中途纠偏；③ <strong>标准化 Elicitation 熔断节点</strong>——当后台任务遇反爬登录墙、批量覆写本地重要文件、外部表单提交或单次调用逼近 Token 预算阈值时，自动暂停并在桌面端或飞书/钉钉卡片弹窗请求人类一次点击授权接管。
+                </p>
+              </article>
+
+              <article class="rec-card">
+                <div class="rec-top">
+                  <span class="rec-num">DIRECTION 03 · 从“手写 Prompt”转向“轨迹蒸馏”</span>
+                  <span class="badge badge-signal">Learn-by-Demonstration 组织飞轮</span>
+                </div>
+                <h4>方向三：将“个人成功执行轨迹”一键抽象为“参数化团队 Skill”</h4>
+                <p>
+                  降低 90% 非极客员工使用门槛的最高效途径，不是教全员背 Prompt 模板，而是<strong>在成功任务验收时顺手完成资产沉淀</strong>。当资深员工在 Kimi Work 的 Goal Mode 或 Swarm 中跑通一次复杂分析后，在验收面板提供高频入口“封装为团队 Skill”：系统自动剔除本次具体文件与敏感实体，将多步检索逻辑、口径校验规则和输出模板抽象为符合 <code>SKILL.md</code> 渐进式披露规范、只需填写几个参数槽位（如“对比竞品名”“目标文件夹”）的标准技能包，经企业管理员合规审核后上架公司专属库，让新手也能零门槛复刻资深专家级产出。
+                </p>
+              </article>
+
+              <article class="rec-card">
+                <div class="rec-top">
+                  <span class="rec-num">DIRECTION 04 · 守住人类最终裁决权与商业弹性</span>
+                  <span class="badge badge-signal">可溯源审校界面 + 共享算力池</span>
+                </div>
+                <h4>方向四：把“证据链锚点与低置信度预警”做成一级交互，并配套弹性算力池</h4>
+                <p>
+                  为解决“谁为 80 分结果签字”的责任焦虑，原生交付物不应只给出一张干干净净的成品表或 PPT，而应支持在审校视图里<strong>点击任意关键数字直达原始财报页码与摘录上下文</strong>，并对跨文档口径冲突、推算填补值或低置信度推断自动标黄预警——让人类有限的注意力精准集中于需要专业判断的 20% 关键决策点，把“看全篇防幻觉”变成“核重点再签字”。商业模式上，则顺势将纯人头坐席升级为<strong>“基础治理坐席底座 + 企业共享 Swarm 弹性算力池”</strong>，既保护轻度用户不浪费、又让重度团队和组织的自动化任务吞吐转化为正向增购引擎。
+                </p>
+              </article>
+            </div>
+
+            <ReportFigure
+              id="fig-9"
+              title="图 9｜面向“人与 Agent 协同”的四层目标交互架构（以 Kimi 多端矩阵为现实映射）"
+              subtitle="从“多端割裂与黑盒监督税”迈向“任务中心接力、可验证裁决、轨迹转 Skill 与弹性治理底座”"
+              source="架构说明：结合前四章行业规律与 Kimi 现有多端矩阵（Web / Work / Office / Swarm / Code）交互切面推演构建。"
+            >
+              <ChartsPart2 figure={9} />
+            </ReportFigure>
+
+            <!-- 5.4 Stop Doing List -->
+            <section class="stop-doing-box" id="sec-5-4">
+              <div class="sd-head">
+                <span class="badge badge-noise">STOP DOING LIST · 边界与克制</span>
+                <h3><span class="sec-idx sec-idx-noise">5.4</span> 战略克制清单：独立深度代理产品最应拒绝的 3 个高热诱惑</h3>
+              </div>
+              <p class="sd-lead">
+                在竞争高度同质化、概念热词层出不穷的当下，决定产品锋利度的往往不是“多做了什么”，而是“清楚什么不该自己重做”。对包括 Kimi 企业版在内的独立深度代理派产品而言，以下三类方向投入产出比极低，应保持清醒克制：
+              </p>
+              <div class="sd-grid">
+                <div class="sd-item">
+                  <div class="sd-num">DON'T 01</div>
+                  <h4>不要自建重型 IM 与全套协同文档底座</h4>
+                  <p>飞书、钉钉、WPS 与 Microsoft 365 已在组织协同与即时通讯层深耕十年以上，从零重造只会陷入漫长的基建消耗战。坚持以开放插件与 MCP 协议融入外部协同生态，专注成为最锋利的深度生产引擎。</p>
+                </div>
+                <div class="sd-item">
+                  <div class="sd-num">DON'T 02</div>
+                  <h4>不要面向业务人员堆砌 30 节点拖拽编排画布</h4>
+                  <p>顺应 <em>The Bitter Lesson</em>，随着推理与自主编排能力持续上移，让普通员工手画复杂条件分支的画布正迅速贬值。把 80% 业务流交给自然语言 + 轨迹蒸馏 Skills，仅在底层 IT 网关保留确定性护栏。</p>
+                </div>
+                <div class="sd-item">
+                  <div class="sd-num">DON'T 03</div>
+                  <h4>不要盲目鼓吹无审计 GUI 盲点接管与工位重语音</h4>
+                  <p>金融、法律、投研等高价值企业客户对合规审计与信息密度要求极严。系统连接必须坚持“受控本地沙盒 + 标准化协议优先”，绝不为了发布会演示炫技而牺牲可追溯与可验证底线。</p>
+                </div>
+              </div>
+            </section>
+
+            <!-- Final Closing Callout -->
+            <div class="callout callout-emerald closing-callout">
+              <div class="callout-label">全文终章收束｜穿越模型周期的人机交互第一性原理</div>
+              <p>
+                回望 AI 产品交互形态从 2023 年走到 2026 年的剧烈洗牌，所有喧嚣终将归于一条朴素的第一性原理：<strong>真正能穿越模型代际周期的企业级交互，从来不是让机器在外观或腔调上看起来更像人类黑盒替身，而是以最低的上下文摩擦、最清晰的信任断点与最原生的可溯源交付，让 Agent 接管高重复的信息搬运与并行探索，让人类牢牢守住问题定义、价值权衡、组织资产沉淀与最终签字的自主权。</strong>
+              </p>
+            </div>
+          </section>
+
+          <!-- References -->
+          <footer class="refs">
+            <h4>主要数据与行业信息来源（2025–2026）</h4>
+            <ol>
+              <li>Menlo Ventures, <em>The State of Generative AI in the Enterprise 2025</em> &amp; <em>2026: The State of Enterprise AI</em>（企业支出 370 亿→1768 亿美元、预算超支 2.5× 及 Agent 贡献约 80% Token 消耗数据）。</li>
+              <li>McKinsey &amp; Company, <em>The State of AI in 2025: Agents, innovation, and transformation</em> &amp; <em>The State of AI in 2026: On the road to ROI</em>（80% 个人提效、6% 高绩效企业、75% vs. 25% 工作流重构及 32% Coding Agent 自建替代数据）。</li>
+              <li>Gartner, <em>Agentic AI Project Cancellation Forecast (by end of 2027)</em>（&gt;40% 项目取消率预测及成本/价值/治理根因）；IDC &amp; ICONIQ 2025–2026 Enterprise AI SaaS Benchmarks（AI 产品 54.8% 激活中位数、AI-Native 120%–130%+ NDR、70% 厂商脱离纯按座收费与混合定价约 10pct NDR 优势）。</li>
+              <li>月之暗面（Moonshot AI）公开产品与商业化资料：Kimi Business 企业版（¥4,200/座/年、2 座起售、双空间隔离与零数据训练）、Kimi Work 桌面端（Goal Mode / 定时任务 / 本地挂载）、Kimi Office 插件、Agent Swarm（PARL 并行集群）、Kimi Code 及表格/PPT/文档智能体。</li>
+              <li>Anthropic、OpenAI、Microsoft 及国内生态公开资料：Claude Cowork 沙盒架构、Skills over MCP（<code>SKILL.md</code> 渐进式披露）、Background Tasks &amp; Elicitation；OpenAI Canvas / Deep Research / ChatGPT Enterprise；Microsoft 365 Copilot 企业复盘；字节跳动飞书与豆包整合及 WPS AI 公开资料；Cloud Security Alliance 对 GUI Computer Use 与 MCP（OAuth 2.1）的对比分析。</li>
+            </ol>
+          </footer>
+        </div>
+      </article>
+    </div>
+
+    <!-- 移动端悬浮目录胶囊 -->
+    <button
+      type="button"
+      class="mobile-toc-fab"
+      data-mobile-toc-open
+      aria-haspopup="dialog"
+      aria-controls="mobile-toc-dialog"
+      data-pagefind-ignore
+    >
+      <span class="fab-icon" aria-hidden="true">☰</span>
+      <span>目录</span>
+      <span class="fab-sep" aria-hidden="true">·</span>
+      <strong data-mobile-pct>0%</strong>
+    </button>
+
+    <!-- 移动端目录抽屉 -->
+    <dialog id="mobile-toc-dialog" class="mobile-toc-dialog" aria-label="研报章节目录" data-pagefind-ignore>
+      <div class="mobile-toc-panel">
+        <div class="mobile-toc-head">
+          <div>
+            <p class="mobile-toc-eyebrow">格物 · 行业研究专题</p>
+            <h2>全五章目录导航</h2>
+          </div>
+          <form method="dialog">
+            <button type="submit" class="mobile-toc-close" aria-label="关闭目录">关闭 ×</button>
+          </form>
+        </div>
+
+        <div class="mobile-toc-scroll">
+          <ul class="toc-list">
+            {tocItems.map((item) => (
+              <li>
+                <a
+                  href={item.href}
+                  class:list={['toc-link', item.level === 1 ? 'toc-l1' : 'toc-l2']}
+                  data-mobile-toc-link
+                  data-toc-target={item.href.slice(1)}
+                >
+                  {item.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div class="mobile-toc-foot">
+          <button type="button" class="btn-report-ghost" data-scroll-top>↑ 回到顶部</button>
+          <button type="button" class="btn-report-primary" data-print-report>打印 / PDF</button>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- 矢量图谱无损放大灯箱 -->
+    <dialog id="report-svg-lightbox" class="svg-lightbox" aria-label="图表无损放大预览" data-pagefind-ignore>
+      <div class="svg-lb-shell">
+        <header class="svg-lb-bar">
+          <div class="svg-lb-meta">
+            <strong id="svg-lb-title">图表预览</strong>
+            <span id="svg-lb-note"></span>
+          </div>
+          <div class="svg-lb-controls">
+            <div class="svg-lb-zoom-group" role="group" aria-label="缩放比例">
+              <button type="button" class="zoom-preset" data-zoom-scale="fit">适应</button>
+              <button type="button" class="zoom-preset" data-zoom-scale="1.6">1.6×</button>
+              <button type="button" class="zoom-preset" data-zoom-scale="2.2">2.2×</button>
+            </div>
+            <form method="dialog">
+              <button type="submit" class="svg-lb-close" aria-label="关闭放大预览">关闭 ×</button>
+            </form>
+          </div>
+        </header>
+        <div class="svg-lb-stage" id="svg-lb-stage" tabindex="0"></div>
+        <p class="svg-lb-tip">提示：可切换倍率并滑动查看图内细节，按 ESC 或点击背景关闭。</p>
+      </div>
+    </dialog>
+  </div>
+</BaseLayout>
+
+<script>
+  let reportController: AbortController | undefined;
+
+  function initReportPage() {
+    reportController?.abort();
+    const root = document.querySelector<HTMLElement>('.report-page');
+    if (!root) return;
+
+    reportController = new AbortController();
+    const { signal } = reportController;
+    const prefersReduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // 1. 阅读进度条与百分比同步
+    const progressBar = root.querySelector<HTMLElement>('.report-progress');
+    const sideFill = root.querySelector<HTMLElement>('[data-read-fill]');
+    const sidePct = root.querySelector<HTMLElement>('[data-read-pct]');
+    const mobilePct = root.querySelector<HTMLElement>('[data-mobile-pct]');
+    const paper = root.querySelector<HTMLElement>('.report-paper');
+
+    const updateProgress = () => {
+      requestAnimationFrame(() => {
+        if (signal.aborted || !paper) return;
+        const rect = paper.getBoundingClientRect();
+        const total = rect.height - window.innerHeight;
+        const scrolled = -rect.top;
+        const ratio = total > 0 ? Math.min(1, Math.max(0, scrolled / total)) : 1;
+        const pctText = `${Math.round(ratio * 100)}%`;
+        if (progressBar) progressBar.style.transform = `scaleX(${ratio})`;
+        if (sideFill) sideFill.style.transform = `scaleX(${ratio})`;
+        if (sidePct) sidePct.textContent = pctText;
+        if (mobilePct) mobilePct.textContent = pctText;
+      });
+    };
+
+    window.addEventListener('scroll', updateProgress, { passive: true, signal });
+    window.addEventListener('resize', updateProgress, { signal });
+    updateProgress();
+
+    // 2. ScrollSpy 目录实时高亮
+    const tocLinks = Array.from(root.querySelectorAll<HTMLAnchorElement>('[data-toc-target]'));
+    const targets = Array.from(
+      new Set(tocLinks.map((a) => a.dataset.tocTarget).filter(Boolean) as string[]),
+    )
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => Boolean(el));
+
+    const sidebarEl = root.querySelector<HTMLElement>('.report-sidebar');
+    const setActiveId = (activeId: string) => {
+      let activeSideLink: HTMLAnchorElement | undefined;
+      for (const link of tocLinks) {
+        const isMatch = link.dataset.tocTarget === activeId;
+        link.classList.toggle('is-active', isMatch);
+        if (isMatch && sidebarEl?.contains(link)) activeSideLink = link;
+      }
+      if (sidebarEl && activeSideLink && sidebarEl.scrollHeight > sidebarEl.clientHeight) {
+        const sRect = sidebarEl.getBoundingClientRect();
+        const lRect = activeSideLink.getBoundingClientRect();
+        const relTop = lRect.top - sRect.top;
+        const relBottom = lRect.bottom - sRect.top;
+        if (relTop < 16) {
+          sidebarEl.scrollTop += relTop - 16;
+        } else if (relBottom > sRect.height - 16) {
+          sidebarEl.scrollTop += relBottom - (sRect.height - 16);
+        }
+      }
+    };
+
+    if (targets.length > 0) {
+      let currentActive = targets[0].id;
+      setActiveId(currentActive);
+
+      const syncSpyByScroll = () => {
+        const offset = 132;
+        let candidate = targets[0].id;
+        for (const el of targets) {
+          if (el.getBoundingClientRect().top <= offset) {
+            candidate = el.id;
+          } else {
+            break;
+          }
+        }
+        if (candidate !== currentActive) {
+          currentActive = candidate;
+          setActiveId(currentActive);
+        }
+      };
+
+      window.addEventListener('scroll', syncSpyByScroll, { passive: true, signal });
+      syncSpyByScroll();
+    }
+
+    // 3. 第 2 章交互筛选按钮
+    const filterBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('.filter-btn'));
+    const cards = Array.from(root.querySelectorAll<HTMLElement>('.paradigm-card'));
+
+    for (const btn of filterBtns) {
+      btn.addEventListener(
+        'click',
+        () => {
+          const target = btn.dataset.filter ?? 'all';
+          for (const b of filterBtns) {
+            const active = b === btn;
+            b.classList.toggle('active', active);
+            b.setAttribute('aria-pressed', active ? 'true' : 'false');
+          }
+          for (const card of cards) {
+            const cat = card.dataset.category;
+            card.classList.toggle('hidden-by-filter', target !== 'all' && cat !== target);
+          }
+          updateProgress();
+        },
+        { signal },
+      );
+    }
+
+    // 4. 回到顶部 & 打印按钮
+    for (const btn of root.querySelectorAll<HTMLButtonElement>('[data-scroll-top]')) {
+      btn.addEventListener(
+        'click',
+        () => {
+          const mobileDialog = root.querySelector<HTMLDialogElement>('#mobile-toc-dialog');
+          if (mobileDialog?.open) mobileDialog.close();
+          window.scrollTo({ top: 0, behavior: prefersReduced ? 'auto' : 'smooth' });
+        },
+        { signal },
+      );
+    }
+
+    for (const btn of root.querySelectorAll<HTMLButtonElement>('[data-print-report]')) {
+      btn.addEventListener(
+        'click',
+        () => {
+          const mobileDialog = root.querySelector<HTMLDialogElement>('#mobile-toc-dialog');
+          if (mobileDialog?.open) mobileDialog.close();
+          window.print();
+        },
+        { signal },
+      );
+    }
+
+    // 5. 移动端目录抽屉
+    const mobileTocBtn = root.querySelector<HTMLButtonElement>('[data-mobile-toc-open]');
+    const mobileTocDialog = root.querySelector<HTMLDialogElement>('#mobile-toc-dialog');
+
+    if (mobileTocBtn && mobileTocDialog) {
+      mobileTocBtn.addEventListener('click', () => mobileTocDialog.showModal(), { signal });
+      mobileTocDialog.addEventListener(
+        'click',
+        (event) => {
+          if (event.target === mobileTocDialog) mobileTocDialog.close();
+        },
+        { signal },
+      );
+      for (const link of mobileTocDialog.querySelectorAll<HTMLAnchorElement>('[data-mobile-toc-link]')) {
+        link.addEventListener(
+          'click',
+          (event) => {
+            const id = link.dataset.tocTarget;
+            const dest = id ? document.getElementById(id) : null;
+            if (!dest) return;
+            event.preventDefault();
+            mobileTocDialog.close();
+            dest.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth', block: 'start' });
+            history.replaceState(null, '', `#${id}`);
+          },
+          { signal },
+        );
+      }
+    }
+
+    // 6. 矢量 SVG 无损放大灯箱
+    const svgDialog = root.querySelector<HTMLDialogElement>('#report-svg-lightbox');
+    const svgStage = root.querySelector<HTMLElement>('#svg-lb-stage');
+    const svgTitle = root.querySelector<HTMLElement>('#svg-lb-title');
+    const svgNote = root.querySelector<HTMLElement>('#svg-lb-note');
+    const zoomBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-zoom-scale]'));
+
+    const applyZoom = (mode: string) => {
+      if (!svgStage) return;
+      const clonedSvg = svgStage.querySelector('svg');
+      if (!clonedSvg) return;
+
+      for (const zb of zoomBtns) {
+        zb.classList.toggle('is-active', zb.dataset.zoomScale === mode);
+      }
+
+      if (mode === 'fit') {
+        clonedSvg.style.width = '100%';
+        clonedSvg.style.minWidth = '0';
+      } else {
+        const factor = Number(mode) || 1.6;
+        const minPx = Math.round(520 * factor);
+        clonedSvg.style.width = `max(${Math.round(factor * 100)}%, ${minPx}px)`;
+        clonedSvg.style.minWidth = `${minPx}px`;
+      }
+    };
+
+    const openSvgLightbox = (figureEl: HTMLElement) => {
+      if (!svgDialog || !svgStage || !svgTitle || !svgNote) return;
+      const rawSvg = figureEl.querySelector<SVGSVGElement>('[data-svg-surface] svg');
+      const zoomMetaBtn = figureEl.querySelector<HTMLButtonElement>('[data-svg-zoom]');
+      if (!rawSvg) return;
+
+      const clone = rawSvg.cloneNode(true) as SVGSVGElement;
+      // 防止 SVG 内部 <defs> id 与正文原图重名
+      const suffix = '-lb';
+      const idMap = new Map<string, string>();
+      clone.querySelectorAll('[id]').forEach((el) => {
+        const oldId = el.getAttribute('id');
+        if (!oldId) return;
+        const nextId = `${oldId}${suffix}`;
+        idMap.set(oldId, nextId);
+        el.setAttribute('id', nextId);
+      });
+      if (idMap.size > 0) {
+        clone.querySelectorAll('*').forEach((el) => {
+          for (const attr of ['fill', 'stroke', 'marker-start', 'marker-mid', 'marker-end']) {
+            const val = el.getAttribute(attr);
+            if (!val) continue;
+            const match = val.match(/^url\(#([^)]+)\)$/);
+            if (match && idMap.has(match[1])) {
+              el.setAttribute(attr, `url(#${idMap.get(match[1])})`);
+            }
+          }
+        });
+      }
+
+      svgTitle.textContent = zoomMetaBtn?.dataset.figureTitle ?? '图谱无损预览';
+      svgNote.textContent = zoomMetaBtn?.dataset.figureNote ?? '';
+      svgStage.replaceChildren(clone);
+      svgStage.scrollTop = 0;
+      svgStage.scrollLeft = 0;
+
+      svgDialog.showModal();
+      const defaultZoom = window.innerWidth <= 680 ? '1.6' : 'fit';
+      applyZoom(defaultZoom);
+    };
+
+    for (const btn of zoomBtns) {
+      btn.addEventListener('click', () => applyZoom(btn.dataset.zoomScale ?? 'fit'), { signal });
+    }
+
+    for (const fig of root.querySelectorAll<HTMLElement>('[data-report-figure]')) {
+      const btn = fig.querySelector<HTMLButtonElement>('[data-svg-zoom]');
+      const surface = fig.querySelector<HTMLElement>('[data-svg-surface]');
+      btn?.addEventListener('click', () => openSvgLightbox(fig), { signal });
+      surface?.addEventListener('click', () => openSvgLightbox(fig), { signal });
+      surface?.addEventListener(
+        'keydown',
+        (event) => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            openSvgLightbox(fig);
+          }
+        },
+        { signal },
+      );
+    }
+
+    if (svgDialog) {
+      svgDialog.addEventListener(
+        'click',
+        (event) => {
+          if (event.target === svgDialog) svgDialog.close();
+        },
+        { signal },
+      );
+    }
+  }
+
+  document.addEventListener('astro:page-load', initReportPage);
+  document.addEventListener('astro:before-swap', () => reportController?.abort());
+</script>
+
+<style>
+  /* 局部变量仅作用于本专题页，不覆盖全局主题 Token */
+  .report-page {
+    --r-signal: #047857;
+    --r-signal-bg: #ecfdf5;
+    --r-signal-border: #a7f3d0;
+    --r-scaffold: #b45309;
+    --r-scaffold-bg: #fffbeb;
+    --r-scaffold-border: #fde68a;
+    --r-noise: #be123c;
+    --r-noise-bg: #fff1f2;
+    --r-noise-border: #fecdd3;
+    --r-dual: #1e3a8a;
+    --r-dual-main: #2563eb;
+    --r-dual-bg: #eff6ff;
+    --r-dual-border: #bfdbfe;
+    position: relative;
+  }
+
+  :global(html[data-theme='dusk']) .report-page {
+    --r-signal: #6ee7b7;
+    --r-signal-bg: rgb(16 185 129 / 0.13);
+    --r-signal-border: rgb(110 231 183 / 0.34);
+    --r-scaffold: #fcd34d;
+    --r-scaffold-bg: rgb(245 158 11 / 0.13);
+    --r-scaffold-border: rgb(252 211 77 / 0.34);
+    --r-noise: #fda4af;
+    --r-noise-bg: rgb(244 63 94 / 0.14);
+    --r-noise-border: rgb(253 164 175 / 0.36);
+    --r-dual: #93c5fd;
+    --r-dual-main: #60a5fa;
+    --r-dual-bg: rgb(59 130 246 / 0.15);
+    --r-dual-border: rgb(147 197 253 / 0.34);
+  }
+
+  /* 顶部阅读进度条 */
+  .report-progress {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 41;
+    height: 4px;
+    background: var(--hl-sun);
+    border-bottom: 1.5px solid var(--ink);
+    transform-origin: left;
+    transform: scaleX(0);
+    pointer-events: none;
+  }
+
+  :global(html[data-theme='dusk']) .report-progress {
+    background: var(--accent);
+    border-bottom-color: var(--rule);
+  }
+
+  /* 顶部返回面包屑 */
+  .report-crumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.8rem;
+    margin-bottom: 1.25rem;
+    font-family: var(--font-hand);
+    font-size: 0.92rem;
+  }
+
+  .report-crumb a {
+    color: var(--ink-soft);
+    text-decoration: none;
+  }
+
+  .report-crumb a:hover {
+    color: var(--accent);
+  }
+
+  .crumb-sep {
+    color: var(--ink-subtle);
+  }
+
+  /* 双栏主体 */
+  .report-layout {
+    display: grid;
+    grid-template-columns: 248px minmax(0, 1fr);
+    gap: 1.75rem;
+    align-items: start;
+  }
+
+  /* 左侧粘性目录 */
+  .report-sidebar {
+    position: sticky;
+    top: 5.25rem;
+    max-height: calc(100dvh - 6.5rem);
+    overflow-y: auto;
+  }
+
+  .sidebar-card {
+    background: var(--card);
+    border: 1.5px solid var(--rule);
+    border-radius: var(--radius-lg);
+    padding: 1.05rem 0.95rem;
+    box-shadow: var(--shadow-card);
+  }
+
+  .sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding-bottom: 0.7rem;
+    margin-bottom: 0.75rem;
+    border-bottom: 1px solid var(--rule-soft);
+    font-family: var(--font-hand);
+    font-size: 0.84rem;
+    color: var(--accent);
+  }
+
+  .brand-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+
+  .side-progress-box {
+    margin-bottom: 0.85rem;
+  }
+
+  .side-progress-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-family: var(--font-hand);
+    font-size: 0.78rem;
+    color: var(--ink-subtle);
+    margin-bottom: 0.35rem;
+  }
+
+  .side-progress-head strong {
+    color: var(--ink);
+    font-family: var(--font-mono);
+  }
+
+  .side-progress-track {
+    height: 6px;
+    border-radius: 999px;
+    background: var(--bg-subtle);
+    overflow: hidden;
+  }
+
+  .side-progress-fill {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: var(--accent);
+    transform-origin: left;
+    transform: scaleX(0);
+  }
+
+  .toc-heading {
+    margin: 0 0 0.45rem;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.06em;
+    color: var(--ink-subtle);
+  }
+
+  .toc-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .toc-list li {
+    margin-bottom: 2px;
+  }
+
+  .toc-link {
+    display: block;
+    padding: 0.24rem 0.52rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.76rem;
+    line-height: 1.42;
+    color: var(--ink-soft);
+    text-decoration: none;
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out);
+  }
+
+  .toc-link:hover {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .toc-link.toc-l1 {
+    margin-top: 0.35rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .toc-link.toc-l2 {
+    padding-left: 1rem;
+    font-size: 0.72rem;
+    color: var(--ink-subtle);
+  }
+
+  .toc-link.is-active {
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .sidebar-actions {
+    margin-top: 0.85rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--rule-soft);
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .btn-report-primary {
+    width: 100%;
+    min-height: 2.35rem;
+    padding: 0.45rem 0.75rem;
+    border: 1.5px solid var(--ink);
+    border-radius: var(--radius-sm);
+    background: var(--hl-sun);
+    color: #1e1b18;
+    font-family: var(--font-hand);
+    font-size: 0.84rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 2px 2px 0 var(--ink);
+    transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
+  }
+
+  .btn-report-primary:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 3px 3px 0 var(--ink);
+  }
+
+  :global(html[data-theme='dusk']) .btn-report-primary {
+    background: var(--accent);
+    color: var(--on-accent);
+    border-color: var(--accent);
+    box-shadow: none;
+  }
+
+  .side-action-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.45rem;
+  }
+
+  .btn-report-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.1rem;
+    padding: 0.35rem 0.55rem;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-sm);
+    background: var(--bg-subtle);
+    color: var(--ink-soft);
+    font-family: var(--font-hand);
+    font-size: 0.78rem;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .btn-report-ghost:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .sidebar-meta {
+    margin: 0.25rem 0 0;
+    font-size: 0.68rem;
+    line-height: 1.5;
+    color: var(--ink-subtle);
+  }
+
+  /* 研报主纸面 */
+  .report-paper {
+    min-width: 0;
+    background: var(--card);
+    border: 1.5px solid var(--rule);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+  }
+
+  /* Hero */
+  .report-hero {
+    position: relative;
+    padding: clamp(1.75rem, 4vw, 2.75rem) clamp(1.25rem, 4vw, 2.75rem) clamp(1.5rem, 3.5vw, 2.25rem);
+    background: linear-gradient(135deg, #1b2432 0%, #27384e 58%, #344d6b 100%);
+    color: #f8f5ef;
+    overflow: hidden;
+  }
+
+  :global(html[data-theme='dusk']) .report-hero {
+    background: linear-gradient(135deg, #1a1523 0%, #251d33 58%, #332744 100%);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .hero-bg-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0.44;
+    pointer-events: none;
+  }
+
+  .hero-inner {
+    position: relative;
+    z-index: 2;
+  }
+
+  .hero-kicker {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.28rem 0.85rem;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.11);
+    border: 1px solid rgb(255 255 255 / 0.22);
+    font-family: var(--font-hand);
+    font-size: 0.78rem;
+    letter-spacing: 0.04em;
+    color: #e2ecf7;
+    margin-bottom: 1rem;
+  }
+
+  .report-hero h1 {
+    margin: 0 0 0.75rem;
+    font-family: var(--font-serif);
+    font-weight: 600;
+    font-size: clamp(1.48rem, 3vw, 2rem);
+    line-height: 1.32;
+    letter-spacing: -0.01em;
+    color: #ffffff;
+  }
+
+  .hero-subtitle {
+    margin: 0 0 1.4rem;
+    font-size: clamp(0.88rem, 1.3vw, 0.96rem);
+    line-height: 1.72;
+    color: #d6dfeb;
+    max-width: 46rem;
+  }
+
+  .report-hero strong {
+    color: #ffffff;
+  }
+
+  .hero-meta-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.85rem;
+    padding-top: 1.1rem;
+    border-top: 1px solid rgb(255 255 255 / 0.16);
+  }
+
+  .hero-meta-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.18rem;
+  }
+
+  .hero-meta-label {
+    font-size: 0.68rem;
+    letter-spacing: 0.06em;
+    color: #aebdce;
+  }
+
+  .hero-meta-val {
+    font-size: 0.8rem;
+    font-weight: 600;
+    line-height: 1.45;
+    color: #f8fafc;
+  }
+
+  /* 研报正文区 */
+  .report-body {
+    padding: clamp(1.35rem, 3.6vw, 2.5rem) clamp(1.15rem, 3.8vw, 2.75rem) clamp(2rem, 4vw, 3rem);
+  }
+
+  .report-body p {
+    margin: 0 0 0.95rem;
+    font-size: 0.94rem;
+    line-height: 1.85;
+    color: var(--ink-soft);
+  }
+
+  .report-body strong {
+    color: var(--ink);
+  }
+
+  .report-body code {
+    font-family: var(--font-mono);
+    font-size: 0.84em;
+    padding: 0.1em 0.35em;
+    background: var(--bg-subtle);
+    border: 1px solid var(--rule-soft);
+    border-radius: 4px;
+    color: var(--ink);
+  }
+
+  /* 复用全局 html { scroll-padding-top: 5rem } 避让固定顶栏，避免与 scroll-margin-top 叠加翻倍 */
+  .report-body [id] {
+    scroll-margin-top: 0;
+  }
+
+  /* Executive Summary */
+  .exec-summary {
+    background: var(--bg-subtle);
+    border: 1px solid var(--rule);
+    border-left: 4px solid var(--accent);
+    border-radius: var(--radius-md);
+    padding: clamp(1rem, 2.5vw, 1.45rem);
+    margin-bottom: 2.2rem;
+  }
+
+  .exec-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.65rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.9rem;
+  }
+
+  .exec-title {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .exec-tag {
+    padding: 0.16rem 0.65rem;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-family: var(--font-hand);
+    font-size: 0.76rem;
+  }
+
+  .exec-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.85rem;
+  }
+
+  .exec-card {
+    background: var(--card);
+    border: 1px solid var(--rule-soft);
+    border-radius: var(--radius-sm);
+    padding: 0.9rem 1rem;
+  }
+
+  .exec-card-num {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: var(--accent);
+    margin-bottom: 0.25rem;
+  }
+
+  .exec-card h3 {
+    margin: 0 0 0.4rem;
+    font-family: var(--font-serif);
+    font-size: 0.9rem;
+    font-weight: 600;
+    line-height: 1.45;
+    color: var(--ink);
+  }
+
+  .exec-card p {
+    margin: 0;
+    font-size: 0.8rem;
+    line-height: 1.65;
+  }
+
+  /* 章节大标题与节标题 */
+  .chapter-section + .chapter-section {
+    margin-top: 2.8rem;
+  }
+
+  .chapter-header {
+    margin: 0 0 1.35rem;
+    padding-bottom: 0.85rem;
+    border-bottom: 2px solid var(--ink);
+  }
+
+  :global(html[data-theme='dusk']) .chapter-header {
+    border-bottom-color: var(--rule);
+  }
+
+  .chapter-num {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+    margin-bottom: 0.35rem;
+  }
+
+  .chapter-header h2 {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: clamp(1.22rem, 2.2vw, 1.52rem);
+    font-weight: 600;
+    line-height: 1.38;
+    color: var(--ink);
+  }
+
+  .chapter-lead {
+    margin: 0.6rem 0 0 !important;
+    font-size: 0.88rem !important;
+    line-height: 1.68 !important;
+    color: var(--ink-subtle) !important;
+  }
+
+  .report-body h3 {
+    margin: 1.85rem 0 0.75rem;
+    font-family: var(--font-serif);
+    font-size: 1.08rem;
+    font-weight: 600;
+    line-height: 1.48;
+    color: var(--ink);
+  }
+
+  .sec-idx {
+    display: inline-block;
+    vertical-align: 1px;
+    margin-right: 0.45rem;
+    padding: 0.12rem 0.5rem;
+    border-radius: var(--radius-sm);
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    font-weight: 700;
+  }
+
+  .sec-idx-noise {
+    background: var(--r-noise-bg);
+    color: var(--r-noise);
+  }
+
+  /* 重点 Callout */
+  .callout {
+    background: var(--r-dual-bg);
+    border: 1px solid var(--r-dual-border);
+    border-left: 4px solid var(--r-dual-main);
+    border-radius: var(--radius-md);
+    padding: 1rem 1.2rem;
+    margin: 1.35rem 0;
+  }
+
+  .callout.callout-emerald {
+    background: var(--r-signal-bg);
+    border-color: var(--r-signal-border);
+    border-left-color: var(--r-signal);
+  }
+
+  .callout-label {
+    font-family: var(--font-hand);
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--r-dual);
+    margin-bottom: 0.35rem;
+  }
+
+  .callout-emerald .callout-label {
+    color: var(--r-signal);
+  }
+
+  .callout p {
+    margin: 0;
+    font-size: 0.88rem;
+    line-height: 1.72;
+  }
+
+  .closing-callout {
+    margin-top: 1.75rem;
+  }
+
+  /* 语义徽章 */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.14rem 0.62rem;
+    border-radius: 999px;
+    font-family: var(--font-hand);
+    font-size: 0.76rem;
+    line-height: 1.45;
+    white-space: nowrap;
+  }
+
+  .badge-signal {
+    background: var(--r-signal-bg);
+    color: var(--r-signal);
+    border: 1px solid var(--r-signal-border);
+  }
+
+  .badge-scaffold {
+    background: var(--r-scaffold-bg);
+    color: var(--r-scaffold);
+    border: 1px solid var(--r-scaffold-border);
+  }
+
+  .badge-noise {
+    background: var(--r-noise-bg);
+    color: var(--r-noise);
+    border: 1px solid var(--r-noise-border);
+  }
+
+  .badge-dual {
+    background: var(--r-dual-bg);
+    color: var(--r-dual);
+    border: 1px solid var(--r-dual-border);
+  }
+
+  .head-badge-pair {
+    display: flex;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+  }
+
+  /* 列表 */
+  .clean-list {
+    margin: 0.65rem 0 1.15rem;
+    padding-left: 1.25rem;
+  }
+
+  .clean-list li {
+    margin-bottom: 0.55rem;
+    font-size: 0.91rem;
+    line-height: 1.78;
+    color: var(--ink-soft);
+  }
+
+  /* 四维标尺卡片 */
+  .four-lens-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.85rem;
+    margin: 1.2rem 0 1.5rem;
+  }
+
+  .lens-card {
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-md);
+    padding: 1rem 1.1rem;
+    background: var(--bg);
+    break-inside: avoid;
+  }
+
+  .lens-card-top {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 0.45rem;
+  }
+
+  .lens-num {
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+    background: var(--ink);
+    color: var(--bg);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .lens-card h4 {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .lens-card p {
+    margin: 0 0 0.5rem;
+    font-size: 0.83rem;
+    line-height: 1.68;
+  }
+
+  .lens-verdict {
+    font-size: 0.77rem;
+    line-height: 1.55;
+    padding: 0.4rem 0.65rem;
+    border-radius: var(--radius-sm);
+    background: var(--card);
+    color: var(--ink-soft);
+    border-left: 3px solid var(--accent);
+  }
+
+  /* 表格 */
+  .table-wrap {
+    margin: 1.2rem 0 0.4rem;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-md);
+    background: var(--card);
+  }
+
+  .table-wrap table {
+    width: 100%;
+    min-width: 640px;
+    border-collapse: collapse;
+    margin: 0;
+    font-size: 0.81rem;
+    line-height: 1.58;
+  }
+
+  .table-wrap thead {
+    background: var(--bg-subtle);
+  }
+
+  .table-wrap th {
+    text-align: left;
+    padding: 0.7rem 0.75rem;
+    font-family: var(--font-hand);
+    font-weight: 700;
+    color: var(--ink);
+    border-bottom: 1px solid var(--rule);
+    white-space: nowrap;
+  }
+
+  .table-wrap td {
+    padding: 0.7rem 0.75rem;
+    border-bottom: 1px solid var(--rule-soft);
+    vertical-align: top;
+    color: var(--ink-soft);
+  }
+
+  .table-wrap tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  .table-mobile-hint {
+    display: none;
+    margin: 0.35rem 0 1.2rem !important;
+    text-align: center;
+    font-family: var(--font-hand);
+    font-size: 0.75rem !important;
+    color: var(--ink-subtle) !important;
+  }
+
+  /* 筛选条 */
+  .filter-bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 1.35rem 0 1.2rem;
+  }
+
+  .filter-label {
+    font-family: var(--font-hand);
+    font-size: 0.82rem;
+    color: var(--ink-subtle);
+    margin-right: 0.25rem;
+  }
+
+  .filter-btn {
+    min-height: 2.35rem;
+    padding: 0.35rem 0.85rem;
+    border-radius: 999px;
+    border: 1px solid var(--rule);
+    background: var(--bg);
+    color: var(--ink-soft);
+    font-family: var(--font-hand);
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all var(--dur-fast) var(--ease-out);
+  }
+
+  .filter-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .filter-btn.active {
+    background: var(--ink);
+    color: var(--bg);
+    border-color: var(--ink);
+  }
+
+  /* 形态深拆卡片 */
+  .paradigm-card {
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-lg);
+    padding: 1.35rem 1.45rem;
+    margin: 1.35rem 0;
+    background: var(--bg);
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .paradigm-card.card-signal { border-top: 3px solid var(--r-signal); }
+  .paradigm-card.card-scaffold { border-top: 3px solid var(--r-scaffold); }
+  .paradigm-card.card-noise { border-top: 3px solid var(--r-noise); }
+  .paradigm-card.card-dual { border-top: 3px solid var(--r-dual-main); }
+
+  .paradigm-card.hidden-by-filter {
+    display: none;
+  }
+
+  .paradigm-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.7rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.75rem;
+  }
+
+  .paradigm-head h3 {
+    margin: 0 !important;
+    font-size: 1.03rem;
+  }
+
+  .paradigm-reps {
+    font-size: 0.8rem;
+    line-height: 1.6;
+    color: var(--ink-subtle);
+    margin-bottom: 0.85rem;
+    padding: 0.5rem 0.8rem;
+    background: var(--card);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--rule-soft);
+  }
+
+  .lens-mini-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.5rem;
+    margin-top: 0.9rem;
+  }
+
+  .lens-pill {
+    background: var(--card);
+    border: 1px solid var(--rule-soft);
+    border-radius: var(--radius-sm);
+    padding: 0.5rem 0.65rem;
+    font-size: 0.74rem;
+    line-height: 1.45;
+  }
+
+  .lens-pill .lp-k {
+    display: block;
+    color: var(--ink-subtle);
+    font-size: 0.68rem;
+    margin-bottom: 0.15rem;
+  }
+
+  .lens-pill .lp-v {
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .lp-good { color: var(--r-signal) !important; }
+  .lp-mid { color: var(--r-scaffold) !important; }
+  .lp-bad { color: var(--r-noise) !important; }
+
+  /* 第 3 章任务对比卡 */
+  .task-card {
+    border: 1px solid var(--rule);
+    border-top: 3px solid var(--accent);
+    border-radius: var(--radius-lg);
+    padding: 1.3rem 1.4rem;
+    margin: 1.3rem 0;
+    background: var(--bg);
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .task-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.7rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.75rem;
+  }
+
+  .task-tag {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: var(--accent);
+    margin-bottom: 0.25rem;
+  }
+
+  .task-head h3 {
+    margin: 0 !important;
+    font-size: 1.02rem;
+  }
+
+  .task-scenario {
+    background: var(--card);
+    border: 1px solid var(--rule-soft);
+    border-left: 3px solid var(--accent);
+    border-radius: var(--radius-sm);
+    padding: 0.75rem 0.9rem;
+    font-size: 0.84rem;
+    line-height: 1.68;
+    color: var(--ink-soft);
+    margin-bottom: 0.9rem;
+  }
+
+  .eco-compare-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  .eco-box {
+    background: var(--card);
+    border: 1px solid var(--rule-soft);
+    border-radius: var(--radius-sm);
+    padding: 0.85rem 0.95rem;
+  }
+
+  .eco-title {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    padding-bottom: 0.45rem;
+    margin-bottom: 0.5rem;
+    border-bottom: 1px solid var(--rule-soft);
+    font-family: var(--font-serif);
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .eco-title span {
+    font-family: var(--font-mono);
+    font-size: 0.69rem;
+    font-weight: 400;
+    color: var(--ink-subtle);
+  }
+
+  .eco-box p {
+    margin: 0 0 0.45rem !important;
+    font-size: 0.8rem !important;
+    line-height: 1.64 !important;
+  }
+
+  .eco-box p:last-child {
+    margin-bottom: 0 !important;
+  }
+
+  /* 3.4 共性观测锚点面板 */
+  .validation-panel {
+    margin: 1.45rem 0 0.5rem;
+    border: 1px solid var(--r-dual-border);
+    background: var(--r-dual-bg);
+    border-radius: var(--radius-lg);
+    padding: 1.15rem 1.3rem;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .vp-header {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.45rem;
+  }
+
+  .vp-header h3 {
+    margin: 0 !important;
+    font-size: 1rem;
+  }
+
+  .vp-badge {
+    padding: 0.15rem 0.65rem;
+    border-radius: 999px;
+    background: var(--r-dual-main);
+    color: #ffffff;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 700;
+  }
+
+  .vp-lead {
+    margin: 0.55rem 0 0.85rem !important;
+    font-size: 0.84rem !important;
+  }
+
+  .es-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.7rem;
+  }
+
+  .es-item {
+    background: var(--card);
+    border: 1px solid var(--r-dual-border);
+    border-radius: var(--radius-sm);
+    padding: 0.75rem 0.85rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    font-size: 0.78rem;
+    line-height: 1.6;
+    color: var(--ink-soft);
+  }
+
+  .es-item strong {
+    font-size: 0.82rem;
+    color: var(--r-dual);
+  }
+
+  /* 第 5 章：四大痛点卡片 */
+  .pain-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.9rem;
+    margin: 1.15rem 0 1.6rem;
+  }
+
+  .pain-card {
+    background: var(--bg);
+    border: 1px solid var(--rule);
+    border-left: 3.5px solid var(--r-noise);
+    border-radius: var(--radius-md);
+    padding: 1.05rem 1.15rem;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .pain-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.45rem;
+  }
+
+  .pain-num {
+    font-family: var(--font-mono);
+    font-size: 0.69rem;
+    font-weight: 700;
+    color: var(--r-noise);
+    letter-spacing: 0.04em;
+  }
+
+  .pain-card h4 {
+    margin: 0 0 0.55rem;
+    font-family: var(--font-serif);
+    font-size: 0.96rem;
+    font-weight: 600;
+    line-height: 1.45;
+    color: var(--ink);
+  }
+
+  .pain-card p {
+    margin: 0 0 0.6rem !important;
+    font-size: 0.82rem !important;
+    line-height: 1.68 !important;
+  }
+
+  .pain-root {
+    margin: 0 !important;
+    padding: 0.55rem 0.7rem;
+    border-radius: var(--radius-sm);
+    background: var(--card);
+    border: 1px solid var(--rule-soft);
+  }
+
+  /* 第 5 章：四重演进方向卡片 */
+  .rec-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.95rem;
+    margin: 1.1rem 0 1.5rem;
+  }
+
+  .rec-card {
+    border: 1px solid var(--rule);
+    border-left: 4px solid var(--r-signal);
+    border-radius: var(--radius-md);
+    padding: 1.1rem 1.25rem;
+    background: var(--bg);
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .rec-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.45rem;
+  }
+
+  .rec-num {
+    font-family: var(--font-mono);
+    font-size: 0.71rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: var(--r-signal);
+  }
+
+  .rec-card h4 {
+    margin: 0 0 0.55rem;
+    font-family: var(--font-serif);
+    font-size: 0.99rem;
+    font-weight: 600;
+    line-height: 1.45;
+    color: var(--ink);
+  }
+
+  .rec-card p {
+    margin: 0 !important;
+    font-size: 0.86rem !important;
+    line-height: 1.74 !important;
+  }
+
+  /* Stop Doing List */
+  .stop-doing-box {
+    margin: 1.55rem 0 1.25rem;
+    background: var(--r-noise-bg);
+    border: 1px solid var(--r-noise-border);
+    border-top: 3.5px solid var(--r-noise);
+    border-radius: var(--radius-lg);
+    padding: 1.2rem 1.35rem;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .sd-head {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.45rem;
+    margin-bottom: 0.45rem;
+  }
+
+  .sd-head h3 {
+    margin: 0 !important;
+    font-size: 1.02rem;
+    color: var(--ink);
+  }
+
+  .sd-lead {
+    margin: 0 0 0.9rem !important;
+    font-size: 0.85rem !important;
+  }
+
+  .sd-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  .sd-item {
+    background: var(--card);
+    border: 1px solid var(--r-noise-border);
+    border-radius: var(--radius-sm);
+    padding: 0.85rem 0.95rem;
+  }
+
+  .sd-num {
+    font-family: var(--font-mono);
+    font-size: 0.69rem;
+    font-weight: 700;
+    color: var(--r-noise);
+    margin-bottom: 0.25rem;
+  }
+
+  .sd-item h4 {
+    margin: 0 0 0.4rem;
+    font-family: var(--font-serif);
+    font-size: 0.86rem;
+    font-weight: 600;
+    line-height: 1.45;
+    color: var(--ink);
+  }
+
+  .sd-item p {
+    margin: 0 !important;
+    font-size: 0.79rem !important;
+    line-height: 1.62 !important;
+  }
+
+  /* 参考文献 */
+  .refs {
+    margin-top: 2.2rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--rule);
+    font-size: 0.78rem;
+    line-height: 1.72;
+    color: var(--ink-subtle);
+  }
+
+  .refs h4 {
+    margin: 0 0 0.55rem;
+    font-family: var(--font-serif);
+    font-size: 0.86rem;
+    color: var(--ink);
+  }
+
+  .refs ol {
+    margin: 0;
+    padding-left: 1.2rem;
+  }
+
+  .refs li {
+    margin-bottom: 0.35rem;
+  }
+
+  /* 移动端悬浮目录按钮 */
+  .mobile-toc-fab {
+    display: none;
+    position: fixed;
+    right: 1rem;
+    bottom: max(1rem, env(safe-area-inset-bottom));
+    z-index: 45;
+    align-items: center;
+    gap: 0.38rem;
+    min-height: 2.65rem;
+    padding: 0.45rem 0.95rem;
+    border: 2px solid var(--ink);
+    border-radius: 999px;
+    background: var(--hl-sun);
+    color: #1e1b18;
+    font-family: var(--font-hand);
+    font-size: 0.86rem;
+    box-shadow: 3px 3px 0 var(--ink);
+    cursor: pointer;
+  }
+
+  .mobile-toc-fab strong {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+  }
+
+  :global(html[data-theme='dusk']) .mobile-toc-fab {
+    background: var(--bg-elevated);
+    color: var(--ink);
+    border-color: var(--accent);
+    box-shadow: var(--shadow-card);
+  }
+
+  /* 移动端目录抽屉 */
+  .mobile-toc-dialog {
+    width: min(30rem, calc(100vw - 1.5rem));
+    max-height: 82dvh;
+    margin: auto auto 1rem;
+    padding: 0;
+    border: 1.5px solid var(--ink);
+    border-radius: var(--radius-lg);
+    background: var(--card);
+    color: var(--ink);
+    box-shadow: var(--shadow-card);
+    overscroll-behavior: contain;
+  }
+
+  .mobile-toc-dialog::backdrop {
+    background: rgb(22 18 26 / 0.66);
+  }
+
+  .mobile-toc-panel {
+    display: flex;
+    flex-direction: column;
+    max-height: 82dvh;
+    padding: 1rem 1.05rem;
+  }
+
+  .mobile-toc-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.8rem;
+    padding-bottom: 0.7rem;
+    border-bottom: 1px solid var(--rule-soft);
+  }
+
+  .mobile-toc-eyebrow {
+    margin: 0;
+    font-family: var(--font-hand);
+    font-size: 0.75rem;
+    color: var(--accent);
+  }
+
+  .mobile-toc-head h2 {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  .mobile-toc-close {
+    min-height: 2.1rem;
+    padding: 0.3rem 0.65rem;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-sm);
+    background: var(--bg-subtle);
+    color: var(--ink);
+    font-family: var(--font-hand);
+    font-size: 0.82rem;
+    cursor: pointer;
+  }
+
+  .mobile-toc-scroll {
+    overflow-y: auto;
+    padding: 0.7rem 0;
+  }
+
+  .mobile-toc-scroll .toc-link {
+    padding: 0.42rem 0.6rem;
+    font-size: 0.88rem;
+  }
+
+  .mobile-toc-scroll .toc-link.toc-l2 {
+    padding-left: 1.25rem;
+    font-size: 0.82rem;
+  }
+
+  .mobile-toc-foot {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6rem;
+    padding-top: 0.7rem;
+    border-top: 1px solid var(--rule-soft);
+  }
+
+  /* 矢量图谱放大灯箱 */
+  .svg-lightbox {
+    width: min(96vw, 76rem);
+    max-width: 96vw;
+    max-height: 92dvh;
+    padding: 0;
+    border: 1.5px solid var(--rule);
+    border-radius: var(--radius-lg);
+    background: var(--bg-elevated);
+    color: var(--ink);
+    box-shadow: var(--shadow-card);
+  }
+
+  .svg-lightbox::backdrop {
+    background: rgb(22 18 26 / 0.84);
+  }
+
+  .svg-lb-shell {
+    display: flex;
+    flex-direction: column;
+    max-height: 92dvh;
+  }
+
+  .svg-lb-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.65rem 1rem;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--rule);
+    background: var(--card);
+  }
+
+  .svg-lb-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-width: 0;
+    flex: 1 1 16rem;
+  }
+
+  .svg-lb-meta strong {
+    font-family: var(--font-serif);
+    font-size: 0.92rem;
+    line-height: 1.35;
+  }
+
+  .svg-lb-meta span {
+    font-size: 0.73rem;
+    line-height: 1.45;
+    color: var(--ink-subtle);
+  }
+
+  .svg-lb-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    flex-wrap: wrap;
+  }
+
+  .svg-lb-zoom-group {
+    display: inline-flex;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+  }
+
+  .zoom-preset {
+    min-height: 2rem;
+    padding: 0.25rem 0.65rem;
+    border: 0;
+    border-right: 1px solid var(--rule);
+    background: var(--bg-subtle);
+    color: var(--ink-soft);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    cursor: pointer;
+  }
+
+  .zoom-preset:last-child {
+    border-right: 0;
+  }
+
+  .zoom-preset.is-active {
+    background: var(--ink);
+    color: var(--bg);
+  }
+
+  .svg-lb-close {
+    min-height: 2rem;
+    padding: 0.28rem 0.7rem;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-sm);
+    background: var(--bg-subtle);
+    color: var(--ink);
+    font-family: var(--font-hand);
+    font-size: 0.8rem;
+    cursor: pointer;
+  }
+
+  .svg-lb-stage {
+    overflow: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 0.85rem;
+    background: #fcfaf4;
+    flex: 1 1 auto;
+  }
+
+  :global(html[data-theme='dusk']) .svg-lb-stage {
+    background: #f4eff0;
+  }
+
+  .svg-lb-stage :global(svg) {
+    display: block;
+    height: auto;
+    margin-inline: auto;
+    font-family: 'Atkinson Hyperlegible', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC',
+      sans-serif;
+  }
+
+  .svg-lb-tip {
+    margin: 0;
+    padding: 0.45rem 0.9rem;
+    border-top: 1px solid var(--rule-soft);
+    background: var(--card);
+    font-family: var(--font-hand);
+    font-size: 0.74rem;
+    color: var(--ink-subtle);
+    text-align: center;
+  }
+
+  /* 响应式断点：< 1040px 切换为单栏 + 移动悬浮目录 */
+  @media (max-width: 65rem) {
+    .report-layout {
+      display: block;
+    }
+
+    .report-sidebar {
+      display: none;
+    }
+
+    .mobile-toc-fab {
+      display: inline-flex;
+    }
+  }
+
+  /* 平板与手机窄屏优化（< 768px） */
+  @media (max-width: 48rem) {
+    .hero-meta-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .exec-grid,
+    .four-lens-grid,
+    .eco-compare-grid,
+    .es-grid,
+    .pain-grid,
+    .sd-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .lens-mini-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .table-mobile-hint {
+      display: block;
+    }
+
+    .report-body {
+      padding-bottom: 4.5rem;
+    }
+  }
+
+  @media (max-width: 28rem) {
+    .hero-meta-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* 高清 PDF 打印 */
+  @page {
+    size: A4;
+    margin: 12mm 14mm;
+  }
+
+  @media print {
+    :global(main) {
+      padding-block: 0 !important;
+      padding-inline: 0 !important;
+      max-width: 100% !important;
+    }
+
+    :global(.site-header),
+    :global(nav.secondary),
+    :global(footer),
+    .report-progress,
+    .report-crumb,
+    .report-sidebar,
+    .filter-bar,
+    .table-mobile-hint,
+    .mobile-toc-fab,
+    .mobile-toc-dialog,
+    .svg-lightbox {
+      display: none !important;
+    }
+
+    .report-layout {
+      display: block;
+    }
+
+    .report-paper {
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+      background: #ffffff;
+    }
+
+    .report-hero {
+      padding: 1.4rem 1.6rem;
+      border-radius: 10px;
+      margin-bottom: 1rem;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .hero-meta-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    }
+
+    .exec-grid,
+    .four-lens-grid,
+    .eco-compare-grid,
+    .pain-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+
+    .es-grid,
+    .sd-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    }
+
+    .lens-mini-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    }
+
+    .paradigm-card.hidden-by-filter {
+      display: block !important;
+    }
+
+    .report-body {
+      padding: 0;
+    }
+
+    .exec-card,
+    .lens-card,
+    .paradigm-card,
+    .task-card,
+    .pain-card,
+    .rec-card,
+    .stop-doing-box,
+    .validation-panel,
+    .callout {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    #chapter-2,
+    #chapter-4,
+    #chapter-5 {
+      break-before: page;
+      page-break-before: always;
+    }
+  }
+</style>
