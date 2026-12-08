@@ -40,7 +40,7 @@
   --dur-mid: 380ms;
   --dur-reveal: 650ms;
 
-  --font-display: 'Caveat Brush', 'ZCOOL KuaiLe', 'LXGW WenKai', 'Wawati SC', 'HanziPen SC', cursive;
+  --font-display: 'Caveat Brush', 'LXGW WenKai', 'Wawati SC', 'HanziPen SC', cursive;
   --font-brush: 'Ma Shan Zheng', 'Xingkai SC', 'Baoli SC', 'Kaiti SC', 'STKaiti', serif;
   --font-hand: 'Patrick Hand', 'LXGW WenKai', 'HanziPen SC', 'Hannotate SC', 'Kaiti SC', cursive;
   --font-text: 'Atkinson Hyperlegible', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB',
@@ -241,7 +241,8 @@ h1,
 h2,
 h3 {
   font-family: var(--font-display);
-  font-weight: 400;
+  font-weight: 700;
+  font-synthesis-weight: none;
   line-height: 1.35;
   letter-spacing: 0.015em;
   margin: 0;
@@ -353,7 +354,8 @@ hr {
   box-shadow: var(--shadow-ink);
   font-family: var(--font-display);
   font-size: 1.05rem;
-  font-weight: 400;
+  font-weight: 700;
+  font-synthesis-weight: none;
   line-height: 1.2;
   text-decoration: none;
   cursor: pointer;
