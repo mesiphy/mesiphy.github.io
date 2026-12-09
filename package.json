@@ -13,6 +13,7 @@
   "dependencies": {
     "@astrojs/rss": "^4.0.19",
     "@astrojs/sitemap": "^3.7.3",
+    "@chinese-fonts/ysyrxk": "^3.0.0",
     "@fontsource/atkinson-hyperlegible": "^5.3.0",
     "@fontsource/caveat-brush": "^5.3.0",
     "@fontsource/ma-shan-zheng": "^5.3.1",

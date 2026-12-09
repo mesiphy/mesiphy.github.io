@@ -71,11 +71,23 @@ const flagship = {
     })),
 };
 
-const thoughts = [
+type ThoughtSeed = {
+  id: string;
+  theme: string;
+  quote: string;
+  href?: string;
+  badge?: string;
+  metaNote?: string;
+};
+
+const thoughtSeeds: ThoughtSeed[] = [
   {
-    id: 'industrial-revolution-overview',
-    theme: '技术浪潮的历史参照',
-    quote: '泡沫往往是投资与成熟时间表的错配。技术能力、用户价值、企业盈利与投资回报，是四笔必须分开算的账。',
+    id: 'enterprise-ai-interaction-report',
+    theme: '人机交互的容器重构',
+    quote: '制约企业 AI 回报率的已不再是模型智商，而是交互容器错配——把强代理硬塞进聊天框，只会让员工背上沉重的“返工税”。',
+    href: '/reports/enterprise-ai-interaction/',
+    badge: '全景研报',
+    metaNote: '全 5 章 · 9 张图谱',
   },
   {
     id: 'against-social-darwinism',
@@ -87,12 +99,23 @@ const thoughts = [
     theme: '秉性与自我重塑',
     quote: '一天就是一生的分形缩影。在无常的外境面前结果不由人算，但秉性，是人能够一点点重塑的那部分命运。',
   },
-].map(({ id, theme, quote }) => {
+];
+
+const thoughts = thoughtSeeds.map(({ id, theme, quote, href, badge, metaNote }) => {
   const post = postsById.get(id);
   if (!post) throw new Error(`首页「有象」缺少已发布文章：${id}`);
   const category = categoryByName(post.data.category)!;
   const minutes = readingTime(post.body ?? '');
-  return { post, category, theme, tone: category.tone, quote, minutes };
+  return {
+    post,
+    category,
+    theme,
+    tone: category.tone,
+    quote,
+    href: href ?? postUrl(post),
+    badge,
+    metaLabel: metaNote ?? `约 ${minutes} 分钟`,
+  };
 });
 
 const featuredIds = new Set([flagship.post.id, ...thoughts.map(({ post }) => post.id)]);
@@ -263,14 +286,17 @@ const thoughtStreams = groupByCategory(allPosts).map(({ category, posts }) => {
         </article>
 
         <div class="thought-triptych">
-          {thoughts.map(({ theme, tone, quote, post, category, minutes }, index) => (
+          {thoughts.map(({ theme, tone, quote, post, category, href, badge, metaLabel }, index) => (
             <article class:list={['thought-card', `tone-${tone}`]} data-reveal>
               <span class="hand-tape thought-tape" aria-hidden="true"></span>
               <header class="thought-top">
                 <span class="thought-number">{String(index + 1).padStart(2, '0')}</span>
                 <div class="thought-heading">
-                  <a class="thought-cat" href={category.href}>{category.name}</a>
-                  <h3><a href={postUrl(post)}>{theme}</a></h3>
+                  <div class="thought-tags">
+                    <a class="thought-cat" href={category.href}>{category.name}</a>
+                    {badge && <span class="thought-badge">{badge}</span>}
+                  </div>
+                  <h3><a href={href}>{theme}</a></h3>
                 </div>
               </header>
               <blockquote class="thought-quote">
@@ -281,14 +307,14 @@ const thoughtStreams = groupByCategory(allPosts).map(({ category, posts }) => {
                 <p>{quote}</p>
               </blockquote>
               <footer class="thought-source">
-                <a class="thought-post-title" href={postUrl(post)}>{post.data.title}</a>
+                <a class="thought-post-title" href={href}>{post.data.title}</a>
                 <div class="thought-foot-row">
                   <span class="meta">
                     <time datetime={isoDate(post.data.date)}>{formatDate(post.data.date)}</time>
                     <span aria-hidden="true"> · </span>
-                    <span>约 {minutes} 分钟</span>
+                    <span>{metaLabel}</span>
                   </span>
-                  <a class="read-link" href={postUrl(post)} aria-label={`阅读全文：${post.data.title}`}>展卷细读 →</a>
+                  <a class="read-link" href={href} aria-label={`阅读全文：${post.data.title}`}>展卷细读 →</a>
                 </div>
               </footer>
             </article>
@@ -522,10 +548,11 @@ const thoughtStreams = groupByCategory(allPosts).map(({ category, posts }) => {
     align-items: flex-start;
     gap: clamp(0.75rem, 1.85vw, 1.32rem);
     margin: 0;
-    font-family: 'Ma Shan Zheng', var(--font-brush);
-    font-size: clamp(2.35rem, 3.65vw, 3.25rem);
+    font-family: 'slideyouran', var(--font-brush);
+    font-size: clamp(2.45rem, 3.8vw, 3.4rem);
     font-weight: 400;
-    line-height: 1.2;
+    font-synthesis-weight: none;
+    line-height: 1.18;
     color: var(--ink-brush);
     filter: drop-shadow(0 1px 10px rgb(252 246 236 / 0.6));
   }
@@ -841,8 +868,8 @@ const thoughtStreams = groupByCategory(allPosts).map(({ category, posts }) => {
   .flagship-title {
     margin: 0;
     font-family: var(--font-display);
-    font-size: clamp(1.52rem, 2.55vw, 2.1rem);
-    line-height: 1.32;
+    font-size: clamp(1.68rem, 2.75vw, 2.28rem);
+    line-height: 1.3;
   }
   .flagship-title a {
     color: var(--ink);
@@ -1025,6 +1052,12 @@ const thoughtStreams = groupByCategory(allPosts).map(({ category, posts }) => {
     gap: .15rem;
     min-width: 0;
   }
+  .thought-tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .38rem;
+  }
   .thought-cat {
     padding: .05rem .5rem;
     border-radius: var(--radius-hand);
@@ -1034,7 +1067,17 @@ const thoughtStreams = groupByCategory(allPosts).map(({ category, posts }) => {
     text-decoration: none;
   }
   .thought-cat:hover { color: var(--accent); }
-  .thought-heading h3 { font-family: var(--font-display); font-size: 1.24rem; line-height: 1.3; }
+  .thought-badge {
+    padding: .04rem .48rem;
+    border: 1.4px solid var(--accent);
+    border-radius: 4px 7px 5px 6px;
+    background: color-mix(in srgb, var(--accent) 10%, transparent);
+    color: var(--accent);
+    font: .76rem/1.45 var(--font-hand);
+    letter-spacing: .04em;
+    transform: rotate(-1.2deg);
+  }
+  .thought-heading h3 { font-family: var(--font-display); font-size: clamp(1.52rem, 1.85vw, 1.66rem); line-height: 1.26; }
   .thought-heading h3 a { text-decoration: none; }
   .thought-quote {
     display: flex;
@@ -1107,7 +1150,8 @@ const thoughtStreams = groupByCategory(allPosts).map(({ category, posts }) => {
   }
   .stream-title-row h3 {
     font-family: var(--font-display);
-    font-size: 1.16rem;
+    font-size: 1.48rem;
+    line-height: 1.25;
   }
   .stream-title-row h3 a {
     display: inline-flex;
@@ -1266,7 +1310,7 @@ const thoughtStreams = groupByCategory(allPosts).map(({ category, posts }) => {
   }
   .work-title-row h3 {
     width: fit-content;
-    font-size: clamp(1.38rem, 2.2vw, 1.72rem);
+    font-size: clamp(1.52rem, 2.4vw, 1.9rem);
   }
   .work-title-row h3 a { text-decoration: none; }
   .work-subtitle { color: var(--ink-soft); font: .92rem/1.5 var(--font-hand); }
@@ -1409,7 +1453,7 @@ const thoughtStreams = groupByCategory(allPosts).map(({ category, posts }) => {
       margin-inline-end: clamp(0.15rem, 1.5vw, 0.45rem);
       gap: 0.6rem;
     }
-    .calligraphy-scroll { font-size: clamp(1.85rem, 6.8vw, 2.45rem); gap: clamp(0.48rem, 2.4vw, 0.8rem); }
+    .calligraphy-scroll { font-size: clamp(1.92rem, 7vw, 2.5rem); gap: clamp(0.48rem, 2.4vw, 0.8rem); }
     .ink-clause { gap: clamp(0.24rem, 1.4vw, 0.45rem); }
     .calligraphy-colophon { padding-top: 1.5rem; gap: 0.45rem; }
     .hero-sub {
