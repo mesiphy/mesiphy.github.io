@@ -1,5 +1,5 @@
 ---
-import '@fontsource/ma-shan-zheng/400.css';
+import '../styles/ma-shan-zheng-subset.css';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import InkNarrator from '../components/home/InkNarrator.astro';
 import { CATEGORIES, SITE_AUTHOR } from '../consts';
@@ -7,7 +7,7 @@ import { PROJECTS } from '../data/projects';
 import { getPosts } from '../lib/posts';
 
 // 填入真实邮箱后自动渲染带一键复制的联系行。
-const PUBLIC_EMAIL = '';
+const PUBLIC_EMAIL = 'mesiphy2127@gmail.com';
 
 const posts = await getPosts();
 
@@ -37,10 +37,17 @@ const principles = [
 const milestones = [
   {
     period: '2026.12',
-    title: '发布企业级 AI 交互形态全景研报',
-    detail: '从第一性原理与 Bitter Lesson 视角梳理企业级 AI 交互范式与商业化拐点，并以 Kimi 多端矩阵为切片剖析当下人与 Agent 交互的深层摩擦。',
+    title: '发布企业级 AI 交互形态全景研报与编码主权反思',
+    detail: '从第一性原理、Bitter Lesson 与确定性 Verifier 视角梳理企业级 AI 交互范式，并结合造物实践剖析 Agent 时代的“心智赤字”与工程主权。',
     href: '/reports/enterprise-ai-interaction/',
     linkLabel: '阅读完整研报',
+  },
+  {
+    period: '2026.11',
+    title: '写下《走出稀缺纪元》，贯通有象三脉',
+    detail: '沿着蒸汽机终结体力崇拜的历史脉络，推演 AI 消解“智力崇拜”后的求知直觉、制度重塑与“有分别而无分别心”的生命坐标。',
+    href: '/posts/dissolving-the-intelligence-filter/',
+    linkLabel: '阅读卷首长文',
   },
   {
     period: '2026.09',
@@ -68,8 +75,8 @@ const milestones = [
 ];
 ---
 
-<BaseLayout title="行迹" description="关于 mesiphy、探索行迹与联系方式。" fullWidth>
-  <div class="about-page">
+<BaseLayout title="行迹" description="关于 mesiphy：于技术浪潮与古典哲思的交界处，格物造器，论世观心。" fullWidth>
+  <div class="about-page" data-pagefind-body>
     <section class="about-spread" aria-label="自述与站主档案">
       <div class="about-intro-col">
         <header class="writing-head about-head">
@@ -90,16 +97,16 @@ const milestones = [
           </svg>
           <div class="prose self-portrait">
             <p>
-              这里是 {SITE_AUTHOR} 的个人站点，记录探索与思考的过程。
+              你好，我是 <strong>{SITE_AUTHOR}</strong>，一个习惯在技术系统与古典哲思的交界处驻足的人。这座小站取名「惚恍」，典出《道德经》第二十一章——在混沌未明的变化深处，辨认思想的端倪（<strong>有象</strong>），打磨可堪凭依的器物（<strong>有物</strong>）。
             </p>
             <p>
-              我把学过的东西记下来，把做过的东西摊开，也记录那些暂时还没有答案的问题。很多认识不会在写下一篇文章时就结束，很多项目也不会在发布一个版本后真正完成。
+              身处算力狂飙、旧尺失准的时代转折口，我始终对三组彼此咬合的命题怀有好奇：在<strong>「格物」</strong>中，借过去两百五十年的工业与信息革命为参照，审视 AI 如何改写人机交互边界、工程心智与组织形态；在<strong>「论世」</strong>中，重读赫胥黎、严复、康德与恩格斯，追问当效率与自动化席卷一切时，人的无条件尊严与自由结社何以立基；在<strong>「观心」</strong>中，连接道禅止观与控制论反馈视角，体察一个具体的人如何在上万天的奖惩印刻里松开分别执念、重塑自身的最小决策生成元。
             </p>
             <p>
-              所以这里记录的，与其说是结论，不如说是过程：学习如何延伸，想法如何变化，一个问题又如何生长出新的问题。
+              比起悬在半空的概念清谈，我更信赖“以物证思”的诚实——当线性聊天框淹没了深度学习的脉络，便动手写下分支学习工具 <a href="/projects/learnbranch/">LearnBranch</a>；当多窗口切屏不断打断桌面心流，便用 Rust 与 Tauri 打磨 <a href="/projects/effipanel/">逸扉面板 EffiPanel</a>。器物在真实摩擦中跑通或碰壁的反馈，往往比一百句抽象推演更能校准认知的盲区。
             </p>
             <p class="letter-closing">
-              <span>它写给未来的自己。如果恰好也能给路过的人提供一点线索，那很好。</span>
+              <span>这里不兜售速成的确定性答案，只诚实地留存一套持续生长的坐标系——写给未来的自己，也留给偶然路过、恰有同感的同行者。</span>
             </p>
           </div>
           <p class="letter-sign">—— {SITE_AUTHOR}</p>
@@ -119,7 +126,7 @@ const milestones = [
           <span class="dossier-stamp" aria-hidden="true">惚恍</span>
         </div>
 
-        <p class="dossier-bio">新时代黎明前的实践、思考与胡说八道。</p>
+        <p class="dossier-bio">于技术浪潮与古典哲思的交界处，格物造器，论世观心。</p>
 
         <div class="dossier-stats" aria-label="站内足迹统计">
           <a href="/posts/" class="stat-tile stat-leaf">
@@ -141,14 +148,6 @@ const milestones = [
           <ul class="focus-tags">
             {focusTopics.map((topic) => <li>{topic}</li>)}
           </ul>
-        </div>
-
-        <div class="dossier-foot">
-          <a href="/music/" class="music-ticket">
-            <span class="ticket-note" aria-hidden="true">♪</span>
-            <span>累了也可以去「留声」听会儿歌</span>
-            <span class="ticket-arrow" aria-hidden="true">→</span>
-          </a>
         </div>
       </aside>
     </section>
@@ -216,8 +215,22 @@ const milestones = [
 
         <div class="contact-board">
           <span class="hand-tape contact-tape" aria-hidden="true"></span>
-          <p class="contact-intro">如果你对这些作品、笔记或想法有共鸣，可以从下面这些入口找到我：</p>
+          <p class="contact-intro">如果你对这里的某篇长文、某件小工具或某个未竟的追问有所共鸣，欢迎随时来信交流：</p>
           <ul class="contact">
+            {PUBLIC_EMAIL && (
+              <li class="contact-email">
+                <a href={`mailto:${PUBLIC_EMAIL}`}>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect width="20" height="16" x="2" y="4" rx="2" />
+                    <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                  </svg>
+                  <span>{PUBLIC_EMAIL}</span>
+                </a>
+                <button type="button" id="copy-email" value={PUBLIC_EMAIL} aria-live="polite">
+                  复制邮箱
+                </button>
+              </li>
+            )}
             <li>
               <a href={`https://github.com/${SITE_AUTHOR}`} rel="me external">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -234,43 +247,10 @@ const milestones = [
                   <path d="M4 4a16 16 0 0 1 16 16" />
                   <circle cx="5" cy="19" r="1.5" fill="currentColor" />
                 </svg>
-                <span>RSS 订阅</span>
+                <span>RSS 全文订阅</span>
                 <span class="contact-arrow" aria-hidden="true">→</span>
               </a>
             </li>
-            <li>
-              <a href="/graph/">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <circle cx="12" cy="5" r="2.5" />
-                  <circle cx="5" cy="18" r="2.5" />
-                  <circle cx="19" cy="18" r="2.5" />
-                  <path d="M10.7 7.2 6.3 15.8M13.3 7.2l4.4 8.6" />
-                </svg>
-                <span>思想星图</span>
-                <span class="contact-arrow" aria-hidden="true">→</span>
-              </a>
-            </li>
-            <li>
-              <a href="/music/">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M9 18V5l12-2v13" />
-                  <circle cx="6" cy="18" r="3" />
-                  <circle cx="18" cy="16" r="3" />
-                </svg>
-                <span>留声 · 音乐角落</span>
-                <span class="contact-arrow" aria-hidden="true">→</span>
-              </a>
-            </li>
-            {PUBLIC_EMAIL && (
-              <li class="contact-email">
-                <a href={`mailto:${PUBLIC_EMAIL}`}>
-                  <span>{PUBLIC_EMAIL}</span>
-                </a>
-                <button type="button" id="copy-email" value={PUBLIC_EMAIL} aria-live="polite">
-                  复制邮箱
-                </button>
-              </li>
-            )}
           </ul>
         </div>
       </aside>
@@ -565,43 +545,6 @@ const milestones = [
     font-family: var(--font-hand);
     font-size: 0.84rem;
     color: var(--ink-soft);
-  }
-
-  .dossier-foot {
-    margin-top: 1.1rem;
-    padding-top: 0.9rem;
-    border-top: 1.5px dashed var(--rule);
-  }
-
-  .music-ticket {
-    display: flex;
-    align-items: center;
-    gap: 0.45rem;
-    padding: 0.5rem 0.75rem;
-    background: var(--paper);
-    border: 1.6px dashed var(--ink);
-    border-radius: 8px;
-    font-family: var(--font-hand);
-    font-size: 0.88rem;
-    color: var(--ink);
-    text-decoration: none;
-    transition: background-color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
-  }
-
-  .music-ticket:is(:hover, :focus-visible) {
-    background: rgb(255 216 77 / 0.42);
-    color: #1e1b18;
-    transform: translateY(-1.5px);
-  }
-
-  .ticket-note {
-    color: var(--accent);
-    font-size: 1rem;
-  }
-
-  .ticket-arrow {
-    margin-left: auto;
-    color: var(--accent);
   }
 
   /* ---------- 章节标题 ---------- */
@@ -999,7 +942,6 @@ const milestones = [
     box-shadow: none;
   }
 
-  :global(html[data-theme='dusk']) .music-ticket,
   :global(html[data-theme='dusk']) .contact a {
     background: var(--bg-subtle);
     border: 1px solid var(--rule);
@@ -1007,7 +949,6 @@ const milestones = [
     box-shadow: none;
   }
 
-  :global(html[data-theme='dusk']) .music-ticket:is(:hover, :focus-visible),
   :global(html[data-theme='dusk']) .contact a:is(:hover, :focus-visible) {
     transform: none;
     border-color: var(--accent);

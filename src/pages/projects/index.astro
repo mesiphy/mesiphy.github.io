@@ -6,7 +6,7 @@ const description = '实之根基——道中凝成的质地与凭依。从真�
 ---
 
 <BaseLayout title="有物" {description} fullWidth>
-  <div class="portfolio" data-pagefind-body>
+  <div class="portfolio">
     <header class="writing-head portfolio-head">
       <p class="eyebrow">恍兮惚兮，其中有物</p>
       <div class="title-row">
@@ -37,8 +37,26 @@ const description = '实之根基——道中凝成的质地与凭依。从真�
                 <span class="cta btn-hand btn-hand--paper">{project.cta} →</span>
               </div>
               <div class="project-cover" transition:name={`project-hero-${project.slug}`}>
-                <img class:list={{ 'shot-light': hasDarkCover }} src={project.coverLight} alt={project.coverAlt} />
-                {hasDarkCover && <img class="shot-dark" src={project.coverDark} alt={project.coverAlt} />}
+                <img
+                  class:list={{ 'shot-light': hasDarkCover }}
+                  src={project.coverLight}
+                  alt={project.coverAlt}
+                  width="1280"
+                  height="853"
+                  loading="lazy"
+                  decoding="async"
+                />
+                {hasDarkCover && (
+                  <img
+                    class="shot-dark"
+                    src={project.coverDark}
+                    alt={project.coverAlt}
+                    width="1280"
+                    height="853"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                )}
               </div>
             </a>
           </article>

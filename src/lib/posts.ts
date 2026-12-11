@@ -86,3 +86,28 @@ export function readingTime(body: string): number {
   const words = (body.match(/[A-Za-z0-9]+/g) ?? []).length;
   return Math.max(1, Math.round(cjk / 400 + words / 200));
 }
+
+/**
+ * 提取 Markdown 正文中的第一张站内图片路径，供未显式配置 data.image 的文章作 Open Graph 社交封面。
+ */
+export function firstPostImage(body: string): string | undefined {
+  const mdMatch = body.match(/!\[[^\]]*\]\((\/[^)\s]+)\)/);
+  if (mdMatch?.[1]) return mdMatch[1];
+  const htmlMatch = body.match(/<img[^>]+src=["'](\/[^"'\s]+)["']/i);
+  return htmlMatch?.[1];
+}
+
+/**
+ * 获取同一连载（series）下的全部文章，优先按 seriesOrder 正序，其次按发布时间正序。
+ */
+export function getSeriesPosts(posts: Post[], seriesName?: string): Post[] {
+  if (!seriesName) return [];
+  return posts
+    .filter((post) => post.data.series === seriesName)
+    .sort((a, b) => {
+      const orderA = a.data.seriesOrder ?? Number.POSITIVE_INFINITY;
+      const orderB = b.data.seriesOrder ?? Number.POSITIVE_INFINITY;
+      if (orderA !== orderB) return orderA - orderB;
+      return a.data.date.valueOf() - b.data.date.valueOf();
+    });
+}

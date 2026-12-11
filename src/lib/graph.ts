@@ -112,34 +112,70 @@ export function getCategoryGraphs(counts: Map<string, number>): CategoryGraph[] 
   }));
 }
 
-/** 三个星区各沿一条椭圆轨道排列，同日文章用 id 确定先后。 */
+/** 将文章标题精炼为 1~2 行高辨识度星图短标（单行不超过 10 字），消除长标题重叠与边缘裁切。 */
+function formatStarLines(title: string): string[] {
+  const episodeMatch = title.match(/^(.+?[（(][一二三四五六七八九十\d]+[）)])[：:](.+?)(?:——|--|$)/u);
+  if (episodeMatch) {
+    const prefix = episodeMatch[1].replace(/启示录/u, '').trim();
+    const sub = episodeMatch[2].trim();
+    return [
+      prefix.length > 10 ? `${prefix.slice(0, 9)}…` : prefix,
+      sub.length > 10 ? `${sub.slice(0, 9)}…` : sub,
+    ];
+  }
+
+  if (title.includes('（总览）')) {
+    const [lead] = title.split(/[：:]/u);
+    return [lead.length > 10 ? `${lead.slice(0, 9)}…` : lead, '总览 · AI 历史参照'];
+  }
+
+  const [rawHeading] = title.split(/[：:——]/u);
+  const heading = rawHeading.trim();
+  if (heading.length <= 10) return [heading];
+  if (heading.length <= 19) {
+    const mid = Math.ceil(heading.length / 2);
+    return [heading.slice(0, mid), heading.slice(mid)];
+  }
+  return [heading.slice(0, 9), `${heading.slice(9, 17)}…`];
+}
+
+/** 三个星区各沿一条舒展椭圆轨道错角排列，同日文章用 id 确定先后，确保零重叠与零裁切。 */
 export function buildStarGraph(posts: Post[]) {
   const regions = {
-    gewu: { x: 250, y: 255, rx: 150, ry: 168 },
-    lunshi: { x: 692, y: 144, rx: 138, ry: 84 },
-    guanxin: { x: 695, y: 390, rx: 134, ry: 82 },
+    gewu: { x: 255, y: 340, rx: 148, ry: 180 },
+    lunshi: { x: 730, y: 206, rx: 206, ry: 138 },
+    guanxin: { x: 730, y: 522, rx: 168, ry: 88 },
   };
   const sectors = groupByCategory(posts).map(({ category, posts: items }) => {
     const { x, y, rx, ry } = regions[category.slug];
     items.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf() || a.id.localeCompare(b.id, 'en'));
+    const count = Math.max(1, items.length);
+    const angleOffset = -Math.PI / 2 + Math.PI / count;
     const nodes = items.map((post, index) => {
-      const angle = 2 * Math.PI * index / items.length - Math.PI * .62;
-      const [heading] = post.data.title.split(/[：:，,]/u);
+      const angle = (2 * Math.PI * index) / count + angleOffset;
+      const lines = formatStarLines(post.data.title);
       return {
         post,
         x: Math.round(x + rx * Math.cos(angle)),
         y: Math.round(y + ry * Math.sin(angle)),
-        label: heading.length > 18 ? heading.slice(0, 17) + '…' : heading,
+        lines,
+        label: lines.join(' '),
       };
     });
     const trail = [{ x, y }, ...nodes].map((point) => `${point.x},${point.y}`).join(' ');
     return { category, x, y, nodes, trail };
   });
   const stars = sectors.flatMap(({ nodes }) => nodes);
-  const bridges = stars.flatMap((from, index) => stars.slice(index + 1)
-    .filter(({ post }) => post.data.category !== from.post.data.category
-      && post.data.tags.some((tag) => from.post.data.tags.includes(tag)))
-    .map((to) => ({ from, to })));
+  const bridges = stars.flatMap((from, index) =>
+    stars
+      .slice(index + 1)
+      .map((to) => {
+        if (to.post.data.category === from.post.data.category) return undefined;
+        const sharedTags = to.post.data.tags.filter((tag) => from.post.data.tags.includes(tag));
+        return sharedTags.length > 0 ? { from, to, sharedTags } : undefined;
+      })
+      .filter((item): item is NonNullable<typeof item> => Boolean(item)),
+  );
   return { sectors, bridges };
 }
 

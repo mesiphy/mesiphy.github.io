@@ -29,7 +29,7 @@ const { Content } = await render(album);
         {album.data.neteaseId && <a class="music-source" href={`https://music.163.com/album?id=${album.data.neteaseId}`} target="_blank" rel="noopener noreferrer">在网易云打开专辑 ↗</a>}
       </div>
     </header>
-    <div class="music-album-description prose"><Content /></div>
+    <div class="music-album-description prose" data-pagefind-body><Content /></div>
     <MusicPlayer />
     <TrackList {tracks} albums={[album]} title="专辑曲目" />
   </div>

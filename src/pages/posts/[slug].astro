@@ -1,32 +1,49 @@
 ---
 import { render } from 'astro:content';
 import PostLayout from '../../layouts/PostLayout.astro';
-import { getPosts, groupByCategory, type Post } from '../../lib/posts';
+import { getPosts, getSeriesPosts, groupByCategory, type Post } from '../../lib/posts';
 
 export async function getStaticPaths() {
   const posts = await getPosts();
 
-  // 同一栏目内按时间倒序：i-1 更新，i+1 更旧。
-  return groupByCategory(posts).flatMap(({ posts: items }) => items.map((post, i) => ({
-    params: { slug: post.id },
-    props: {
-      post,
-      prev: items[i + 1],
-      next: items[i - 1],
-    },
-  })));
+  // 同一栏目内按时间倒序：i-1 更新，i+1 更旧；若文章属于某连载，则上下篇优先沿连载正序引导阅读。
+  return groupByCategory(posts).flatMap(({ posts: items }) =>
+    items.map((post, i) => {
+      const seriesPosts = getSeriesPosts(posts, post.data.series);
+      const seriesIdx = seriesPosts.findIndex((p) => p.id === post.id);
+      const inSeries = seriesPosts.length > 1 && seriesIdx !== -1;
+
+      const prev = inSeries
+        ? seriesPosts[seriesIdx - 1] ?? items[i + 1]
+        : items[i + 1];
+      const next = inSeries
+        ? seriesPosts[seriesIdx + 1] ?? items[i - 1]
+        : items[i - 1];
+
+      return {
+        params: { slug: post.id },
+        props: {
+          post,
+          prev,
+          next,
+          seriesPosts,
+        },
+      };
+    }),
+  );
 }
 
 interface Props {
   post: Post;
   prev?: Post;
   next?: Post;
+  seriesPosts?: Post[];
 }
 
-const { post, prev, next } = Astro.props;
+const { post, prev, next, seriesPosts = [] } = Astro.props;
 const { Content, headings } = await render(post);
 ---
 
-<PostLayout {post} {headings} {prev} {next}>
+<PostLayout {post} {headings} {prev} {next} {seriesPosts}>
   <Content />
 </PostLayout>

@@ -1,28 +1,83 @@
 ---
-import '@fontsource/ma-shan-zheng/400.css';
+import '../styles/ma-shan-zheng-subset.css';
 import type { MarkdownHeading } from 'astro';
 import BaseLayout from './BaseLayout.astro';
+import ImageLightbox from '../components/ImageLightbox.astro';
 import TableOfContents from '../components/TableOfContents.astro';
-import { categoryByName } from '../consts';
-import { formatDate, isoDate, postUrl, readingTime, wordCount, type Post } from '../lib/posts';
+import { SITE_AUTHOR, SITE_TITLE, categoryByName } from '../consts';
+import {
+  firstPostImage,
+  formatDate,
+  isoDate,
+  postUrl,
+  readingTime,
+  wordCount,
+  type Post,
+} from '../lib/posts';
+import { HOME } from '../home.config';
 
 interface Props {
   post: Post;
   headings: MarkdownHeading[];
   prev?: Post;
   next?: Post;
+  seriesPosts?: Post[];
 }
 
-const { post, headings, prev, next } = Astro.props;
-const { title, description, date, updated, series, tags, draft } = post.data;
+const { post, headings, prev, next, seriesPosts = [] } = Astro.props;
+const { title, description, date, updated, series, tags, draft, image } = post.data;
 const category = categoryByName(post.data.category)!;
 const minutes = readingTime(post.body!);
 const words = wordCount(post.body!);
 const wordsLabel = words >= 1000 ? `约 ${(words / 1000).toFixed(1)} 千字` : `约 ${words} 字`;
 const catTint = category.tint;
+const ogImage = image ?? firstPostImage(post.body ?? '');
+const hasSeriesNav = Boolean(series && seriesPosts.length > 1);
+const seriesIndex = hasSeriesNav ? seriesPosts.findIndex((item) => item.id === post.id) : -1;
+const tocCount = headings.filter((h) => (h.depth === 2 || h.depth === 3) && h.slug !== 'footnote-label').length;
+
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site).toString();
+const socialImageUrl = new URL(ogImage ?? HOME.desktopImage, Astro.site).toString();
+const blogPostingJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: title,
+  description,
+  image: socialImageUrl,
+  datePublished: date.toISOString(),
+  ...(updated ? { dateModified: updated.toISOString() } : {}),
+  wordCount: words,
+  articleSection: category.name,
+  keywords: tags.join(', '),
+  inLanguage: 'zh-CN',
+  mainEntityOfPage: {
+    '@type': 'WebPage',
+    '@id': canonicalUrl,
+  },
+  author: {
+    '@type': 'Person',
+    name: SITE_AUTHOR,
+    url: new URL('/about/', Astro.site).toString(),
+  },
+  publisher: {
+    '@type': 'Organization',
+    name: SITE_TITLE,
+    url: new URL('/', Astro.site).toString(),
+  },
+};
 ---
 
-<BaseLayout {title} {description} type="article" publishedDate={date} currentCategory={category.slug} fullWidth>
+<BaseLayout
+  {title}
+  {description}
+  image={ogImage}
+  type="article"
+  publishedDate={date}
+  updatedDate={updated}
+  currentCategory={category.slug}
+  fullWidth
+>
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(blogPostingJsonLd)} />
   <div class="layout" style={`--cat-tint: ${catTint}`}>
     <article class="article">
       <div class="read-progress" aria-hidden="true"></div>
@@ -39,7 +94,15 @@ const catTint = category.tint;
               {draft && <span class="stamp stamp-draft">草稿</span>}
             </p>
             <div class="head-badges">
-              {series && <span class="head-series">连载 · {series}</span>}
+              {series && (
+                hasSeriesNav ? (
+                  <a href="#series-guide" class="head-series head-series--link">
+                    连载 · {series}（{seriesIndex + 1}/{seriesPosts.length}）
+                  </a>
+                ) : (
+                  <span class="head-series">连载 · {series}</span>
+                )
+              )}
               <a href={category.href} class="head-category">
                 <strong>{category.name}</strong>
                 <small>{category.subtitle}</small>
@@ -74,6 +137,36 @@ const catTint = category.tint;
         </svg>
       </header>
 
+      {hasSeriesNav && (
+        <nav id="series-guide" class="series-card" aria-label={`连载导览：${series}`}>
+          <div class="series-head">
+            <span class="series-kicker">专题连载 · {series}</span>
+            <span class="series-count">第 {seriesIndex + 1} / {seriesPosts.length} 篇</span>
+          </div>
+          <ol class="series-list">
+            {seriesPosts.map((item, idx) => {
+              const isCurrent = item.id === post.id;
+              return (
+                <li class:list={{ 'is-current': isCurrent }}>
+                  {isCurrent ? (
+                    <span class="series-item" aria-current="page">
+                      <span class="series-num">{String(idx + 1).padStart(2, '0')}</span>
+                      <span class="series-title">{item.data.title}</span>
+                      <span class="series-now">当前阅读</span>
+                    </span>
+                  ) : (
+                    <a href={postUrl(item)} class="series-item">
+                      <span class="series-num">{String(idx + 1).padStart(2, '0')}</span>
+                      <span class="series-title">{item.data.title}</span>
+                    </a>
+                  )}
+                </li>
+              );
+            })}
+          </ol>
+        </nav>
+      )}
+
       {/* data-pagefind-body 让 Pagefind 只索引正文，不索引导航和页脚 */}
       <div class="prose" data-pagefind-body>
         <slot />
@@ -82,7 +175,7 @@ const catTint = category.tint;
       <aside class="article-colophon" aria-label="文末尾签">
         <span class="hand-tape colophon-tape" aria-hidden="true"></span>
         <div class="colophon-left">
-          <img src="/favicon.svg" width="38" height="38" alt="" class="colophon-emblem" />
+          <img src="/favicon.svg" width="38" height="38" alt="" class="colophon-emblem" loading="lazy" decoding="async" />
           <div>
             <p class="colophon-title">
               <span class="colophon-seal" aria-hidden="true">完</span>
@@ -147,6 +240,39 @@ const catTint = category.tint;
       </div>
     </aside>
   </div>
+
+  {tocCount >= 2 && (
+    <>
+      <button
+        type="button"
+        class="mobile-toc-fab"
+        data-open-mobile-toc
+        aria-label="打开文章目录"
+        aria-haspopup="dialog"
+      >
+        <span class="mobile-toc-icon" aria-hidden="true">☰</span>
+        <span>目录</span>
+        <strong class="mobile-toc-pct" data-mobile-pct>0%</strong>
+      </button>
+
+      <dialog class="mobile-toc-dialog" data-mobile-toc-dialog aria-label="文章章节目录">
+        <div class="mobile-toc-sheet">
+          <header class="mobile-toc-head">
+            <span class="mobile-toc-title">本文目录 · <strong data-mobile-dialog-pct>0%</strong></span>
+            <button type="button" class="mobile-toc-close" data-close-mobile-toc aria-label="关闭目录">✕</button>
+          </header>
+          <div class="mobile-toc-body">
+            <TableOfContents {headings} />
+          </div>
+          <footer class="mobile-toc-foot">
+            <button type="button" class="side-action-btn" data-mobile-scroll-top>↑ 回到顶部</button>
+          </footer>
+        </div>
+      </dialog>
+    </>
+  )}
+
+  <ImageLightbox />
 </BaseLayout>
 
 <style>
@@ -233,6 +359,93 @@ const catTint = category.tint;
     background: var(--paper);
     color: var(--ink-soft);
     font: 0.82rem/1.45 var(--font-hand);
+    text-decoration: none;
+  }
+
+  .head-series--link:is(:hover, :focus-visible) {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* ---------- 连载导览卡 ---------- */
+  .series-card {
+    margin: -0.6rem 0 1.9rem;
+    padding: 1rem 1.15rem;
+    background: var(--card);
+    border: 1.8px solid var(--ink);
+    border-radius: 7px 12px 9px 6px;
+    box-shadow: 4px 4px 0 rgb(30 27 24 / 0.1);
+  }
+
+  .series-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.4rem 0.8rem;
+    padding-bottom: 0.55rem;
+    margin-bottom: 0.6rem;
+    border-bottom: 1.4px dashed var(--rule);
+  }
+
+  .series-kicker {
+    font: 700 0.9rem/1.4 var(--font-hand);
+    color: var(--accent);
+  }
+
+  .series-count {
+    font: 0.75rem/1.4 var(--font-mono);
+    color: var(--ink-subtle);
+  }
+
+  .series-list {
+    display: grid;
+    gap: 0.35rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .series-item {
+    display: grid;
+    grid-template-columns: 1.7rem minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 0.45rem;
+    padding: 0.32rem 0.5rem;
+    border-radius: var(--radius-sm);
+    font: 0.9rem/1.5 var(--font-hand);
+    color: var(--ink-soft);
+    text-decoration: none;
+    transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+  }
+
+  a.series-item:is(:hover, :focus-visible) {
+    background: color-mix(in srgb, var(--hl-sun) 24%, transparent);
+    color: var(--accent);
+  }
+
+  .series-list .is-current .series-item {
+    background: color-mix(in srgb, var(--cat-tint) 38%, var(--paper));
+    color: var(--ink);
+    font-weight: 700;
+  }
+
+  .series-num {
+    font: 0.76rem/1 var(--font-mono);
+    color: var(--ink-subtle);
+  }
+
+  .series-title {
+    min-width: 0;
+  }
+
+  .series-now {
+    padding: 0.06rem 0.45rem;
+    border-radius: var(--radius-pill);
+    background: var(--tape);
+    color: #1e1b18;
+    font: 0.74rem/1.4 var(--font-hand);
+    white-space: nowrap;
   }
 
   .head-category {
@@ -634,6 +847,126 @@ const catTint = category.tint;
     color: var(--accent);
   }
 
+  /* ---------- 移动端悬浮目录胶囊与抽屉 ---------- */
+  .mobile-toc-fab {
+    position: fixed;
+    right: 1rem;
+    bottom: max(1.1rem, env(safe-area-inset-bottom, 0px));
+    z-index: 38;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.38rem;
+    padding: 0.44rem 0.82rem;
+    border: 1.8px solid var(--ink);
+    border-radius: var(--radius-pill);
+    background: var(--card);
+    color: var(--ink);
+    box-shadow: 3px 3px 0 rgb(30 27 24 / 0.18);
+    font: 0.86rem/1.2 var(--font-hand);
+    cursor: pointer;
+    transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
+  }
+
+  .mobile-toc-fab:is(:hover, :focus-visible) {
+    background: var(--hl-sun);
+    color: #1e1b18;
+    transform: translateY(-1px);
+  }
+
+  .mobile-toc-icon {
+    font-size: 0.88rem;
+  }
+
+  .mobile-toc-pct {
+    font: 0.75rem/1 var(--font-mono);
+    color: var(--accent);
+  }
+
+  .mobile-toc-fab:is(:hover, :focus-visible) .mobile-toc-pct {
+    color: #1e1b18;
+  }
+
+  @media (min-width: 67rem) {
+    .mobile-toc-fab,
+    .mobile-toc-dialog {
+      display: none !important;
+    }
+  }
+
+  .mobile-toc-dialog {
+    margin: auto 0 0;
+    width: 100%;
+    max-width: 100%;
+    max-height: 78svh;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+  }
+
+  .mobile-toc-dialog::backdrop {
+    background: rgb(22 18 16 / 0.46);
+  }
+
+  .mobile-toc-sheet {
+    display: flex;
+    flex-direction: column;
+    max-height: 78svh;
+    padding: 1rem 1.15rem max(1.1rem, env(safe-area-inset-bottom, 0px));
+    border-top: 2px solid var(--ink);
+    border-radius: 14px 14px 0 0;
+    background: var(--card);
+    box-shadow: 0 -8px 28px rgb(20 16 14 / 0.22);
+  }
+
+  .mobile-toc-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 0.65rem;
+    margin-bottom: 0.65rem;
+    border-bottom: 1.5px dashed var(--rule);
+  }
+
+  .mobile-toc-title {
+    font: 0.94rem/1.4 var(--font-hand);
+    color: var(--ink-soft);
+  }
+
+  .mobile-toc-title strong {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    color: var(--accent);
+  }
+
+  .mobile-toc-close {
+    display: inline-grid;
+    place-items: center;
+    width: 1.85rem;
+    height: 1.85rem;
+    border: 1.5px solid var(--rule);
+    border-radius: var(--radius-circle-hand);
+    background: var(--paper);
+    color: var(--ink);
+    font-size: 0.85rem;
+    cursor: pointer;
+  }
+
+  .mobile-toc-body {
+    overflow-y: auto;
+    padding-block: 0.2rem;
+  }
+
+  .mobile-toc-body :global(.toc-head) {
+    display: none;
+  }
+
+  .mobile-toc-foot {
+    margin-top: 0.75rem;
+    padding-top: 0.7rem;
+    border-top: 1.5px dashed var(--rule);
+  }
+
   /* ---------- 暮色模式 ---------- */
   :global(html[data-theme='dusk']) .read-progress {
     height: 2px;
@@ -646,11 +979,33 @@ const catTint = category.tint;
   }
 
   :global(html[data-theme='dusk']) .head-sheet,
+  :global(html[data-theme='dusk']) .series-card,
   :global(html[data-theme='dusk']) .article-colophon,
   :global(html[data-theme='dusk']) .side-card {
     transform: none;
     border: 1px solid var(--rule);
     box-shadow: var(--shadow-card);
+  }
+
+  :global(html[data-theme='dusk']) .series-list .is-current .series-item {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  :global(html[data-theme='dusk']) .series-now {
+    background: var(--bg-subtle);
+    color: var(--ink-soft);
+  }
+
+  :global(html[data-theme='dusk']) .mobile-toc-fab {
+    border: 1px solid var(--rule);
+    background: var(--bg-elevated);
+    box-shadow: var(--shadow-card);
+  }
+
+  :global(html[data-theme='dusk']) .mobile-toc-sheet {
+    border-top: 1px solid var(--rule);
+    background: var(--bg-elevated);
   }
 
   :global(html[data-theme='dusk']) .head-meta {
@@ -748,31 +1103,77 @@ const catTint = category.tint;
     const bar = document.querySelector<HTMLElement>('.read-progress');
     const sideFill = document.querySelector<HTMLElement>('[data-read-fill]');
     const sidePct = document.querySelector<HTMLElement>('[data-read-pct]');
+    const mobilePct = document.querySelector<HTMLElement>('[data-mobile-pct]');
+    const mobileDialogPct = document.querySelector<HTMLElement>('[data-mobile-dialog-pct]');
 
     if (bar) {
-      const update = () =>
-        requestAnimationFrame(() => {
-          if (signal.aborted) return;
-          const distance = bar.parentElement!.getBoundingClientRect().bottom + scrollY - innerHeight;
-          const ratio = distance > 0 ? Math.min(1, Math.max(0, scrollY / distance)) : 1;
-          bar.style.transform = `scaleX(${ratio})`;
-          if (sideFill) sideFill.style.transform = `scaleX(${ratio})`;
-          if (sidePct) sidePct.textContent = `${Math.round(ratio * 100)}%`;
-        });
+      let frame = 0;
+      const renderProgress = () => {
+        frame = 0;
+        if (signal.aborted) return;
+        const distance = bar.parentElement!.getBoundingClientRect().bottom + scrollY - innerHeight;
+        const ratio = distance > 0 ? Math.min(1, Math.max(0, scrollY / distance)) : 1;
+        const pctLabel = `${Math.round(ratio * 100)}%`;
+        bar.style.transform = `scaleX(${ratio})`;
+        if (sideFill) sideFill.style.transform = `scaleX(${ratio})`;
+        if (sidePct) sidePct.textContent = pctLabel;
+        if (mobilePct) mobilePct.textContent = pctLabel;
+        if (mobileDialogPct) mobileDialogPct.textContent = pctLabel;
+      };
+      const update = () => {
+        if (!frame) frame = requestAnimationFrame(renderProgress);
+      };
       window.addEventListener('scroll', update, { passive: true, signal });
       window.addEventListener('resize', update, { signal });
-      update();
+      renderProgress();
     }
 
+    const scrollToTop = () => {
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+    };
+
     const topBtn = document.querySelector<HTMLButtonElement>('[data-scroll-top]');
-    if (topBtn) {
-      topBtn.addEventListener(
+    topBtn?.addEventListener('click', scrollToTop, { signal });
+
+    const mobileTocDialog = document.querySelector<HTMLDialogElement>('[data-mobile-toc-dialog]');
+    const openMobileTocBtn = document.querySelector<HTMLButtonElement>('[data-open-mobile-toc]');
+    const closeMobileTocBtn = document.querySelector<HTMLButtonElement>('[data-close-mobile-toc]');
+    const mobileTopBtn = document.querySelector<HTMLButtonElement>('[data-mobile-scroll-top]');
+
+    if (mobileTocDialog && openMobileTocBtn) {
+      openMobileTocBtn.addEventListener(
         'click',
         () => {
-          const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-          window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+          if (!mobileTocDialog.open) mobileTocDialog.showModal();
         },
         { signal },
+      );
+      closeMobileTocBtn?.addEventListener('click', () => mobileTocDialog.close(), { signal });
+      mobileTopBtn?.addEventListener(
+        'click',
+        () => {
+          mobileTocDialog.close();
+          scrollToTop();
+        },
+        { signal },
+      );
+      mobileTocDialog.addEventListener(
+        'click',
+        (event) => {
+          const target = event.target as HTMLElement | null;
+          if (target === mobileTocDialog || target?.closest('a[href^="#"]')) {
+            mobileTocDialog.close();
+          }
+        },
+        { signal },
+      );
+      signal.addEventListener(
+        'abort',
+        () => {
+          if (mobileTocDialog.open) mobileTocDialog.close();
+        },
+        { once: true },
       );
     }
 

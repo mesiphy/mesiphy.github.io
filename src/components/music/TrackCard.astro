@@ -1,5 +1,4 @@
 ---
-import '@fontsource/noto-serif-sc/600.css';
 import MusicCover from './MusicCover.astro';
 import { trackUrl, type Track, type Album } from '../../lib/music';
 
@@ -41,7 +40,7 @@ const { track, album } = Astro.props;
     pointer-events: none;
   }
   .caption { position: absolute; z-index: 1; inset: auto 0 0; padding: 1rem; }
-  h3 { margin: 0; font: 600 1rem/1.5 var(--font-editorial); }
+  h3 { margin: 0; font: 700 1.02rem/1.5 var(--font-hand); }
   .caption p { margin: .35rem 0 0; color: rgb(255 255 255 / .86); font: .75rem/1.6 var(--font-ui); }
   h3, .caption p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
   .caption p { -webkit-line-clamp: 1; }

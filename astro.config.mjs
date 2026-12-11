@@ -3,6 +3,7 @@ import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import { satteri } from '@astrojs/markdown-satteri';
 import satteriDiagrams from './src/plugins/satteri-diagrams.mjs';
+import satteriPublicImages from './src/plugins/satteri-public-images.mjs';
 
 // 纯静态跳转页可同时用于 GitHub Pages 和 Cloudflare 静态托管。
 const redirects = {
@@ -14,6 +15,8 @@ const redirects = {
   '/categories/tech/': '/posts/',
   '/categories/ai-product/': '/gewu/',
   '/categories/huxi-huangxi/': '/guanxin/',
+  '/posts/emotion-model-training/': '/posts/how-disposition-forms/',
+  '/music/albums/douyin-rebo/': '/music/albums/dusk-notes/',
 };
 
 // 用户站（仓库名 mesiphy.github.io）部署在域名根路径，因此不需要配置 base。
@@ -26,6 +29,9 @@ export default defineConfig({
     processor: satteri({
       mdastPlugins: [
         satteriDiagrams({ server: process.env.KROKI_BASE_URL ?? 'https://kroki.io' }),
+      ],
+      hastPlugins: [
+        satteriPublicImages(),
       ],
     }),
     shikiConfig: {

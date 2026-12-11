@@ -1,14 +1,13 @@
 ---
-import '@fontsource/noto-serif-sc/400.css';
 import '@fontsource/noto-serif-sc/600.css';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ReportFigure from '../../components/reports/ReportFigure.astro';
 import ChartsPart1 from '../../components/reports/enterprise-ai/ChartsPart1.astro';
 import ChartsPart2 from '../../components/reports/enterprise-ai/ChartsPart2.astro';
 
-const title = '穿越交互噪音：企业级 AI 产品交互形态全景研究';
+const title = '穿越交互噪音：2025–2026 企业级 AI 产品交互形态全景研报（完整图谱版）';
 const description =
-  '制约企业 AI 回报率的已不再是模型智商，而是交互容器错配。本文以 Bitter Lesson 三分法与四维企业级标尺梳理 6 组主流交互形态与商业化拐点，并以 Kimi 多端矩阵为切片，剖析当下人与 Agent 交互的四大深层困境与演进方向。';
+  '【全五章 · 九张原创图谱专题版】制约企业 AI 回报率的已不再是模型智商，而是交互容器错配。本报告以 Bitter Lesson 三分法、四维企业级标尺及 Coding Agent 可验证性参照系梳理 6 组主流交互形态与商业化拐点，并以 Kimi 多端矩阵为切片，剖析人与 Agent 交互的深层痛点与组织激励相容演进方向。';
 const publishedDate = new Date('2026-12-04');
 
 const tocItems = [
@@ -17,6 +16,7 @@ const tocItems = [
   { href: '#sec-1-1', label: '1.1 投入狂飙与回报剪刀差', level: 2 },
   { href: '#sec-1-2', label: '1.2 Bitter Lesson 三分法', level: 2 },
   { href: '#sec-1-3', label: '1.3 企业级四维检验标尺', level: 2 },
+  { href: '#sec-1-4', label: '1.4 Coding Agent 先行参照', level: 2 },
   { href: '#chapter-2', label: '二、主流交互形态拆解', level: 1 },
   { href: '#sec-2-1', label: '2.1 全景图谱与总览矩阵', level: 2 },
   { href: '#sec-2-2', label: '2.2 纯对话流：意图路由层', level: 2 },
@@ -229,7 +229,7 @@ const tocItems = [
 
             <h3 id="sec-1-1"><span class="sec-idx">1.1</span> 行业拐点：投入狂飙与 6% 高绩效企业的残酷剪刀差</h3>
             <p>
-              2025 至 2026 年，企业级 AI 正式走出了“概念验证（PoC）与个人尝鲜”的蜜月期，进入真金白银算总账的深水区。根据 Menlo Ventures 发布的企业级 AI 年度追踪报告，企业端 AI 部署支出在 2025 年达到 <strong>370 亿美元</strong>（同比增长 3.2 倍），至 2026 年估算已跃升至 <strong>1768 亿美元</strong>（单年跃升 5.4 倍）；企业实际支出普遍超出原定预算的 <strong>2.5 倍</strong>，且其中 <strong>55%</strong> 来自净新增预算而非存量 SaaS 替换。更值得警惕的变化发生在消费结构上：随着自主代理（AI Agents）越过可用拐点，<strong>Agent 已贡献约 80% 的平台 Token 消耗</strong>，其活跃度在超越人工问答后实现了 <strong>37 倍</strong> 的爆发式增长。
+              2025 至 2026 年，企业级 AI 正式走出了“概念验证（PoC）与个人尝鲜”的蜜月期，进入真金白银算总账的深水区。根据 Menlo Ventures 发布的企业级 AI 年度追踪报告，企业端 AI 部署支出在 2025 年达到 <strong>370 亿美元</strong>（同比增长 3.2 倍），至 2026 年估算已跃升至 <strong>1768 亿美元</strong>（单年跃升约 4.8 倍）；企业实际支出普遍超出原定预算的 <strong>2.5 倍</strong>，且其中 <strong>55%</strong> 来自净新增预算而非存量 SaaS 替换。更值得警惕的变化发生在消费结构上：随着自主代理（AI Agents）越过可用拐点，<strong>Agent 已贡献约 80% 的平台 Token 消耗</strong>，其活跃度在超越人工问答后实现了 <strong>37 倍</strong> 的爆发式增长。
             </p>
             <p>
               然而，与资本开支的狂热形成刺眼反差的，是企业财务报表上的“静默”。麦肯锡（McKinsey）《2025–2026 AI 现状报告》揭示了一道剧烈的<strong>生产力—利润剪刀差</strong>：高达 <strong>80%</strong> 的职场受访者认可 AI 提升了个人工作效率，但仅有 <strong>37%–39%</strong> 的组织观测到企业级 EBIT（息税前利润）的正向变化，而真正称得上“AI 高绩效企业”（AI 贡献 ≥5% EBIT 且影响显著）的比例更是低至 <strong>6%</strong>。与此同时，Gartner 发出预测预警：<strong>超过 40% 的 Agentic AI 项目可能在 2027 年底前被取消</strong>——其核心死因极少是“底层模型不够聪明”，而是<strong>递归调用导致的成本失控、演示能力与业务结果脱节，以及失控的权限与审计风险</strong>。
@@ -325,6 +325,28 @@ const tocItems = [
             >
               <ChartsPart1 figure={2} />
             </ReportFigure>
+
+            <h3 id="sec-1-4"><span class="sec-idx">1.4</span> 先行参照系：为什么唯独 Coding Agent 率先跑通了企业级闭环？</h3>
+            <p>
+              在所有企业职能中，有一个极其醒目的结构性例外——<strong>软件研发领域的 Coding Agent</strong>（如 Claude Code、Cursor、Codex 等）。麦肯锡调研显示，已有逾三成技术组织开始用研发 Agent 实质性替代外部常规外包或自建内部工具，其付费留存与深水区采纳率远超财务、法务、市场等通用办公助手。如果底层调用的是同一代前沿基座模型，为什么唯独写代码的 Agent 率先跑通了商业闭环？
+            </p>
+            <p>
+              用前文的四维标尺做一次解剖，答案不在“程序员更懂提示词”，而在于软件工程历经半个世纪演化，早已提前备好了通用办公现场严重匮乏的<strong>两大结构性基础设施</strong>：
+            </p>
+            <ul class="clean-list">
+              <li>
+                <strong>纯文本文件树与 Git 赋予的“零损可 Diff 性”</strong>：代码库天然是结构化的纯文本目录，Agent 在本地终端可以直接使用 <code>grep</code> 精准定位上下文（摩擦趋近于 0），修改结果以行级 <code>git diff</code> 呈现——人类一眼就能审视改了哪三行、波及哪些模块，局部接受或一键回滚的纠偏成本极低。反观通用办公的 <code>.xlsx</code>、<code>.pptx</code>、<code>.docx</code> 长期被锁在封闭的二进制/复杂 XML 容器中，一旦缺乏原生结构化工作区，人机之间就只能靠肉眼全篇比对。
+              </li>
+              <li>
+                <strong>编译器、类型系统与测试套件构成的“确定性验证器（Deterministic Verifier）”</strong>：这是更深层的分水岭。Coding Agent 写完代码后，不需要人类盯屏逐字检查语法，Linter、TypeScript 类型检查、编译器报错和单元测试会在毫秒级给出客观、无歧义的真伪反馈，驱动 Agent 在沙盒内完成“生成→报错→自愈”的多轮闭环。而在绝大多数通用知识工作中，一份尽调报告的推理是否严密、一张财务预测表的口径是否合乎潜规则、一封商务方案的分寸是否得体，<strong>天然缺乏自动化的客观 Verifier（即“验证赤字”）</strong>。
+              </li>
+            </ul>
+            <div class="callout">
+              <div class="callout-label">从 Coding Agent 推导通用企业 AI 的破局公式</div>
+              <p>
+                通用企业 AI 产品要想复刻 Coding Agent 的 ROI 跃迁，本质上就是在办公场景中补齐这两块缺失的拼图：一方面通过<strong>本地桌面沙盒 + 原生格式共编与单元格级溯源</strong>重建办公文档的“可 Diff 性”；另一方面通过<strong>企业级 Skills 规范与 Elicitation 熔断</strong>，把散落在业务专家脑中的隐性验收口径显式化为“准确定性 Verifier”。这也为我们进入第二章拆解六大交互形态提供了最锋利的参照坐标。
+              </p>
+            </div>
           </section>
 
           <!-- ==================== CHAPTER 2 ==================== -->
@@ -905,9 +927,9 @@ const tocItems = [
                   <span class="rec-num">DIRECTION 03 · 从“手写 Prompt”转向“轨迹蒸馏”</span>
                   <span class="badge badge-signal">Learn-by-Demonstration 组织飞轮</span>
                 </div>
-                <h4>方向三：将“个人成功执行轨迹”一键抽象为“参数化团队 Skill”</h4>
+                <h4>方向三：将“个人成功执行轨迹”一键抽象为“参数化团队 Skill”，并配齐激励相容归因</h4>
                 <p>
-                  降低 90% 非极客员工使用门槛的最高效途径，不是教全员背 Prompt 模板，而是<strong>在成功任务验收时顺手完成资产沉淀</strong>。当资深员工在 Kimi Work 的 Goal Mode 或 Swarm 中跑通一次复杂分析后，在验收面板提供高频入口“封装为团队 Skill”：系统自动剔除本次具体文件与敏感实体，将多步检索逻辑、口径校验规则和输出模板抽象为符合 <code>SKILL.md</code> 渐进式披露规范、只需填写几个参数槽位（如“对比竞品名”“目标文件夹”）的标准技能包，经企业管理员合规审核后上架公司专属库，让新手也能零门槛复刻资深专家级产出。
+                  降低 90% 非极客员工使用门槛的最高效途径，不是教全员背 Prompt 模板，而是<strong>在成功任务验收时顺手完成资产沉淀</strong>。当资深员工在 Kimi Work 的 Goal Mode 或 Swarm 中跑通一次复杂分析后，在验收面板提供高频入口“封装为团队 Skill”：系统自动剔除本次具体文件与敏感实体，将多步检索逻辑、口径校验规则和输出模板抽象为符合 <code>SKILL.md</code> 渐进式披露规范、只需填写几个参数槽位（如“对比竞品名”“目标文件夹”）的标准技能包，经企业管理员合规审核后上架公司专属库。更重要的是，必须直面<strong>组织政治中的“激励不相容”阻力</strong>——在真实职场里，若资深专家交出独门工作流只意味着自我稀释不可替代性，分享飞轮必然停摆。因此企业级 Skill 市场必须在交互与治理层内建<strong>创作者署名归因、团队复用次数/节省工时看板与弹性算力配额反哺机制</strong>，让每一次被同事调用的 Skill 都转化为专家可见的组织杠杆绩效，从制度上打通从个人诀窍到组织资产的最后一环。
                 </p>
               </article>
 
@@ -1074,33 +1096,13 @@ const tocItems = [
     const { signal } = reportController;
     const prefersReduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    // 1. 阅读进度条与百分比同步
+    // 1. 阅读进度条与 ScrollSpy 合并帧锁同步
     const progressBar = root.querySelector<HTMLElement>('.report-progress');
     const sideFill = root.querySelector<HTMLElement>('[data-read-fill]');
     const sidePct = root.querySelector<HTMLElement>('[data-read-pct]');
     const mobilePct = root.querySelector<HTMLElement>('[data-mobile-pct]');
     const paper = root.querySelector<HTMLElement>('.report-paper');
 
-    const updateProgress = () => {
-      requestAnimationFrame(() => {
-        if (signal.aborted || !paper) return;
-        const rect = paper.getBoundingClientRect();
-        const total = rect.height - window.innerHeight;
-        const scrolled = -rect.top;
-        const ratio = total > 0 ? Math.min(1, Math.max(0, scrolled / total)) : 1;
-        const pctText = `${Math.round(ratio * 100)}%`;
-        if (progressBar) progressBar.style.transform = `scaleX(${ratio})`;
-        if (sideFill) sideFill.style.transform = `scaleX(${ratio})`;
-        if (sidePct) sidePct.textContent = pctText;
-        if (mobilePct) mobilePct.textContent = pctText;
-      });
-    };
-
-    window.addEventListener('scroll', updateProgress, { passive: true, signal });
-    window.addEventListener('resize', updateProgress, { signal });
-    updateProgress();
-
-    // 2. ScrollSpy 目录实时高亮
     const tocLinks = Array.from(root.querySelectorAll<HTMLAnchorElement>('[data-toc-target]'));
     const targets = Array.from(
       new Set(tocLinks.map((a) => a.dataset.tocTarget).filter(Boolean) as string[]),
@@ -1129,14 +1131,29 @@ const tocItems = [
       }
     };
 
-    if (targets.length > 0) {
-      let currentActive = targets[0].id;
-      setActiveId(currentActive);
+    let currentActive = targets[0]?.id ?? '';
+    if (currentActive) setActiveId(currentActive);
 
-      const syncSpyByScroll = () => {
+    let scrollFrame = 0;
+    const flushScrollState = () => {
+      scrollFrame = 0;
+      if (signal.aborted || !paper) return;
+
+      const rect = paper.getBoundingClientRect();
+      const total = rect.height - window.innerHeight;
+      const scrolled = -rect.top;
+      const ratio = total > 0 ? Math.min(1, Math.max(0, scrolled / total)) : 1;
+      const pctText = `${Math.round(ratio * 100)}%`;
+      if (progressBar) progressBar.style.transform = `scaleX(${ratio})`;
+      if (sideFill) sideFill.style.transform = `scaleX(${ratio})`;
+      if (sidePct) sidePct.textContent = pctText;
+      if (mobilePct) mobilePct.textContent = pctText;
+
+      if (targets.length > 0) {
         const offset = 132;
         let candidate = targets[0].id;
         for (const el of targets) {
+          if (el.closest('.hidden-by-filter')) continue;
           if (el.getBoundingClientRect().top <= offset) {
             candidate = el.id;
           } else {
@@ -1147,15 +1164,45 @@ const tocItems = [
           currentActive = candidate;
           setActiveId(currentActive);
         }
-      };
+      }
+    };
 
-      window.addEventListener('scroll', syncSpyByScroll, { passive: true, signal });
-      syncSpyByScroll();
-    }
+    const updateProgress = () => {
+      if (!scrollFrame) scrollFrame = requestAnimationFrame(flushScrollState);
+    };
+
+    window.addEventListener('scroll', updateProgress, { passive: true, signal });
+    window.addEventListener('resize', updateProgress, { signal });
+    flushScrollState();
 
     // 3. 第 2 章交互筛选按钮
     const filterBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('.filter-btn'));
     const cards = Array.from(root.querySelectorAll<HTMLElement>('.paradigm-card'));
+    const allFilterBtn = root.querySelector<HTMLButtonElement>('.filter-btn[data-filter="all"]');
+
+    const ensureTargetVisible = (dest: HTMLElement) => {
+      if (dest.closest('.hidden-by-filter') && allFilterBtn) {
+        allFilterBtn.click();
+      }
+    };
+
+    for (const link of root.querySelectorAll<HTMLAnchorElement>('.report-sidebar [data-toc-link]')) {
+      link.addEventListener(
+        'click',
+        (event) => {
+          const id = link.dataset.tocTarget;
+          const dest = id ? document.getElementById(id) : null;
+          if (!dest) return;
+          if (dest.closest('.hidden-by-filter')) {
+            event.preventDefault();
+            ensureTargetVisible(dest);
+            dest.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth', block: 'start' });
+            history.replaceState(null, '', `#${id}`);
+          }
+        },
+        { signal },
+      );
+    }
 
     for (const btn of filterBtns) {
       btn.addEventListener(
@@ -1224,6 +1271,7 @@ const tocItems = [
             if (!dest) return;
             event.preventDefault();
             mobileTocDialog.close();
+            ensureTargetVisible(dest);
             dest.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth', block: 'start' });
             history.replaceState(null, '', `#${id}`);
           },
@@ -1330,6 +1378,15 @@ const tocItems = [
         { signal },
       );
     }
+
+    signal.addEventListener(
+      'abort',
+      () => {
+        if (mobileTocDialog?.open) mobileTocDialog.close();
+        if (svgDialog?.open) svgDialog.close();
+      },
+      { once: true },
+    );
   }
 
   document.addEventListener('astro:page-load', initReportPage);

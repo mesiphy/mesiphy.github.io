@@ -1,7 +1,7 @@
 ---
 title: 寂寞烟火（0.8x）
 artist: 泡泡
-album: douyin-rebo
+album: dusk-notes
 trackNumber: 1
 date: 2026-09-22
 tags: [慢速, 夜晚]

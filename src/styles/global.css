@@ -9,7 +9,7 @@
   --glass-bg: rgb(246 240 226 / 0.92);
   --ink: #1e1b18;
   --ink-soft: #5a534a;
-  --ink-subtle: #786e63;
+  --ink-subtle: #685f55;
   --accent: #9c5b63;
   --accent-hover: #7f444c;
   --accent-soft: rgb(156 91 99 / 0.12);
@@ -235,6 +235,18 @@ main {
   left: 0;
 }
 
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
 /* ---------- 排版 ---------- */
 
 h1,
@@ -396,12 +408,6 @@ hr {
 
 .btn-hand:is(:hover, :focus-visible) .btn-scribble {
   stroke-dashoffset: 0;
-}
-
-@keyframes hand-redraw {
-  0%, 100% { filter: url(#wobble-0); }
-  33% { filter: url(#wobble-1); }
-  66% { filter: url(#wobble-2); }
 }
 
 @keyframes hand-cue-wiggle {
@@ -822,6 +828,15 @@ html[data-theme='dusk'] .prose blockquote::after {
   margin-bottom: 0;
 }
 
+.prose a.prose-zoom {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+  text-decoration: none;
+  cursor: zoom-in;
+}
+
 .prose img,
 .prose .diagram-canvas {
   border: 2px solid var(--ink);
@@ -830,6 +845,7 @@ html[data-theme='dusk'] .prose blockquote::after {
 }
 
 .prose img {
+  display: block;
   max-width: 100%;
   height: auto;
 }
@@ -1063,6 +1079,10 @@ html[data-theme='dusk'] .prose .diagram-canvas {
   cursor: pointer;
 }
 
+.diagram-source .code-block::before {
+  display: none;
+}
+
 .diagram-source .code-block,
 .diagram-source > pre {
   margin: 0;
@@ -1071,6 +1091,57 @@ html[data-theme='dusk'] .prose .diagram-canvas {
 .diagram-source pre {
   border-inline: 0;
   border-bottom: 0;
+}
+
+/* ---------- 文末脚注 ---------- */
+
+.prose .footnotes {
+  margin-top: 2.4rem;
+  padding-top: 1.25rem;
+  border-top: 1.5px dashed var(--rule);
+  font-size: 0.86rem;
+  line-height: 1.72;
+  color: var(--ink-soft);
+}
+
+.prose .footnotes ol {
+  margin: 0;
+  padding-left: 1.65em;
+  list-style: decimal;
+  counter-reset: none;
+}
+
+.prose .footnotes ol > li {
+  padding-left: 0.2em;
+  counter-increment: none;
+}
+
+.prose .footnotes ol > li::before {
+  content: none;
+  display: none;
+}
+
+.prose .footnotes li + li {
+  margin-top: 0.36em;
+}
+
+.prose .footnotes p {
+  margin: 0;
+}
+
+.prose sup a[data-footnote-ref] {
+  padding-inline: 0.15em;
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 0.78em;
+  text-decoration: none;
+}
+
+.prose .data-footnote-backref {
+  margin-left: 0.25em;
+  color: var(--accent);
+  text-decoration: none;
+  font-family: var(--font-mono);
 }
 
 @media print {

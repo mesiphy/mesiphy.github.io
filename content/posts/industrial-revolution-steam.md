@@ -4,6 +4,8 @@ date: 2026-10-04
 description: 蒸汽机改变世界耗费了两百余年：从矿井排水的昂贵刚需切入，经瓦特效率改良与分成商业模式走出煤矿，再与水力机械化开创的工厂制度汇合。回看这段演化，校准今天观察 AI 落地的第一组坐标。
 category: 格物
 series: 工业革命启示录
+seriesOrder: 2
+image: /posts/ind-rev-steam.webp
 tags: [历史与变迁, 技术与制度]
 draft: false
 ---

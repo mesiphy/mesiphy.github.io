@@ -3,6 +3,11 @@ import { z } from 'astro/zod';
 import { glob } from 'astro/loaders';
 import { CATEGORY_NAMES } from './consts';
 
+const cover = z.string().refine(
+  (value) => /^\/(?!\/)/.test(value) || /^https:\/\//.test(value),
+  '封面必须是 / 开头的站内路径或 HTTPS 图片地址',
+).optional();
+
 /**
  * 正文源文件放在仓库根目录的 content/posts/ 下，是纯 Markdown + frontmatter。
  * 刻意不放进 src/，这样换框架时内容目录可以整体搬走。
@@ -16,17 +21,16 @@ const posts = defineCollection({
     category: z.enum(CATEGORY_NAMES),
     /** 可选：连载或专题名称（如「工业革命启示录」），与跨栏标签解耦 */
     series: z.string().trim().min(1).optional(),
+    /** 可选：连载内的正序阅读序号（如 1=总览, 2=第一篇...） */
+    seriesOrder: z.number().int().positive().optional(),
+    /** 可选：文章代表配图，用于社交分享卡片（未填时自动提取正文首图或回退站点默认图） */
+    image: cover,
     tags: z.array(z.string()).default([]),
     draft: z.boolean().default(false),
     /** 可选：显著修订后填写，会在文章页显示 */
     updated: z.coerce.date().optional(),
   }),
 });
-
-const cover = z.string().refine(
-  (value) => /^\/(?!\/)/.test(value) || /^https:\/\//.test(value),
-  '封面必须是 / 开头的站内路径或 HTTPS 图片地址',
-).optional();
 
 const albums = defineCollection({
   loader: glob({ base: './content/albums', pattern: '*.md' }),

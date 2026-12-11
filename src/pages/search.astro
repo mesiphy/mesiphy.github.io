@@ -1,6 +1,4 @@
 ---
-import '@fontsource/noto-serif-sc/400.css';
-import '@fontsource/noto-serif-sc/600.css';
 import BaseLayout from '../layouts/BaseLayout.astro';
 
 // Pagefind 的索引是在 astro build 之后由 CLI 生成的（见 package.json 的 build 脚本），
@@ -25,7 +23,7 @@ const isDev = import.meta.env.DEV;
     ) : (
       <>
         <link rel="stylesheet" href="/pagefind/pagefind-ui.css" />
-        <div id="search" class="search-mount">
+        <div id="search" class="page-search-mount">
           <noscript>
             <p class="empty-note">全文搜索需要 JavaScript。可以改用 <a href="/archive/">编年</a> 或 <a href="/tags/">标签</a> 浏览。</p>
           </noscript>
@@ -34,14 +32,14 @@ const isDev = import.meta.env.DEV;
         <script is:inline>
           if (!window.__pfInit) document.addEventListener('astro:page-load', () => {
             const search = document.getElementById('search');
-            if (!search || search.querySelector('.pagefind-ui')) return;
+            if (!search || search.querySelector('.pagefind-ui') || typeof PagefindUI !== 'function') return;
             new PagefindUI({
               element: search,
               showSubResults: true,
               showImages: false,
               resetStyles: false,
               translations: {
-                placeholder: '搜索文章、作品案例与留声手记',
+                placeholder: '搜索文章、专题研报、作品案例与留声手记',
                 clear_search: '清空',
                 load_more: '加载更多',
                 search_label: '站内搜索',
@@ -60,7 +58,7 @@ const isDev = import.meta.env.DEV;
 </BaseLayout>
 
 <style is:global>
-  .search-mount {
+  .page-search-mount {
     --pagefind-ui-scale: 0.85;
     --pagefind-ui-primary: var(--accent);
     --pagefind-ui-text: var(--ink);
@@ -72,16 +70,16 @@ const isDev = import.meta.env.DEV;
     --pagefind-ui-font: var(--font-ui);
   }
 
-  .search-mount .pagefind-ui__search-input {
+  .page-search-mount .pagefind-ui__search-input {
     font-family: var(--font-mono);
   }
 
-  .search-mount .pagefind-ui__result-title {
-    font-family: var(--font-serif);
-    font-size: 1rem;
+  .page-search-mount .pagefind-ui__result-title {
+    font-family: var(--font-hand);
+    font-size: 1.05rem;
   }
 
-  .search-mount mark {
+  .page-search-mount mark {
     background: transparent;
     color: var(--accent);
     font-weight: 700;

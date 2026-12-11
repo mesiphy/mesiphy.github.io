@@ -14,12 +14,24 @@ interface Props {
   image?: string;
   type?: 'website' | 'article';
   publishedDate?: Date;
+  updatedDate?: Date;
+  preloadFonts?: readonly string[];
   /** 文章页自己用网格排正文和目录，不需要外层再限宽 */
   fullWidth?: boolean;
   currentCategory?: CategorySlug;
 }
 
-const { title, description, image, type, publishedDate, fullWidth = false, currentCategory } = Astro.props;
+const {
+  title,
+  description,
+  image,
+  type,
+  publishedDate,
+  updatedDate,
+  preloadFonts,
+  fullWidth = false,
+  currentCategory,
+} = Astro.props;
 const inMusic = Astro.url.pathname === '/music' || Astro.url.pathname.startsWith('/music/');
 const musicBackground = inMusic
   ? await getImage({ src: musicScene, format: 'webp', quality: 85 })
@@ -29,7 +41,7 @@ const musicBackground = inMusic
 <!doctype html>
 <html lang="zh-CN">
   <head>
-    <BaseHead {title} {description} {image} {type} {publishedDate} />
+    <BaseHead {title} {description} {image} {type} {publishedDate} {updatedDate} {preloadFonts} />
   </head>
   <body
     data-section={inMusic ? 'music' : undefined}
@@ -38,7 +50,7 @@ const musicBackground = inMusic
     <HandDrawnDefs />
     <a href="#main" class="skip-link">跳到正文</a>
     <Header {currentCategory} />
-    <main id="main" class={fullWidth ? 'shell' : 'shell column-inner'}>
+    <main id="main" tabindex="-1" class={fullWidth ? 'shell' : 'shell column-inner'}>
       <slot />
     </main>
     <Footer />

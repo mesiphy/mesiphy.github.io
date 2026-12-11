@@ -7,10 +7,10 @@ interface Props {
 
 const { headings } = Astro.props;
 
-// 只取 h2 / h3。更深的层级在目录里会变成噪音。
+// 只取正文 h2 / h3，过滤脚注自动生成的隐藏标题。
 let h2Count = 0;
 const items = headings
-  .filter((h) => h.depth === 2 || h.depth === 3)
+  .filter((h) => (h.depth === 2 || h.depth === 3) && h.slug !== 'footnote-label')
   .map((h) => ({ ...h, h2Index: h.depth === 2 ? ++h2Count : undefined }));
 ---
 
@@ -168,13 +168,19 @@ const items = headings
     if (!links.length) return;
     const sections = Array.from(links, (link) => ({
       link,
-      heading: document.getElementById(decodeURIComponent(link.hash.slice(1)))!,
-    }));
+      heading: document.getElementById(decodeURIComponent(link.hash.slice(1))),
+    })).filter((item): item is { link: HTMLAnchorElement; heading: HTMLElement } => Boolean(item.heading));
+    if (!sections.length) return;
     let active: HTMLAnchorElement | undefined;
     let frame = 0;
     const paint = () => {
       frame = 0;
-      const next = sections.findLast(({ heading }) => heading.getBoundingClientRect().top <= 96)?.link;
+      const atBottom =
+        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 24;
+      const next = atBottom
+        ? sections.at(-1)?.link
+        : (sections.findLast(({ heading }) => heading.getBoundingClientRect().top <= 104)?.link ??
+          sections[0]?.link);
       if (next === active) return;
       active?.removeAttribute('aria-current');
       next?.setAttribute('aria-current', 'true');

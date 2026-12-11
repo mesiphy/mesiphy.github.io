@@ -4,7 +4,7 @@
       <span id="lightbox-caption"></span>
       <form method="dialog"><button type="submit" aria-label="关闭大图">关闭 ×</button></form>
     </figcaption>
-    <img alt="" />
+    <img alt="" decoding="async" />
   </figure>
 </dialog>
 
@@ -21,9 +21,10 @@
   }
   .lightbox::backdrop { background: rgb(22 18 26 / .82); }
   figure { margin: 0; }
-  figcaption { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .45rem .8rem; font: .85rem/1.6 var(--font-ui); }
-  button { padding: .35rem .55rem; border: 0; border-radius: var(--radius-sm); background: var(--bg-subtle); color: var(--ink); font: inherit; white-space: nowrap; cursor: pointer; }
-  img { display: block; max-width: 100%; max-height: calc(94dvh - 4rem); margin-inline: auto; object-fit: contain; }
+  figcaption { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .5rem .85rem; border-bottom: 1px solid var(--rule-soft); font: .85rem/1.55 var(--font-ui); }
+  button { padding: .35rem .65rem; border: 1px solid var(--rule); border-radius: var(--radius-sm); background: var(--bg-subtle); color: var(--ink); font: inherit; white-space: nowrap; cursor: pointer; }
+  button:hover { border-color: var(--accent); color: var(--accent); }
+  img { display: block; max-width: 100%; max-height: calc(94dvh - 3.8rem); margin-inline: auto; object-fit: contain; }
 </style>
 
 <script>
@@ -44,15 +45,25 @@
         event.preventDefault();
         const { lightboxSrc, lightboxAlt, lightboxCaption } = trigger.dataset;
         const thumbnail = trigger.querySelector('img');
-        image.src = lightboxSrc ?? (trigger instanceof HTMLAnchorElement ? trigger.href : thumbnail!.currentSrc);
-        image.alt = lightboxAlt ?? (thumbnail ? thumbnail.alt : trigger.textContent.trim());
+        const nextSrc = lightboxSrc ?? (trigger instanceof HTMLAnchorElement ? trigger.href : thumbnail!.currentSrc);
+        if (image.getAttribute('src') !== nextSrc) {
+          image.removeAttribute('src');
+        }
+        image.alt = lightboxAlt ?? (thumbnail ? thumbnail.alt : trigger.textContent?.trim() ?? '');
         caption.textContent = lightboxCaption ?? image.alt;
+        image.src = nextSrc;
         dialog.showModal();
       }, { signal });
     }
     dialog.addEventListener('click', (event) => {
       if (event.target === dialog) dialog.close();
     }, { signal });
+    dialog.addEventListener('close', () => {
+      image.removeAttribute('src');
+    }, { signal });
+    signal.addEventListener('abort', () => {
+      if (dialog.open) dialog.close();
+    }, { once: true });
   });
   document.addEventListener('astro:before-swap', () => controller?.abort());
 </script>

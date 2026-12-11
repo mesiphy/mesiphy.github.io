@@ -39,6 +39,12 @@ let draftContext = { type: 'edit', title: currentSessionTitle, question: nodeDat
 let lastFocused = null;
 let toastTimer = null;
 let layoutCompact = false;
+let dynamicBranchCount = 0;
+
+function setBackgroundInert(inert) {
+  document.querySelector('.site-return-bar')?.toggleAttribute('inert', inert);
+  document.querySelector('.prototype-stage')?.toggleAttribute('inert', inert);
+}
 
 function showScreen(name) {
   currentScreen = name;
@@ -66,6 +72,7 @@ function openModal(name, focusTarget) {
   lastFocused = document.activeElement;
   layer.hidden = false;
   document.body.style.overflow = 'hidden';
+  setBackgroundInert(true);
   window.requestAnimationFrame(() => focusTarget?.focus());
 }
 
@@ -75,6 +82,7 @@ function closeModal(name) {
   layer.hidden = true;
   if (![createLayer, draftLayer, branchLayer].some((item) => !item.hidden)) {
     document.body.style.overflow = '';
+    setBackgroundInert(false);
   }
   if (lastFocused instanceof HTMLElement) lastFocused.focus();
 }
@@ -191,19 +199,24 @@ function svgNode(tag, attributes = {}) {
 }
 
 function addBranchNode(title, question) {
-  const id = `branch-${Date.now()}`;
+  const idx = dynamicBranchCount++;
+  const id = `branch-${Date.now()}-${idx}`;
   nodeData[id] = { title, question, status: '当前节点' };
   nodeCount += 1;
 
+  const miniX = 165 + (idx % 2) * 18;
+  const miniY = Math.min(406, 328 + idx * 28);
   const miniContainer = document.querySelector('#mini-dynamic-nodes');
-  const miniEdge = svgNode('path', { d: 'M65 328H185', fill: 'none', stroke: '#111', 'stroke-width': '1.35' });
-  const miniGroup = svgNode('g', { class: 'graph-node is-active-node', 'data-node-id': id, transform: 'translate(185 328)', role: 'button', tabindex: '0' });
+  const miniEdge = svgNode('path', { d: `M65 328 L${miniX} ${miniY}`, fill: 'none', stroke: '#111', 'stroke-width': '1.35' });
+  const miniGroup = svgNode('g', { class: 'graph-node is-active-node', 'data-node-id': id, transform: `translate(${miniX} ${miniY})`, role: 'button', tabindex: '0' });
   miniGroup.append(svgNode('circle', { r: '10' }), Object.assign(svgNode('text', { x: '18', y: '5' }), { textContent: title }));
   miniContainer.append(miniEdge, miniGroup);
 
+  const largeX = 395 + (idx % 2) * 155;
+  const largeY = Math.max(260, 416 - Math.floor(idx / 2) * 46);
   const largeContainer = document.querySelector('#large-dynamic-nodes');
-  const largeEdge = svgNode('path', { d: 'M205 416H430', fill: 'none', stroke: '#111', 'stroke-width': '1.35' });
-  const largeGroup = svgNode('g', { class: 'graph-node is-active-node', 'data-node-id': id, 'data-status': 'exploring', transform: 'translate(430 416)', role: 'button', tabindex: '0' });
+  const largeEdge = svgNode('path', { d: `M205 416 L${largeX} ${largeY}`, fill: 'none', stroke: '#111', 'stroke-width': '1.35' });
+  const largeGroup = svgNode('g', { class: 'graph-node is-active-node', 'data-node-id': id, 'data-status': 'exploring', transform: `translate(${largeX} ${largeY})`, role: 'button', tabindex: '0' });
   largeGroup.append(svgNode('circle', { r: '13' }), Object.assign(svgNode('text', { x: '21', y: '5' }), { textContent: title }));
   largeContainer.append(largeEdge, largeGroup);
 

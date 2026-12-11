@@ -43,7 +43,7 @@ const track = 'M18 16 C0 48 0 84 18 120 S36 192 18 224';
     pointer-events: none;
   }
   .trail-active-path {
-    clip-path: inset(0 0 calc((1 - var(--trail-progress, 0)) * 100%) 0);
+    clip-path: inset(0 0 calc(100% - var(--trail-progress, 0%)) 0);
   }
   .trail-node {
     position: relative;

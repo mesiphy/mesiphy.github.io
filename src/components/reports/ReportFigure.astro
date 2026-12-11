@@ -1,5 +1,4 @@
 ---
-import '@fontsource/noto-serif-sc/400.css';
 import '@fontsource/noto-serif-sc/600.css';
 
 interface Props {
@@ -199,6 +198,16 @@ const {
     border-color: var(--rule);
   }
 
+  @media (max-width: 68rem) {
+    .rf-viewport :global(svg) {
+      min-width: var(--rf-min-w, 640px);
+    }
+
+    .rf-mobile-hint {
+      display: block;
+    }
+  }
+
   @media (max-width: 44rem) {
     .report-figure {
       padding: 0.9rem 0.85rem 0.8rem;
@@ -219,14 +228,6 @@ const {
 
     .rf-viewport {
       padding: 0.45rem;
-    }
-
-    .rf-viewport :global(svg) {
-      min-width: var(--rf-min-w, 640px);
-    }
-
-    .rf-mobile-hint {
-      display: block;
     }
   }
 

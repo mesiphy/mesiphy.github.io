@@ -1,6 +1,15 @@
 ---
-import '@fontsource/ma-shan-zheng/400.css';
+import '../styles/ma-shan-zheng-subset.css';
 import { render } from 'astro:content';
+import inkFont1 from '@chinese-fonts/ysyrxk/dist/slideyouran-Regular2_0/5c8b4278b569da45936ab319028b1bd3.woff2?url';
+import inkFont2 from '@chinese-fonts/ysyrxk/dist/slideyouran-Regular2_0/98ae4c0e35d3c3924125a2312597de74.woff2?url';
+import inkFont3 from '@chinese-fonts/ysyrxk/dist/slideyouran-Regular2_0/fcef2cc4cb6de9887102f5de4dab0797.woff2?url';
+import inkFont4 from '@chinese-fonts/ysyrxk/dist/slideyouran-Regular2_0/1d5ed7941213e9759f8eed2f82b6f9f8.woff2?url';
+import inkFont5 from '@chinese-fonts/ysyrxk/dist/slideyouran-Regular2_0/2c5975e99b08c47147d27e2025d03328.woff2?url';
+import inkFont6 from '@chinese-fonts/ysyrxk/dist/slideyouran-Regular2_0/a97ed4868062f9d3555e0c9774cf5ea5.woff2?url';
+import inkFont7 from '@chinese-fonts/ysyrxk/dist/slideyouran-Regular2_0/4fbd091f43b08dfa77f26b625a7fcf0f.woff2?url';
+import sealFont1 from '@fontsource/ma-shan-zheng/files/ma-shan-zheng-70-400-normal.woff2?url';
+import sealFont2 from '@fontsource/ma-shan-zheng/files/ma-shan-zheng-100-400-normal.woff2?url';
 import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import HandDrawnDefs from '../components/HandDrawnDefs.astro';
@@ -92,7 +101,7 @@ const thoughtSeeds: ThoughtSeed[] = [
   {
     id: 'against-social-darwinism',
     theme: '文明与人禽之辨',
-    quote: '我们常把文明理解为能力的扩张，但那根愈合的断骨提示另一件事：文明的本质，同样在于能力的自我限制。',
+    quote: '我们常把文明丈量为能力的扩张，但远古洞穴里被同伴照料数十年的重残遗骸提醒我们：文明的本质，同样在于能力的自我限制。',
   },
   {
     id: 'how-disposition-forms',
@@ -129,17 +138,33 @@ const thoughtStreams = groupByCategory(allPosts).map(({ category, posts }) => {
     tone: category.tone,
   };
 });
+
+const heroPreloadFonts = [
+  inkFont1,
+  inkFont2,
+  inkFont3,
+  inkFont4,
+  inkFont5,
+  inkFont6,
+  inkFont7,
+  sealFont1,
+  sealFont2,
+];
 ---
 <!doctype html>
 <html lang="zh-CN">
-  <head><BaseHead title={SITE_TITLE} image={HOME.desktopImage} /></head>
+  <head><BaseHead title={SITE_TITLE} image={HOME.desktopImage} preloadFonts={heroPreloadFonts} /></head>
   <body>
     <HandDrawnDefs />
     <WelcomeMist />
     <a href="#main" class="skip-link">跳到正文</a>
     <Header immersive />
     <main id="main" tabindex="-1">
-      <section class="hero-twilight" aria-labelledby="hero-title">
+      <section
+        class="hero-twilight"
+        aria-labelledby="hero-title"
+        style={`--hero-pos-desktop: ${HOME.desktopPosition}; --hero-pos-mobile: ${HOME.mobilePosition}`}
+      >
         <picture class="hero-backdrop">
           <source media="(max-width: 48rem) and (orientation: portrait), (max-width: 34rem)" srcset={HOME.mobileImage} />
           <img src={HOME.desktopImage} alt="" fetchpriority="high" />
@@ -195,9 +220,7 @@ const thoughtStreams = groupByCategory(allPosts).map(({ category, posts }) => {
                 <span aria-hidden="true">·</span>
                 <a href="/projects/">有物（{PROJECTS.length} 件作品）</a>
                 <span aria-hidden="true">·</span>
-                <a href="/graph/">星图</a>
-                <span aria-hidden="true">&amp;</span>
-                <a href="/music/">留声</a>
+                <a href="/graph/">思想星图</a>
               </nav>
             </div>
           </div>
@@ -420,7 +443,7 @@ const thoughtStreams = groupByCategory(allPosts).map(({ category, posts }) => {
         <p>如果你想了解这些文字与作品背后的来龙去脉，或者只是想聊聊 AI 时代的思考与实践，欢迎继续走进去看看。</p>
         <nav class="outro-links" aria-label="继续探索">
           <a class="btn-hand btn-hand--paper" href="/about/">行迹与关于</a>
-          <a class="btn-hand btn-hand--paper" href="/music/">听一段留声</a>
+          <a class="btn-hand btn-hand--paper" href="/rss.xml">RSS 订阅</a>
           <a class="btn-hand btn-hand--paper" href="https://github.com/mesiphy" rel="me external">GitHub ↗</a>
         </nav>
       </section>
@@ -462,7 +485,13 @@ const thoughtStreams = groupByCategory(allPosts).map(({ category, posts }) => {
     pointer-events: none;
   }
   .hero-backdrop { z-index: -3; }
-  .hero-backdrop img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; }
+  .hero-backdrop img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: var(--hero-pos-desktop, 50% 50%);
+  }
   .hero-twilight::before {
     content: '';
     z-index: -2;
@@ -676,47 +705,39 @@ const thoughtStreams = groupByCategory(allPosts).map(({ category, posts }) => {
   @keyframes clause-emerge {
     0% {
       opacity: 0;
-      filter: blur(6px);
-      translate: 0 7px;
+      transform: translate3d(0, 8px, 0);
     }
     60% {
-      opacity: 0.92;
-      filter: blur(0.8px);
-      translate: 0 0;
+      opacity: 0.94;
+      transform: translate3d(0, 0, 0);
     }
     100% {
       opacity: 1;
-      filter: blur(0);
-      translate: 0 0;
+      transform: translate3d(0, 0, 0);
     }
   }
   @keyframes seal-stamp {
     0% {
       opacity: 0;
-      filter: blur(3px);
-      transform: scale(1.26) rotate(-7deg);
+      transform: scale(1.24) rotate(-7deg);
     }
     68% {
       opacity: 0.96;
-      filter: blur(0);
       transform: scale(0.96) rotate(-2deg);
     }
     100% {
       opacity: 0.92;
-      filter: blur(0);
       transform: scale(1) rotate(-2deg);
     }
   }
   @keyframes sub-fade-up {
     0% {
       opacity: 0;
-      filter: blur(4px);
-      translate: 0 5px;
+      transform: translate3d(0, 6px, 0);
     }
     100% {
       opacity: 1;
-      filter: blur(0);
-      translate: 0 0;
+      transform: translate3d(0, 0, 0);
     }
   }
 
@@ -1293,8 +1314,8 @@ const thoughtStreams = groupByCategory(allPosts).map(({ category, posts }) => {
     max-height: 13.5rem;
     object-fit: contain;
   }
-  .work-thumb .shot-dark, :global(html[data-theme='dusk']) .work-thumb .shot-light { visibility: hidden; }
-  :global(html[data-theme='dusk']) .work-thumb .shot-dark { visibility: visible; }
+  .work-thumb .shot-dark, :global(html[data-theme='dusk']) .work-thumb .shot-light { display: none; }
+  :global(html[data-theme='dusk']) .work-thumb .shot-dark { display: block; }
   .work-body {
     display: flex;
     flex-direction: column;
@@ -1478,7 +1499,7 @@ const thoughtStreams = groupByCategory(allPosts).map(({ category, posts }) => {
     .hero-backdrop img { object-position: 22% 55%; }
   }
   @media (max-width: 48rem) and (orientation: portrait), (max-width: 34rem) {
-    .hero-backdrop img { object-position: 50% 100%; }
+    .hero-backdrop img { object-position: var(--hero-pos-mobile, 50% 100%); }
     .hero-twilight::before {
       background:
         linear-gradient(180deg, rgb(32 24 20 / 0.54) 0%, rgb(32 24 20 / 0.22) 3.8rem, transparent 7.2rem),

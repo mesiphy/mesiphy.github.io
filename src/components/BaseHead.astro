@@ -1,32 +1,48 @@
 ---
 import { ClientRouter } from 'astro:transitions';
 import { SITE_TITLE, SITE_DESCRIPTION, SITE_AUTHOR } from '../consts';
+import { HOME } from '../home.config';
 import '@fontsource/caveat-brush/400.css';
 import '@fontsource/patrick-hand/400.css';
 import '@fontsource/atkinson-hyperlegible/400.css';
 import '@fontsource/atkinson-hyperlegible/700.css';
 import '@chinese-fonts/ysyrxk/dist/slideyouran-Regular2_0/result.css';
 import 'lxgw-wenkai-webfont/lxgwwenkai-regular.css';
-import 'lxgw-wenkai-webfont/lxgwwenkai-bold.css';
 import '../styles/global.css';
+
+// 预加载全站顶栏站标与欢迎页必现的「惚」「恍」两个悠然小楷切片，首帧零跳变
+import brandHuFont from '@chinese-fonts/ysyrxk/dist/slideyouran-Regular2_0/49fae8f1b1e8887b83c93612ac4ce07b.woff2?url';
+import brandHuangFont from '@chinese-fonts/ysyrxk/dist/slideyouran-Regular2_0/f163cfbd0955861e81f1285740c6eff7.woff2?url';
 
 interface Props {
   title: string;
   description?: string;
-  /** Open Graph 图片，可传站内绝对路径或完整 URL */
+  /** Open Graph 图片，可传站内绝对路径或完整 URL；缺省回退至站点默认插画 */
   image?: string;
   /** 文章页传 'article'，其余页面用默认值 */
   type?: 'website' | 'article';
   publishedDate?: Date;
+  updatedDate?: Date;
+  /** 页面首屏关键字体切片 URL 列表，注入 preload 消除首屏 FOUT */
+  preloadFonts?: readonly string[];
 }
 
-const { title, description = SITE_DESCRIPTION, image, type = 'website', publishedDate } = Astro.props;
+const {
+  title,
+  description = SITE_DESCRIPTION,
+  image = HOME.desktopImage,
+  type = 'website',
+  publishedDate,
+  updatedDate,
+  preloadFonts = [],
+} = Astro.props;
 
 // Astro.site 在 astro.config.mjs 里已配置，这里可以安全构造绝对 URL
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const pageTitle =
   title === SITE_TITLE ? `${SITE_TITLE} · ${SITE_AUTHOR}` : `${title} · ${SITE_TITLE}`;
-const socialImage = image ? new URL(image, Astro.site) : undefined;
+const socialImage = new URL(image, Astro.site);
+const fontPreloads = [...new Set([brandHuFont, brandHuangFont, ...preloadFonts])];
 ---
 
 <meta charset="utf-8" />
@@ -34,6 +50,9 @@ const socialImage = image ? new URL(image, Astro.site) : undefined;
 <meta name="color-scheme" content="light dark" />
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+{fontPreloads.map((href) => (
+  <link rel="preload" as="font" type="font/woff2" {href} crossorigin />
+))}
 <title>{pageTitle}</title>
 <meta name="description" content={description} />
 <meta name="author" content={SITE_AUTHOR} />
@@ -45,10 +64,11 @@ const socialImage = image ? new URL(image, Astro.site) : undefined;
 <meta property="og:url" content={canonical} />
 <meta property="og:site_name" content={SITE_TITLE} />
 <meta property="og:locale" content="zh_CN" />
-{socialImage && <meta property="og:image" content={socialImage} />}
+<meta property="og:image" content={socialImage} />
 {publishedDate && <meta property="article:published_time" content={publishedDate.toISOString()} />}
+{updatedDate && <meta property="article:modified_time" content={updatedDate.toISOString()} />}
 <meta name="twitter:card" content="summary_large_image" />
-{socialImage && <meta name="twitter:image" content={socialImage} />}
+<meta name="twitter:image" content={socialImage} />
 
 <link rel="sitemap" href="/sitemap-index.xml" />
 <link rel="alternate" type="application/rss+xml" title={SITE_TITLE} href="/rss.xml" />
@@ -56,11 +76,22 @@ const socialImage = image ? new URL(image, Astro.site) : undefined;
 <ClientRouter />
 <script is:inline>
   (() => {
+    const resolveTheme = () => {
+      try {
+        const saved = localStorage.getItem('theme');
+        if (saved === 'dusk' || saved === 'mist') return saved;
+      } catch {}
+      return matchMedia('(prefers-color-scheme: dark)').matches ? 'dusk' : 'mist';
+    };
     const apply = (doc) => {
-      const saved = localStorage.getItem('theme');
-      doc.documentElement.dataset.theme = saved === 'dusk' ? 'dusk' : 'mist';
+      doc.documentElement.dataset.theme = resolveTheme();
     };
     apply(document);
+    if (location.pathname !== '/') {
+      try {
+        sessionStorage.setItem('huhuang:welcomed', '1');
+      } catch {}
+    }
     document.addEventListener('astro:before-swap', (e) => apply(e.newDocument));
   })();
 </script>

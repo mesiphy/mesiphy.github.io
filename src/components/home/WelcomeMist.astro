@@ -2,7 +2,7 @@
 import { SITE_TITLE } from '../../consts';
 ---
 
-<div id="welcome-mist" class="welcome-mist" role="dialog" aria-modal="false" aria-label="欢迎来到惚恍">
+<div id="welcome-mist" class="welcome-mist" role="dialog" aria-modal="true" aria-label="欢迎来到惚恍">
   <div class="mist-haze mist-haze-a" aria-hidden="true"></div>
   <div class="mist-haze mist-haze-b" aria-hidden="true"></div>
   <div class="mist-card">
@@ -14,7 +14,7 @@ import { SITE_TITLE } from '../../consts';
     <div class="mist-main">
       <div class="mist-identity">
         <div class="mist-emblem">
-          <img src="/favicon.svg" alt="" width="64" height="64" decoding="sync" />
+          <img src="/favicon.svg" alt="" width="64" height="64" decoding="async" />
         </div>
         <p class="mist-brand">
           <span class="mist-title">{SITE_TITLE}</span>
@@ -26,7 +26,7 @@ import { SITE_TITLE } from '../../consts';
       <div class="mist-voice">
         <p class="mist-kicker">mesiphy 的个人站</p>
         <p class="mist-tagline">
-          <span class="mist-hl">新时代黎明前的<wbr />实践、思考与胡说八道</span>
+          <span class="mist-hl">于技术浪潮与古典哲思的交界处，<wbr />格物造器，论世观心</span>
         </p>
       </div>
     </div>
@@ -74,58 +74,61 @@ import { SITE_TITLE } from '../../consts';
     cursor: pointer;
     overflow: hidden;
     background: radial-gradient(
-      ellipse 60% 54% at 50% 48%,
-      rgb(246 240 226 / 0.72) 0%,
-      rgb(245 236 223 / 0.48) 48%,
-      rgb(238 223 210 / 0.24) 100%
+      ellipse 68% 62% at 50% 48%,
+      rgb(246 240 226 / 0.94) 0%,
+      rgb(245 236 223 / 0.86) 52%,
+      rgb(238 225 210 / 0.76) 100%
     );
-    backdrop-filter: blur(4.5px) saturate(1.04);
-    -webkit-backdrop-filter: blur(4.5px) saturate(1.04);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
     color: var(--ink);
+    /* 仅过渡纯 GPU 合成属性 opacity 与 transform，绝不对 backdrop-filter 做逐帧动画 */
     transition:
-      opacity 920ms var(--ease-out),
-      backdrop-filter 920ms var(--ease-out),
-      -webkit-backdrop-filter 920ms var(--ease-out),
-      transform 920ms var(--ease-out);
+      opacity 560ms var(--ease-out),
+      transform 560ms var(--ease-out);
     will-change: opacity, transform;
   }
 
   .welcome-mist.is-dissolving {
     opacity: 0;
-    backdrop-filter: blur(0px);
-    -webkit-backdrop-filter: blur(0px);
-    transform: scale(1.03);
+    transform: scale(1.02);
     pointer-events: none;
   }
 
+  /* 用零开销的纯软边径向渐变代替 filter: blur(52px) */
   .mist-haze {
     position: absolute;
     border-radius: 50%;
     pointer-events: none;
-    filter: blur(52px);
+    will-change: transform;
   }
 
   .mist-haze-a {
-    width: min(36rem, 86vw);
-    height: min(22rem, 52vw);
-    top: 16%;
+    width: min(44rem, 96vw);
+    height: min(28rem, 64vw);
+    top: 10%;
     left: 50%;
-    transform: translateX(-50%);
-    background: radial-gradient(circle, rgb(255 246 226 / 0.42), rgb(255 216 77 / 0.14) 55%, transparent 76%);
+    transform: translate3d(-50%, 0, 0);
+    background: radial-gradient(
+      ellipse at center,
+      rgb(255 245 220 / 0.55) 0%,
+      rgb(255 216 77 / 0.16) 38%,
+      transparent 72%
+    );
     animation: mist-drift-a 4.2s ease-in-out infinite alternate;
   }
 
   .mist-haze-b {
-    width: min(30rem, 78vw);
-    height: min(18rem, 45vw);
-    bottom: 12%;
-    right: 12%;
-    background: radial-gradient(circle, rgb(246 240 226 / 0.28), transparent 72%);
+    width: min(36rem, 84vw);
+    height: min(22rem, 52vw);
+    bottom: 8%;
+    right: 8%;
+    background: radial-gradient(ellipse at center, rgb(246 240 226 / 0.42) 0%, transparent 70%);
     animation: mist-drift-b 4.8s ease-in-out infinite alternate;
   }
 
   .mist-card {
-    --ease-mist: cubic-bezier(0.37, 0, 0.24, 1);
+    --ease-mist: cubic-bezier(0.22, 1, 0.36, 1);
     position: relative;
     z-index: 2;
     display: flex;
@@ -140,19 +143,19 @@ import { SITE_TITLE } from '../../consts';
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    margin: 0 0 clamp(1.1rem, 2.8vh, 1.55rem);
+    margin: 0 0 clamp(1rem, 2.5vh, 1.4rem);
     padding: 0.34rem 1.05rem;
     border: 1.8px solid var(--ink);
     border-radius: var(--radius-hand);
-    background: color-mix(in srgb, var(--hl-sun) 28%, rgb(255 253 246 / 0.94));
+    background: color-mix(in srgb, var(--hl-sun) 28%, rgb(255 253 246 / 0.96));
     box-shadow: 3.5px 3.5px 0 rgb(30 27 24 / 0.14);
     font-family: var(--font-hand);
-    font-size: clamp(1.04rem, 1.8vw, 1.22rem);
+    font-size: clamp(1.02rem, 1.7vw, 1.18rem);
     line-height: 1.45;
     letter-spacing: 0.08em;
     color: var(--ink);
     rotate: -0.8deg;
-    animation: mist-diffuse-in 840ms var(--ease-mist) both;
+    animation: mist-rise-in 420ms var(--ease-mist) both;
   }
 
   .greet-seal {
@@ -172,11 +175,11 @@ import { SITE_TITLE } from '../../consts';
   }
 
   .mist-identity {
-    animation: mist-diffuse-in 900ms var(--ease-mist) 280ms both;
+    animation: mist-rise-in 460ms var(--ease-mist) 80ms both;
   }
 
   .mist-voice {
-    animation: mist-diffuse-in 920ms var(--ease-mist) 480ms both;
+    animation: mist-rise-in 480ms var(--ease-mist) 160ms both;
   }
 
   .mist-emblem {
@@ -184,7 +187,7 @@ import { SITE_TITLE } from '../../consts';
     height: clamp(3.2rem, 7vh, 4rem);
     margin-bottom: clamp(0.45rem, 1.4vh, 0.75rem);
     border-radius: 50%;
-    box-shadow: 0 0 28px rgb(255 244 214 / 0.72), 0 8px 20px -10px rgb(90 70 40 / 0.35);
+    box-shadow: 0 0 24px rgb(255 244 214 / 0.72), 0 8px 20px -10px rgb(90 70 40 / 0.35);
     animation: hand-bob 3.2s ease-in-out infinite;
   }
 
@@ -198,18 +201,17 @@ import { SITE_TITLE } from '../../consts';
     display: inline-flex;
     flex-direction: column;
     align-items: center;
-    margin: 0 0 clamp(0.6rem, 1.8vh, 0.95rem);
+    margin: 0 0 clamp(0.55rem, 1.6vh, 0.85rem);
   }
 
   .mist-title {
     font-family: var(--font-display);
     font-weight: 400;
     font-synthesis-weight: none;
-    font-size: clamp(2.1rem, 5vw, 3.1rem);
+    font-size: clamp(2.15rem, 5vw, 3.15rem);
     line-height: 1.08;
     letter-spacing: 0.08em;
     color: var(--ink);
-    text-shadow: 0 1px 14px rgb(246 240 226 / 0.95), 0 0 26px rgb(246 240 226 / 0.8);
   }
 
   .mist-wave {
@@ -218,31 +220,28 @@ import { SITE_TITLE } from '../../consts';
     margin-top: 0.12rem;
     color: var(--accent);
     opacity: 0.9;
-    filter: drop-shadow(0 1px 6px rgb(246 240 226 / 0.85));
   }
 
   .mist-kicker {
     margin: 0 0 0.38rem;
     font-family: var(--font-hand);
-    font-size: clamp(0.95rem, 1.5vw, 1.08rem);
+    font-size: clamp(0.95rem, 1.5vw, 1.06rem);
     letter-spacing: 0.06em;
     color: #3f3730;
-    text-shadow: 0 1px 10px rgb(246 240 226 / 0.95);
   }
 
   .mist-tagline {
-    margin: 0 0 clamp(1.15rem, 2.8vh, 1.65rem);
+    margin: 0 0 clamp(1.1rem, 2.6vh, 1.5rem);
     font-family: var(--font-hand);
-    font-size: clamp(1.1rem, 2.15vw, 1.42rem);
-    line-height: 1.6;
+    font-size: clamp(1.06rem, 2vw, 1.34rem);
+    line-height: 1.62;
     color: var(--ink);
     text-wrap: balance;
-    text-shadow: 0 1px 12px rgb(246 240 226 / 0.92);
   }
 
   .mist-hl {
     padding-inline: 0.18em;
-    background: linear-gradient(180deg, transparent 58%, rgb(255 216 77 / 0.66) 58%, rgb(255 216 77 / 0.66) 92%, transparent 92%);
+    background: linear-gradient(180deg, transparent 60%, rgb(255 216 77 / 0.56) 60%, rgb(255 216 77 / 0.56) 92%, transparent 92%);
     -webkit-box-decoration-break: clone;
     box-decoration-break: clone;
   }
@@ -252,14 +251,14 @@ import { SITE_TITLE } from '../../consts';
     flex-direction: column;
     align-items: center;
     gap: 0.45rem;
-    animation: mist-diffuse-in 880ms var(--ease-mist) 680ms both;
+    animation: mist-rise-in 460ms var(--ease-mist) 220ms both;
   }
 
   .mist-progress {
     width: 7.5rem;
     height: 3px;
     border-radius: 999px;
-    background: rgb(30 27 24 / 0.18);
+    background: rgb(30 27 24 / 0.16);
     overflow: hidden;
   }
 
@@ -269,7 +268,7 @@ import { SITE_TITLE } from '../../consts';
     width: 100%;
     background: var(--accent);
     transform-origin: left center;
-    animation: mist-countdown 2620ms linear 680ms both;
+    animation: mist-countdown 1320ms linear 220ms both;
   }
 
   .mist-hint {
@@ -278,7 +277,6 @@ import { SITE_TITLE } from '../../consts';
     font-size: 0.84rem;
     letter-spacing: 0.06em;
     color: #4b433b;
-    text-shadow: 0 1px 10px rgb(246 240 226 / 0.95);
   }
 
   .for-palm {
@@ -297,19 +295,16 @@ import { SITE_TITLE } from '../../consts';
 
   :global(html[data-theme='dusk']) .welcome-mist {
     background: radial-gradient(
-      ellipse 60% 54% at 50% 48%,
-      rgb(22 18 26 / 0.78) 0%,
-      rgb(22 18 26 / 0.54) 48%,
-      rgb(18 14 22 / 0.30) 100%
+      ellipse 68% 62% at 50% 48%,
+      rgb(22 18 26 / 0.94) 0%,
+      rgb(22 18 26 / 0.86) 52%,
+      rgb(18 14 22 / 0.76) 100%
     );
   }
 
   :global(html[data-theme='dusk']) .mist-title,
-  :global(html[data-theme='dusk']) .mist-kicker,
-  :global(html[data-theme='dusk']) .mist-tagline,
-  :global(html[data-theme='dusk']) .mist-hint {
+  :global(html[data-theme='dusk']) .mist-tagline {
     color: var(--ink);
-    text-shadow: 0 1px 12px rgb(16 12 20 / 0.85);
   }
 
   :global(html[data-theme='dusk']) .mist-kicker,
@@ -318,12 +313,12 @@ import { SITE_TITLE } from '../../consts';
   }
 
   :global(html[data-theme='dusk']) .mist-hl {
-    background: linear-gradient(180deg, transparent 60%, rgb(217 148 153 / 0.32) 60%, rgb(217 148 153 / 0.32) 92%, transparent 92%);
+    background: linear-gradient(180deg, transparent 60%, rgb(217 148 153 / 0.30) 60%, rgb(217 148 153 / 0.30) 92%, transparent 92%);
   }
 
   :global(html[data-theme='dusk']) .mist-greet {
     border-color: var(--rule);
-    background: color-mix(in srgb, var(--accent) 16%, rgb(30 25 36 / 0.88));
+    background: color-mix(in srgb, var(--accent) 16%, rgb(30 25 36 / 0.92));
     color: var(--ink);
     box-shadow: var(--shadow-card);
   }
@@ -332,21 +327,15 @@ import { SITE_TITLE } from '../../consts';
     background: rgb(239 232 228 / 0.18);
   }
 
-  @keyframes mist-diffuse-in {
-    0% {
+  /* 纯合成层动画（零 filter: blur 重绘） */
+  @keyframes mist-rise-in {
+    from {
       opacity: 0;
-      filter: blur(6px);
-      translate: 0 4px;
+      transform: translate3d(0, 6px, 0);
     }
-    65% {
-      opacity: 0.92;
-      filter: blur(0.8px);
-      translate: 0 0.5px;
-    }
-    100% {
+    to {
       opacity: 1;
-      filter: blur(0);
-      translate: 0 0;
+      transform: translate3d(0, 0, 0);
     }
   }
 
@@ -356,13 +345,13 @@ import { SITE_TITLE } from '../../consts';
   }
 
   @keyframes mist-drift-a {
-    from { transform: translate(-52%, 0) scale(1); }
-    to { transform: translate(-48%, -10px) scale(1.06); }
+    from { transform: translate3d(-52%, 0, 0) scale(1); }
+    to { transform: translate3d(-48%, -8px, 0) scale(1.04); }
   }
 
   @keyframes mist-drift-b {
-    from { transform: translate(0, 0) scale(1); }
-    to { transform: translate(-18px, -12px) scale(1.08); }
+    from { transform: translate3d(0, 0, 0) scale(1); }
+    to { transform: translate3d(-14px, -10px, 0) scale(1.05); }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -372,8 +361,8 @@ import { SITE_TITLE } from '../../consts';
 
 <script>
   const STORAGE_KEY = 'huhuang:welcomed';
-  const HOLD_MS = 3300;
-  const DISSOLVE_MS = 1050;
+  const HOLD_MS = 1580;
+  const DISSOLVE_MS = 620;
 
   let mistController: AbortController | undefined;
 
@@ -393,9 +382,16 @@ import { SITE_TITLE } from '../../consts';
     } catch {}
   }
 
+  function setBackgroundInert(inert: boolean) {
+    for (const el of document.querySelectorAll<HTMLElement>('.site-header, #main, footer')) {
+      el.inert = inert;
+    }
+  }
+
   document.addEventListener('astro:before-swap', (event) => {
     mistController?.abort();
     mistController = undefined;
+    setBackgroundInert(false);
     document.documentElement.classList.remove('is-mist-active');
     const nextMist = event.newDocument.getElementById('welcome-mist');
     if (nextMist && shouldSkip(event.to.search)) {
@@ -410,16 +406,19 @@ import { SITE_TITLE } from '../../consts';
     mistController?.abort();
     const mist = document.getElementById('welcome-mist');
     if (!mist) {
+      setBackgroundInert(false);
       document.documentElement.classList.remove('is-mist-active');
       return;
     }
     if (shouldSkip(location.search)) {
       mist.remove();
+      setBackgroundInert(false);
       document.documentElement.classList.remove('is-mist-active');
       return;
     }
 
     document.documentElement.classList.add('is-mist-active');
+    setBackgroundInert(true);
     mistController = new AbortController();
     const { signal } = mistController;
     let dismissed = false;
@@ -431,6 +430,7 @@ import { SITE_TITLE } from '../../consts';
       dismissed = true;
       markSeen();
       if (holdTimer) window.clearTimeout(holdTimer);
+      setBackgroundInert(false);
       document.documentElement.classList.remove('is-mist-active');
       mist.classList.add('is-dissolving');
       const remove = () => {
@@ -451,6 +451,7 @@ import { SITE_TITLE } from '../../consts';
       'keydown',
       (e) => {
         if (e.key === 'Escape' || e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowDown') {
+          e.preventDefault();
           dismiss();
         }
       },
@@ -460,6 +461,7 @@ import { SITE_TITLE } from '../../consts';
     signal.addEventListener(
       'abort',
       () => {
+        setBackgroundInert(false);
         if (holdTimer) window.clearTimeout(holdTimer);
         if (cleanupTimer) window.clearTimeout(cleanupTimer);
       },

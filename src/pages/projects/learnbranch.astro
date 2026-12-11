@@ -26,7 +26,7 @@ const structuredData = {
 };
 
 const gallery = [
-  { src: '/projects/learnbranch/chatgpt-sketch.png', width: 1536, height: 1024, alt: 'LearnBranch 早期草图，图谱占据中央工作区', caption: '早期草图：图谱占满主画面' },
+  { src: '/projects/learnbranch/chatgpt-sketch.webp', width: 1536, height: 1024, alt: 'LearnBranch 早期草图，图谱占据中央工作区', caption: '早期草图：图谱占满主画面' },
   { src: '/projects/learnbranch/create-branch.png', width: 1282, height: 832, alt: '从当前节点创建分支的短标题与完整问题输入框', caption: '从任意节点发起分支，拆分短标题与完整提示词' },
   { src: '/projects/learnbranch/markdown-review.png', width: 1282, height: 832, alt: 'LearnBranch 节点的 Markdown 编辑与预览界面', caption: 'AI 草稿编辑、实时预览与一键同步 Obsidian' },
 ];
@@ -47,7 +47,7 @@ const workspaceCaption = '三栏工作区：左列会话管理，中列阅读与
         <li>当前阶段：M1–M3 技术闭环开发版</li>
       </ul>
       <div class="hero-actions">
-        <a class="btn-primary" href="/projects/learnbranch/prototype/">体验可点击原型 ↗</a>
+        <a class="btn-primary" href="/projects/learnbranch/prototype/" data-astro-reload>体验可点击原型 ↗</a>
         <a class="btn-ghost" href={repository}>GitHub 源码</a>
         <a class="btn-ghost" href="#archive">PRD 与文档档案 ↓</a>
       </div>
@@ -96,9 +96,18 @@ const workspaceCaption = '三栏工作区：左列会话管理，中列阅读与
     <section>
       <h2>三个核心产品决策</h2>
       <div class="decision-grid">
-        <div><h3>只继承祖先链上下文</h3><p>新建分支时仅向模型发送从根节点到当前节点的路径，隔离兄弟分支噪音，让回答聚焦且可控。</p></div>
-        <div><h3>AI 草稿先经人工审核再入库</h3><p>AI 回复默认停留在草稿态，经用户审阅或编辑后才写入本地 Markdown / Obsidian，守住人的认知自主权。</p></div>
-        <div><h3>从“图谱主导”转向“阅读优先”</h3><p>早期插件与草图把图谱放中央导致长文挤成细条；重构后将详情阅读置于主工作区，图谱退居右侧做空间导航。</p></div>
+        <div>
+          <h3>只继承祖先链上下文</h3>
+          <p>新建分支时仅向模型组装从根节点到当前父节点的路径提示词，物理隔绝兄弟分支的概念噪音；当需要跨分支综合对比时，再通过会话级“整理整览”按已审阅节点显式汇聚。</p>
+        </div>
+        <div>
+          <h3>AI 草稿先经人工审核再入库</h3>
+          <p>AI 回复默认驻留在 SQLite 草稿态，唯有经过用户删改或确认后才落盘写入本地 Markdown 与 Obsidian Canvas，防止未经消化的模型幻觉直接污染个人长期知识库。</p>
+        </div>
+        <div>
+          <h3>从“图谱主导”转向“阅读优先”</h3>
+          <p>早期白板草图把节点图谱放中央，导致深度长文被挤压成逼仄侧栏；重构后将沉浸阅读与审核置于中央主工作区，图谱退居右栏承担低干扰的空间定位与快速跳转。</p>
+        </div>
       </div>
     </section>
 

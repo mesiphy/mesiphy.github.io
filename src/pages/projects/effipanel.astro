@@ -69,7 +69,7 @@ const scenes = [
           <img src={image} width="1280" height="900" alt="逸扉面板浅色首页的键位网格、最近使用、收藏和快捷操作" />
         </a>
         <a class="shot-trigger dusk-shot" href="/projects/effipanel/home-dark.jpg" data-lightbox data-lightbox-caption="深色首页 · 键位直达与常用入口">
-          <img src="/projects/effipanel/home-dark.jpg" width="1280" height="900" alt="逸扉面板深色首页的键位网格、最近使用、收藏和快捷操作" />
+          <img src="/projects/effipanel/home-dark.jpg" width="1280" height="900" alt="逸扉面板深色首页的键位网格、最近使用、收藏和快捷操作" loading="lazy" decoding="async" />
         </a>
       </div>
       <figcaption class="hero-caption"><span>键位直达与常用入口</span><span>已同步适配浅色 / 深色双主题 · 点击查看大图</span></figcaption>
@@ -101,16 +101,63 @@ const scenes = [
   </section>
 
   <section class="case-section" id="decisions" aria-labelledby="decisions-title">
-    <h2 id="decisions-title">产品与工程取舍</h2>
+    <h2 id="decisions-title">为什么重做：生态位差异化与工程难点</h2>
+    <p class="section-lead">
+      Windows 桌面上从不缺效率工具，但长期存在两道体验断层：一类是以 PowerToys Run、Listary、Raycast for Windows 为代表的<strong>线性搜索框启动器</strong>，每次唤起都必须经历“确认中英文输入法状态 → 敲击拼音或字母 → 视觉扫视候选列表”的认知切换；另一类则是同时在后台挂载<strong>启动器 + Ditto（剪贴板）+ Snipaste（截图贴图）+ 便签软件</strong>的多进程拼凑方案，多套全局钩子常年争抢热键、焦点归还时序彼此冲突，且若混入 Electron 进程动辄常驻数百 MB 内存。EffiPanel 的核心判断，是用<strong>“二维物理键位空间记忆 + 单一 Tauri 2 / Rust 轻量中枢”</strong>同时抚平这两道摩擦。
+    </p>
+
+    <div class="compare-wrap">
+      <table class="compare-table" aria-label="桌面效率方案生态位对比">
+        <thead>
+          <tr>
+            <th scope="col">核心维度</th>
+            <th scope="col">线性搜索框启动器（Raycast / PowerToys Run）</th>
+            <th scope="col">多独立工具拼装（Ditto + Snipaste + 便签）</th>
+            <th scope="col">逸扉面板 EffiPanel</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>高频唤起直达路径</strong></td>
+            <td>强依赖打字搜索，中文环境下易受输入法状态与重码选词干扰</td>
+            <td>各工具独立一套唤起热键，记忆负担随工具数线性叠加</td>
+            <td><strong>二维物理键位空间映射</strong>（肌肉记忆单键直达 / 前台切换），按 <kbd>Space</kbd> 再滑入全盘拼音检索</td>
+          </tr>
+          <tr>
+            <td><strong>常驻资源与热键治理</strong></td>
+            <td>单启动器较轻，但扩展剪贴/贴图仍需外挂其他驻留进程</td>
+            <td>3–4 个后台进程各自注册底层键盘/剪贴钩子，易发生热键抢占</td>
+            <td><strong>Tauri 2 + Rust 单进程统一接管</strong>钩子、剪贴监听与帧捕获，冷唤起毫秒级响应</td>
+          </tr>
+          <tr>
+            <td><strong>跨场景协同闭环</strong></td>
+            <td>偏重“找东西与跑命令”，缺少冻结标注贴屏与多格草稿演算</td>
+            <td>截图、剪贴加工、临时演算割裂在不同窗口与交互范式里</td>
+            <td>启动、拼音检索、剪贴文本原地变换、延迟冻结贴图与算式草稿同源流转</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="sub-heading">三项关键桌面工程难点与取舍</h3>
     <div class="decision-grid">
-      <div><h3>空键安静，聚焦已绑定入口</h3><p>压低未绑定键位视觉权重，减少视觉噪音，让高频路径一目了然。</p></div>
-      <div><h3>为什么选 Tauri 2 + Rust</h3><p>相比 Electron，显著压缩内存占用与冷启动延迟，确保 <kbd>Alt + Space</kbd> 真正做到“随叫随到”。</p></div>
       <div>
-        <h3>热键防冲突保护</h3>
-        <p>自动避让 <kbd>Ctrl + C / V / A / Z</kbd> 等系统保留组合，并提供可视化冲突检测。</p>
-        <a class="shot-link" href="/projects/effipanel/settings.jpg" data-lightbox data-lightbox-alt="热键设置页列出的可用组合与系统保留组合" data-lightbox-caption="热键设置与冲突检测">查看热键设置 ↗</a>
+        <h4>1. 多屏 DPI 感知定位与“零闪烁”焦点归还</h4>
+        <p>双屏或高分屏混用环境下，面板通过 Win32 <code>GetCursorPos</code> 与 <code>MonitorFromPoint</code> 实时读取鼠标所在屏幕的工作区边界与独立缩放因子就近浮现，同时记录唤起前的前台窗口句柄（<code>HWND</code>）。当用户在剪贴历史按下 <kbd>1</kbd>–<kbd>9</kbd> 快贴回原应用时，状态机严格按“静默退隐面板 → 校验并归还原窗口输入焦点 → 等待消息队列就绪后注入粘贴”的时序执行，杜绝吞字或贴空。</p>
       </div>
-      <div><h3>清晰的本地隐私边界</h3><p>配置、草稿与剪贴历史仅留存本机，支持剪贴暂停与敏感应用忽略名单。</p></div>
+      <div>
+        <h4>2. 全局热键防冲突矩阵与空键降噪</h4>
+        <p>在 Rust 热键注册层预置系统保留键位白名单，自动拦截 <kbd>Ctrl + C / V / A / Z</kbd> 等高频编辑组合并提供可视化占用探测；界面层主动压低未绑定空键的视觉对比度，让高频已绑路径一眼浮现。</p>
+        <a class="shot-link" href="/projects/effipanel/settings.jpg" data-lightbox data-lightbox-alt="热键设置页列出的可用组合与系统保留组合" data-lightbox-caption="热键设置与冲突检测">查看热键设置与冲突检测 ↗</a>
+      </div>
+      <div>
+        <h4>3. 冻结截图与 3 秒延迟抓菜单的置顶层级控制</h4>
+        <p>普通截图热键一旦按下，应用内展开的右键菜单或悬停浮层常因瞬间失焦而收起。EffiPanel 提供无焦点倒计时帧捕获：在触发瞬间锁定全屏像素缓冲并同步枚举当前可见窗口几何矩形，随后铺开无边框置顶标注画布，实现展开态菜单的精准自动吸附、矢量标注撤销栈与一键悬浮贴屏对照。</p>
+      </div>
+      <div>
+        <h4>4. 纯本地存储与剪贴隐私熔断护栏</h4>
+        <p>剪贴板监听天然涉及高敏数据。EffiPanel 坚持零云端同步，全部配置、多格草稿与 SQLite 剪贴索引仅落盘于本机 <code>%APPDATA%\EffiPanel\</code>；监听器支持一键暂停及密码管理器等敏感进程忽略名单，从源头避免密钥与私密凭证进入历史记录。</p>
+      </div>
     </div>
     <details class="case-drawer">
       <summary>常用快捷键与当前状态</summary>
@@ -149,7 +196,7 @@ const scenes = [
   }
   /* 激活标签页后共用一个网格单元，让最高的场景决定高度。 */
   .scene-tabs:not([hidden]) + .scene-panels .scene-panel { grid-area: 1 / 1; }
-  .scene-panel[hidden] { visibility: hidden; }
+  .scene-panel[hidden] { visibility: hidden; pointer-events: none; }
   .scene-tabs:not([hidden]) + .scene-panels .scene-title { display: none; }
   .scene-lead { margin: .4rem 0 .85rem; font-size: clamp(1rem, 1.8vw, 1.35rem); line-height: 1.6; }
   .scene-panel ul { display: grid; gap: .4rem; margin: 0; padding-inline-start: 1.2em; color: var(--ink-soft); font: .9rem/1.7 var(--font-ui); }
@@ -157,10 +204,20 @@ const scenes = [
   #scene-clipboard img, #scene-draft img { object-fit: cover; object-position: top; }
   #scene-clipboard img { aspect-ratio: 1280 / 620; }
   #scene-draft img { aspect-ratio: 1280 / 425; }
+  .section-lead { max-width: 58rem; margin: 0 0 1.25rem; color: var(--ink-soft); font: .94rem/1.8 var(--font-ui); }
+  .compare-wrap { overflow-x: auto; margin-bottom: 1.75rem; border: 1px solid var(--rule); border-radius: var(--radius-md); background: var(--bg-elevated); }
+  .compare-table { width: 100%; min-width: 38rem; border-collapse: collapse; font: .86rem/1.65 var(--font-ui); }
+  .compare-table th, .compare-table td { padding: .72rem .9rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--rule); }
+  .compare-table thead th { background: var(--bg-subtle); color: var(--ink); font-weight: 700; }
+  .compare-table tbody tr:last-child td { border-bottom: 0; }
+  .compare-table td:last-child { background: color-mix(in srgb, var(--accent-soft) 45%, transparent); }
+  .sub-heading { margin: 0 0 .9rem; font-size: 1.15rem; }
   .decision-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: 1.3rem; }
+  .decision-grid h4 { margin: 0 0 .45rem; font-size: 1rem; line-height: 1.4; }
   .status { color: var(--ink-soft); font: .85rem/1.7 var(--font-ui); }
   @media (max-width: 46rem) {
     .scene-panel, .decision-grid { grid-template-columns: 1fr; }
+    .scene-panel[hidden] { display: none; }
     .scene-tabs:not([hidden]) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .scene-tabs button { padding-inline: .35rem; }
   }
@@ -183,7 +240,9 @@ const scenes = [
       const selected = tab === active;
       tab.setAttribute('aria-selected', String(selected));
       tab.tabIndex = selected ? 0 : -1;
-      document.getElementById(tab.getAttribute('aria-controls')!)!.hidden = !selected;
+      const panel = document.getElementById(tab.getAttribute('aria-controls')!)!;
+      panel.hidden = !selected;
+      panel.inert = !selected;
     });
     select(tabs[0]);
     list.hidden = false;
