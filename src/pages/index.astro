@@ -1,183 +1,22 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Cover from '../components/home/Cover.astro';
-import Featured from '../components/home/Featured.astro';
-import ColumnMark from '../components/home/ColumnMark.astro';
-import WorkCards from '../components/WorkCards.astro';
-import { PUBLIC_EMAIL, SITE_TITLE } from '../consts';
+import { SITE_TITLE } from '../consts';
 import { HOME } from '../home.config';
-import { formatDate, getPosts, groupByCategory, isoDate, postUrl, readingTime } from '../lib/posts';
-
-const posts = await getPosts();
-const featured = posts.find(post => post.id === HOME.featured) ?? posts[0];
-if (featured?.id !== HOME.featured) console.warn('卷首文章未发布，改用最新文章。');
-const streams = groupByCategory(posts.filter(post => post !== featured));
 ---
 
-<BaseLayout title={SITE_TITLE} image={HOME.desktopImage} fullWidth>
+<BaseLayout title={SITE_TITLE} image={HOME.desktopImage}>
   <Cover />
-  <div class="pages">
-    <section id="thoughts" aria-labelledby="thoughts-title">
-      <header>
-        <div class="section-name">
-          <h2 id="thoughts-title">有象</h2>
-          <span>形之端倪<span> · 思考与文章</span></span>
-        </div>
-        <a href="/posts/" class="more">全部 {posts.length} 篇文章 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
-      </header>
-      {featured && <Featured post={featured} />}
-      <div class="streams" aria-label="三脉近作">
-        {streams.map(({ category, posts: [post] }) => (
-          <article class="leaf">
-            <div class="leaf-top">
-              <a href={category.href} class="category"><b>{category.name}</b>{category.subtitle}</a>
-              <ColumnMark category={category.slug} />
-            </div>
-            {post ? (
-              <a href={postUrl(post)} class="entry">
-                <h3>{(post.data.cardTitle ?? post.data.title).split(/(?<=，)|(?<=当编码速度)/u).map(phrase => <span>{phrase}</span>)}</h3>
-                <p>{post.data.cardLead ?? post.data.description}</p>
-                <div class="entry-foot">
-                  <span><time datetime={isoDate(post.data.date)}>{formatDate(post.data.date)}</time>　·　约 {readingTime(post.body ?? '')} 分钟</span>
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
-                </div>
-              </a>
-            ) : <p>{category.glossBody}</p>}
-          </article>
-        ))}
-      </div>
-    </section>
-    <section id="works" aria-labelledby="works-title">
-      <header>
-        <div class="section-name">
-          <h2 id="works-title">有物</h2>
-          <span>实之根基<span> · 作品与造物</span></span>
-        </div>
-        <a href="/projects/" class="more">全部作品 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 19 5M6 5h13v13"/></svg></a>
-      </header>
-      <WorkCards />
-    </section>
-    <section id="outro" aria-labelledby="outro-title">
-      <h2 id="outro-title">这里的文字与器物，都在持续生长。</h2>
-      <nav aria-label="关于与联系">
-        <a href="/about/">行迹与关于 ↗</a>
-        {PUBLIC_EMAIL && <a href={`mailto:${PUBLIC_EMAIL}`}>邮件联系 ↗</a>}
-        <a href="/rss.xml" data-astro-reload>订阅文章摘要 ↗</a>
-      </nav>
-    </section>
-  </div>
 </BaseLayout>
 
-<style>
-  :global(#main:has(> .pages)) {
-    position: relative;
-    isolation: isolate;
-    overflow: clip;
-    padding: 0 0 56px;
-    --tint: #deebee;
-    --haze: #f7dacc;
-    background:
-      linear-gradient(transparent 68%, var(--paper)),
-      radial-gradient(ellipse 90% 50% at 0 43%, var(--tint), transparent 95%),
-      radial-gradient(ellipse 70% 55% at 98% 51%, color-mix(in srgb, var(--haze) 73%, var(--paper)), transparent 86%),
-      var(--paper);
+<script>
+  // 兼容曾经分享过的首页分区链接。新入口始终使用原生站内链接。
+  function followOldSection() {
+    if (location.pathname !== '/') return;
+    if (location.hash === '#thoughts') location.replace('/posts/');
+    if (location.hash === '#works') location.replace('/projects/');
+    if (location.hash === '#outro') location.replace('/about/');
   }
-  :global(html[data-theme='dusk'] #main:has(> .pages)) { --tint: #233d4e; --haze: #493234; }
-  .pages {
-    width: min(1120px, 100% - 2 * var(--gutter));
-    margin: auto;
-    position: relative;
-    isolation: isolate;
-    line-height: 1.7;
-  }
-  .pages::before {
-    content: '';
-    position: absolute;
-    inset: 0 calc((100% - 100vw) / 2);
-    pointer-events: none;
-    z-index: -1;
-    background: repeating-linear-gradient(transparent 0 35px, var(--rule-line) 35px 36px);
-    mask-image: linear-gradient(transparent, black 6rem, black 92%, transparent);
-  }
-  #thoughts { padding-top: 32px; }
-  #works { padding-top: 74px; }
-  header, .leaf-top, .entry-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-  header { margin-bottom: 24px; flex-wrap: wrap; }
-  .section-name { display: flex; align-items: baseline; gap: 21px; font: 1.18rem/1.6 var(--hand); color: var(--mid); }
-  .section-name h2 { font-size: 3.06rem; line-height: 1.25; letter-spacing: .025em; color: var(--ink); }
-  .section-name h2, .category b { position: relative; isolation: isolate; }
-  .section-name h2::before, .category b::before {
-    content: '';
-    position: absolute;
-    z-index: -1;
-    inset: 58% -5% 7%;
-    background: var(--mark);
-    transform: rotate(-2deg);
-    border-radius: 7% 25% 11% 15% / 49% 20% 40% 28%;
-    opacity: .84;
-  }
-  a { text-decoration: none; }
-  .more, .category, #outro a { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font: 1.18rem/1.4 var(--hand); color: var(--lake); }
-  .more { position: relative; }
-  .more::after { content: ''; position: absolute; bottom: 4px; left: 0; right: 0; height: 3px; border-top: 1.6px solid currentColor; border-radius: 55% 40%; transform: rotate(-1.4deg); }
-  svg { width: 19px; height: 19px; flex: none; stroke: currentColor; stroke-width: 1.65; fill: none; }
-  .streams { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-top: 34px; }
-  .leaf {
-    display: flex;
-    flex-direction: column;
-    padding: 17px 26px 22px;
-    border: 1px solid var(--sheet-line);
-    border-radius: 8px 5px 11px 9px / 9px 8px 6px 6px;
-    background: var(--sheet);
-    box-shadow: var(--shadow-card);
-    overflow-wrap: anywhere;
-  }
-  .leaf:focus-within { border-color: var(--stroke); }
-  .category { font-size: .94rem; gap: 12px; }
-  .category b { font: 1.53rem/1.32 var(--brush); letter-spacing: .035em; white-space: nowrap; }
-  .category b::before { opacity: .42; inset: 61% -3px 9%; }
-  .entry { display: flex; flex-direction: column; flex: 1; }
-  .entry h3 { flex: 1; font-size: 2.06rem; line-height: 1.31; letter-spacing: 0; margin: 13px 0 9px; }
-  .entry h3 span { display: inline-block; max-width: 100%; }
-  .leaf p { margin: 0; font-size: 1rem; line-height: 1.84; color: var(--mid); text-wrap: pretty; }
-  .entry-foot { padding-top: 13px; margin-top: 19px; border-top: 1px dashed var(--sheet-line); color: var(--sub); font-size: .825rem; font-variant-numeric: tabular-nums; }
-  .entry-foot svg { color: var(--lake); }
-  #outro { text-align: center; padding-top: 86px; }
-  #outro h2 { font-size: 2.12rem; line-height: 1.5; text-wrap: balance; }
-  #outro nav { margin-top: 12px; display: flex; justify-content: center; flex-wrap: wrap; gap: 8px 28px; }
-  #outro a { font-size: 1.06rem; }
-  a:hover, #outro a:hover { color: var(--accent); }
-  @media (max-width: 1200px) {
-    .streams { gap: 16px; }
-    .leaf { padding-inline: 17px; }
-    .entry h3 { font-size: 1.88rem; }
-    .category { gap: 8px; font-size: .88rem; }
-  }
-  @media (max-width: 1000px) {
-    .streams { grid-template-columns: 1fr; }
-    .leaf { display: grid; grid-template-columns: 168px minmax(0, 1fr); column-gap: 22px; align-items: center; }
-    .leaf-top { flex-direction: column-reverse; justify-content: center; }
-    .entry h3 { margin: 0 0 5px; }
-    .entry-foot { margin-top: 12px; padding-top: 10px; }
-  }
-  @media (max-width: 700px) {
-    #thoughts { padding-top: 21px; }
-    #works { padding-top: 48px; }
-    header { margin-bottom: 17px; }
-    .section-name { gap: 11px; font-size: .89rem; }
-    .section-name h2 { font-size: 2.24rem; }
-    .section-name span span { display: none; }
-    .more { font-size: .95rem; gap: 5px; }
-    .streams { margin-top: 24px; gap: 18px; }
-    .leaf { display: block; padding: 13px 21px 18px; }
-    .leaf-top { flex-direction: row; justify-content: space-between; }
-    .category { font-size: .94rem; }
-    .entry h3 { margin-block: 7px; }
-    #outro { padding-top: 54px; }
-    #outro h2 { font-size: 1.65rem; }
-  }
-  @media (max-width: 365px) {
-    .section-name span { display: none; }
-    .entry h3 { font-size: 1.76rem; }
-  }
-</style>
+  window.addEventListener('hashchange', followOldSection);
+  document.addEventListener('astro:page-load', followOldSection);
+</script>

@@ -1,6 +1,6 @@
 # 惚恍
 
-mesiphy 的个人站点。首页从湖畔初阳展开，依次展示卷首长文、三脉近作、两件作品与联系入口。主导航为「有象」「有物」「行迹」，页脚提供编年、标签、星图、留声、订阅与 GitHub 入口。[访问惚恍](https://tzujan.me/)
+mesiphy 的个人站点。首页是一屏湖畔初阳，「读有象」进入文章列表，「观有物」进入作品展示。主导航为「有象」「有物」「行迹」，内页页脚提供编年、标签、星图、留声、订阅与 GitHub 入口。[访问惚恍](https://tzujan.me/)
 
 本站使用 Astro 静态构建，文章和音乐感想以 Markdown 保存，支持晨雾与暮色双主题。主站由 GitHub Pages 托管，也支持 Cloudflare Workers Static Assets。
 
@@ -29,7 +29,7 @@ npm test        # 草稿过滤、专辑引用、排序与播放器地址的回�
 | 加一张专辑 | `content/albums/` | `小写英文-连字符.md`，文件名即专辑标识 |
 | 加一首歌或修改感想 | `content/music/` | `小写英文-连字符.md`，正文就是感想 |
 | 换首页背景 | `public/home/` | 在 `src/home.config.ts` 设置 `desktopImage` 与 `mobileImage`，裁切由 `Cover.astro` 控制 |
-| 更新首页与有物页的作品卡 | `src/data/projects.ts` | 编辑 `PROJECTS` 的摘要、封面和详情页地址 |
+| 更新有物页的作品卡 | `src/data/projects.ts` | 编辑 `PROJECTS` 的摘要、封面和详情页地址 |
 | 更新行迹与联系方式 | `src/pages/about.astro` | 编辑 `milestones` 或填入真实的 `PUBLIC_EMAIL` |
 | 换音乐栏目背景 | `src/assets/backgrounds/music-scene.png` | 覆盖同名图片，构建时自动转成 WebP |
 | 换某栏目的脉络图 | `src/assets/graph/` | `knowledge-graph-<栏目slug>.png` |
@@ -51,10 +51,10 @@ public/                 直接拷贝到站点根目录的静态资源（robots.t
 src/
   assets/backgrounds/   留声栏目使用的背景插画 music-scene.png
   assets/graph/         思想星图手绘图（走 Astro 资源管线，会被自动压缩）
-  data/projects.ts      有物与首页共用的项目摘要和双主题封面
+  data/projects.ts      有物的项目摘要、场景与双主题封面
   consts.ts             站点标题、分类登记表、导航、每页条数、脉络图配置
   content.config.ts     frontmatter 的 schema 校验
-  home.config.ts        首页湖畔插画路径
+  home.config.ts        首页湖畔插画路径及有象卷首文章 ID
   lib/posts.ts          文章读取、排序、分组、日期与阅读时间格式化
   lib/graph.ts          构建期星图布局及外部脉络图检测
   components/           Header / Footer / PostCard / KnowledgeGraph / TableOfContents 等
@@ -71,9 +71,9 @@ wrangler.jsonc          Cloudflare Workers 静态托管配置
 
 | 入口 | 内容与维护位置 |
 | --- | --- |
-| 首页 `/` | 读有象与观有物直接跳到原有的 `#thoughts` 和 `#works`。作品标题进入案例，截图打开可放大的场景预览。 |
-| 有象 `/posts/` | 栏目链接通往格物 · 技术与系统（`/gewu/`）、论世 · 思想与秩序（`/lunshi/`）和观心 · 心性与认知（`/guanxin/`）。各栏目按日期倒序展示，文章详情提供阅读进度、目录及同栏目上下篇。 |
-| 有物 `/projects/` | 卡片来自 `src/data/projects.ts`。LearnBranch 与逸扉面板的案例正文在 `src/pages/projects/`。 |
+| 首页 `/` | 完整湖景、题跋和两处直达入口。旧链接 `/#thoughts`、`/#works`、`/#outro` 在启用脚本时分别转到有象、有物和行迹。 |
+| 有象 `/posts/` | 第一页收录可展开的「卷首与近作」。栏目链接通往格物 · 技术与系统（`/gewu/`）、论世 · 思想与秩序（`/lunshi/`）和观心 · 心性与认知（`/guanxin/`）。各栏目按日期倒序展示，文章详情提供阅读进度、目录及同栏目上下篇。 |
+| 有物 `/projects/` | 卡片来自 `src/data/projects.ts`，标题进入案例，截图打开场景预览。LearnBranch 与逸扉面板的案例正文在 `src/pages/projects/`。 |
 | 行迹 `/about/` | 作者自述、与 AI 共作的方式、公开行迹及联系方式。补充经历时在 `milestones` 中填写年月、标题、详情。填入 `PUBLIC_EMAIL` 后会显示邮箱与复制按钮。 |
 | 留声 `/music/` | 歌曲卡片、曲目搜索、标签筛选与专辑入口。专辑在 `/music/albums/<id>/`，单曲与感想在 `/music/<id>/`。 |
 | 星图 `/graph/` | 按三脉与共享母题标签浏览文章。星图的维护方式见下文。 |
@@ -82,13 +82,13 @@ wrangler.jsonc          Cloudflare Workers 静态托管配置
 
 初次访问跟随系统明暗偏好，顶栏日月按钮可保存选择并跨页沿用。双主题 Token 在 `src/styles/global.css` 的 `:root` 与 `html[data-theme='dusk']` 中，包括背景、文字、强调色、分隔线与暖白卡片。圆角、字体和动效时长也在此处维护。
 
-首页插画使用 `src/home.config.ts` 中的 `desktopImage` 和 `mobileImage`，在 `src/components/home/Cover.astro` 中调整裁切位置。700 px 及以下用竖幅，一次只加载对应的背景。留声页共用 `src/assets/backgrounds/music-scene.png`，两套主题下的遮罩由 `src/styles/music.css` 控制。
+首页插画使用 `src/home.config.ts` 中的 `desktopImage` 和 `mobileImage`，在 `src/components/home/Cover.astro` 中调整裁切位置。竖屏和方形窗口用竖幅，横屏用横幅。按屏幕比例裁切边缘，一次只加载对应的背景。留声页共用 `src/assets/backgrounds/music-scene.png`，两套主题下的遮罩由 `src/styles/music.css` 控制。
 
 ### 卷首与书签
 
-- 修改 `src/home.config.ts` 中的 `featured` 选择已发布文章。卷首失效时取最新一篇，并在构建时给出提示。三脉近作各取一篇，排除当前卷首。可在 Markdown 开头填写 `cardTitle` 与 `cardLead`。它们仅用于首页，题名、正文、订阅和搜索仍保留原文。
-- 目录基于真实二级标题生成。过长的章名可在 `src/lib/reading.ts` 里按文章 ID 和完整标题指定简写。接读只为卷首保存当前标签页的章节锚点，用户可手动清除。章节不存在、读完或不能访问会话存储时，原文和章节链接照常可用。
-- 项目平台、状态、截图和场景放在 `src/data/projects.ts`，首页与有物共用 `WorkCards.astro`。修改公开邮箱请编辑 `src/consts.ts` 中的 `PUBLIC_EMAIL`。
+- 修改 `src/home.config.ts` 中的 `featured` 选择已发布文章。卷首失效时取最新一篇，并在构建时给出提示。三脉近作各取一篇，排除当前卷首。可在 Markdown 开头填写 `cardTitle` 与 `cardLead`。它们仅用于有象第一页的卷首和三脉卡片，题名、正文、订阅和搜索仍保留原文。
+- 目录基于真实二级标题生成。过长的章名可在 `src/lib/reading.ts` 里按文章 ID 和完整标题指定简写。接读只为卷首保存当前标签页的章节锚点，返回有象第一页时，若书签有效则自动展开卷首，用户可手动清除。章节不存在、读完或不能访问会话存储时，原文和章节链接照常可用。
+- 项目平台、状态、截图和场景放在 `src/data/projects.ts`，有物页通过 `WorkCards.astro` 展示。修改公开邮箱请编辑 `src/consts.ts` 中的 `PUBLIC_EMAIL`。
 
 ### 字体与发布检查
 
@@ -187,9 +187,9 @@ frontmatter 字段说明：
 | --- | --- | --- |
 | `title` | 是 | 文章标题 |
 | `date` | 是 | 发布日期，`YYYY-MM-DD` |
-| `description` | 是 | 用于分享、SEO、RSS 与首页导读回退 |
-| `cardTitle` | 否 | 首页近作短标题 |
-| `cardLead` | 否 | 首页卷首或近作的一句导读 |
+| `description` | 是 | 用于分享、SEO、RSS 与有象导读回退 |
+| `cardTitle` | 否 | 三脉近作短标题 |
+| `cardLead` | 否 | 有象卷首或近作的一句导读 |
 | `category` | 是 | 必须是 `格物` / `论世` / `观心` 之一，写错构建会直接失败 |
 | `series` | 否 | 连载或专题名（如 `工业革命启示录`），与跨栏母题标签分离 |
 | `tags` | 否 | 跨栏母题标签数组，用于串联相关文章并绘制思想星图虚线，默认空 |

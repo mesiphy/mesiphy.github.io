@@ -171,8 +171,12 @@ for (const [path, { nodes }] of pages) {
   }
 }
 
-for (const [label, href] of [['读有象', '#thoughts'], ['观有物', '#works']]) {
-  check(pages.get('/')?.nodes.some((el) => el.tagName === 'a' && el.props.href === href && text(el).trim() === label),
+const home = pages.get('/')?.nodes ?? [];
+const cover = home.find((el) => hasClass(el, 'scene'));
+check(cover && !home.some((el) => el.tagName === 'article' || el.tagName === 'footer' || el.props['data-book']),
+  '首页应为独立湖景封面，不应追加文章、作品卡片或页脚');
+for (const [label, href] of [['读有象', '/posts/'], ['观有物', '/projects/']]) {
+  check(cover && [...elements(cover)].some((el) => el.tagName === 'a' && el.props.href === href && text(el).trim() === label),
     `首页缺少 ${label} → ${href}`);
 }
 
@@ -187,6 +191,10 @@ function collection(name, prefix) {
 
 const allPosts = collection('posts', '/posts/');
 const posts = allPosts.filter(({ data }) => !data.draft);
+if (posts.length) {
+  const picks = pages.get('/posts/')?.nodes.find((el) => hasClass(el, 'picks'));
+  check(picks && [...elements(picks)].some((el) => el.props['data-book']), '有象第一页缺少卷首');
+}
 const albums = collection('albums', '/music/albums/');
 const tracks = collection('music', '/music/');
 const hiddenAlbums = new Set(albums.filter(({ data }) => data.draft).map((album) => album.id));

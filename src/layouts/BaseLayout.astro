@@ -42,7 +42,7 @@ const musicBackground = inMusic
     <BaseHead {title} {description} {image} {type} {publishedDate} {updatedDate} />
   </head>
   <body
-    data-section={inMusic ? 'music' : undefined}
+    data-section={home ? 'home' : inMusic ? 'music' : undefined}
     style={musicBackground && { '--music-bg': `url("${musicBackground.src}")` }}
   >
     <a href="#main" class="skip-link">跳到正文</a>
@@ -50,12 +50,18 @@ const musicBackground = inMusic
     <main id="main" tabindex="-1" class:list={{shell: !home, 'column-inner': !home && !fullWidth}}>
       <slot />
     </main>
-    <Footer />
+    {!home && <Footer />}
     <SearchModal />
   </body>
 </html>
 
 <style>
+  body[data-section="home"] {
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+  body[data-section="home"] > main { padding: 0; display: grid; }
+
   /* 内容收在与文章正文等宽的列里，右侧留白正好是文章页目录栏的位置 */
   .column-inner > :global(*) {
     max-width: var(--measure);

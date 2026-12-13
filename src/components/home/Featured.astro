@@ -65,6 +65,9 @@ const url = postUrl(post);
     begin.querySelector('span')!.textContent = link ? '从头读' : '展卷通读全文';
     resume.hidden = clear.hidden = !link;
     if (link) {
+      // 只在有有效书签时展开推荐，通常直接露出按时间排列的文章。
+      const picks = book.closest('details');
+      if (picks) picks.open = true;
       resume.href = link.href;
       resume.textContent = '接着读 · ' + link.querySelector('span')!.textContent;
       clear.onclick = () => {

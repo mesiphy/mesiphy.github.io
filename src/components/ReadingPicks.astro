@@ -1,0 +1,129 @@
+---
+import Featured from './home/Featured.astro';
+import ColumnMark from './home/ColumnMark.astro';
+import { HOME } from '../home.config';
+import { formatDate, groupByCategory, isoDate, postUrl, readingTime, type Post } from '../lib/posts';
+
+interface Props { posts: Post[] }
+const { posts } = Astro.props;
+const featured = posts.find(post => post.id === HOME.featured) ?? posts[0];
+if (featured?.id !== HOME.featured) console.warn('卷首文章未发布，改用最新文章。');
+const streams = groupByCategory(posts.filter(post => post !== featured));
+---
+
+<details class="picks" data-pagefind-ignore>
+  <summary>
+    <span class="label">卷首与近作</span>
+    {featured && <span class="name">{featured.data.title.split('：')[0]}</span>}
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7" /></svg>
+  </summary>
+  {featured && <Featured post={featured} />}
+  <div class="streams" aria-label="三脉近作">
+    {streams.map(({ category, posts: [post] }) => (
+      <article class="leaf">
+        <div class="leaf-top">
+          <a href={category.href} class="category"><b>{category.name}</b>{category.subtitle}</a>
+          <ColumnMark category={category.slug} />
+        </div>
+        {post ? (
+          <a href={postUrl(post)} class="entry">
+            <h3>{(post.data.cardTitle ?? post.data.title).split(/(?<=，)|(?<=当编码速度)/u).map(phrase => <span>{phrase}</span>)}</h3>
+            <p>{post.data.cardLead ?? post.data.description}</p>
+            <div class="entry-foot">
+              <span><time datetime={isoDate(post.data.date)}>{formatDate(post.data.date)}</time>　·　约 {readingTime(post.body ?? '')} 分钟</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
+            </div>
+          </a>
+        ) : <p>{category.glossBody}</p>}
+      </article>
+    ))}
+  </div>
+</details>
+
+<style>
+  :global(.writing-index > .index-head:has(+ .picks)) { margin-bottom: 0; }
+  .picks { margin-bottom: 10px; }
+  .picks[open] { margin-bottom: 32px; }
+  summary {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    color: var(--lake);
+    font: 1.06rem/1.4 var(--hand);
+    list-style: none;
+    cursor: pointer;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary:hover, a:hover { color: var(--accent); }
+  .label { flex: none; display: inline-flex; align-items: center; gap: 9px; }
+  .label::before {
+    content: '';
+    width: 10px;
+    height: 17px;
+    background: var(--accent);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
+  }
+  .name { color: var(--sub); font: .9rem/1.5 var(--body); overflow-wrap: anywhere; }
+  .name::before { content: '·'; margin-right: 12px; }
+  .picks[open] > summary { margin-bottom: 12px; }
+  .picks[open] > summary svg { transform: rotate(180deg); }
+  .leaf-top, .entry-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  a { text-decoration: none; }
+  .category { display: inline-flex; align-items: center; min-height: 44px; gap: 12px; color: var(--lake); font: .94rem/1.4 var(--hand); }
+  .category b { position: relative; isolation: isolate; font: 1.53rem/1.32 var(--brush); letter-spacing: .035em; white-space: nowrap; }
+  .category b::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    background: var(--mark);
+    opacity: .42;
+    inset: 61% -3px 9%;
+    transform: rotate(-2deg);
+    border-radius: 7% 25% 11% 15% / 49% 20% 40% 28%;
+  }
+  svg { width: 19px; height: 19px; flex: none; stroke: currentColor; stroke-width: 1.65; fill: none; }
+  .streams { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-top: 34px; }
+  .leaf {
+    line-height: 1.7;
+    display: flex;
+    flex-direction: column;
+    padding: 17px 26px 22px;
+    border: 1px solid var(--sheet-line);
+    border-radius: 8px 5px 11px 9px / 9px 8px 6px 6px;
+    background: var(--sheet);
+    box-shadow: var(--shadow-card);
+    overflow-wrap: anywhere;
+  }
+  .leaf:focus-within { border-color: var(--stroke); }
+  .entry { display: flex; flex-direction: column; flex: 1; }
+  .entry h3 { flex: 1; font-size: 2.06rem; line-height: 1.31; letter-spacing: 0; margin: 13px 0 9px; }
+  .entry h3 span { display: inline-block; max-width: 100%; }
+  .leaf p { margin: 0; font-size: 1rem; line-height: 1.84; color: var(--mid); text-wrap: pretty; }
+  .entry-foot { padding-top: 13px; margin-top: 19px; border-top: 1px dashed var(--sheet-line); color: var(--sub); font-size: .825rem; font-variant-numeric: tabular-nums; }
+  .entry-foot svg { color: var(--lake); }
+  @media (max-width: 1200px) {
+    .streams { gap: 16px; }
+    .leaf { padding-inline: 17px; }
+    .entry h3 { font-size: 1.88rem; }
+    .category { gap: 8px; font-size: .88rem; }
+  }
+  @media (max-width: 1000px) {
+    .streams { grid-template-columns: 1fr; }
+    .leaf { display: grid; grid-template-columns: 168px minmax(0, 1fr); column-gap: 22px; align-items: center; }
+    .leaf-top { flex-direction: column-reverse; justify-content: center; }
+    .entry h3 { margin: 0 0 5px; }
+    .entry-foot { margin-top: 12px; padding-top: 10px; }
+  }
+  @media (max-width: 700px) {
+    .streams { margin-top: 24px; gap: 18px; }
+    .leaf { display: block; padding: 13px 21px 18px; }
+    .leaf-top { flex-direction: row; justify-content: space-between; }
+    .category { font-size: .94rem; }
+    .entry h3 { margin-block: 7px; }
+  }
+  @media (max-width: 365px) {
+    .entry h3 { font-size: 1.76rem; }
+    summary { gap: 8px; }
+  }
+</style>

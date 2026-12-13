@@ -5,7 +5,7 @@ import { SITE_MOTTO } from '../../consts';
 
 <section class="scene" aria-label="湖畔卷首">
   <picture>
-    <source media="(max-width: 700px)" srcset={HOME.mobileImage} width="1024" height="1536" />
+    <source media="(max-aspect-ratio: 1/1)" srcset={HOME.mobileImage} width="1024" height="1536" />
     <img
       src={HOME.desktopImage} alt="朝阳刚从远山后露出，湖上泛起碎金，一个人独坐岸边。"
       width="1964" height="801" fetchpriority="high" decoding="async"
@@ -18,27 +18,25 @@ import { SITE_MOTTO } from '../../consts';
     </h1>
     <p>积日累思，于混沌深处，<span>涌现秩序，映照道迹。</span></p>
     <div class="choices">
-      <a href="#thoughts" class="primary" title="有象 · 思考与文章">读有象<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v17m-7-7 7 7 7-7"/></svg></a>
-      <a href="#works" title="有物 · 作品与造物">观有物<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v17m-7-7 7 7 7-7"/></svg></a>
+      <a href="/posts/" class="primary" title="有象 · 思考与文章">读有象<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
+      <a href="/projects/" title="有物 · 作品与造物">观有物<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
     </div>
   </div>
 </section>
 
 <style>
+  /* 以整个 body 为背景定位区域，导航和内容保持自然排版。 */
   .scene {
-    position: relative;
-    isolation: isolate;
     display: grid;
     place-items: center;
-    min-height: clamp(510px, min(45vw, 70svh), 860px);
-    padding: 106px 0 127px;
+    padding: 20px 0 max(86px, 16dvh);
   }
-  picture, img { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
-  picture { background: #fbe9d8; mask-image: linear-gradient(#000 93%, #000f 94%, transparent); }
-  img { object-fit: cover; object-position: 19% bottom; }
+  picture, img { position: absolute; inset: 0; width: 100%; height: 100%; }
+  picture { z-index: -1; background: #fbe9d8; }
+  img { object-fit: cover; object-position: 26% bottom; }
   :global(html[data-theme='dusk']) picture { background: #142d42; }
   :global(html[data-theme='dusk']) img { filter: brightness(.68) saturate(1.2); opacity: .48; }
-  .intro { margin: -1.7% 0 0 34%; text-align: center; }
+  .intro { margin-left: 34%; text-align: center; }
   h1 {
     display: flex;
     flex-direction: row-reverse;
@@ -75,7 +73,7 @@ import { SITE_MOTTO } from '../../consts';
     letter-spacing: 0;
   }
   p { margin: clamp(24px, 2.15vw, 42px) auto 0; font: clamp(20px, 1.6vw, 27px)/1.65 var(--hand); letter-spacing: .02em; }
-  .choices { display: flex; justify-content: center; gap: 26px; margin-top: 20px; font: 26px/1.1 var(--brush); letter-spacing: .055em; }
+  .choices { display: flex; flex-wrap: wrap; justify-content: center; gap: 26px; margin-top: 20px; font: 26px/1.1 var(--brush); letter-spacing: .055em; }
   .choices a {
     display: inline-flex;
     gap: 9px;
@@ -96,56 +94,72 @@ import { SITE_MOTTO } from '../../consts';
   :global(html[data-theme='dusk']) .choices a { border-color: #9db9ca; }
   :global(html[data-theme='dusk']) .choices .primary { background: #bfdaeb; color: #1d3744; }
   .choices a:is(:hover, :focus-visible) { background: #26475c; color: #fff; }
-  @media (min-width: 1800px) { .scene { min-height: max(40vw, 690px); } }
-  @media (max-width: 1100px) {
+  @media (orientation: landscape) and (max-width: 1100px) {
     h1 { gap: .45em; }
-    .intro { margin-left: 33%; }
-  }
-  @media (min-width: 701px) and (max-width: 945px) {
-    img { object-position: 31% bottom; }
-    .intro { margin-left: 34%; }
     p { font-size: 19px; }
     .choices a { min-width: 120px; font-size: 23px; min-height: 46px; }
   }
-  @media (min-width: 701px) and (max-width: 940px) and (min-height: 791px) {
-    .scene { min-height: 534px; padding-bottom: 140px; }
-  }
-  @media (min-width: 946px) and (max-width: 1199px) {
-    img { object-position: 26% bottom; }
-  }
-  @media (min-width: 701px) and (max-height: 790px) {
-    .scene { padding: 93px 0 107px; }
+  @media (orientation: landscape) and (max-height: 790px) {
+    .scene { padding-bottom: max(50px, 13dvh); }
+    h1 { font-size: clamp(30px, 2.85vw, 40px); }
     p { margin-top: 17px; }
     .choices { margin-top: 15px; }
-    h1 { font-size: clamp(34px, 2.85vw, 40px); }
   }
-  @media (min-width: 701px) and (max-height: 460px) {
-    .scene { min-height: max(358px, 100svh); padding: 68px 0 30px; }
-    h1 { font-size: clamp(26px, 3.95vw, 33px); }
-    p { margin-top: 14px; }
-    .choices { margin-top: 12px; }
+  @media (orientation: landscape) and (max-height: 500px) {
+    .scene { padding: 6px 0 18px; }
+    h1 { font-size: clamp(23px, min(3.95vw, 8.2dvh), 33px); }
+    p { margin-top: 10px; font-size: clamp(15px, 2.2vw, 19px); }
+    .choices { margin-top: 10px; }
   }
-  @media (max-width: 700px) {
-    .scene { padding: 0; display: block; min-height: max(clamp(510px, min(158vw,74svh),770px),min(110vw,765px)); }
-    picture { mask-image: linear-gradient(#000 95%,transparent); }
-    .intro { margin: 0 auto; padding: clamp(87px, 12svh, 122px) 0 max(177px,45vw); }
-    h1 { font-size: clamp(25px, 7.48vw, 38px); gap: .42em; }
+  @media (orientation: landscape) and (max-width: 700px) {
+    .intro { margin-left: 40%; }
+    img { object-position: 32% bottom; }
+    h1 { font-size: min(4.1vw, 7.5dvh); gap: .36em; }
+    p { font-size: clamp(15px, 2.4vw, 17px); }
+    .choices { gap: 14px; }
+    .choices a { min-width: 105px; font-size: 20px; min-height: 44px; padding: 5px 10px; }
+  }
+  /* 接近方形时地平线更靠近正文，给朝阳留出左侧空间。 */
+  @media (orientation: landscape) and (max-aspect-ratio: 3/2) {
+    .intro { margin-left: 42%; }
+    img { object-position: 28% bottom; }
+    p { font-size: clamp(16px, 2.2vw, 24px); }
+  }
+  @media (orientation: landscape) and (max-aspect-ratio: 4/3) {
+    p span { display: block; }
+    .choices { gap: 12px; }
+  }
+  @media (max-aspect-ratio: 1/1) {
+    .scene { padding: 12px 0 38dvh; }
+    img { object-position: 34% bottom; }
+    .intro { margin: 0 auto; }
+    h1 { font-size: clamp(25px, min(7.48vw, 5.3dvh), 52px); gap: .42em; }
     small { margin-right: .19em; font-size: .37em; }
     b { border-width: 1.3px; font-size: 1.18em; }
-    p { font-size: 19px; line-height: 1.6; letter-spacing: .04em; margin-top: 20px; }
+    p { font-size: clamp(19px, 3vw, 26px); line-height: 1.6; letter-spacing: .04em; margin-top: 20px; }
     p span { display: block; }
-    .choices { gap: 18px; font-size: 23px; margin-top: 19px; }
+    .choices { gap: 18px; font-size: clamp(23px, 3.8vw, 28px); margin-top: 19px; }
     .choices a { min-width: 119px; min-height: 45px; padding: 6px 11px 7px; }
   }
-  @media (max-width: 365px), (max-width: 700px) and (max-height: 735px) {
-    .intro { padding-top: 82px; }
+  @media (max-aspect-ratio: 1/1) and (max-height: 735px) {
+    .scene { padding-bottom: 32dvh; }
     p { font-size: 18px; margin-top: 15px; }
     .choices { margin-top: 15px; }
   }
   @media (max-width: 365px) {
-    .intro { padding-bottom: 155px; }
-    h1 { font-size: min(25px,7.8vw); }
+    h1 { font-size: min(25px, 7.8vw); }
     p { font-size: 17px; }
     .choices { font-size: 21px; }
+  }
+  @media (orientation: portrait) and (max-height: 560px) {
+    .scene { padding: 6px 0 28dvh; }
+    h1 { font-size: 4.6dvh; }
+    p, .choices { margin-top: 12px; }
+  }
+  @media (orientation: portrait) and (min-aspect-ratio: 4/5) {
+    .scene { padding: 6px 0 41dvh; }
+    h1 { font-size: min(4.6dvh, 52px); }
+    p { font-size: clamp(15px, 2.8vw, 24px); }
+    p span { display: inline; }
   }
 </style>
