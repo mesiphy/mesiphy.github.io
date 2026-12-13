@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+import WritingIndex from '../../../components/WritingIndex.astro';
 import PostList from '../../../components/PostList.astro';
 import CategoryPills from '../../../components/CategoryPills.astro';
 import { getPosts } from '../../../lib/posts';
@@ -34,20 +35,9 @@ interface Props {
 const { posts, current, total, totalPosts } = Astro.props;
 ---
 
-<BaseLayout title={`有象 · 第 ${current} 页`} description="形之端倪——道中初显的脉络与形态。全部思考与文章列表。">
-  <header class="writing-head">
-    <p class="eyebrow">惚兮恍兮，其中有象</p>
-    <div class="title-row">
-      <h1><span class="hand-swipe swipe-leaf" aria-hidden="true"></span>有象</h1>
-      <p class="title-gloss">
-        <span class="gloss-seal" aria-hidden="true">象</span>
-        <strong>形之端倪</strong>
-        <span class="gloss-sep" aria-hidden="true">——</span>
-        <span>道中初显的脉络与形态。</span>
-      </p>
-    </div>
-    <p class="meta">思考与文章 · 共 {totalPosts} 篇（第 {current} / {total} 页）</p>
-  </header>
-  <CategoryPills active="all" />
-  <PostList {posts} {current} {total} />
+<BaseLayout title={`有象 · 第 ${current} 页`} description="形之端倪——道中初显的脉络与形态。全部思考与文章列表。" fullWidth>
+  <WritingIndex title="有象" subtitle="形之端倪" detail="思考与文章" count={`${totalPosts} 篇文章 · 第 ${current} 页`}>
+    <CategoryPills active="all" />
+    <PostList {posts} {current} {total} />
+  </WritingIndex>
 </BaseLayout>

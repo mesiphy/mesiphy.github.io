@@ -1,7 +1,6 @@
-/** 将自己的图片放入 public/home/，再修改这里的路径与裁切位置。 */
+/** 首页只负责策展，题名、发布日期、章节和栏目近作取自真实文章。 */
 export const HOME = {
-  desktopImage: '/home/background-ink.webp',
-  mobileImage: '/home/background-ink-mobile.webp',
-  desktopPosition: '50% 50%',
-  mobilePosition: '50% 100%',
-};
+  desktopImage: '/home/dawn-desktop.webp',
+  mobileImage: '/home/dawn-mobile.webp',
+  featured: 'dissolving-the-intelligence-filter',
+} as const;

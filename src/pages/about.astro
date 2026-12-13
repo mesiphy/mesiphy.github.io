@@ -1,13 +1,8 @@
 ---
-import '../styles/ma-shan-zheng-subset.css';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import InkNarrator from '../components/home/InkNarrator.astro';
-import { CATEGORIES, SITE_AUTHOR } from '../consts';
+import { CATEGORIES, PUBLIC_EMAIL, SITE_AUTHOR } from '../consts';
 import { PROJECTS } from '../data/projects';
 import { getPosts } from '../lib/posts';
-
-// 填入真实邮箱后自动渲染带一键复制的联系行。
-const PUBLIC_EMAIL = 'mesiphy2127@gmail.com';
 
 const posts = await getPosts();
 
@@ -16,19 +11,16 @@ const focusTopics = ['哲学与心性', '技术史与 AI', '认知与控制论',
 const principles = [
   {
     index: '01',
-    tone: 'sun',
     title: '问题先于工具',
     detail: '先厘清真实痛点与边界，再决定是否需要 AI、用何种形态承载。',
   },
   {
     index: '02',
-    tone: 'leaf',
     title: '人机各守其位',
     detail: '让 AI 承担原型探索与样板加速，人牢牢守住架构取舍、上下文质量与最终验收的自主权。',
   },
   {
     index: '03',
-    tone: 'water',
     title: '以物证思',
     detail: '比起停留在概念推演，更相信把想法做成可运行的器物，在真实摩擦中修正判断。',
   },
@@ -78,47 +70,41 @@ const milestones = [
 <BaseLayout title="行迹" description="关于 mesiphy：于技术浪潮与古典哲思的交界处，格物造器，论世观心。" fullWidth>
   <div class="about-page" data-pagefind-body>
     <section class="about-spread" aria-label="自述与站主档案">
-      <div class="about-intro-col">
+      <div>
         <header class="writing-head about-head">
           <p class="eyebrow">关于与自述 · 惚恍手记</p>
           <h1><span class="hand-swipe" aria-hidden="true"></span>行迹</h1>
           <p class="about-motto">惚兮恍兮，其中有象；恍兮惚兮，其中有物。</p>
-          <svg class="head-divider" viewBox="0 0 600 10" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-            <path d="M1 5 C14 1 25 2 38 5 S66 8 80 5 S105 2 122 4 S148 8 166 5 S191 2 208 5 S235 8 252 5 S279 2 295 4 S322 8 340 5 S370 2 385 5 S413 8 430 5 S456 2 474 4 S502 8 518 5 S544 2 562 4 S586 7 599 5" />
-          </svg>
         </header>
 
-        <div class="letter-sheet" data-about-reveal>
-          <span class="hand-tape letter-tape" aria-hidden="true"></span>
+        <div class="letter-sheet">
           <span class="letter-seal" aria-hidden="true">手记 · 自述</span>
-          <svg class="letter-quote-mark" width="34" height="24" viewBox="0 0 34 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M13 4 C7 6 4 11 4 17 C4 20 6.5 21.5 9.5 21 C12.5 20.5 13.5 18 13 15.5 C12.5 13.2 10 12.8 8 13.5" />
-            <path d="M29 4 C23 6 20 11 20 17 C20 20 22.5 21.5 25.5 21 C28.5 20.5 29.5 18 29 15.5 C28.5 13.2 26 12.8 24 13.5" />
-          </svg>
-          <div class="prose self-portrait">
+          <div class="self-portrait">
             <p>
               你好，我是 <strong>{SITE_AUTHOR}</strong>，一个习惯在技术系统与古典哲思的交界处驻足的人。这座小站取名「惚恍」，典出《道德经》第二十一章——在混沌未明的变化深处，辨认思想的端倪（<strong>有象</strong>），打磨可堪凭依的器物（<strong>有物</strong>）。
             </p>
+            <nav class="contact-links" aria-label="联系与订阅" data-pagefind-ignore>
+              {PUBLIC_EMAIL && <a href={`mailto:${PUBLIC_EMAIL}`}>邮件联系</a>}
+              <a href={`https://github.com/${SITE_AUTHOR}`} rel="me external">GitHub ↗</a>
+              <a href="/rss.xml">订阅文章摘要</a>
+            </nav>
             <p>
               身处算力狂飙、旧尺失准的时代转折口，我始终对三组彼此咬合的命题怀有好奇：在<strong>「格物」</strong>中，借过去两百五十年的工业与信息革命为参照，审视 AI 如何改写人机交互边界、工程心智与组织形态；在<strong>「论世」</strong>中，重读赫胥黎、严复、康德与恩格斯，追问当效率与自动化席卷一切时，人的无条件尊严与自由结社何以立基；在<strong>「观心」</strong>中，连接道禅止观与控制论反馈视角，体察一个具体的人如何在上万天的奖惩印刻里松开分别执念、重塑自身的最小决策生成元。
             </p>
             <p>
               比起悬在半空的概念清谈，我更信赖“以物证思”的诚实——当线性聊天框淹没了深度学习的脉络，便动手写下分支学习工具 <a href="/projects/learnbranch/">LearnBranch</a>；当多窗口切屏不断打断桌面心流，便用 Rust 与 Tauri 打磨 <a href="/projects/effipanel/">逸扉面板 EffiPanel</a>。器物在真实摩擦中跑通或碰壁的反馈，往往比一百句抽象推演更能校准认知的盲区。
             </p>
-            <p class="letter-closing">
-              <span>这里不兜售速成的确定性答案，只诚实地留存一套持续生长的坐标系——写给未来的自己，也留给偶然路过、恰有同感的同行者。</span>
+            <p>
+              这里不兜售速成的确定性答案，只诚实地留存一套持续生长的坐标系——写给未来的自己，也留给偶然路过、恰有同感的同行者。
             </p>
           </div>
           <p class="letter-sign">—— {SITE_AUTHOR}</p>
         </div>
       </div>
 
-      <aside class="dossier-card" aria-label="站主档案卡" data-about-reveal>
-        <span class="hand-tape dossier-tape-a" aria-hidden="true"></span>
-        <span class="hand-tape dossier-tape-b" aria-hidden="true"></span>
-
+      <aside class="dossier-card" aria-label="站主档案卡">
         <div class="dossier-identity">
-          <img src="/favicon.svg" width="54" height="54" alt="" class="dossier-emblem" />
+          <img src="/favicon.svg" width="54" height="54" alt="" />
           <div>
             <p class="dossier-tag">站主名片</p>
             <h2 class="dossier-name">{SITE_AUTHOR}</h2>
@@ -129,15 +115,15 @@ const milestones = [
         <p class="dossier-bio">于技术浪潮与古典哲思的交界处，格物造器，论世观心。</p>
 
         <div class="dossier-stats" aria-label="站内足迹统计">
-          <a href="/posts/" class="stat-tile stat-leaf">
+          <a href="/posts/" class="stat-tile">
             <strong>{posts.length}</strong>
             <span>篇有象</span>
           </a>
-          <a href="/projects/" class="stat-tile stat-sun">
+          <a href="/projects/" class="stat-tile">
             <strong>{PROJECTS.length}</strong>
             <span>件有物</span>
           </a>
-          <a href="/graph/" class="stat-tile stat-water">
+          <a href="/graph/" class="stat-tile">
             <strong>{CATEGORIES.length}</strong>
             <span>脉星区</span>
           </a>
@@ -152,17 +138,16 @@ const milestones = [
       </aside>
     </section>
 
-    <section class="about-section" aria-labelledby="principles-heading" data-about-reveal>
+    <section class="about-section" aria-labelledby="principles-heading">
       <div class="section-head">
         <span class="section-num" aria-hidden="true">01</span>
         <h2 id="principles-heading">
-          <span class="hand-swipe swipe-leaf" aria-hidden="true"></span>与 AI 共作的方式
+          <span class="hand-swipe" aria-hidden="true"></span>与 AI 共作的方式
         </h2>
       </div>
       <div class="principles">
-        {principles.map(({ index, tone, title, detail }) => (
-          <article class={`principle-card tone-${tone}`}>
-            <span class="hand-tape" aria-hidden="true"></span>
+        {principles.map(({ index, title, detail }) => (
+          <article class="principle-card">
             <div class="principle-top">
               <span class="principle-index" aria-hidden="true">{index}</span>
               <h3>{title}</h3>
@@ -174,11 +159,11 @@ const milestones = [
     </section>
 
     <section class="journey-spread" aria-label="行迹时间线与联系方式">
-      <div class="timeline-col" data-about-reveal>
+      <div class="timeline-col">
         <div class="section-head">
           <span class="section-num" aria-hidden="true">02</span>
           <h2>
-            <span class="hand-swipe swipe-water" aria-hidden="true"></span>行迹时间线
+            <span class="hand-swipe" aria-hidden="true"></span>行迹时间线
           </h2>
         </div>
         <ol class="timeline">
@@ -201,21 +186,16 @@ const milestones = [
         </ol>
       </div>
 
-      <aside class="contact-col" data-about-reveal>
+      <aside class="contact-col">
         <div class="section-head">
           <span class="section-num" aria-hidden="true">03</span>
           <h2>
-            <span class="hand-swipe swipe-sugar" aria-hidden="true"></span>同行与联系
+            <span class="hand-swipe" aria-hidden="true"></span>同行与联系
           </h2>
         </div>
 
-        <div class="about-narrator">
-          <InkNarrator text="写给未来的自己，也欢迎路过的同行者随便逛逛！" pose="cheer" flip />
-        </div>
-
-        <div class="contact-board">
-          <span class="hand-tape contact-tape" aria-hidden="true"></span>
-          <p class="contact-intro">如果你对这里的某篇长文、某件小工具或某个未竟的追问有所共鸣，欢迎随时来信交流：</p>
+        <div class="contact-board" data-pagefind-ignore>
+          <p class="contact-intro">写给未来的自己，也欢迎路过的同行者随便逛逛！如果你对这里的某篇长文、某件小工具或某个未竟的追问有所共鸣，欢迎随时来信交流：</p>
           <ul class="contact">
             {PUBLIC_EMAIL && (
               <li class="contact-email">
@@ -226,7 +206,7 @@ const milestones = [
                   </svg>
                   <span>{PUBLIC_EMAIL}</span>
                 </a>
-                <button type="button" id="copy-email" value={PUBLIC_EMAIL} aria-live="polite">
+                <button type="button" id="copy-email" value={PUBLIC_EMAIL} aria-live="polite" hidden>
                   复制邮箱
                 </button>
               </li>
@@ -247,7 +227,7 @@ const milestones = [
                   <path d="M4 4a16 16 0 0 1 16 16" />
                   <circle cx="5" cy="19" r="1.5" fill="currentColor" />
                 </svg>
-                <span>RSS 全文订阅</span>
+                <span>RSS 文章摘要订阅</span>
                 <span class="contact-arrow" aria-hidden="true">→</span>
               </a>
             </li>
@@ -259,782 +239,142 @@ const milestones = [
 </BaseLayout>
 
 <style>
-  .about-page {
-    max-width: 68rem;
-    margin-inline: auto;
-  }
-
-  /* ---------- 扉页双栏 ---------- */
-  .about-spread {
+  .about-page { max-width: 1120px; margin-inline: auto; overflow-wrap: anywhere; }
+  .about-spread, .journey-spread {
     display: grid;
-    grid-template-columns: minmax(0, 1.38fr) minmax(17.5rem, 0.92fr);
+    grid-template-columns: minmax(0, 1.45fr) minmax(17rem, 1fr);
     align-items: start;
-    gap: clamp(1.75rem, 4vw, 3.2rem);
+    gap: clamp(1.6rem, 4vw, 3.2rem);
   }
-
-  .about-head {
-    padding-bottom: 0;
-    border-bottom: 0;
+  .about-head { padding-block: 0; border: 0; }
+  .about-head h1 { font: 3.06rem/1.25 var(--brush); }
+  .about-head .about-motto { margin: .5rem 0 0; font: 1.24rem/1.6 var(--hand); }
+  .about-page .hand-swipe { background: var(--mark); }
+  .about-section, .journey-spread { margin-top: clamp(2.7rem, 5.5vw, 3.9rem); }
+  .letter-sheet, .dossier-card, .principle-card, .contact-board {
+    background: var(--sheet);
+    border: 1px solid var(--sheet-line);
+    border-radius: 8px 12px 7px 6px;
+    box-shadow: 3px 4px 0 var(--sheet-shadow);
+    padding: clamp(1.12rem, 2.4vw, 1.75rem);
   }
-
-  .about-head h1 {
-    width: fit-content;
-  }
-
-  .about-motto {
-    margin: 0.35rem 0 0;
-    font-family: var(--font-brush);
-    font-size: clamp(1.22rem, 2.2vw, 1.52rem);
-    letter-spacing: 0.06em;
-    color: var(--ink-soft);
-    line-height: 1.5;
-  }
-
-  .head-divider {
-    display: block;
-    width: 100%;
-    height: 10px;
-    margin-top: 0.95rem;
-    fill: none;
-    stroke: var(--ink);
-    stroke-width: 2;
-    stroke-linecap: round;
-  }
-
-  /* 自述手笺卡 */
-  .letter-sheet {
-    position: relative;
-    margin-top: 1.55rem;
-    padding: clamp(1.35rem, 3vw, 2rem) clamp(1.25rem, 3vw, 2.1rem) 1.45rem;
-    background: var(--card);
-    border: 2px solid var(--ink);
-    border-radius: 8px 16px 10px 6px / 10px 6px 14px 8px;
-    box-shadow: 5px 5px 0 rgb(30 27 24 / 0.12);
-  }
-
-  .letter-tape {
-    top: -11px;
-    left: 26px;
-    width: 84px;
-    height: 22px;
-    transform: rotate(-3.5deg);
-  }
-
-  .letter-seal {
-    position: absolute;
-    top: 0.95rem;
-    right: 1.15rem;
-    padding: 0.12rem 0.55rem;
-    border: 1.5px solid var(--accent);
-    border-radius: 4px 8px 5px 7px;
+  .letter-sheet { margin-top: 1.55rem; }
+  .letter-seal, .dossier-stamp {
+    display: inline-block;
+    padding: .12rem .52rem;
+    border: 1px solid currentColor;
+    border-radius: 4px 7px 5px 6px;
     color: var(--accent);
-    font-family: var(--font-hand);
-    font-size: 0.78rem;
-    letter-spacing: 0.08em;
-    transform: rotate(2.5deg);
-    opacity: 0.85;
+    font: 1rem/1.4 var(--hand);
+    transform: rotate(-2deg);
   }
-
-  .letter-quote-mark {
-    display: block;
-    margin: 0.1rem 0 0.55rem -0.1rem;
-    color: var(--accent);
-    opacity: 0.55;
-    user-select: none;
-  }
-
-  .self-portrait {
-    max-width: none;
-    font-size: 0.98rem;
-    line-height: 1.92;
-  }
-
-  .self-portrait p:last-child {
-    margin-bottom: 0;
-  }
-
-  .letter-closing span {
-    background: linear-gradient(
-      180deg,
-      transparent 56%,
-      rgb(255 216 77 / 0.45) 56%,
-      rgb(255 216 77 / 0.45) 94%,
-      transparent 94%
-    );
-    padding-inline: 0.15em;
-    border-radius: 3px;
-    -webkit-box-decoration-break: clone;
-    box-decoration-break: clone;
-  }
-
-  .letter-sign {
-    margin: 1rem 0 0;
-    text-align: right;
-    font-family: var(--font-hand);
-    font-size: 1.05rem;
-    color: var(--ink-soft);
-    letter-spacing: 0.04em;
-  }
-
-  /* 右侧站主档案卡 */
-  .dossier-card {
-    position: relative;
-    margin-top: 2.15rem;
-    padding: 1.55rem 1.4rem 1.35rem;
-    background: var(--card);
-    border: 2px solid var(--ink);
-    border-radius: 10px 6px 14px 8px / 8px 14px 6px 10px;
-    box-shadow: 6px 6px 0 rgb(30 27 24 / 0.13);
-    transition: transform var(--dur-mid) var(--ease-out), box-shadow var(--dur-mid) var(--ease-out);
-  }
-
-  @media (min-width: 56rem) and (prefers-reduced-motion: no-preference) {
-    .dossier-card {
-      transform: rotate(1.1deg);
-    }
-    .dossier-card:hover {
-      transform: rotate(0deg) translateY(-2px);
-      box-shadow: 8px 8px 0 rgb(30 27 24 / 0.15);
-    }
-  }
-
-  .dossier-tape-a {
-    top: -11px;
-    left: 18px;
-    width: 68px;
-    height: 20px;
-    transform: rotate(-8deg);
-  }
-
-  .dossier-tape-b {
-    top: -10px;
-    right: 18px;
-    width: 64px;
-    height: 19px;
-    transform: rotate(7deg);
-  }
-
-  .dossier-identity {
+  .self-portrait { font: 1.06rem/1.92 var(--body); }
+  .self-portrait p { margin: 1.12em 0 0; }
+  .self-portrait strong { font-weight: 600; }
+  .letter-sign { margin: 1rem 0 0; text-align: right; font: 1.17rem/1.5 var(--hand); color: var(--mid); }
+  .contact-links {
     display: flex;
     align-items: center;
-    gap: 0.85rem;
+    flex-wrap: wrap;
+    gap: .1rem 1.35rem;
+    margin: .8rem 0 1.2rem;
+    padding-block: .25rem;
+    border-block: 1px dashed var(--sheet-line);
   }
-
-  .dossier-emblem {
-    flex: none;
-    border-radius: 50%;
-    filter: drop-shadow(0 3px 6px rgb(90 70 40 / 0.22));
-  }
-
-  .dossier-tag {
-    margin: 0;
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    letter-spacing: 0.1em;
-    color: var(--accent);
-  }
-
-  .dossier-name {
-    margin: 0.05rem 0 0;
-    font-family: var(--font-display);
-    font-weight: 400;
-    font-synthesis-weight: none;
-    font-size: 1.6rem;
-    line-height: 1.15;
-  }
-
-  .dossier-stamp {
-    margin-left: auto;
-    padding: 0.2rem 0.42rem;
-    border: 1.8px solid var(--accent);
-    border-radius: 5px;
-    color: var(--accent);
-    font-family: var(--font-brush);
-    font-size: 1.05rem;
-    line-height: 1.1;
-    writing-mode: vertical-rl;
-    letter-spacing: 0.1em;
-  }
-
-  .dossier-bio {
-    margin: 1rem 0 0;
-    padding-block: 0.85rem;
-    border-block: 1.5px dashed var(--rule);
-    font-family: var(--font-hand);
-    font-size: 1.02rem;
-    line-height: 1.6;
-    color: var(--ink);
-  }
-
-  .dossier-stats {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.55rem;
-    margin-top: 1rem;
-  }
-
-  .stat-tile {
-    display: flex;
-    flex-direction: column;
+  .contact-links a, .contact a, .milestone-link {
+    display: inline-flex;
     align-items: center;
-    padding: 0.62rem 0.35rem;
-    border: 1.8px solid var(--ink);
-    border-radius: 6px 10px 7px 9px;
-    text-decoration: none;
-    color: #1e1b18;
-    box-shadow: 2.5px 2.5px 0 rgb(30 27 24 / 0.14);
-    transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
+    min-height: 44px;
+    color: var(--lake);
+    font: 1rem/1.5 var(--body);
   }
+  .contact-links a:hover, .contact a:hover, .milestone-link:hover { color: var(--accent); }
 
-  .stat-sun {
-    background: rgb(255 216 77 / 0.44);
-  }
-  .stat-leaf {
-    background: rgb(139 217 107 / 0.36);
-  }
-  .stat-water {
-    background: rgb(116 199 242 / 0.36);
-  }
-
-  .stat-tile:is(:hover, :focus-visible) {
-    color: #1e1b18;
-    transform: translate(-1.5px, -2px);
-    box-shadow: 4px 4px 0 var(--ink);
-  }
-
-  .stat-tile strong {
-    font-family: var(--font-display);
-    font-size: 1.45rem;
-    font-weight: 400;
-    line-height: 1.15;
-  }
-
-  .stat-tile span {
-    margin-top: 0.15rem;
-    font-family: var(--font-hand);
-    font-size: 0.8rem;
-    line-height: 1.3;
-  }
-
-  .dossier-focus {
-    margin-top: 1.05rem;
-  }
-
-  .dossier-label {
-    margin: 0 0 0.5rem;
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    letter-spacing: 0.08em;
-    color: var(--ink-subtle);
-  }
-
-  .focus-tags {
+  .dossier-identity, .section-head, .principle-top, .milestone-top {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.42rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .focus-tags li {
-    padding: 0.15rem 0.58rem;
-    background: var(--paper);
-    border: 1.4px solid var(--rule);
-    border-radius: var(--radius-hand);
-    font-family: var(--font-hand);
-    font-size: 0.84rem;
-    color: var(--ink-soft);
-  }
-
-  /* ---------- 章节标题 ---------- */
-  .about-section,
-  .journey-spread {
-    margin-top: clamp(2.6rem, 5.5vw, 3.8rem);
-  }
-
-  .section-head {
-    display: flex;
     align-items: center;
-    gap: 0.7rem;
-    margin-bottom: 1.35rem;
+    gap: .4rem .8rem;
   }
-
-  .section-num {
-    display: grid;
-    place-items: center;
-    width: 2.05rem;
-    height: 2.05rem;
-    flex: none;
-    border: 2px solid var(--ink);
-    border-radius: var(--radius-circle-hand);
-    background: var(--card);
-    box-shadow: 2.5px 2.5px 0 rgb(30 27 24 / 0.14);
-    font-family: var(--font-hand);
-    font-size: 0.92rem;
-    line-height: 1;
-    color: var(--ink);
-  }
-
-  .section-head h2 {
-    width: fit-content;
-    font-size: clamp(1.38rem, 2.4vw, 1.72rem);
-  }
-
-  .swipe-leaf {
-    background: rgb(139 217 107 / 0.6);
-  }
-  .swipe-water {
-    background: rgb(116 199 242 / 0.52);
-  }
-  .swipe-sugar {
-    background: rgb(255 179 92 / 0.56);
-  }
-
-  /* ---------- 与 AI 共作的方式 ---------- */
-  .principles {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1.25rem;
-  }
-
-  .principle-card {
-    position: relative;
-    padding: 1.4rem 1.25rem 1.25rem;
-    border: 2px solid var(--ink);
-    border-radius: 6px 14px 8px 6px;
-    background: var(--card);
-    box-shadow: 4px 4px 0 rgb(30 27 24 / 0.12);
-    transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
-  }
-
-  .principle-card .hand-tape {
-    top: -0.5rem;
-    inset-inline: 0;
-    width: 3.6rem;
-    height: 0.92rem;
-    margin-inline: auto;
-  }
-
-  .principle-top {
-    display: flex;
-    align-items: center;
-    gap: 0.55rem;
-    margin-bottom: 0.65rem;
-  }
-
-  .principle-index {
-    display: inline-grid;
-    place-items: center;
-    width: 1.7rem;
-    height: 1.7rem;
-    flex: none;
-    border: 1.8px solid var(--ink);
-    border-radius: var(--radius-circle-hand);
-    font-family: var(--font-hand);
-    font-size: 0.84rem;
-    line-height: 1;
-    color: #1e1b18;
-  }
-
-  .tone-sun .principle-index {
-    background: var(--hl-sun);
-  }
-  .tone-leaf .principle-index {
-    background: var(--hl-leaf);
-  }
-  .tone-water .principle-index {
-    background: var(--hl-water);
-  }
-
-  .principle-card h3 {
-    font-size: 1.15rem;
-    line-height: 1.3;
-  }
-
-  .principle-card p {
-    margin: 0;
-    color: var(--ink-soft);
-    font-size: 0.92rem;
-    line-height: 1.78;
-  }
-
-  @media (min-width: 52rem) and (prefers-reduced-motion: no-preference) {
-    .principle-card:nth-child(1) {
-      transform: rotate(-0.8deg);
-    }
-    .principle-card:nth-child(2) {
-      transform: rotate(0.55deg);
-    }
-    .principle-card:nth-child(3) {
-      transform: rotate(-0.65deg);
-    }
-    .principle-card:hover {
-      transform: rotate(0deg) translateY(-3px);
-      box-shadow: 6px 6px 0 rgb(30 27 24 / 0.15);
-    }
-  }
-
-  /* ---------- 行迹时间线 + 同行与联系 ---------- */
-  .journey-spread {
-    display: grid;
-    grid-template-columns: minmax(0, 1.32fr) minmax(17.5rem, 0.95fr);
-    align-items: start;
-    gap: clamp(1.75rem, 4vw, 3.2rem);
-  }
-
-  .timeline {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
+  .dossier-tag, .dossier-label { margin: 0; color: var(--sub); font: .94rem/1.6 var(--hand); }
+  .dossier-name { font: 2rem/1.25 var(--brush); }
+  .dossier-stamp { margin-left: auto; transform: rotate(3deg); }
+  .dossier-bio { margin: 1rem 0; font: 1.06rem/1.65 var(--body); color: var(--mid); }
+  .dossier-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: .8rem 0; border-block: 1px dashed var(--sheet-line); }
+  .stat-tile { display: grid; text-align: center; text-decoration: none; }
+  .stat-tile + .stat-tile { border-left: 1px solid var(--sheet-line); }
+  .stat-tile strong { font: 1.7rem/1.23 var(--brush); }
+  .stat-tile span { font: .95rem/1.5 var(--hand); }
+  .dossier-focus { margin-top: 1.25rem; }
+  .focus-tags { display: flex; flex-wrap: wrap; gap: .2rem 1rem; padding: 0; margin: .4rem 0 0; list-style: none; font: 1rem/1.65 var(--body); }
+  .section-head { flex-wrap: nowrap; margin-bottom: 1.23rem; }
+  .section-num, .principle-index { color: var(--lake); font: italic 1.06rem/1.4 Georgia, serif; }
+  .section-head h2 { font: 2.16rem/1.45 var(--brush); }
+  .principles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; }
+  .principle-card h3, .milestone-card h3 { font: 1.65rem/1.4 var(--brush); }
+  .principle-card p, .milestone-card p, .contact-intro { margin: .6rem 0 0; font-size: 1rem; color: var(--mid); line-height: 1.78; }
+  .timeline { margin: 0; padding: 0; list-style: none; }
   .timeline li {
     position: relative;
-    margin-inline-start: 0.55rem;
-    padding: 0 0 1.25rem 1.45rem;
-    border-inline-start: 2px dotted rgb(30 27 24 / 0.36);
+    margin-inline-start: .35rem;
+    padding: 0 0 1.9rem 1.45rem;
+    border-inline-start: 1px solid var(--sheet-line);
   }
-
-  .timeline li:last-child {
-    padding-bottom: 0;
-    border-color: transparent;
-  }
-
+  .timeline li:last-child { padding-bottom: 0; border-color: transparent; }
   .timeline li::before {
     content: '';
     position: absolute;
-    top: 1.05rem;
-    inset-inline-start: calc(-0.44rem - 1px);
-    width: 0.88rem;
-    height: 0.88rem;
-    border: 2px solid var(--ink);
-    border-radius: var(--radius-circle-hand);
-    background: var(--hl-sun);
+    top: 17px;
+    left: -6px;
+    width: 11px;
+    height: 11px;
+    border: 1px solid var(--lake);
+    background: var(--paper);
+    border-radius: 50%;
     box-shadow: 0 0 0 3px var(--paper);
   }
-
-  .milestone-card {
-    padding: 1rem 1.2rem;
-    background: var(--card);
-    border: 2px solid var(--ink);
-    border-radius: 6px 12px 9px 6px;
-    box-shadow: 4px 4px 0 rgb(30 27 24 / 0.1);
-    transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
-  }
-
-  .milestone-card:hover {
-    transform: translate(-1.5px, -1.5px);
-    box-shadow: 6px 6px 0 rgb(30 27 24 / 0.14);
-  }
-
-  .milestone-top {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-    margin-bottom: 0.4rem;
-  }
-
-  .milestone-card time {
-    display: inline-block;
-    padding: 0.08rem 0.6rem;
-    background: var(--tape);
-    color: #1e1b18;
-    font-family: var(--font-hand);
-    font-size: 0.88rem;
-    line-height: 1.5;
-    transform: rotate(-1.5deg);
-  }
-
-  .milestone-link {
-    font-family: var(--font-hand);
-    font-size: 0.86rem;
-    color: var(--accent);
-    text-decoration: none;
-    border-bottom: 1.5px dashed currentColor;
-  }
-
-  .milestone-link:hover {
-    color: var(--accent-hover);
-  }
-
-  .milestone-card h3 {
-    font-size: 1.12rem;
-    line-height: 1.35;
-  }
-
-  .milestone-card p {
-    margin: 0.4rem 0 0;
-    color: var(--ink-soft);
-    font-size: 0.91rem;
-    line-height: 1.72;
-  }
-
-  /* 右栏：旁白 + 同行卡 */
-  .about-narrator {
-    margin-bottom: 1.15rem;
-  }
-
-  .contact-board {
-    position: relative;
-    padding: 1.3rem 1.25rem 1.2rem;
-    background: var(--card);
-    border: 2px solid var(--ink);
-    border-radius: 10px 7px 12px 8px;
-    box-shadow: 4px 4px 0 rgb(30 27 24 / 0.12);
-  }
-
-  .contact-tape {
-    top: -10px;
-    right: 22px;
-    width: 72px;
-    height: 20px;
-    transform: rotate(4deg);
-  }
-
-  .contact-intro {
-    margin: 0 0 0.95rem;
-    color: var(--ink-soft);
-    font-size: 0.9rem;
-    line-height: 1.7;
-  }
-
-  .contact {
-    display: grid;
-    gap: 0.6rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .contact a {
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-    padding: 0.52rem 0.85rem;
-    border: 1.8px solid var(--ink);
-    border-radius: var(--radius-hand);
-    background: var(--paper);
-    font-family: var(--font-hand);
-    font-size: 0.95rem;
-    color: var(--ink);
-    text-decoration: none;
-    transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out),
-      box-shadow var(--dur-fast) var(--ease-out);
-  }
-
-  .contact a:is(:hover, :focus-visible) {
-    transform: translate(-1.5px, -1.5px);
-    background: var(--hl-sun);
-    color: #1e1b18;
-    box-shadow: 3px 3px 0 var(--ink);
-  }
-
-  .contact-arrow {
-    margin-left: auto;
-    color: var(--accent);
-  }
-
-  .contact a:is(:hover, :focus-visible) .contact-arrow {
-    color: #1e1b18;
-  }
-
-  .contact-email {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-  }
-
-  .contact-email a {
-    flex: 1;
-  }
-
+  .timeline li:first-child::before { background: var(--ember); border-color: var(--ember); }
+  .milestone-top { justify-content: space-between; min-height: 44px; }
+  .milestone-card time { font: 1.05rem/1.6 Georgia, serif; color: var(--sub); }
+  .contact-intro { margin: 0; }
+  .contact { list-style: none; margin: 1rem 0 0; padding: 0; }
+  .contact li { border-top: 1px dashed var(--sheet-line); padding-block: .25rem; }
+  .contact a { display: flex; gap: .6rem; text-decoration: none; }
+  .contact svg { flex: none; }
+  .contact-arrow { margin-left: auto; }
+  .contact-email { display: flex; align-items: center; flex-wrap: wrap; gap: .1rem .75rem; }
+  .contact-email a { min-width: 0; }
   .contact button {
-    padding: 0.48rem 0.75rem;
-    color: var(--accent);
-    border: 1.6px solid var(--ink);
-    border-radius: var(--radius-hand);
-    background: var(--card);
-    font-family: var(--font-hand);
-    font-size: 0.88rem;
+    padding: 0;
+    min-height: 44px;
+    color: var(--lake);
+    text-decoration: underline;
+    text-underline-offset: .24em;
+    border: none;
+    background: transparent;
+    font: .94rem/1.5 var(--hand);
     cursor: pointer;
   }
-
-  /* 轻柔滚动入场（使用独立 translate 属性，避免覆盖卡片倾角和 hover） */
-  @media (prefers-reduced-motion: no-preference) {
-    .about-page.reveal-ready [data-about-reveal] {
-      opacity: 0;
-      translate: 0 14px;
-      transition: opacity 520ms var(--ease-out), translate 520ms var(--ease-out),
-        transform var(--dur-mid) var(--ease-out), box-shadow var(--dur-mid) var(--ease-out);
-    }
-    .about-page.reveal-ready [data-about-reveal].is-shown {
-      opacity: 1;
-      translate: none;
-    }
-  }
-
-  /* ---------- 响应式 ---------- */
   @media (max-width: 56rem) {
-    .about-spread,
-    .journey-spread {
-      grid-template-columns: 1fr;
-    }
-    .dossier-card {
-      margin-top: 0;
-    }
-    .principles {
-      grid-template-columns: 1fr;
-    }
-  }
-
-  /* ---------- 暮色模式 ---------- */
-  :global(html[data-theme='dusk']) .hand-swipe,
-  :global(html[data-theme='dusk']) .swipe-leaf,
-  :global(html[data-theme='dusk']) .swipe-water,
-  :global(html[data-theme='dusk']) .swipe-sugar {
-    background: var(--accent-soft);
-  }
-
-  :global(html[data-theme='dusk']) .head-divider {
-    stroke: var(--rule);
-  }
-
-  :global(html[data-theme='dusk']) .hand-tape {
-    display: none;
-  }
-
-  :global(html[data-theme='dusk']) .letter-sheet,
-  :global(html[data-theme='dusk']) .dossier-card,
-  :global(html[data-theme='dusk']) .principle-card,
-  :global(html[data-theme='dusk']) .milestone-card,
-  :global(html[data-theme='dusk']) .contact-board {
-    transform: none;
-    border: 1px solid var(--rule);
-    box-shadow: var(--shadow-card);
-  }
-
-  :global(html[data-theme='dusk']) .letter-closing span {
-    background: var(--accent-soft);
-  }
-
-  :global(html[data-theme='dusk']) .section-num,
-  :global(html[data-theme='dusk']) .principle-card .principle-index {
-    border-color: var(--rule);
-    background: var(--bg-subtle);
-    color: var(--accent);
-    box-shadow: none;
-  }
-
-  :global(html[data-theme='dusk']) .stat-tile {
-    background: var(--bg-subtle);
-    border: 1px solid var(--rule);
-    color: var(--ink);
-    box-shadow: none;
-  }
-
-  :global(html[data-theme='dusk']) .stat-tile:is(:hover, :focus-visible) {
-    border-color: var(--accent);
-    color: var(--accent);
-    transform: none;
-    box-shadow: none;
-  }
-
-  :global(html[data-theme='dusk']) .contact a {
-    background: var(--bg-subtle);
-    border: 1px solid var(--rule);
-    color: var(--ink);
-    box-shadow: none;
-  }
-
-  :global(html[data-theme='dusk']) .contact a:is(:hover, :focus-visible) {
-    transform: none;
-    border-color: var(--accent);
-    background: var(--accent-soft);
-    color: var(--ink);
-    box-shadow: none;
-  }
-
-  :global(html[data-theme='dusk']) .timeline li:not(:last-child) {
-    border-color: var(--rule);
-  }
-
-  :global(html[data-theme='dusk']) .timeline li::before {
-    border-color: var(--accent);
-    background: var(--card);
-    box-shadow: 0 0 0 3px var(--bg);
-  }
-
-  :global(html[data-theme='dusk']) .milestone-card time {
-    background: var(--bg-subtle);
-    color: var(--accent);
-    border-radius: var(--radius-sm);
-    transform: none;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .dossier-card,
-    .principle-card,
-    .milestone-card,
-    .stat-tile,
-    .contact a {
-      transform: none !important;
-    }
+    .about-spread, .journey-spread, .principles { grid-template-columns: minmax(0, 1fr); }
+    .about-head h1 { font-size: 2.24rem; }
+    .contact-links { column-gap: 1rem; }
+    .section-head h2 { font-size: 1.88rem; }
   }
 </style>
 
 <script>
-  let aboutController: AbortController | undefined;
-
   document.addEventListener('astro:page-load', () => {
-    aboutController?.abort();
-    aboutController = new AbortController();
-    const { signal } = aboutController;
-
     const button = document.querySelector<HTMLButtonElement>('#copy-email');
-    if (button) {
-      button.addEventListener(
-        'click',
-        async () => {
-          try {
-            await navigator.clipboard.writeText(button.value);
-            button.textContent = '已复制';
-          } catch {
-            button.textContent = '请手动复制邮箱';
-          }
-        },
-        { signal },
-      );
-    }
-
-    const page = document.querySelector<HTMLElement>('.about-page');
-    if (!page) return;
-    const targets = page.querySelectorAll<HTMLElement>('[data-about-reveal]');
-    if (!targets.length) return;
-
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
-      targets.forEach((el) => el.classList.add('is-shown'));
-      return;
-    }
-
-    page.classList.add('reveal-ready');
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (signal.aborted) return;
-        for (const { target, isIntersecting } of entries) {
-          if (!isIntersecting) continue;
-          target.classList.add('is-shown');
-          observer.unobserve(target);
-        }
-      },
-      { rootMargin: '0px 0px -8% 0px', threshold: 0.05 },
-    );
-
-    targets.forEach((el) => observer.observe(el));
-    signal.addEventListener('abort', () => observer.disconnect(), { once: true });
+    if (!button) return;
+    button.hidden = false;
+    button.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(button.value);
+        button.textContent = '已复制';
+      } catch {
+        button.textContent = '请手动复制邮箱';
+      }
+    };
   });
-
-  document.addEventListener('astro:before-swap', () => aboutController?.abort());
 </script>

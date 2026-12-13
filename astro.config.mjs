@@ -4,6 +4,7 @@ import sitemap from '@astrojs/sitemap';
 import { satteri } from '@astrojs/markdown-satteri';
 import satteriDiagrams from './src/plugins/satteri-diagrams.mjs';
 import satteriPublicImages from './src/plugins/satteri-public-images.mjs';
+import satteriCredits from './src/plugins/satteri-credits.mjs';
 
 // 纯静态跳转页可同时用于 GitHub Pages 和 Cloudflare 静态托管。
 const redirects = {
@@ -32,6 +33,7 @@ export default defineConfig({
       ],
       hastPlugins: [
         satteriPublicImages(),
+        satteriCredits(),
       ],
     }),
     shikiConfig: {

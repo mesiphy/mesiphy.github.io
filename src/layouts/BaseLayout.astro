@@ -2,7 +2,6 @@
 import { getImage } from 'astro:assets';
 import musicScene from '../assets/backgrounds/music-scene.png';
 import BaseHead from '../components/BaseHead.astro';
-import HandDrawnDefs from '../components/HandDrawnDefs.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import SearchModal from '../components/SearchModal.astro';
@@ -15,7 +14,6 @@ interface Props {
   type?: 'website' | 'article';
   publishedDate?: Date;
   updatedDate?: Date;
-  preloadFonts?: readonly string[];
   /** 文章页自己用网格排正文和目录，不需要外层再限宽 */
   fullWidth?: boolean;
   currentCategory?: CategorySlug;
@@ -28,10 +26,10 @@ const {
   type,
   publishedDate,
   updatedDate,
-  preloadFonts,
   fullWidth = false,
   currentCategory,
 } = Astro.props;
+const home = Astro.url.pathname === '/';
 const inMusic = Astro.url.pathname === '/music' || Astro.url.pathname.startsWith('/music/');
 const musicBackground = inMusic
   ? await getImage({ src: musicScene, format: 'webp', quality: 85 })
@@ -41,16 +39,15 @@ const musicBackground = inMusic
 <!doctype html>
 <html lang="zh-CN">
   <head>
-    <BaseHead {title} {description} {image} {type} {publishedDate} {updatedDate} {preloadFonts} />
+    <BaseHead {title} {description} {image} {type} {publishedDate} {updatedDate} />
   </head>
   <body
     data-section={inMusic ? 'music' : undefined}
     style={musicBackground && { '--music-bg': `url("${musicBackground.src}")` }}
   >
-    <HandDrawnDefs />
     <a href="#main" class="skip-link">跳到正文</a>
-    <Header {currentCategory} />
-    <main id="main" tabindex="-1" class={fullWidth ? 'shell' : 'shell column-inner'}>
+    <Header immersive={home} {currentCategory} />
+    <main id="main" tabindex="-1" class:list={{shell: !home, 'column-inner': !home && !fullWidth}}>
       <slot />
     </main>
     <Footer />

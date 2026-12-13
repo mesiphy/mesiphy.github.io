@@ -3,6 +3,7 @@ export const SITE_MOTTO = '道之为物，惟恍惟惚。惚兮恍兮，其中�
 export const SITE_DESCRIPTION =
   'mesiphy 的个人站点。积日累思，于混沌深处，涌现秩序，映照道迹。';
 export const SITE_AUTHOR = 'mesiphy';
+export const PUBLIC_EMAIL = 'mesiphy2127@gmail.com';
 export const SITE_URL = 'https://tzujan.me';
 
 /** 每页文章数 */

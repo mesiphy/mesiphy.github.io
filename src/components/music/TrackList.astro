@@ -1,16 +1,21 @@
 ---
 import { albumUrl, trackUrl, neteaseUrl, type Track, type Album } from '../../lib/music';
 import { formatDate } from '../../lib/posts';
+import MusicCover from './MusicCover.astro';
 import TrackCard from './TrackCard.astro';
 interface Props { tracks: Track[]; albums: Album[]; filterable?: boolean; title?: string; layout?: 'list' | 'grid' }
 const { tracks, albums, filterable = false, title = '全部曲目', layout = 'list' } = Astro.props;
+const single = layout === 'grid' && tracks.length === 1;
+const useGrid = layout === 'grid' && !single;
 const albumMap = new Map(albums.map((album) => [album.id, album]));
-const tags = [...new Set(tracks.flatMap((track) => track.data.tags))].sort((a, b) => a.localeCompare(b, 'zh-CN'));
+const tags = [...new Set(tracks.flatMap((track) => track.data.tags))]
+  .filter((tag) => tracks.some((track) => !track.data.tags.includes(tag)))
+  .sort((a, b) => a.localeCompare(b, 'zh-CN'));
 ---
 <track-list>
   <div class="track-toolbar">
     <h2>{title} <span class="count" data-count aria-live="polite">{tracks.length} 首</span></h2>
-    {filterable && tracks.length > 0 && (
+    {filterable && tracks.length > 1 && (
       <label class="search" data-controls hidden>
         <span class="sr-only">搜索曲名、作者、专辑</span>
         <input type="search" placeholder="搜索曲名、作者、专辑" data-search />
@@ -23,13 +28,17 @@ const tags = [...new Set(tracks.flatMap((track) => track.data.tags))].sort((a, b
       {tags.map((tag) => <button type="button" aria-pressed="false" data-tag={tag}>{tag}</button>)}
     </div>
   )}
-  <div class={layout === 'grid' ? 'track-grid' : 'track-rows'}>
+  <div class={useGrid ? 'track-grid' : 'track-rows'}>
     {tracks.map((track, index) => {
       const album = albumMap.get(track.data.album.id)!;
       return (
-        <article class={layout === 'grid' ? 'track-tile' : 'track'} data-track data-search-text={`${track.data.title} ${track.data.artist} ${album.data.title}`} data-tags={JSON.stringify(track.data.tags)}>
-          {layout === 'grid' ? <TrackCard {track} {album} /> : <>
-            <span class="track-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+        <article class:list={[useGrid ? 'track-tile' : 'track', { single }]} data-track data-search-text={`${track.data.title} ${track.data.artist} ${album.data.title}`} data-tags={JSON.stringify(track.data.tags)}>
+          {useGrid ? <TrackCard {track} {album} /> : <>
+            {single ? (
+              <div class="track-cover"><MusicCover src={track.data.cover ?? album.data.cover} title={track.data.title} eager /></div>
+            ) : (
+              <span class="track-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+            )}
             <div class="track-info">
               <h3><a href={trackUrl(track)}>{track.data.title}</a></h3>
               <p class="track-meta">{track.data.artist} · <a href={albumUrl(album)}>{album.data.title}</a></p>
@@ -39,7 +48,7 @@ const tags = [...new Set(tracks.flatMap((track) => track.data.tags))].sort((a, b
             <div class="track-actions">
               {track.data.embed && <a class="preview" href={`${trackUrl(track)}#music-player`} data-preview data-song-id={track.data.neteaseId} data-song-title={track.data.title} data-song-artist={track.data.artist} data-song-embed="true" aria-label={`试听：${track.data.title}`}>▷ 试听</a>}
               <a href={trackUrl(track)}>阅读感想</a>
-              <a class="source" href={neteaseUrl(track.data.neteaseId)} target="_blank" rel="noopener noreferrer" aria-label={`在网易云收听：${track.data.title}`}>网易云 ↗</a>
+              <a class="source" href={neteaseUrl(track.data.neteaseId)} target="_blank" rel="noopener noreferrer" aria-label={`在网易云收听：${track.data.title}`}>去网易云收听 ↗</a>
             </div>
           </>}
         </article>
@@ -90,6 +99,28 @@ const tags = [...new Set(tracks.flatMap((track) => track.data.tags))].sort((a, b
     .track-actions { grid-column: 2; grid-row: 3; display: flex; flex-wrap: wrap; gap: 1rem; margin-top: .3rem; }
     .track-description { grid-column: 2; }
     h2 { font-size: 1.4rem; }
+  }
+  .track.single {
+    grid-template-columns: clamp(90px, 20vw, 210px) minmax(0, 1fr);
+    gap: .5rem 1.6rem;
+    padding: clamp(1rem, 3vw, 1.7rem);
+    border: 1px solid var(--sheet-line);
+    background: var(--sheet);
+    border-radius: 8px 10px 7px 5px;
+    box-shadow: var(--shadow-card);
+  }
+  .track-cover { grid-area: 1 / 1 / 4 / 2; }
+  .single h3 { font: 2rem/1.32 var(--brush); }
+  .single .track-info { grid-area: 1 / 2; }
+  .single .track-meta { font-size: .9rem; }
+  .single .track-description { grid-area: 2 / 2; font-size: 1rem; }
+  .single .track-actions { grid-area: 3 / 2; display: flex; gap: .1rem 1.4rem; flex-wrap: wrap; }
+  .single .track-actions a { display: inline-flex; align-items: center; min-height: 44px; font-size: .95rem; white-space: normal; }
+  @media (max-width: 40rem) {
+    .track.single { grid-template-columns: minmax(0, 1fr); gap: .65rem; }
+    .track-cover { width: min(100%, 190px); }
+    .track-cover, .single .track-info, .single .track-description, .single .track-actions { grid-area: auto; }
+    .single h3 { font-size: 1.72rem; }
   }
 </style>
 <script>

@@ -13,12 +13,9 @@ export async function getStaticPaths() {
       const seriesIdx = seriesPosts.findIndex((p) => p.id === post.id);
       const inSeries = seriesPosts.length > 1 && seriesIdx !== -1;
 
-      const prev = inSeries
-        ? seriesPosts[seriesIdx - 1] ?? items[i + 1]
-        : items[i + 1];
-      const next = inSeries
-        ? seriesPosts[seriesIdx + 1] ?? items[i - 1]
-        : items[i - 1];
+      // 连载的首尾必须是终点，避免日期邻居让读者兜回总论。
+      const prev = inSeries ? seriesPosts[seriesIdx - 1] : items[i + 1];
+      const next = inSeries ? seriesPosts[seriesIdx + 1] : items[i - 1];
 
       return {
         params: { slug: post.id },

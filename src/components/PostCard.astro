@@ -8,148 +8,104 @@ interface Props {
 
 const { post } = Astro.props;
 const category = categoryByName(post.data.category)!;
+// 短句尽量在标点处分行，超过整行宽度的片段仍可正常折行。
+const phrases = post.data.title.split(/(?<=[：、，。？！])|(?<=——)/u);
 ---
 
-<article class="card" style={`--card-tint: ${category.tint}`}>
-  <span class="hand-tape" aria-hidden="true"></span>
-  <header class="card-meta">
-    <time datetime={isoDate(post.data.date)} class="card-date">
-      {formatDate(post.data.date)}
-    </time>
-    <a href={category.href} class="card-category">{category.name}</a>
-    {post.data.series && <span class="card-series">连载 · {post.data.series}</span>}
-    {post.data.draft && <span class="stamp stamp-draft">草稿</span>}
-  </header>
-
-  <h2 class="card-title">
-    <a href={postUrl(post)}>{post.data.title}</a>
+<article class="post-row">
+  <a class="category" href={category.href}>{category.name}</a>
+  <h2>
+    {post.data.draft && <small class="draft">草稿</small>}
+    <a href={postUrl(post)}>{phrases.map((phrase) => <span>{phrase}</span>)}</a>
   </h2>
-
-  <p class="card-desc">{post.data.description}</p>
-
-  {
-    post.data.tags.length > 0 && (
-      <ul class="card-tags">
-        {post.data.tags.map((tag) => (
-          <li>
-            <a href={`/tags/${encodeURIComponent(tag)}/`}>#{tag}</a>
-          </li>
-        ))}
-      </ul>
-    )
-  }
+  <time datetime={isoDate(post.data.date)}>{formatDate(post.data.date)}</time>
+  <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 12h17m-7-7 7 7-7 7" />
+  </svg>
 </article>
 
 <style>
-  .card {
+  .post-row {
     position: relative;
-    padding: 1.15rem clamp(.85rem, 2.5vw, 1.5rem);
-    margin-bottom: .9rem;
-    border: 2px solid var(--ink);
-    border-radius: 6px 12px 8px 5px;
-    background: var(--card);
-    box-shadow: 4px 4px 0 rgb(30 27 24 / 0.12);
-    transition: transform var(--dur-fast) var(--ease-out), translate var(--dur-fast) var(--ease-out),
-      box-shadow var(--dur-fast) var(--ease-out);
-  }
-  .card:is(:hover, :focus-within) { box-shadow: 6px 6px 0 rgb(30 27 24 / 0.16); }
-  .hand-tape { width: 68px; height: 18px; top: -8px; right: 18px; transform: rotate(5deg); }
-
-  @media (width > 48rem) and (prefers-reduced-motion: no-preference) {
-    .card:nth-child(odd) { transform: rotate(-0.35deg); }
-    .card:nth-child(even) { transform: rotate(0.35deg); }
-    .card:is(:hover, :focus-within) { transform: none; translate: -2px -2px; }
-  }
-  :global(html[data-theme='dusk']) .card {
-    border: 1px solid var(--rule);
-    box-shadow: 0 2px 8px rgb(0 0 0 / 0.22);
-    transform: none;
-  }
-  :global(html[data-theme='dusk']) .hand-tape { display: none; }
-
-  .card-category {
-    padding: .08rem .55rem;
-    border: 1px solid rgb(30 27 24 / 0.16);
-    border-radius: var(--radius-hand);
-    background: var(--card-tint, var(--accent-soft));
-    color: #1e1b18;
-    font: .84rem/1.5 var(--font-hand);
-    text-decoration: none;
-  }
-  .card-category:hover {
-    color: var(--accent-hover);
-  }
-  :global(html[data-theme='dusk']) .card-category {
-    border-color: var(--rule);
-    background: var(--accent-soft);
-    color: var(--accent);
-  }
-  .card-series {
-    padding: .05rem .5rem;
-    border: 1px dashed var(--rule);
-    border-radius: var(--radius-hand);
-    color: var(--ink-soft);
-    font: .8rem/1.5 var(--font-hand);
-  }
-  .card-meta {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: max(62px, 3.5rem) minmax(0, 1fr) max(114px, 6.7rem) 22px;
     align-items: center;
-    gap: 0.75rem;
-    margin-bottom: 0.5rem;
+    gap: 26px;
+    min-height: 120px;
+    padding: 23px 6px;
+    border-bottom: 1px solid var(--rule);
   }
 
-  .card-date {
-    font-family: var(--font-hand);
-    font-size: .9rem;
-    letter-spacing: 0.06em;
-    color: var(--ink-subtle);
+  a { text-decoration: none; }
+  .post-row:is(:hover, :focus-within) { background: var(--sheet); }
+  .post-row:is(:hover, :focus-within) h2 a { color: var(--lake); }
+
+  .category {
+    position: relative;
+    z-index: 1;
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    min-width: 44px;
+    color: var(--lake);
+    font: 1.35rem/1.35 var(--hand);
   }
 
-  .card-title {
-    margin: 0 0 0.5rem;
-    font-family: var(--font-display);
-    font-size: clamp(1.42rem, 2.7vw, 1.78rem);
-    line-height: 1.36;
+  .category::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 48% -6px auto;
+    height: .67em;
+    transform: rotate(-2deg);
+    border-radius: 7% 25% 11% 15% / 49% 20% 40% 28%;
+    background: var(--mark);
+    opacity: .42;
   }
 
-  .card-title a {
-    color: var(--ink);
-    text-decoration: none;
+  .category:hover { color: var(--accent); }
+
+  h2 {
+    min-width: 0;
+    font: 400 clamp(2.06rem, 2.78vw, 2.53rem)/1.31 var(--brush);
+    letter-spacing: normal;
+    overflow-wrap: anywhere;
   }
 
-  .card-title a:hover {
-    color: var(--accent);
+  h2 span { display: inline-block; max-width: 100%; }
+  h2 a::after { content: ''; position: absolute; inset: 0; }
+  .draft { font: .94rem var(--hand); color: var(--accent); margin-right: .5em; }
+
+  time {
+    font: 1rem/1.4 Georgia, serif;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    letter-spacing: .04em;
+    color: var(--sub);
+  }
+  svg { color: var(--lake); }
+
+  @media (max-width: 1000px) {
+    h2 { font-size: 1.94rem; }
+    .post-row { column-gap: 15px; }
   }
 
-  .card-desc {
-    margin: 0;
-    color: var(--ink-soft);
-    font-size: 0.9375rem;
+  /* 标题过窄时把栏目和时间移到下一行，包括用户将文字放大的情况。 */
+  @container posts (max-width: 36.4rem) {
+    .post-row {
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 0 10px;
+      min-height: 116px;
+      padding: 19px 0 9px;
+    }
+    h2 { grid-column: 1 / -1; grid-row: 1; font-size: 1.88rem; line-height: 1.34; }
+    .category { grid-row: 2; margin-left: 4px; font-size: 1rem; }
+    time { grid-row: 2; font-size: .88rem; letter-spacing: .012em; }
+    svg { display: none; }
   }
 
-  .card-tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-    margin: 0.75rem 0 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .card-tags a {
-    font-family: var(--font-hand);
-    font-size: .85rem;
-    color: var(--ink-subtle);
-    text-decoration: none;
-  }
-
-  .card-tags a:hover {
-    color: var(--accent);
-  }
-
-  /* 草稿标记只在 dev 下会出现，用灰调区别于分类印章 */
-  .stamp-draft {
-    color: var(--ink-subtle);
+  @media (max-width: 360px) {
+    h2 { font-size: 1.76rem; letter-spacing: -.015em; }
   }
 </style>

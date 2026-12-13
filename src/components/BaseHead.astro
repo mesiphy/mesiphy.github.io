@@ -2,17 +2,10 @@
 import { ClientRouter } from 'astro:transitions';
 import { SITE_TITLE, SITE_DESCRIPTION, SITE_AUTHOR } from '../consts';
 import { HOME } from '../home.config';
-import '@fontsource/caveat-brush/400.css';
-import '@fontsource/patrick-hand/400.css';
-import '@fontsource/atkinson-hyperlegible/400.css';
-import '@fontsource/atkinson-hyperlegible/700.css';
 import '@chinese-fonts/ysyrxk/dist/slideyouran-Regular2_0/result.css';
-import 'lxgw-wenkai-webfont/lxgwwenkai-regular.css';
+import '../styles/lake-fonts.css';
 import '../styles/global.css';
-
-// 预加载全站顶栏站标与欢迎页必现的「惚」「恍」两个悠然小楷切片，首帧零跳变
-import brandHuFont from '@chinese-fonts/ysyrxk/dist/slideyouran-Regular2_0/49fae8f1b1e8887b83c93612ac4ce07b.woff2?url';
-import brandHuangFont from '@chinese-fonts/ysyrxk/dist/slideyouran-Regular2_0/f163cfbd0955861e81f1285740c6eff7.woff2?url';
+import brush from '../assets/fonts/Brush.woff2?url';
 
 interface Props {
   title: string;
@@ -23,8 +16,6 @@ interface Props {
   type?: 'website' | 'article';
   publishedDate?: Date;
   updatedDate?: Date;
-  /** 页面首屏关键字体切片 URL 列表，注入 preload 消除首屏 FOUT */
-  preloadFonts?: readonly string[];
 }
 
 const {
@@ -34,7 +25,6 @@ const {
   type = 'website',
   publishedDate,
   updatedDate,
-  preloadFonts = [],
 } = Astro.props;
 
 // Astro.site 在 astro.config.mjs 里已配置，这里可以安全构造绝对 URL
@@ -42,7 +32,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 const pageTitle =
   title === SITE_TITLE ? `${SITE_TITLE} · ${SITE_AUTHOR}` : `${title} · ${SITE_TITLE}`;
 const socialImage = new URL(image, Astro.site);
-const fontPreloads = [...new Set([brandHuFont, brandHuangFont, ...preloadFonts])];
+const missing = ['/404/', '/404.html', '/404'].includes(Astro.url.pathname);
 ---
 
 <meta charset="utf-8" />
@@ -50,18 +40,16 @@ const fontPreloads = [...new Set([brandHuFont, brandHuangFont, ...preloadFonts])
 <meta name="color-scheme" content="light dark" />
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-{fontPreloads.map((href) => (
-  <link rel="preload" as="font" type="font/woff2" {href} crossorigin />
-))}
+<link rel="preload" as="font" type="font/woff2" href={brush} crossorigin />
 <title>{pageTitle}</title>
 <meta name="description" content={description} />
 <meta name="author" content={SITE_AUTHOR} />
-<link rel="canonical" href={canonical} />
+{missing ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
 
 <meta property="og:type" content={type} />
 <meta property="og:title" content={pageTitle} />
 <meta property="og:description" content={description} />
-<meta property="og:url" content={canonical} />
+{!missing && <meta property="og:url" content={canonical} />}
 <meta property="og:site_name" content={SITE_TITLE} />
 <meta property="og:locale" content="zh_CN" />
 <meta property="og:image" content={socialImage} />
@@ -87,11 +75,6 @@ const fontPreloads = [...new Set([brandHuFont, brandHuangFont, ...preloadFonts])
       doc.documentElement.dataset.theme = resolveTheme();
     };
     apply(document);
-    if (location.pathname !== '/') {
-      try {
-        sessionStorage.setItem('huhuang:welcomed', '1');
-      } catch {}
-    }
     document.addEventListener('astro:before-swap', (e) => apply(e.newDocument));
   })();
 </script>

@@ -1,0 +1,272 @@
+---
+import { PROJECTS } from '../data/projects';
+import ImageLightbox from './ImageLightbox.astro';
+
+interface Props {
+  heading?: 'h2' | 'h3';
+}
+const { heading: Heading = 'h3' } = Astro.props;
+---
+
+<div class="works">
+  {PROJECTS.map((project) => {
+    const branch = project.slug === 'learnbranch';
+    const gallery = `preview-${project.slug}`;
+    return (
+      <article class="work">
+        <a
+          class="product"
+          href={project.href}
+          data-preview
+          data-astro-reload
+          aria-label={`查看${project.name}截图`}
+          transition:name={`project-hero-${project.slug}`}
+        >
+          {branch ? (
+            <img src={project.coverLight} width="1282" height="832" alt={project.coverAlt} loading="lazy" decoding="async" />
+          ) : (
+            <span
+              class="panel-shot"
+              role="img"
+              aria-label={project.coverAlt}
+              style={{ '--light': `url(${project.coverLight})`, '--dark': `url(${project.coverDark})` }}
+            />
+          )}
+        </a>
+        <div class="caption">
+          <Heading transition:name={`project-title-${project.slug}`}>
+            <a href={project.href}>{project.name}{!branch && <em> EffiPanel</em>}</a>
+          </Heading>
+          {branch ? (
+            <svg class="sign" viewBox="0 0 80 42" aria-hidden="true">
+              <path d="M8 21H22C36 21 31 8 47 8H71M22 21C36 21 31 34 47 34H61" stroke="currentColor" stroke-width="1.55" fill="none"/>
+              <g fill="var(--sheet)" stroke="currentColor" stroke-width="1.58"><circle cx="8" cy="21" r="4"/><circle cx="61" cy="34" r="4"/></g>
+              <circle cx="71" cy="8" r="5.2" fill="var(--ember)"/>
+            </svg>
+          ) : (
+            <span class="keystroke"><span class="sr-only">默认快捷键</span><kbd>Alt</kbd><i>+</i><kbd>Space</kbd></span>
+          )}
+        </div>
+        <p class="description">{project.tagline}</p>
+        <p class="work-meta"><span>{project.platform}</span><span>{project.status}</span></p>
+        <div class="work-foot">
+          <a href={project.href} data-preview data-astro-reload>
+            {project.previewLabel}
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
+          </a>
+          <a href={project.action.href} data-astro-reload={branch}>
+            {project.action.label}
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 19 5M6 5h13v13"/></svg>
+          </a>
+        </div>
+        <dialog id={gallery} class="gallery" aria-labelledby={`${gallery}-title`} data-pagefind-ignore>
+          <div class="dialog-head">
+            <h2 id={`${gallery}-title`}>{project.name}</h2>
+            <form method="dialog">
+              <button aria-label="关闭预览">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5"/></svg>
+              </button>
+            </form>
+          </div>
+          <div class="scenes" role="group" aria-label="选择场景">
+            {project.views.map((view) => (
+              <button type="button" data-src={view.src} data-alt={view.alt} data-caption={view.caption}>{view.label}</button>
+            ))}
+          </div>
+          <a class="stage" data-lightbox data-astro-reload aria-label="放大当前截图">
+            <img alt="" />
+          </a>
+          <p class="explain" aria-live="polite"></p>
+          <div class="view-foot">
+            <span>{project.previewNote}</span>
+            <a href={project.action.href} data-astro-reload={branch}>
+              {project.action.label}
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 19 5M6 5h13v13"/></svg>
+            </a>
+          </div>
+        </dialog>
+      </article>
+    );
+  })}
+</div>
+<ImageLightbox />
+
+<style>
+  .works {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px;
+  }
+  .work {
+    --inset: 26px;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border: 1px solid var(--sheet-line);
+    border-radius: 7px;
+    background: var(--sheet);
+    box-shadow: 3px 4px 0 var(--sheet-shadow);
+    color: var(--ink);
+    font-family: var(--body);
+  }
+  .work:focus-within { border-color: var(--lake); }
+  .work a { color: inherit; text-decoration: none; }
+  .product {
+    display: block;
+    width: 100%;
+    border-bottom: 1px solid var(--rule);
+    border-radius: 6px 6px 0 0;
+    padding: 22px 35px 0;
+    overflow: hidden;
+    aspect-ratio: 2.46;
+    content-visibility: auto;
+    cursor: zoom-in;
+  }
+  .product:focus-visible { outline-offset: -4px; }
+  .product img, .panel-shot {
+    display: block;
+    width: 100%;
+    height: auto;
+    box-shadow: 2px 2px 16px #112b4126;
+    border-radius: 5px 5px 0 0;
+  }
+  .panel-shot { aspect-ratio: 1280 / 900; background: var(--light) center / contain no-repeat; }
+  :global(html[data-theme="dusk"]) .panel-shot { background-image: var(--dark); }
+  .caption, .work-meta, .work-foot, .dialog-head, .view-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0 12px;
+  }
+  .caption { padding: 20px var(--inset) 3px; gap: 8px 14px; }
+  .caption :is(h2,h3) { font: 400 36px/1.35 var(--brush); letter-spacing: normal; overflow-wrap: anywhere; }
+  .caption em { font-size: .86em; font-style: normal; color: var(--mid); }
+  .sign { width: 77px; height: 37px; color: var(--stroke); }
+  .keystroke { display: inline-flex; align-items: center; gap: 6px; color: var(--lake); }
+  kbd {
+    font: 500 14px/1.3 var(--body);
+    border: 1px solid var(--stroke);
+    border-radius: 5px 5px 6px 4px;
+    box-shadow: 0 2px 0 var(--stroke);
+    padding: 3px 6px;
+  }
+  .keystroke i { color: var(--ember); font-style: normal; font-size: 19px; }
+  .description { flex: 1; margin: 4px var(--inset) 0; line-height: 1.8; color: var(--mid); font-size: 17px; }
+  .work-meta { justify-content: start; margin: 12px var(--inset) 0; font-size: 15px; color: var(--sub); line-height: 1.65; }
+  .work-meta span + span::before { content: '·'; margin-right: 12px; }
+  .work-foot { padding-top: 6px; margin: 16px var(--inset) 12px; border-top: 1px dashed var(--sheet-line); }
+  :is(.work-foot, .view-foot) a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    font: 18px/1.5 var(--hand);
+    color: var(--lake);
+  }
+  :is(.work-foot, .gallery) svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
+  .gallery {
+    width: min(935px, 94vw);
+    max-width: 94vw;
+    max-height: 94svh;
+    overscroll-behavior: contain;
+    padding: 20px 28px 24px;
+    background: var(--sheet);
+    border: 1px solid var(--sheet-line);
+    border-radius: 10px;
+    color: var(--ink);
+  }
+  .gallery::backdrop { background: #16202366; }
+  .dialog-head h2 { font: 34px/1.35 var(--brush); }
+  .dialog-head svg { width: 20px; height: 20px; }
+  .gallery button {
+    font: 16px/1.5 var(--body);
+    cursor: pointer;
+    background: transparent;
+    border: 0;
+    padding: 0;
+    min-height: 44px;
+    min-width: 44px;
+    color: var(--mid);
+  }
+  .work a:hover, .gallery button:hover, .scenes [aria-pressed="true"] { color: var(--accent); }
+  .scenes { display: flex; flex-wrap: wrap; gap: clamp(10px, 2vw, 27px); border-bottom: 1px solid var(--sheet-line); margin: 4px 0 18px; }
+  .scenes button { border-bottom: 2px solid transparent; }
+  .scenes [aria-pressed="true"] { border-bottom-color: currentColor; }
+  .stage { display: flex; justify-content: center; align-items: center; height: min(52svh, 500px); cursor: zoom-in; }
+  .stage img { display: block; width: auto; max-width: 100%; max-height: 100%; object-fit: contain; }
+  .explain { margin: 14px 0 0; font-size: 17px; line-height: 1.7; }
+  .view-foot { margin-top: 12px; color: var(--sub); font-size: 14px; }
+  .view-foot a { font-size: 17px; }
+  @media (max-width: 1200px) { .caption :is(h2,h3) { font-size: 32px; } }
+  @media (min-width: 701px) and (max-width: 1000px) {
+    .work { --inset: 19px; }
+    .caption :is(h2,h3) { font-size: 29px; }
+    .caption em { display: none; }
+    .description, .work-foot a { font-size: 16px; }
+  }
+  @media (max-width: 700px) {
+    .works { grid-template-columns: minmax(0, 1fr); gap: 21px; }
+    .work { --inset: 20px; }
+    .product { padding: 17px 22px 0; }
+    .caption { padding-top: 16px; gap: 8px; }
+    .sign { width: 64px; }
+    .keystroke { gap: 4px; }
+    kbd { font-size: 13px; }
+    .description, .explain, .view-foot a { font-size: 16px; }
+    .work-meta { font-size: 14px; margin-top: 10px; gap: 1px 8px; }
+    .work-meta span + span::before { margin-right: 8px; }
+    .work-foot { margin-block: 13px 8px; }
+    .work-foot a { font-size: 17px; }
+    .gallery { padding: 10px 15px 15px; }
+    .stage { height: auto; }
+    .scenes { gap: 16px; margin-bottom: 14px; }
+    .dialog-head h2 { font-size: 29px; }
+  }
+  @media (max-width: 437px) { .caption em { display: none; } }
+  @media (max-width: 365px) {
+    .work { --inset: 16px; }
+    .caption :is(h2,h3) { font-size: 28px; }
+    .work-foot a { font-size: 15px; }
+    .work-meta { font-size: 13px; }
+    .scenes { gap: 10px; }
+  }
+</style>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    document.querySelectorAll<HTMLElement>('.works .work').forEach((card) => {
+      const dialog = card.querySelector<HTMLDialogElement>('.gallery')!;
+      const stage = dialog.querySelector<HTMLAnchorElement>('.stage')!;
+      const image = stage.querySelector('img')!;
+      const caption = dialog.querySelector('.explain')!;
+      const scenes = dialog.querySelectorAll<HTMLButtonElement>('.scenes button');
+      function select(button: HTMLButtonElement) {
+        const { src, alt, caption: note } = button.dataset;
+        stage.href = src!;
+        image.src = src!;
+        image.alt = alt!;
+        caption.textContent = note!;
+        scenes.forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
+      }
+      scenes.forEach((scene) => { scene.onclick = () => select(scene); });
+      card.querySelectorAll<HTMLAnchorElement>('[data-preview]').forEach((link) => {
+        link.setAttribute('aria-haspopup', 'dialog');
+        link.setAttribute('aria-controls', dialog.id);
+        link.onclick = (event) => {
+          if (event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) return;
+          event.preventDefault();
+          select(scenes[0]);
+          dialog.showModal();
+          dialog.scrollTop = 0;
+          scenes[0].focus({ preventScroll: true });
+        };
+      });
+      dialog.onclick = (event) => {
+        if (event.target !== dialog) return;
+        const { left, top, right, bottom } = dialog.getBoundingClientRect();
+        if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) dialog.close();
+      };
+    });
+  });
+</script>

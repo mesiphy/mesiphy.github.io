@@ -1,0 +1,68 @@
+---
+interface Props { id: string }
+const { id } = Astro.props;
+---
+
+<div {id} class="search-box" data-pagefind-ignore>
+  {import.meta.env.DEV ? (
+    <p>本地全文索引在构建后生成。请用 <code>npm run build</code> 和 <code>npm run preview</code> 体验搜索。</p>
+  ) : (
+    <>
+      <div class="controls" role="search" hidden>
+        <input type="search" aria-label="站内搜索" autocomplete="off" placeholder="搜索文章、作品和手记" />
+        <button type="button" data-clear hidden>清空</button>
+      </div>
+      <noscript><p>全文搜索需要 JavaScript。也可以按时间或标签找文章。</p></noscript>
+      <p class="status" role="status" aria-live="polite"></p>
+      <button type="button" data-retry hidden>重新加载</button>
+      <ul class="results"></ul>
+      <button type="button" data-more hidden>加载更多</button>
+    </>
+  )}
+  <nav aria-label="其他浏览方式">
+    <a href="/archive/">按时间看文章</a>
+    <a href="/tags/">按标签查找</a>
+  </nav>
+</div>
+
+<style>
+  .search-box { overflow-wrap: anywhere; }
+  .controls { position: relative; }
+  input {
+    display: block;
+    width: 100%;
+    min-height: 48px;
+    padding: .6rem 3.6rem .6rem .85rem;
+    font: 1rem/1.5 var(--body);
+    background: var(--paper);
+    border: 1px solid var(--sheet-line);
+    border-radius: 6px;
+    color: var(--ink);
+  }
+  input::-webkit-search-cancel-button { appearance: none; }
+  input::placeholder { color: var(--sub); }
+  button, nav a {
+    min-height: 44px;
+    padding: .4rem 0;
+    border: none;
+    background: transparent;
+    font: 1rem/1.6 var(--body);
+    color: var(--lake);
+    cursor: pointer;
+  }
+  button:hover, nav a:hover { color: var(--accent); }
+  [data-clear] { position: absolute; top: 50%; right: .4rem; transform: translateY(-50%); min-width: 44px; }
+  [data-retry], [data-more] { text-decoration: underline; text-underline-offset: .25em; }
+  p { margin: .8rem 0 0; color: var(--sub); font-size: .94rem; }
+  p:empty { margin: 0; }
+  .results { margin: 0; padding: 0; list-style: none; }
+  .results :global(li) { margin: 0; padding: 1rem 0; border-bottom: 1px solid var(--rule); }
+  .results :global(small) { display: block; color: var(--lake); font-size: .88rem; margin-bottom: .18rem; }
+  .results :global(a) { color: var(--ink); font-size: 1.12rem; font-weight: 600; text-decoration: none; }
+  .results :global(.chapter-result) { display: inline-flex; align-items: center; min-height: 44px; font-size: .94rem; font-weight: 400; color: var(--lake); }
+  .results :global(a:hover) { color: var(--lake); text-decoration: underline; }
+  .results :global(p) { margin: .35rem 0 0; color: var(--mid); font: .96rem/1.75 var(--body); }
+  .results :global(mark) { background: linear-gradient(transparent 74%, var(--mark) 74% 94%, transparent 94%); color: var(--ink); }
+  nav { display: flex; flex-wrap: wrap; gap: 0 1.3rem; margin-top: .65rem; }
+  nav a { display: inline-flex; align-items: center; font-size: .95rem; }
+</style>

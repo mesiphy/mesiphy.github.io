@@ -1,5 +1,4 @@
 ---
-import '@fontsource/noto-serif-sc/600.css';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ReportFigure from '../../components/reports/ReportFigure.astro';
 import ChartsPart1 from '../../components/reports/enterprise-ai/ChartsPart1.astro';
@@ -157,6 +156,11 @@ const tocItems = [
             <p class="hero-subtitle">
               从“同步对话容器”到“代理式生产力底座”——基于第一性原理与 <em>The Bitter Lesson</em> 演进视角，系统辨析当下 AI 产品交互形态中的<strong>结构性趋势</strong>、<strong>阶段性过渡态</strong>与<strong>高危噪音</strong>，并以 Kimi 多端产品矩阵为现实切片，深度解剖当下人与 Agent 交互的结构性痛点与演进方向。
             </p>
+            <nav class="reading-paths" aria-label="选择研报阅读入口" data-pagefind-ignore>
+              <a href="#exec-summary">看结论</a>
+              <a href="#sec-2-1">看数据</a>
+              <a href="#chapter-1">读完整论证</a>
+            </nav>
             <div class="hero-meta-grid">
               <div class="hero-meta-item">
                 <span class="hero-meta-label">研究篇幅</span>
@@ -373,7 +377,7 @@ const tocItems = [
               <ChartsPart1 figure={3} />
             </ReportFigure>
 
-            <div class="table-wrap">
+            <div class="table-wrap" tabindex="0" role="region" aria-label="六组交互形态对照表，可横向滚动">
               <table>
                 <thead>
                   <tr>
@@ -433,13 +437,14 @@ const tocItems = [
             <p class="table-mobile-hint" aria-hidden="true" data-pagefind-ignore>← 左右滑动查看完整矩阵 →</p>
 
             <!-- Interactive Filter Bar -->
-            <div class="filter-bar" aria-label="按判定类别筛选深度拆解卡片" data-pagefind-ignore>
+            <div class="filter-bar" role="group" aria-label="按判定类别筛选深度拆解卡片" data-pagefind-ignore>
               <span class="filter-label">快速筛选拆解卡片：</span>
               <button type="button" class="filter-btn active" data-filter="all" aria-pressed="true">全部 6 组形态</button>
               <button type="button" class="filter-btn" data-filter="signal" aria-pressed="false">仅看结构性趋势</button>
               <button type="button" class="filter-btn" data-filter="dual" aria-pressed="false">仅看双轨分化</button>
               <button type="button" class="filter-btn" data-filter="scaffold" aria-pressed="false">仅看过渡态 / 退位</button>
               <button type="button" class="filter-btn" data-filter="noise" aria-pressed="false">仅看高危噪音</button>
+              <span class="filter-label" data-filter-count role="status"></span>
             </div>
 
             <!-- PARADIGM 1 -->
@@ -1017,7 +1022,7 @@ const tocItems = [
     >
       <span class="fab-icon" aria-hidden="true">☰</span>
       <span>目录</span>
-      <span class="fab-sep" aria-hidden="true">·</span>
+      <span class="mobile-current" data-mobile-current></span>
       <strong data-mobile-pct>0%</strong>
     </button>
 
@@ -1096,191 +1101,155 @@ const tocItems = [
     const { signal } = reportController;
     const prefersReduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    // 1. 阅读进度条与 ScrollSpy 合并帧锁同步
-    const progressBar = root.querySelector<HTMLElement>('.report-progress');
-    const sideFill = root.querySelector<HTMLElement>('[data-read-fill]');
-    const sidePct = root.querySelector<HTMLElement>('[data-read-pct]');
-    const mobilePct = root.querySelector<HTMLElement>('[data-mobile-pct]');
-    const paper = root.querySelector<HTMLElement>('.report-paper');
+    const progressBar = root.querySelector<HTMLElement>('.report-progress')!;
+    const sideFill = root.querySelector<HTMLElement>('[data-read-fill]')!;
+    const sidePct = root.querySelector<HTMLElement>('[data-read-pct]')!;
+    const mobileCurrent = root.querySelector<HTMLElement>('[data-mobile-current]')!;
+    const mobilePct = root.querySelector<HTMLElement>('[data-mobile-pct]')!;
+    const paper = root.querySelector<HTMLElement>('.report-paper')!;
+    const sidebar = root.querySelector<HTMLElement>('.report-sidebar')!;
+    const mobileTocBtn = root.querySelector<HTMLButtonElement>('[data-mobile-toc-open]')!;
+    const mobileTocDialog = root.querySelector<HTMLDialogElement>('#mobile-toc-dialog')!;
+    const narrow = matchMedia('(max-width: 65rem)');
+    const links = Array.from(root.querySelectorAll<HTMLAnchorElement>('[data-toc-target]'));
+    const headings = links
+      .filter((link) => link.hasAttribute('data-toc-link'))
+      .map((link) => document.getElementById(link.dataset.tocTarget!)!);
 
-    const tocLinks = Array.from(root.querySelectorAll<HTMLAnchorElement>('[data-toc-target]'));
-    const targets = Array.from(
-      new Set(tocLinks.map((a) => a.dataset.tocTarget).filter(Boolean) as string[]),
-    )
-      .map((id) => document.getElementById(id))
-      .filter((el): el is HTMLElement => Boolean(el));
-
-    const sidebarEl = root.querySelector<HTMLElement>('.report-sidebar');
-    const setActiveId = (activeId: string) => {
-      let activeSideLink: HTMLAnchorElement | undefined;
-      for (const link of tocLinks) {
-        const isMatch = link.dataset.tocTarget === activeId;
-        link.classList.toggle('is-active', isMatch);
-        if (isMatch && sidebarEl?.contains(link)) activeSideLink = link;
-      }
-      if (sidebarEl && activeSideLink && sidebarEl.scrollHeight > sidebarEl.clientHeight) {
-        const sRect = sidebarEl.getBoundingClientRect();
-        const lRect = activeSideLink.getBoundingClientRect();
-        const relTop = lRect.top - sRect.top;
-        const relBottom = lRect.bottom - sRect.top;
-        if (relTop < 16) {
-          sidebarEl.scrollTop += relTop - 16;
-        } else if (relBottom > sRect.height - 16) {
-          sidebarEl.scrollTop += relBottom - (sRect.height - 16);
-        }
-      }
-    };
-
-    let currentActive = targets[0]?.id ?? '';
-    if (currentActive) setActiveId(currentActive);
-
+    // 只在实际布局变化后测量章节。滚动时先读完布局，再一起更新进度和目录。
+    let positions: { id: string; top: number }[] = [];
     let scrollFrame = 0;
-    const flushScrollState = () => {
+    let currentActive = '';
+    let currentPct = -1;
+    function flushScrollState() {
       scrollFrame = 0;
-      if (signal.aborted || !paper) return;
-
       const rect = paper.getBoundingClientRect();
-      const total = rect.height - window.innerHeight;
-      const scrolled = -rect.top;
-      const ratio = total > 0 ? Math.min(1, Math.max(0, scrolled / total)) : 1;
-      const pctText = `${Math.round(ratio * 100)}%`;
-      if (progressBar) progressBar.style.transform = `scaleX(${ratio})`;
-      if (sideFill) sideFill.style.transform = `scaleX(${ratio})`;
-      if (sidePct) sidePct.textContent = pctText;
-      if (mobilePct) mobilePct.textContent = pctText;
+      if (!positions.length) {
+        positions = headings
+          .filter((heading) => !heading.closest('.hidden-by-filter'))
+          .map((heading) => ({ id: heading.id, top: heading.getBoundingClientRect().top - rect.top }));
+      }
+      const total = rect.height - innerHeight;
+      const ratio = total > 0 ? Math.min(1, Math.max(0, -rect.top / total)) : 1;
+      const pct = Math.round(ratio * 100);
+      const threshold = Math.min(112, innerHeight * 0.22) - rect.top;
+      const active = positions.findLast((item) => item.top <= threshold) ?? positions[0];
+      const changed = active.id !== currentActive;
+      let shift = 0;
+      if (changed && !narrow.matches) {
+        const current = sidebar.querySelector<HTMLElement>(`[data-toc-target="${active.id}"]`)!;
+        const parentRect = sidebar.getBoundingClientRect();
+        const linkRect = current.getBoundingClientRect();
+        shift = Math.min(0, linkRect.top - parentRect.top - 12) ||
+                Math.max(0, linkRect.bottom - parentRect.bottom + 12);
+      }
 
-      if (targets.length > 0) {
-        const offset = 132;
-        let candidate = targets[0].id;
-        for (const el of targets) {
-          if (el.closest('.hidden-by-filter')) continue;
-          if (el.getBoundingClientRect().top <= offset) {
-            candidate = el.id;
-          } else {
-            break;
-          }
-        }
-        if (candidate !== currentActive) {
-          currentActive = candidate;
-          setActiveId(currentActive);
+      progressBar.style.transform = sideFill.style.transform = `scaleX(${ratio})`;
+      if (pct !== currentPct) {
+        currentPct = pct;
+        mobilePct.textContent = sidePct.textContent = `${pct}%`;
+      }
+      if (!changed) return;
+      currentActive = active.id;
+      for (const link of links) {
+        const match = link.dataset.tocTarget === currentActive;
+        link.classList.toggle('is-active', match);
+        if (match) {
+          link.setAttribute('aria-current', 'location');
+          if (link.hasAttribute('data-toc-link')) mobileCurrent.textContent = link.textContent?.trim() ?? '';
+        } else {
+          link.removeAttribute('aria-current');
         }
       }
-    };
+      if (shift) sidebar.scrollBy({ top: shift, behavior: 'instant' });
+    }
 
-    const updateProgress = () => {
+    function updateProgress() {
       if (!scrollFrame) scrollFrame = requestAnimationFrame(flushScrollState);
-    };
-
+    }
+    function refreshGeometry() {
+      positions = [];
+      updateProgress();
+    }
+    const observer = new ResizeObserver(refreshGeometry);
+    observer.observe(paper);
     window.addEventListener('scroll', updateProgress, { passive: true, signal });
-    window.addEventListener('resize', updateProgress, { signal });
+    window.addEventListener('resize', refreshGeometry, { signal });
+    document.fonts.addEventListener('loadingdone', refreshGeometry, { signal });
     flushScrollState();
 
-    // 3. 第 2 章交互筛选按钮
     const filterBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('.filter-btn'));
     const cards = Array.from(root.querySelectorAll<HTMLElement>('.paradigm-card'));
-    const allFilterBtn = root.querySelector<HTMLButtonElement>('.filter-btn[data-filter="all"]');
-
-    const ensureTargetVisible = (dest: HTMLElement) => {
-      if (dest.closest('.hidden-by-filter') && allFilterBtn) {
-        allFilterBtn.click();
+    const filterCount = root.querySelector<HTMLElement>('[data-filter-count]')!;
+    function filterCards(target: string) {
+      for (const button of filterBtns) {
+        const active = button.dataset.filter === target;
+        button.classList.toggle('active', active);
+        button.setAttribute('aria-pressed', String(active));
       }
-    };
-
-    for (const link of root.querySelectorAll<HTMLAnchorElement>('.report-sidebar [data-toc-link]')) {
-      link.addEventListener(
-        'click',
-        (event) => {
-          const id = link.dataset.tocTarget;
-          const dest = id ? document.getElementById(id) : null;
-          if (!dest) return;
-          if (dest.closest('.hidden-by-filter')) {
-            event.preventDefault();
-            ensureTargetVisible(dest);
-            dest.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth', block: 'start' });
-            history.replaceState(null, '', `#${id}`);
-          }
-        },
-        { signal },
-      );
-    }
-
-    for (const btn of filterBtns) {
-      btn.addEventListener(
-        'click',
-        () => {
-          const target = btn.dataset.filter ?? 'all';
-          for (const b of filterBtns) {
-            const active = b === btn;
-            b.classList.toggle('active', active);
-            b.setAttribute('aria-pressed', active ? 'true' : 'false');
-          }
-          for (const card of cards) {
-            const cat = card.dataset.category;
-            card.classList.toggle('hidden-by-filter', target !== 'all' && cat !== target);
-          }
-          updateProgress();
-        },
-        { signal },
-      );
-    }
-
-    // 4. 回到顶部 & 打印按钮
-    for (const btn of root.querySelectorAll<HTMLButtonElement>('[data-scroll-top]')) {
-      btn.addEventListener(
-        'click',
-        () => {
-          const mobileDialog = root.querySelector<HTMLDialogElement>('#mobile-toc-dialog');
-          if (mobileDialog?.open) mobileDialog.close();
-          window.scrollTo({ top: 0, behavior: prefersReduced ? 'auto' : 'smooth' });
-        },
-        { signal },
-      );
-    }
-
-    for (const btn of root.querySelectorAll<HTMLButtonElement>('[data-print-report]')) {
-      btn.addEventListener(
-        'click',
-        () => {
-          const mobileDialog = root.querySelector<HTMLDialogElement>('#mobile-toc-dialog');
-          if (mobileDialog?.open) mobileDialog.close();
-          window.print();
-        },
-        { signal },
-      );
-    }
-
-    // 5. 移动端目录抽屉
-    const mobileTocBtn = root.querySelector<HTMLButtonElement>('[data-mobile-toc-open]');
-    const mobileTocDialog = root.querySelector<HTMLDialogElement>('#mobile-toc-dialog');
-
-    if (mobileTocBtn && mobileTocDialog) {
-      mobileTocBtn.addEventListener('click', () => mobileTocDialog.showModal(), { signal });
-      mobileTocDialog.addEventListener(
-        'click',
-        (event) => {
-          if (event.target === mobileTocDialog) mobileTocDialog.close();
-        },
-        { signal },
-      );
-      for (const link of mobileTocDialog.querySelectorAll<HTMLAnchorElement>('[data-mobile-toc-link]')) {
-        link.addEventListener(
-          'click',
-          (event) => {
-            const id = link.dataset.tocTarget;
-            const dest = id ? document.getElementById(id) : null;
-            if (!dest) return;
-            event.preventDefault();
-            mobileTocDialog.close();
-            ensureTargetVisible(dest);
-            dest.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth', block: 'start' });
-            history.replaceState(null, '', `#${id}`);
-          },
-          { signal },
-        );
+      let visible = 0;
+      for (const card of cards) {
+        const show = target === 'all' || card.dataset.category === target;
+        card.classList.toggle('hidden-by-filter', !show);
+        if (show) visible++;
       }
+      filterCount.textContent = `显示 ${visible} 组，共 ${cards.length} 组`;
+      refreshGeometry();
+    }
+    for (const button of filterBtns) {
+      button.addEventListener('click', () => filterCards(button.dataset.filter!), { signal });
     }
 
-    // 6. 矢量 SVG 无损放大灯箱
+    // 先解除遮住目标的筛选，再交给原生锚点和 Astro 路由记录历史与滚动位置。
+    for (const link of links) {
+      link.addEventListener('click', (event) => {
+        if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+        const target = document.getElementById(link.dataset.tocTarget!)!;
+        if (target.closest('.hidden-by-filter')) filterCards('all');
+        if (mobileTocDialog.open) mobileTocDialog.close();
+        target.tabIndex = -1;
+        target.focus({ preventScroll: true });
+      }, { signal });
+    }
+    window.addEventListener('hashchange', () => {
+      const target = document.getElementById(location.hash.slice(1));
+      if (target?.closest('.hidden-by-filter')) {
+        filterCards('all');
+        target.scrollIntoView({ behavior: 'instant' });
+      }
+    }, { signal });
+
+    for (const button of root.querySelectorAll<HTMLButtonElement>('[data-scroll-top]')) {
+      button.addEventListener('click', () => {
+        if (mobileTocDialog.open) mobileTocDialog.close();
+        root.querySelector<HTMLAnchorElement>('.report-crumb a')!.focus({ preventScroll: true });
+        window.scrollTo({ top: 0, behavior: prefersReduced ? 'instant' : 'smooth' });
+      }, { signal });
+    }
+    for (const button of root.querySelectorAll<HTMLButtonElement>('[data-print-report]')) {
+      button.addEventListener('click', () => {
+        if (mobileTocDialog.open) mobileTocDialog.close();
+        window.print();
+      }, { signal });
+    }
+
+    mobileTocBtn.addEventListener('click', () => {
+      mobileTocDialog.showModal();
+      mobileTocDialog.querySelector<HTMLAnchorElement>('[aria-current]')?.focus();
+    }, { signal });
+    mobileTocDialog.addEventListener('click', (event) => {
+      if (event.target === mobileTocDialog) mobileTocDialog.close();
+    }, { signal });
+    narrow.addEventListener('change', () => {
+      if (!narrow.matches && mobileTocDialog.open) {
+        mobileTocDialog.close();
+        sidebar.querySelector<HTMLAnchorElement>('[aria-current]')?.focus({ preventScroll: true });
+      }
+      currentActive = '';
+      refreshGeometry();
+    }, { signal });
+
+    // 矢量 SVG 无损放大灯箱
     const svgDialog = root.querySelector<HTMLDialogElement>('#report-svg-lightbox');
     const svgStage = root.querySelector<HTMLElement>('#svg-lb-stage');
     const svgTitle = root.querySelector<HTMLElement>('#svg-lb-title');
@@ -1293,7 +1262,9 @@ const tocItems = [
       if (!clonedSvg) return;
 
       for (const zb of zoomBtns) {
-        zb.classList.toggle('is-active', zb.dataset.zoomScale === mode);
+        const active = zb.dataset.zoomScale === mode;
+        zb.classList.toggle('is-active', active);
+        zb.setAttribute('aria-pressed', String(active));
       }
 
       if (mode === 'fit') {
@@ -1346,6 +1317,7 @@ const tocItems = [
       svgDialog.showModal();
       const defaultZoom = window.innerWidth <= 680 ? '1.6' : 'fit';
       applyZoom(defaultZoom);
+      svgStage.focus({ preventScroll: true });
     };
 
     for (const btn of zoomBtns) {
@@ -1382,7 +1354,9 @@ const tocItems = [
     signal.addEventListener(
       'abort',
       () => {
-        if (mobileTocDialog?.open) mobileTocDialog.close();
+        observer.disconnect();
+        cancelAnimationFrame(scrollFrame);
+        if (mobileTocDialog.open) mobileTocDialog.close();
         if (svgDialog?.open) svgDialog.close();
       },
       { once: true },
@@ -1396,6 +1370,7 @@ const tocItems = [
 <style>
   /* 局部变量仅作用于本专题页，不覆盖全局主题 Token */
   .report-page {
+    --font-serif: "Songti SC", STSong, "Noto Serif CJK SC", serif;
     --r-signal: #047857;
     --r-signal-bg: #ecfdf5;
     --r-signal-border: #a7f3d0;
@@ -1410,22 +1385,25 @@ const tocItems = [
     --r-dual-bg: #eff6ff;
     --r-dual-border: #bfdbfe;
     position: relative;
+    overflow-wrap: anywhere;
   }
 
-  :global(html[data-theme='dusk']) .report-page {
-    --r-signal: #6ee7b7;
-    --r-signal-bg: rgb(16 185 129 / 0.13);
-    --r-signal-border: rgb(110 231 183 / 0.34);
-    --r-scaffold: #fcd34d;
-    --r-scaffold-bg: rgb(245 158 11 / 0.13);
-    --r-scaffold-border: rgb(252 211 77 / 0.34);
-    --r-noise: #fda4af;
-    --r-noise-bg: rgb(244 63 94 / 0.14);
-    --r-noise-border: rgb(253 164 175 / 0.36);
-    --r-dual: #93c5fd;
-    --r-dual-main: #60a5fa;
-    --r-dual-bg: rgb(59 130 246 / 0.15);
-    --r-dual-border: rgb(147 197 253 / 0.34);
+  @media screen {
+    :global(html[data-theme='dusk']) .report-page {
+      --r-signal: #6ee7b7;
+      --r-signal-bg: rgb(16 185 129 / 0.13);
+      --r-signal-border: rgb(110 231 183 / 0.34);
+      --r-scaffold: #fcd34d;
+      --r-scaffold-bg: rgb(245 158 11 / 0.13);
+      --r-scaffold-border: rgb(252 211 77 / 0.34);
+      --r-noise: #fda4af;
+      --r-noise-bg: rgb(244 63 94 / 0.14);
+      --r-noise-border: rgb(253 164 175 / 0.36);
+      --r-dual: #93c5fd;
+      --r-dual-main: #60a5fa;
+      --r-dual-bg: rgb(59 130 246 / 0.15);
+      --r-dual-border: rgb(147 197 253 / 0.34);
+    }
   }
 
   /* 顶部阅读进度条 */
@@ -1433,17 +1411,11 @@ const tocItems = [
     position: fixed;
     inset: 0 0 auto;
     z-index: 41;
-    height: 4px;
-    background: var(--hl-sun);
-    border-bottom: 1.5px solid var(--ink);
+    height: 2px;
+    background: var(--accent);
     transform-origin: left;
     transform: scaleX(0);
     pointer-events: none;
-  }
-
-  :global(html[data-theme='dusk']) .report-progress {
-    background: var(--accent);
-    border-bottom-color: var(--rule);
   }
 
   /* 顶部返回面包屑 */
@@ -1481,14 +1453,15 @@ const tocItems = [
   /* 左侧粘性目录 */
   .report-sidebar {
     position: sticky;
-    top: 5.25rem;
-    max-height: calc(100dvh - 6.5rem);
+    top: 1.25rem;
+    max-height: calc(100dvh - 2.5rem);
+    scrollbar-width: thin;
     overflow-y: auto;
   }
 
   .sidebar-card {
-    background: var(--card);
-    border: 1.5px solid var(--rule);
+    background: var(--sheet);
+    border: 1px solid var(--sheet-line);
     border-radius: var(--radius-lg);
     padding: 1.05rem 0.95rem;
     box-shadow: var(--shadow-card);
@@ -1534,7 +1507,7 @@ const tocItems = [
   }
 
   .side-progress-track {
-    height: 6px;
+    height: 3px;
     border-radius: 999px;
     background: var(--bg-subtle);
     overflow: hidden;
@@ -1569,9 +1542,9 @@ const tocItems = [
 
   .toc-link {
     display: block;
-    padding: 0.24rem 0.52rem;
-    border-radius: var(--radius-sm);
-    font-size: 0.76rem;
+    padding: 0.39rem 0.52rem;
+    border-left: 2px solid transparent;
+    font-size: 0.91rem;
     line-height: 1.42;
     color: var(--ink-soft);
     text-decoration: none;
@@ -1593,14 +1566,13 @@ const tocItems = [
 
   .toc-link.toc-l2 {
     padding-left: 1rem;
-    font-size: 0.72rem;
+    font-size: 0.87rem;
     color: var(--ink-subtle);
   }
 
   .toc-link.is-active {
-    background: var(--accent-soft);
+    border-left-color: var(--accent);
     color: var(--accent);
-    font-weight: 700;
   }
 
   .sidebar-actions {
@@ -1614,30 +1586,20 @@ const tocItems = [
 
   .btn-report-primary {
     width: 100%;
-    min-height: 2.35rem;
+    min-height: 44px;
     padding: 0.45rem 0.75rem;
-    border: 1.5px solid var(--ink);
+    border: 1px solid var(--lake);
     border-radius: var(--radius-sm);
-    background: var(--hl-sun);
-    color: #1e1b18;
-    font-family: var(--font-hand);
-    font-size: 0.84rem;
-    font-weight: 700;
+    background: var(--lake);
+    color: var(--paper);
+    font: 1rem/1.5 var(--font-hand);
     cursor: pointer;
-    box-shadow: 2px 2px 0 var(--ink);
-    transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
   }
 
   .btn-report-primary:hover {
-    transform: translate(-1px, -1px);
-    box-shadow: 3px 3px 0 var(--ink);
-  }
-
-  :global(html[data-theme='dusk']) .btn-report-primary {
     background: var(--accent);
     color: var(--on-accent);
     border-color: var(--accent);
-    box-shadow: none;
   }
 
   .side-action-row {
@@ -1650,7 +1612,7 @@ const tocItems = [
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-height: 2.1rem;
+    min-height: 44px;
     padding: 0.35rem 0.55rem;
     border: 1px solid var(--rule);
     border-radius: var(--radius-sm);
@@ -1677,25 +1639,15 @@ const tocItems = [
   /* 研报主纸面 */
   .report-paper {
     min-width: 0;
-    background: var(--card);
-    border: 1.5px solid var(--rule);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-card);
-    overflow: hidden;
+    background: var(--paper);
   }
 
-  /* Hero */
   .report-hero {
     position: relative;
-    padding: clamp(1.75rem, 4vw, 2.75rem) clamp(1.25rem, 4vw, 2.75rem) clamp(1.5rem, 3.5vw, 2.25rem);
-    background: linear-gradient(135deg, #1b2432 0%, #27384e 58%, #344d6b 100%);
-    color: #f8f5ef;
-    overflow: hidden;
-  }
-
-  :global(html[data-theme='dusk']) .report-hero {
-    background: linear-gradient(135deg, #1a1523 0%, #251d33 58%, #332744 100%);
+    padding: 0 0 1.4rem;
     border-bottom: 1px solid var(--rule);
+    color: var(--ink);
+    overflow: hidden;
   }
 
   .hero-bg-svg {
@@ -1703,7 +1655,7 @@ const tocItems = [
     inset: 0;
     width: 100%;
     height: 100%;
-    opacity: 0.44;
+    opacity: 0.12;
     pointer-events: none;
   }
 
@@ -1713,49 +1665,53 @@ const tocItems = [
   }
 
   .hero-kicker {
-    display: inline-flex;
+    display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 0.4rem;
-    padding: 0.28rem 0.85rem;
-    border-radius: 999px;
-    background: rgb(255 255 255 / 0.11);
-    border: 1px solid rgb(255 255 255 / 0.22);
-    font-family: var(--font-hand);
-    font-size: 0.78rem;
+    font: 0.86rem/1.5 var(--font-ui);
     letter-spacing: 0.04em;
-    color: #e2ecf7;
+    color: var(--lake);
     margin-bottom: 1rem;
   }
 
   .report-hero h1 {
-    margin: 0 0 0.75rem;
-    font-family: var(--font-serif);
-    font-weight: 600;
-    font-size: clamp(1.48rem, 3vw, 2rem);
-    line-height: 1.32;
-    letter-spacing: -0.01em;
-    color: #ffffff;
+    margin: 0 0 0.9rem;
+    font: 400 clamp(2.1rem, 4vw, 3.2rem)/1.36 var(--brush);
+    color: var(--ink);
   }
 
   .hero-subtitle {
-    margin: 0 0 1.4rem;
-    font-size: clamp(0.88rem, 1.3vw, 0.96rem);
-    line-height: 1.72;
-    color: #d6dfeb;
+    margin: 0 0 .6rem;
+    font-size: 1rem;
+    line-height: 1.85;
+    color: var(--mid);
     max-width: 46rem;
   }
 
-  .report-hero strong {
-    color: #ffffff;
+  .report-hero strong { color: var(--ink); }
+
+  .reading-paths {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 clamp(1rem, 3vw, 2rem);
+    margin-bottom: 1rem;
   }
+  .reading-paths a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font: 1.08rem/1.5 var(--hand);
+    color: var(--lake);
+  }
+  .reading-paths a:hover { color: var(--accent); }
 
   .hero-meta-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 0.85rem;
     padding-top: 1.1rem;
-    border-top: 1px solid rgb(255 255 255 / 0.16);
+    border-top: 1px solid var(--rule);
   }
 
   .hero-meta-item {
@@ -1767,26 +1723,26 @@ const tocItems = [
   .hero-meta-label {
     font-size: 0.68rem;
     letter-spacing: 0.06em;
-    color: #aebdce;
+    color: var(--sub);
   }
 
   .hero-meta-val {
     font-size: 0.8rem;
     font-weight: 600;
     line-height: 1.45;
-    color: #f8fafc;
+    color: var(--ink);
   }
 
   /* 研报正文区 */
   .report-body {
-    padding: clamp(1.35rem, 3.6vw, 2.5rem) clamp(1.15rem, 3.8vw, 2.75rem) clamp(2rem, 4vw, 3rem);
+    padding-block: clamp(1.35rem, 3.6vw, 2.5rem) 2rem;
   }
 
   .report-body p {
     margin: 0 0 0.95rem;
-    font-size: 0.94rem;
-    line-height: 1.85;
-    color: var(--ink-soft);
+    font-size: 1.06rem;
+    line-height: 1.9;
+    color: var(--ink);
   }
 
   .report-body strong {
@@ -1803,10 +1759,10 @@ const tocItems = [
     color: var(--ink);
   }
 
-  /* 复用全局 html { scroll-padding-top: 5rem } 避让固定顶栏，避免与 scroll-margin-top 叠加翻倍 */
-  .report-body [id] {
-    scroll-margin-top: 0;
-  }
+  .report-body [id] { scroll-margin-top: 0.5rem; }
+  .report-body [tabindex="-1"]:focus { outline: none; }
+  .report-body [tabindex="-1"]:focus-visible { outline: 1px solid var(--mark); }
+  :global(html:has(.report-page dialog[open])) { overflow: hidden; }
 
   /* Executive Summary */
   .exec-summary {
@@ -1889,11 +1845,7 @@ const tocItems = [
   .chapter-header {
     margin: 0 0 1.35rem;
     padding-bottom: 0.85rem;
-    border-bottom: 2px solid var(--ink);
-  }
-
-  :global(html[data-theme='dusk']) .chapter-header {
-    border-bottom-color: var(--rule);
+    border-bottom: 1px solid var(--rule);
   }
 
   .chapter-num {
@@ -1908,10 +1860,7 @@ const tocItems = [
 
   .chapter-header h2 {
     margin: 0;
-    font-family: var(--font-serif);
-    font-size: clamp(1.22rem, 2.2vw, 1.52rem);
-    font-weight: 600;
-    line-height: 1.38;
+    font: 400 clamp(1.82rem, 3vw, 2.3rem)/1.4 var(--brush);
     color: var(--ink);
   }
 
@@ -1996,7 +1945,7 @@ const tocItems = [
     font-family: var(--font-hand);
     font-size: 0.76rem;
     line-height: 1.45;
-    white-space: nowrap;
+    max-width: 100%;
   }
 
   .badge-signal {
@@ -2174,7 +2123,7 @@ const tocItems = [
   }
 
   .filter-btn {
-    min-height: 2.35rem;
+    min-height: 44px;
     padding: 0.35rem 0.85rem;
     border-radius: 999px;
     border: 1px solid var(--rule);
@@ -2183,7 +2132,7 @@ const tocItems = [
     font-family: var(--font-hand);
     font-size: 0.8rem;
     cursor: pointer;
-    transition: all var(--dur-fast) var(--ease-out);
+    transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
   }
 
   .filter-btn:hover {
@@ -2277,7 +2226,7 @@ const tocItems = [
   /* 第 3 章任务对比卡 */
   .task-card {
     border: 1px solid var(--rule);
-    border-top: 3px solid var(--accent);
+    border-top: 2px solid var(--accent);
     border-radius: var(--radius-lg);
     padding: 1.3rem 1.4rem;
     margin: 1.3rem 0;
@@ -2628,44 +2577,44 @@ const tocItems = [
     margin-bottom: 0.35rem;
   }
 
-  /* 移动端悬浮目录按钮 */
+  /* 底栏沿用文章正文的纸色，窄屏完整章名在目录中可见。 */
   .mobile-toc-fab {
     display: none;
     position: fixed;
-    right: 1rem;
-    bottom: max(1rem, env(safe-area-inset-bottom));
+    inset: auto 0 0;
     z-index: 45;
     align-items: center;
-    gap: 0.38rem;
-    min-height: 2.65rem;
-    padding: 0.45rem 0.95rem;
-    border: 2px solid var(--ink);
-    border-radius: 999px;
-    background: var(--hl-sun);
-    color: #1e1b18;
-    font-family: var(--font-hand);
-    font-size: 0.86rem;
-    box-shadow: 3px 3px 0 var(--ink);
+    gap: 0.7rem;
+    min-height: 54px;
+    padding: 0.6rem var(--gutter) calc(0.6rem + env(safe-area-inset-bottom));
+    border: 0;
+    border-top: 1px solid var(--sheet-line);
+    background: var(--sheet);
+    color: var(--lake);
+    font: 1rem/1.5 var(--body);
     cursor: pointer;
   }
 
-  .mobile-toc-fab strong {
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
+  .mobile-current {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-align: left;
+    white-space: nowrap;
+    color: var(--mid);
+    font-size: 0.9rem;
   }
 
-  :global(html[data-theme='dusk']) .mobile-toc-fab {
-    background: var(--bg-elevated);
-    color: var(--ink);
-    border-color: var(--accent);
-    box-shadow: var(--shadow-card);
+  .mobile-toc-fab strong {
+    font: 0.93rem/1.5 var(--font-mono);
   }
 
   /* 移动端目录抽屉 */
   .mobile-toc-dialog {
     width: min(30rem, calc(100vw - 1.5rem));
     max-height: 82dvh;
-    margin: auto auto 1rem;
+    margin: auto auto max(1rem, env(safe-area-inset-bottom));
     padding: 0;
     border: 1.5px solid var(--ink);
     border-radius: var(--radius-lg);
@@ -2710,7 +2659,7 @@ const tocItems = [
   }
 
   .mobile-toc-close {
-    min-height: 2.1rem;
+    min-height: 44px;
     padding: 0.3rem 0.65rem;
     border: 1px solid var(--rule);
     border-radius: var(--radius-sm);
@@ -2727,13 +2676,14 @@ const tocItems = [
   }
 
   .mobile-toc-scroll .toc-link {
-    padding: 0.42rem 0.6rem;
-    font-size: 0.88rem;
+    padding: 0.56rem 0.6rem;
+    min-height: 44px;
+    font-size: 1rem;
   }
 
   .mobile-toc-scroll .toc-link.toc-l2 {
     padding-left: 1.25rem;
-    font-size: 0.82rem;
+    font-size: 0.95rem;
   }
 
   .mobile-toc-foot {
@@ -2813,7 +2763,7 @@ const tocItems = [
   }
 
   .zoom-preset {
-    min-height: 2rem;
+    min-height: 44px;
     padding: 0.25rem 0.65rem;
     border: 0;
     border-right: 1px solid var(--rule);
@@ -2834,7 +2784,7 @@ const tocItems = [
   }
 
   .svg-lb-close {
-    min-height: 2rem;
+    min-height: 44px;
     padding: 0.28rem 0.7rem;
     border: 1px solid var(--rule);
     border-radius: var(--radius-sm);
@@ -2886,9 +2836,8 @@ const tocItems = [
       display: none;
     }
 
-    .mobile-toc-fab {
-      display: inline-flex;
-    }
+    .mobile-toc-fab { display: flex; }
+    .report-body { padding-bottom: calc(4.5rem + env(safe-area-inset-bottom)); }
   }
 
   /* 平板与手机窄屏优化（< 768px） */
@@ -2914,15 +2863,34 @@ const tocItems = [
       display: block;
     }
 
-    .report-body {
-      padding-bottom: 4.5rem;
+    .report-body :is(.exec-card, .eco-box, .lens-card, .callout, .validation-panel, .pain-card, .rec-card, .sd-item, .stop-doing-box) p,
+    .report-body .chapter-lead { font-size: 1rem !important; }
+    .paradigm-card, .task-card, .exec-summary, .validation-panel, .stop-doing-box {
+      padding: 1rem;
     }
+    .report-page :global(.rf-zoom-btn) { min-height: 44px; }
+    .svg-lb-stage { padding: 0.45rem; }
+    .svg-lb-meta span { max-height: 4.4em; overflow: auto; }
+    .svg-lb-bar { padding: 0.55rem 0.7rem; }
+    .zoom-preset, .svg-lb-close { min-width: 44px; padding-inline: 0.45rem; }
   }
 
   @media (max-width: 28rem) {
     .hero-meta-grid {
       grid-template-columns: 1fr;
     }
+  }
+
+  @media (max-height: 30rem) {
+    .mobile-toc-panel, .mobile-toc-dialog { max-height: 94dvh; }
+    .mobile-toc-panel { padding-block: 0.4rem; }
+    .mobile-toc-head, .mobile-toc-foot { padding-block: 0.2rem; }
+    .mobile-toc-eyebrow, .svg-lb-tip, .svg-lb-meta span { display: none; }
+  }
+
+  @media (scripting: none) {
+    .mobile-toc-fab, .filter-bar, .side-progress-box, .sidebar-actions,
+    .report-progress, .report-page :global(.rf-zoom-btn) { display: none; }
   }
 
   /* 高清 PDF 打印 */
@@ -2940,9 +2908,11 @@ const tocItems = [
 
     :global(.site-header),
     :global(nav.secondary),
-    :global(footer),
+    :global(body > footer),
+    .hero-bg-svg,
     .report-progress,
     .report-crumb,
+    .reading-paths,
     .report-sidebar,
     .filter-bar,
     .table-mobile-hint,
@@ -2963,13 +2933,29 @@ const tocItems = [
       background: #ffffff;
     }
 
-    .report-hero {
-      padding: 1.4rem 1.6rem;
-      border-radius: 10px;
-      margin-bottom: 1rem;
-      -webkit-print-color-adjust: exact;
-      print-color-adjust: exact;
+    .report-page {
+      --ink: #111;
+      --ink-soft: #222;
+      --ink-subtle: #333;
+      --bg: #fff;
+      --card: #fff;
+      --bg-subtle: #f4f5f6;
+      --rule: #8f9b9f;
+      --rule-soft: #b2babc;
+      --accent-soft: #f9eee8;
+      color: var(--ink);
+      background: white;
     }
+
+    .report-hero { margin-bottom: 1rem; }
+    .report-page :global(.rf-viewport) { background: white !important; }
+    .table-wrap { overflow: visible; }
+    .table-wrap table { min-width: 0; table-layout: fixed; font-size: 9pt; }
+    .table-wrap th, .table-wrap td { white-space: normal; padding: 0.35rem; }
+    .table-wrap tr, .eco-box { break-inside: avoid; }
+    .vp-badge { color: var(--ink); background: transparent; }
+    .report-body h3, .chapter-header { break-after: avoid; }
+    .refs { display: block !important; }
 
     .hero-meta-grid {
       grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
@@ -3001,8 +2987,6 @@ const tocItems = [
 
     .exec-card,
     .lens-card,
-    .paradigm-card,
-    .task-card,
     .pain-card,
     .rec-card,
     .stop-doing-box,
@@ -3012,6 +2996,8 @@ const tocItems = [
       page-break-inside: avoid;
     }
 
+    .paradigm-card, .task-card { break-inside: auto; page-break-inside: auto; }
+    .report-body p { orphans: 2; widows: 2; }
     #chapter-2,
     #chapter-4,
     #chapter-5 {

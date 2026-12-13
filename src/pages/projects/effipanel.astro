@@ -1,20 +1,21 @@
 ---
 import ProjectLayout from '../../layouts/ProjectLayout.astro';
 import { SITE_URL } from '../../consts';
+import { effiPanel } from '../../data/projects';
 
 const title = '逸扉面板 · EffiPanel：Windows 效率面板';
 const description =
   '逸扉面板 · EffiPanel 优化版预览：通过键位绑定、统一搜索、剪贴历史、截图标注与草稿，把 Windows 上的常用操作集中到一个随时可唤起的面板。';
-const image = '/projects/effipanel/home-light.jpg';
+const image = effiPanel.coverLight;
 const structuredData = {
   '@context': 'https://schema.org',
   '@type': 'SoftwareApplication',
   name: '逸扉面板 · EffiPanel',
   description,
   applicationCategory: 'UtilitiesApplication',
-  operatingSystem: 'Windows',
+  operatingSystem: effiPanel.platform,
   url: `${SITE_URL}/projects/effipanel/`,
-  image: `${SITE_URL}/projects/effipanel/home-light.jpg`,
+  image: `${SITE_URL}${image}`,
   author: { '@type': 'Person', name: 'mesiphy', url: `${SITE_URL}/about/` },
 };
 
@@ -23,27 +24,27 @@ const scenes = [
     id: 'search', title: '键位直达与检索',
     lead: '记得位置就按键，记得名字就搜索——不再层层翻桌面和文件夹。',
     points: ['键盘空间映射 4 类入口（应用 / 文件夹 / 网页 / 内置动作）', '应用已运行时再按可前台切换或最小化', '按 Space 进入全盘拼音统一检索'],
-    src: '/projects/effipanel/search.jpg', height: 600, alt: '统一搜索的应用、收藏、剪贴文本与内置操作结果列表',
+    height: 600,
   },
   {
     id: 'clipboard', title: '剪贴历史与文本加工',
     lead: '复制过的文本、图片与文件不再一覆即失，就地完成轻量格式处理。',
     points: ['分类检索与收藏复用', '数字键 1–9 极速贴回原应用', '条目旁内置去空白、JSON 格式化、大小写与时间戳转换'],
-    src: '/projects/effipanel/clipboard.jpg', height: 900, alt: '剪贴历史列表与条目旁展开的文本变换菜单',
+    height: 900,
   },
   {
     id: 'screenshot', title: '冻结截图与屏幕贴图',
     lead: '框选、标注、贴屏对照一气呵成，减少沟通里的反复切窗。',
     points: ['画面冻结、窗口自动吸附与 3 秒延迟截图（专截展开菜单）', '矩形/箭头/序号/马赛克等完整标注并支持撤销重做', '一键贴屏悬浮对照或屏幕取色'],
-    src: '/projects/effipanel/screenshot-annotation.jpg', height: 720, alt: '冻结的演示周会纪要上用红色矩形和箭头标注了下一步工作',
+    height: 720,
   },
   {
     id: 'draft', title: '多格草稿与即时演算',
     lead: '临时想到的词句和算式先接住，不必为此新建一个文档。',
     points: ['多格独立自动保存，无需命名和选路径', '行内直接算术求值（如 6 * 7 → 42）', 'Enter 一键复制内容或结果并开新格'],
-    src: '/projects/effipanel/draft.jpg', height: 900, alt: '独立的草稿格分别显示算式与结果、站会时间和唤起快捷键',
+    height: 900,
   },
-];
+].map((scene, i) => ({ ...scene, ...effiPanel.views[i] }));
 ---
 
 <ProjectLayout {title} {description} {image}>
@@ -51,11 +52,11 @@ const scenes = [
 
   <header class="case-hero">
     <div>
-      <p class="eyebrow">有物 · Windows 桌面效率工具 <span class="preview">优化版预览</span></p>
-      <h1 transition:name="project-title-effipanel">逸扉面板 · EffiPanel</h1>
-      <p class="positioning">一个快捷键呼出的桌面效率中枢——把启动、检索、剪贴加工、截图标注与演算草稿，收束进零打断心流。</p>
+      <p class="eyebrow">有物 · {effiPanel.platform} 桌面效率工具 <span class="preview">{effiPanel.status}</span></p>
+      <h1 data-pagefind-weight="8" transition:name="project-title-effipanel">逸扉面板 · EffiPanel</h1>
+      <p class="positioning">{effiPanel.tagline}</p>
       <ul class="project-meta">
-        <li>唤起方式：Alt + Space 就近浮现于当前屏幕</li>
+        <li>按 <kbd>Alt</kbd> + <kbd>Space</kbd> 唤起面板</li>
         <li>技术栈：Tauri 2 + React + TypeScript + Rust</li>
         <li>数据原则：本地优先（<code>%APPDATA%\EffiPanel\</code>）</li>
       </ul>
@@ -65,15 +66,13 @@ const scenes = [
       </div>
     </div>
     <figure>
-      <div class="hero-shots" transition:name="project-hero-effipanel">
-        <a class="shot-trigger mist-shot" href={image} data-lightbox data-lightbox-caption="浅色首页 · 键位直达与常用入口">
-          <img src={image} width="1280" height="900" alt="逸扉面板浅色首页的键位网格、最近使用、收藏和快捷操作" />
-        </a>
-        <a class="shot-trigger dusk-shot" href="/projects/effipanel/home-dark.jpg" data-lightbox data-lightbox-caption="深色首页 · 键位直达与常用入口">
-          <img src="/projects/effipanel/home-dark.jpg" width="1280" height="900" alt="逸扉面板深色首页的键位网格、最近使用、收藏和快捷操作" loading="lazy" decoding="async" />
-        </a>
-      </div>
-      <figcaption class="hero-caption"><span>键位直达与常用入口</span><span>已同步适配浅色 / 深色双主题 · 点击查看大图</span></figcaption>
+      <a class="shot-trigger hero-shots" href={image} data-lightbox data-lightbox-dark={effiPanel.coverDark}
+         data-lightbox-caption="键位直达与常用入口" data-lightbox-alt={effiPanel.coverAlt}
+         transition:name="project-hero-effipanel"
+         style={{ '--light': `url(${image})`, '--dark': `url(${effiPanel.coverDark})` }}>
+        <span class="sr-only">{effiPanel.coverAlt}</span>
+      </a>
+      <figcaption class="hero-caption"><span>键位直达与常用入口</span><span>演示数据 · 点击查看大图</span></figcaption>
     </figure>
   </header>
 
@@ -140,7 +139,7 @@ const scenes = [
       </table>
     </div>
 
-    <h3 class="sub-heading">三项关键桌面工程难点与取舍</h3>
+    <h3 class="sub-heading">四项关键桌面工程难点与取舍</h3>
     <div class="decision-grid">
       <div>
         <h4>1. 多屏 DPI 感知定位与“零闪烁”焦点归还</h4>
@@ -181,14 +180,15 @@ const scenes = [
 <style>
   .case-hero h1 { font-size: clamp(1.8rem, 3.35vw, 3.1rem); }
   .preview { display: inline-block; padding: .1rem .45rem; border: 1px solid var(--rule); border-radius: var(--radius-pill); background: var(--accent-soft); font: .72rem/1.5 var(--font-ui); }
-  .hero-shots .shot-trigger.dusk-shot, :global(html[data-theme='dusk']) .hero-shots .mist-shot { display: none; }
-  :global(html[data-theme='dusk']) .hero-shots .dusk-shot { display: block; }
+  .case-hero .hero-shots { aspect-ratio: 1280 / 900; background: var(--light) center / contain no-repeat; }
+  :global(html[data-theme='dusk']) .case-hero .hero-shots { background-image: var(--dark); }
   .hero-caption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .15rem .75rem; }
   .scene-tabs:not([hidden]) { display: flex; flex-wrap: wrap; gap: .5rem; margin-block: 0 1.2rem; }
-  .scene-tabs button { padding: .5rem .9rem; border: 1px solid var(--rule); border-radius: var(--radius-pill); background: var(--bg-elevated); color: var(--ink-soft); font: .85rem/1.5 var(--font-ui); cursor: pointer; }
+  .scene-tabs button { min-height: 44px; padding: .5rem .9rem; border: 1px solid var(--rule); border-radius: var(--radius-pill); background: var(--bg-elevated); color: var(--ink-soft); font: .85rem/1.5 var(--font-ui); cursor: pointer; }
   .scene-tabs button[aria-selected='true'] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
   .scene-panels { display: grid; gap: 1rem; }
   .scene-panel {
+    scroll-margin-top: 6rem;
     display: grid;
     grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
     gap: clamp(1rem, 3vw, 2.5rem);
@@ -218,6 +218,7 @@ const scenes = [
   .status { color: var(--ink-soft); font: .85rem/1.7 var(--font-ui); }
   @media (max-width: 46rem) {
     .scene-panel, .decision-grid { grid-template-columns: 1fr; }
+    .scene-panel { scroll-margin-top: 10rem; }
     .scene-panel[hidden] { display: none; }
     .scene-tabs:not([hidden]) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .scene-tabs button { padding-inline: .35rem; }
@@ -229,6 +230,8 @@ const scenes = [
 </style>
 
 <script>
+  import { navigate } from 'astro:transitions/client';
+
   let controller: AbortController | undefined;
   document.addEventListener('astro:page-load', () => {
     controller?.abort();
@@ -245,16 +248,38 @@ const scenes = [
       panel.hidden = !selected;
       panel.inert = !selected;
     });
-    select(tabs[0]);
+    // 保留 Astro 的历史索引和滚动恢复。关闭脚本时仍可按静态锚点顺次阅读。
+    const syncHash = () => {
+      const target = tabs.find((tab) => tab.getAttribute('aria-controls') === location.hash.slice(1));
+      select(target ?? tabs[0]);
+      return target;
+    };
     list.hidden = false;
+    const initial = syncHash();
+    if (initial) document.getElementById('scenes')!.scrollIntoView({ behavior: 'instant' });
+    window.addEventListener('hashchange', syncHash, { signal });
+    window.addEventListener('popstate', syncHash, { signal });
+
+    function activate(tab: HTMLButtonElement) {
+      const hash = '#' + tab.getAttribute('aria-controls');
+      if (location.hash === hash) return;
+      select(tab);
+      void navigate(hash);
+    }
     tabs.forEach((tab, index) => {
-      tab.addEventListener('click', () => select(tab), { signal });
+      tab.addEventListener('click', () => activate(tab), { signal });
       tab.addEventListener('keydown', (event) => {
-        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+        const keys: Record<string, number> = {
+          ArrowLeft: (index + tabs.length - 1) % tabs.length,
+          ArrowRight: (index + 1) % tabs.length,
+          Home: 0,
+          End: tabs.length - 1,
+        };
+        if (!(event.key in keys)) return;
         event.preventDefault();
-        const next = event.key === 'ArrowLeft' ? tabs.at(index - 1)! : tabs[(index + 1) % tabs.length];
+        const next = tabs[keys[event.key]];
         next.focus();
-        select(next);
+        activate(next);
       }, { signal });
     });
   });

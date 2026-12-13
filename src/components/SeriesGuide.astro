@@ -1,0 +1,140 @@
+---
+import { postUrl, type Post } from '../lib/posts';
+
+interface Props {
+  posts: Post[];
+  currentId: string;
+}
+
+const { posts, currentId } = Astro.props;
+const index = posts.findIndex((post) => post.id === currentId);
+const series = posts[index].data.series;
+const labels: Record<string, string> = {
+  'industrial-revolution-overview': '总论',
+  'industrial-revolution-steam': '蒸汽',
+  'industrial-revolution-electric': '电气',
+  'industrial-revolution-information': '信息',
+};
+const label = (post: Post) => labels[post.id] ?? post.data.title;
+const before = posts[index - 1];
+const after = posts[index + 1];
+// 系列排序包含总论。篇号遵循作者原题，避免把蒸汽篇误标为第二篇。
+const number = posts[index].data.title.match(/（([一二三四五六七八九十]+)）/)?.[1];
+const position = currentId === 'industrial-revolution-overview'
+  ? '总论'
+  : number ? `第${number}篇` : `${index + 1} / ${posts.length}`;
+---
+
+<nav id="series-guide" class="series-card" aria-label={`连载导览：${series}`}>
+  <div class="series-head">
+    <strong>{series}</strong>
+    <span>{position}</span>
+  </div>
+  <ol>
+    {posts.map((item) => (
+      <li>
+        {item.id === currentId ? (
+          <span aria-current="page">{label(item)}</span>
+        ) : (
+          <a href={postUrl(item)} title={item.data.title}>{label(item)}</a>
+        )}
+      </li>
+    ))}
+  </ol>
+  <div class="series-nav">
+    {before && <a class="adjacent-prev" href={postUrl(before)}>← 上一篇 · {label(before)}</a>}
+    {after
+      ? <a class="adjacent-next" href={postUrl(after)}>下一篇 · {label(after)} →</a>
+      : <span>全系列完</span>}
+  </div>
+</nav>
+
+<style>
+  .series-card {
+    background: var(--sheet);
+    border: 1px solid var(--sheet-line);
+    border-radius: 7px 10px 6px 9px;
+    box-shadow: 3px 4px 0 var(--sheet-shadow);
+    margin-top: 60px;
+    padding: 22px 26px 12px;
+  }
+  .series-head, .series-nav {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0 10px;
+  }
+  .series-head strong { font: 1.76rem/1.42 var(--brush); }
+  .series-head span, .series-nav span { font-size: 0.88rem; color: var(--sub); }
+  ol {
+    list-style: none;
+    margin: 24px 0 6px;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    row-gap: 15px;
+    align-items: flex-start;
+  }
+  li {
+    flex: 1 0 3.25rem;
+    position: relative;
+    text-align: center;
+    font: 1.18rem/1.4 var(--hand);
+  }
+  li > * {
+    display: block;
+    position: relative;
+    min-height: 44px;
+    padding: 15px 3px 4px;
+  }
+  li::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 1px;
+    background: var(--sheet-line);
+  }
+  li:first-child::before { left: 50%; }
+  li:last-child::before { right: 50%; }
+  li > *::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translate(-50%, -46%);
+    width: 10px;
+    height: 10px;
+    border: 1.3px solid var(--lake);
+    border-radius: 50%;
+    background: var(--sheet);
+  }
+  li > [aria-current]::after {
+    width: 12px;
+    height: 12px;
+    background: var(--ember);
+    border-color: var(--ember);
+    box-shadow: 0 0 0 3px var(--sheet);
+  }
+  .series-nav {
+    border-top: 1px dashed var(--sheet-line);
+    padding-top: 8px;
+    margin-top: 14px;
+    align-items: center;
+    font: 0.94rem/1.5 var(--hand);
+  }
+  a { color: var(--lake); text-decoration: none; }
+  [aria-current], a:hover { color: var(--accent); }
+  .series-nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .series-nav > :last-child { margin-left: auto; }
+  @media (max-width: 700px) {
+    .series-card { padding: 16px 15px 9px; }
+    .series-head strong { font-size: 1.47rem; }
+    li { font-size: 1.06rem; }
+    .series-nav { font-size: 0.88rem; }
+  }
+</style>

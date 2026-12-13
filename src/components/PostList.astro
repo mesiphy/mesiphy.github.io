@@ -28,8 +28,5 @@ const { posts, current = 1, total = 1 } = Astro.props;
 <Pagination {current} {total} />
 
 <style>
-  /* 第一张卡片不需要上内边距，让标题和列表贴紧 */
-  .list > :global(article:first-child) {
-    padding-top: 0.5rem;
-  }
+  .list { container: posts / inline-size; }
 </style>

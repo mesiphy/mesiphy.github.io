@@ -1,5 +1,6 @@
 ---
-import { SITE_TITLE, NAV_LINKS, CONTENT_NAV_LINKS, type CategorySlug } from '../consts';
+import { SITE_TITLE, NAV_LINKS, type CategorySlug } from '../consts';
+import LakeRule from './LakeRule.astro';
 
 interface Props { immersive?: boolean; currentCategory?: CategorySlug }
 const { immersive = false, currentCategory: activeCategory } = Astro.props;
@@ -9,16 +10,10 @@ const activeLink = NAV_LINKS.find(({ href }) =>
     path.startsWith('/archive/') || path.startsWith('/tags/') || path.startsWith('/graph/') || Boolean(activeCategory)
   ))
 );
-const inContent = activeLink?.href === '/posts/';
-
-function isSecondaryCurrent(href: string) {
-  if (href === '/posts/') return path === href || path.startsWith('/posts/page/');
-  return path.startsWith(href);
-}
 ---
 
 <header class:list={['site-header', { immersive }]}>
-  <div class="shell header-row">
+  <div class="header-row">
     <a href="/" class="wordmark">
       {SITE_TITLE}<small>mesiphy</small>
       <svg class="wordmark-underline" viewBox="0 0 120 7" preserveAspectRatio="none" aria-hidden="true" focusable="false">
@@ -40,144 +35,121 @@ function isSecondaryCurrent(href: string) {
         <span class="to-dusk" aria-hidden="true">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
             <path d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z" />
-          </svg>暮
+          </svg>
         </span>
         <span class="to-mist" aria-hidden="true">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
             <circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" />
-          </svg>晨
+          </svg>
         </span>
       </button>
     </div>
   </div>
-  <svg class="header-edge" viewBox="0 0 1200 8" preserveAspectRatio="none" stroke="var(--ink)" aria-hidden="true" focusable="false">
-    <path d="M-4 4 Q54 1 123 4 T262 4 Q350 1 435 5 T591 4 Q663 1 745 4 T909 4 Q968 1 1051 4 T1204 3 V-4 H-4 Z" vector-effect="non-scaling-stroke" />
-  </svg>
+  {!immersive && <LakeRule />}
 </header>
-{inContent && (
-  <nav class="secondary shell" aria-label="内容导航">
-    <ul>{CONTENT_NAV_LINKS.map((link) => (
-      <li><a href={link.href} aria-current={isSecondaryCurrent(link.href) ? 'page' : undefined}>{link.label}</a></li>
-    ))}</ul>
-  </nav>
-)}
 
 <style>
   .site-header {
-    position: sticky;
-    top: 0;
-    z-index: 40;
-    color: var(--ink);
-    background: var(--glass-bg);
-    backdrop-filter: blur(14px);
-    transition: background-color var(--dur-mid) var(--ease-out), color var(--dur-mid) var(--ease-out);
+    position: relative;
+    z-index: 5;
+    border-bottom: 1px solid color-mix(in srgb, var(--water) 31%, transparent);
   }
-  .site-header.immersive { position: fixed; inset-inline: 0; }
-  .immersive:not(.is-scrolled) { color: #fff; background: transparent; backdrop-filter: none; }
-  .header-edge {
-    position: absolute;
-    top: 100%;
-    left: 0;
-    width: 100%;
-    height: 6px;
-    fill: var(--glass-bg);
-    pointer-events: none;
-    transition: opacity var(--dur-mid) var(--ease-out);
-  }
-  :global(html[data-theme='dusk']) .header-edge { stroke: var(--rule); }
-  .immersive:not(.is-scrolled) .header-edge { opacity: 0; }
+  .immersive { position: absolute; inset: 0 0 auto; border: 0; }
   .header-row {
+    width: min(1480px, 100% - 2 * var(--gutter));
+    margin: auto;
+    min-height: 86px;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    grid-template-columns: 1fr auto 1fr;
     align-items: center;
-    gap: 1rem;
-    min-height: 4rem;
   }
-  .wordmark { position: relative; display: inline-flex; align-items: baseline; gap: .55rem; justify-self: start; font: 400 1.75rem/1.25 var(--font-display); font-synthesis-weight: none; letter-spacing: .06em; }
-  .wordmark-underline { position: absolute; bottom: -.2rem; left: 0; width: 100%; height: 6px; opacity: .8; pointer-events: none; }
-  .wordmark small { font: .85rem/1 var(--font-hand); letter-spacing: .05em; opacity: .72; }
+  .wordmark {
+    position: relative;
+    display: flex;
+    align-items: baseline;
+    justify-self: start;
+    gap: 13px;
+    font: 400 2.41rem/1.16 var(--brush);
+    letter-spacing: .055em;
+    white-space: nowrap;
+  }
+  .wordmark-underline { position: absolute; bottom: -3px; left: 0; width: 100%; height: 6px; }
+  .wordmark small { font-size: 1.35rem; letter-spacing: .015em; }
   a { color: inherit; text-decoration: none; }
-  nav ul { display: flex; align-items: center; gap: 1.6rem; padding: 0; margin: 0; list-style: none; }
+  nav ul { display: flex; align-items: center; gap: clamp(24px, 3.1vw, 58px); padding: 0; margin: 0; list-style: none; }
   nav a {
     position: relative;
     isolation: isolate;
-    display: block;
-    padding: .45rem .1rem;
+    display: grid;
+    place-items: center;
+    min-height: 44px;
     white-space: nowrap;
-    font: 1rem/1.5 var(--font-hand);
-    letter-spacing: .08em;
-    text-decoration: underline wavy transparent;
-    text-decoration-thickness: 1px;
-    text-underline-offset: .3em;
+    font: 1.295rem/1.3 var(--hand);
+    letter-spacing: .09em;
   }
-  nav a[aria-current='page'] { color: var(--ink); }
-  nav a[aria-current='page']::before {
+  nav a[aria-current] { color: var(--lake); }
+  nav a[aria-current]::after {
     content: '';
     position: absolute;
     z-index: -1;
-    inset-inline: -.06em;
-    bottom: .36em;
-    height: .32em;
-    border-radius: 4px 9px 3px 7px / 6px 3px 7px 2px;
-    background: var(--hl-sun);
+    bottom: 5px;
+    left: 8%;
+    width: 80%;
+    height: 6px;
+    border-radius: 56% 24%;
+    background: var(--mark);
     transform: rotate(-2deg);
-    pointer-events: none;
   }
-  :global(html[data-theme='dusk']) nav a[aria-current='page']::before { background: var(--accent); }
-  nav a:is(:hover, :focus-visible) { text-decoration-color: currentColor; }
-  a:hover, button:hover { color: var(--accent-hover); }
-  .immersive:not(.is-scrolled) :is(a, button):hover { color: #fff; }
-  .tools { display: flex; align-items: center; justify-self: end; gap: .2rem; font: .9rem/1.4 var(--font-hand); }
+  a:hover, button:hover { color: var(--accent); }
+  .tools { display: flex; align-items: center; justify-self: end; margin-right: -10px; gap: 10px; }
   .icon-action, .theme-toggle {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 2.6rem;
-    padding-inline: .55rem;
-    color: inherit;
-    background: transparent;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    background: none;
     border: 0;
-    border-radius: var(--radius-sm);
-    font: inherit;
+    color: inherit;
     cursor: pointer;
   }
-  .icon-action:hover, .theme-toggle:hover { background: var(--accent-soft); }
-  .theme-toggle span { display: inline-flex; align-items: center; gap: .3rem; }
+  .tools svg { display: block; width: 23px; height: 23px; }
   .theme-toggle .to-mist, :global(html[data-theme='dusk']) .theme-toggle .to-dusk { display: none; }
-  :global(html[data-theme='dusk']) .theme-toggle .to-mist { display: inline-flex; }
-  .secondary { color: var(--ink-soft); }
-  .secondary ul { gap: 1.4rem; padding-block: .5rem; border-bottom: 1px solid var(--rule-soft); }
-  .secondary a { padding-block: .25rem; font-size: .85rem; }
-
-  @media (max-width: 40rem) {
-    .header-row { grid-template-columns: auto 1fr auto; min-height: 3.5rem; gap: .45rem; }
-    .wordmark { font-size: 1.3rem; }
-    .wordmark small { display: none; }
-    .primary-nav { justify-self: center; }
-    .primary-nav ul { gap: .65rem; }
-    .primary-nav a { font-size: .83rem; }
-    .tools { gap: 0; }
-    .icon-action, .theme-toggle { padding-inline: .35rem; }
+  :global(html[data-theme='dusk']) .theme-toggle .to-mist { display: block; }
+  @media (max-width: 1100px) {
+    .header-row { min-height: 76px; }
   }
+  @media (max-width: 900px) {
+    .wordmark { font-size: 2rem; }
+    .wordmark small { font-size: 1.12rem; }
+    nav ul { gap: 20px; }
+    nav a { font-size: 1.12rem; }
+    .tools { gap: 2px; }
+  }
+  @media (max-width: 700px) {
+    .header-row { min-height: 68px; display: flex; justify-content: space-between; flex-wrap: wrap; }
+    .wordmark { font-size: 1.82rem; letter-spacing: .03em; }
+    .wordmark small { display: none; }
+    nav a { min-width: 44px; font-size: 1.06rem; letter-spacing: .02em; }
+    nav ul { gap: clamp(5px, 2.6vw, 20px); flex-wrap: wrap; }
+  }
+  @media (max-width: 365px) {
+    .wordmark { font-size: 1.59rem; }
+    nav ul { gap: 2px; }
+    nav a { font-size: .94rem; }
+    .tools { gap: 0; }
+  }
+  @media (min-width: 701px) and (max-height: 460px) {
+    .header-row { min-height: 64px; }
+  }
+  @media print { .site-header { display: none; } }
 </style>
 
 <script>
-  let controller: AbortController | undefined;
-  document.addEventListener('astro:page-load', () => {
-    controller?.abort();
-    controller = new AbortController();
-    const { signal } = controller;
-    document.querySelector('[data-theme-toggle]')?.addEventListener('click', () => {
-      const next = document.documentElement.dataset.theme === 'dusk' ? 'mist' : 'dusk';
-      document.documentElement.dataset.theme = next;
-      localStorage.setItem('theme', next);
-    }, { signal });
-    const header = document.querySelector('.site-header.immersive');
-    if (!header) return;
-    const onScroll = () => header.classList.toggle('is-scrolled', window.scrollY > window.innerHeight * 0.65);
-    window.addEventListener('scroll', onScroll, { signal, passive: true });
-    window.addEventListener('resize', onScroll, { signal });
-    onScroll();
+  document.addEventListener('click', (event) => {
+    if (!(event.target instanceof Element && event.target.closest('[data-theme-toggle]'))) return;
+    const next = document.documentElement.dataset.theme === 'dusk' ? 'mist' : 'dusk';
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem('theme', next); } catch { /* 隐私模式下仍允许切换当前页。 */ }
   });
-  document.addEventListener('astro:before-swap', () => controller?.abort());
 </script>

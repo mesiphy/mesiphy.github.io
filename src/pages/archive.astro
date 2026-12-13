@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import WritingIndex from '../components/WritingIndex.astro';
 import { getPosts, groupByYear, formatDate, isoDate, postUrl } from '../lib/posts';
 import { categoryByName } from '../consts';
 
@@ -7,65 +8,49 @@ const posts = await getPosts();
 const years = groupByYear(posts);
 ---
 
-<BaseLayout title="编年" description="积日累思——按年份编排归档的全部文章。">
-  <header class="writing-head archive-head">
-    <p class="eyebrow">有象 · 时间轴</p>
-    <div class="title-row">
-      <h1><span class="hand-swipe" aria-hidden="true"></span>编年</h1>
-      <p class="title-gloss">
-        <span class="gloss-seal" aria-hidden="true">年</span>
-        <strong>积日累思</strong>
-        <span class="gloss-sep" aria-hidden="true">——</span>
-        <span>按年份归档的全部文章。</span>
-      </p>
-    </div>
-    <p class="meta">共 {posts.length} 篇文章</p>
-  </header>
-
-  {
-    years.length === 0 ? (
-      <p class="empty-note">暂无文章。</p>
-    ) : (
-      years.map(({ year, posts: yearPosts }) => (
-        <section class="year">
-          <h2 class="year-label">
-            {year}
-            <span class="year-count">{yearPosts.length} 篇</span>
-            <svg class="year-underline" viewBox="0 0 480 8" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-              <path d="M1 4 Q14 1 29 4 T61 4 T94 3.5 T125 4.5 T160 4 T193 4 T228 3.5 T262 4.5 T298 4 T332 4 T369 3.5 T405 4.5 T441 4 T479 4" />
-            </svg>
-          </h2>
-          <ul class="entries">
-            {yearPosts.map((post) => {
-              const category = categoryByName(post.data.category);
-              return (
-                <li class="entry">
-                  <time datetime={isoDate(post.data.date)} class="entry-date">
-                    {formatDate(post.data.date).slice(5)}
-                  </time>
-                  <a href={postUrl(post)} class="entry-title">
-                    {post.data.title}
-                  </a>
-                  {category && (
-                    <a href={category.href} class="entry-cat" style={`--cat-tint: ${category.tint}`}>
-                      {category.name}
+<BaseLayout title="编年" description="积日累思——按年份编排归档的全部文章。" fullWidth>
+  <WritingIndex title="编年" subtitle="积日累思" detail="按年份归档" count={`${posts.length} 篇文章`}>
+    {
+      years.length === 0 ? (
+        <p class="empty-note">暂无文章。</p>
+      ) : (
+        years.map(({ year, posts: yearPosts }) => (
+          <section class="year">
+            <h2 class="year-label">
+              {year}
+              <span class="year-count">{yearPosts.length} 篇</span>
+              <svg class="year-underline" viewBox="0 0 480 8" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+                <path d="M1 4 Q14 1 29 4 T61 4 T94 3.5 T125 4.5 T160 4 T193 4 T228 3.5 T262 4.5 T298 4 T332 4 T369 3.5 T405 4.5 T441 4 T479 4" />
+              </svg>
+            </h2>
+            <ul class="entries">
+              {yearPosts.map((post) => {
+                const category = categoryByName(post.data.category);
+                return (
+                  <li class="entry">
+                    <time datetime={isoDate(post.data.date)} class="entry-date">
+                      {formatDate(post.data.date).slice(5)}
+                    </time>
+                    <a href={postUrl(post)} class="entry-title">
+                      {post.data.title}
                     </a>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      ))
-    )
-  }
+                    {category && (
+                      <a href={category.href} class="entry-cat">
+                        {category.name}
+                      </a>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ))
+      )
+    }
+  </WritingIndex>
 </BaseLayout>
 
 <style>
-  .archive-head {
-    margin-bottom: 1.75rem;
-  }
-
   .year + .year {
     margin-top: 2.5rem;
   }
@@ -112,53 +97,29 @@ const years = groupByYear(posts);
   }
 
   .entry {
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 1fr) 3rem;
+    align-items: center;
+    gap: .9rem;
+    padding: .55rem 0;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .entry-date { color: var(--sub); font-size: .95rem; letter-spacing: .04em; }
+  .entry-title, .entry-cat {
     display: flex;
-    align-items: baseline;
-    gap: 0.9rem;
-    padding: 0.55rem 0;
-    border-bottom: 1px dashed var(--rule-soft);
-  }
-
-  .entry-date {
-    flex: none;
-    font-size: 0.88rem;
-    color: var(--ink-subtle);
-    letter-spacing: 0.04em;
-  }
-
-  .entry-title {
-    text-decoration: none;
-    flex: 1;
-  }
-
-  .entry-title:hover {
-    color: var(--accent);
-  }
-
-  .entry-cat {
-    flex: none;
-    padding: 0.05em 0.55em;
-    border: 1px solid var(--rule);
-    border-radius: var(--radius-hand);
-    background: var(--cat-tint, var(--card));
-    font-size: 0.76rem;
-    line-height: 1.5;
-    color: #1e1b18;
+    align-items: center;
+    min-height: 44px;
     text-decoration: none;
   }
 
-  .entry-cat:hover {
-    color: var(--accent-hover);
-  }
+  .entry-title { font: 1.09rem/1.65 var(--body); overflow-wrap: anywhere; }
+  .entry-cat { justify-content: center; color: var(--lake); }
+  .entry-cat:hover, .entry-title:hover { color: var(--accent); }
 
-  :global(html[data-theme='dusk']) .entry-cat {
-    background: var(--card);
-    color: var(--ink-soft);
-  }
-
-  @media (max-width: 32rem) {
-    .entry-cat {
-      display: none;
-    }
+  @media (max-width: 40rem) {
+    .entry { grid-template-columns: 1fr auto; gap: 0 .9rem; padding: .65rem 0 .25rem; }
+    .entry-title { grid-column: 1 / -1; grid-row: 1; }
+    .entry-cat { min-width: 44px; }
   }
 </style>

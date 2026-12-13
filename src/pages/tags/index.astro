@@ -1,103 +1,57 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import WritingIndex from '../../components/WritingIndex.astro';
 import { getPosts, collectTags } from '../../lib/posts';
 
 const posts = await getPosts();
 const tags = collectTags(posts);
 ---
 
-<BaseLayout title="标签" description="草蛇灰线——跨越三脉、串联不同文章的思想母题。">
-  <header class="writing-head tags-head">
-    <p class="eyebrow">有象 · 母题索引</p>
-    <div class="title-row">
-      <h1><span class="hand-swipe" style="background: var(--hl-water)" aria-hidden="true"></span>标签</h1>
-      <p class="title-gloss">
-        <span class="gloss-seal" aria-hidden="true">脉</span>
-        <strong>草蛇灰线</strong>
-        <span class="gloss-sep" aria-hidden="true">——</span>
-        <span>跨越三脉、串联不同文章的思想母题。</span>
-      </p>
-    </div>
-    <p class="meta">共 {tags.length} 个母题标签</p>
-  </header>
-
-  {
-    tags.length === 0 ? (
+<BaseLayout title="标签" description="草蛇灰线——跨越三脉、串联不同文章的思想母题。" fullWidth>
+  <WritingIndex title="标签" subtitle="思想母题" detail="跨越三脉" count={`${tags.length} 个标签`}>
+    {tags.length === 0 ? (
       <p class="empty-note">暂无标签。</p>
     ) : (
       <ul class="cloud">
         {tags.map(({ tag, count }) => (
           <li>
             <a href={`/tags/${encodeURIComponent(tag)}/`}>
-              <span class="name">#{tag}</span>
-              <span class="count">{count}</span>
+              <span>#{tag}</span>
+              <small>{count} 篇</small>
             </a>
           </li>
         ))}
       </ul>
-    )
-  }
+    )}
+  </WritingIndex>
 </BaseLayout>
 
 <style>
-  .tags-head {
-    margin-bottom: 1.75rem;
-  }
-
   .cloud {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.6rem;
-    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+    column-gap: 2.2rem;
     margin: 0;
     padding: 0;
+    list-style: none;
   }
 
   .cloud a {
-    display: inline-flex;
+    display: flex;
     align-items: center;
-    gap: 0.4em;
-    padding: 0.3em 0.8em;
-    border: 1.8px solid var(--ink);
-    border-radius: var(--radius-hand);
-    background: var(--card);
-    box-shadow: 2px 2px 0 rgb(30 27 24 / 0.12);
-    font-family: var(--font-hand);
-    font-size: 0.96rem;
+    justify-content: space-between;
+    gap: .75rem;
+    min-height: 4.25rem;
+    padding-block: .5rem;
+    border-bottom: 1px solid var(--rule);
+    font: 1.29rem/1.5 var(--hand);
     text-decoration: none;
-    color: var(--ink);
-    transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out),
-      background-color var(--dur-fast) var(--ease-out);
   }
 
-  .cloud a:is(:hover, :focus-visible) {
-    transform: translate(-1px, -1px);
-    background: var(--hl-sun);
-    color: #1e1b18;
-    box-shadow: 3px 3px 0 var(--ink);
-  }
-
-  .count {
-    padding: 0.05em 0.45em;
-    border-radius: var(--radius-circle-hand);
-    background: var(--paper-shade);
-    font-size: 0.78rem;
-    line-height: 1.35;
-    color: var(--ink-soft);
-  }
-
-  :global(html[data-theme='dusk']) .hand-swipe { opacity: 0.22; }
-  :global(html[data-theme='dusk']) .cloud a {
-    border-color: var(--rule);
-    box-shadow: none;
-  }
-  :global(html[data-theme='dusk']) .cloud a:is(:hover, :focus-visible) {
-    transform: none;
-    border-color: var(--accent);
-    background: var(--accent-soft);
-    color: var(--ink);
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .cloud a:is(:hover, :focus-visible) { transform: none; }
+  .cloud small { color: var(--sub); font-size: .95rem; white-space: nowrap; }
+  .cloud span { overflow-wrap: anywhere; }
+  .cloud a:is(:hover, :focus-visible) span {
+    background: linear-gradient(transparent 75%, var(--mark) 75% 90%, transparent 90%);
+    color: var(--lake);
   }
 </style>

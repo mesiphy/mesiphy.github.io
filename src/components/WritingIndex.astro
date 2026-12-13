@@ -1,0 +1,87 @@
+---
+interface Props {
+  title: string;
+  subtitle: string;
+  count: string;
+  /** 只在宽屏补充解释，窄屏让出题名的空间。 */
+  detail?: string;
+}
+
+const { title, subtitle, count, detail } = Astro.props;
+---
+
+<div class="writing-index">
+  <header class="index-head">
+    <div class="name">
+      <h1>{title}</h1>
+      <p>{subtitle}{detail && <span> · {detail}</span>}</p>
+    </div>
+    <p class="count">{count}</p>
+  </header>
+  <slot />
+</div>
+
+<style>
+  :global(main.shell:has(> .writing-index)) {
+    width: min(1120px, 100% - 2 * var(--gutter));
+    padding-inline: 0;
+    padding-top: 54px;
+  }
+
+  .index-head, .name {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 21px;
+    align-items: baseline;
+  }
+
+  .index-head {
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+  }
+
+  .name { min-width: 0; }
+  h1 {
+    position: relative;
+    isolation: isolate;
+    font: 400 3.06rem/1.25 var(--brush);
+    letter-spacing: .025em;
+    overflow-wrap: anywhere;
+  }
+
+  h1::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 58% max(-5%, -6px) 7%;
+    border-radius: 7% 25% 11% 15% / 49% 20% 40% 28%;
+    transform: rotate(-2deg);
+    background: var(--mark);
+    opacity: .84;
+  }
+
+  p { margin: 0; font: 1.18rem/1.6 var(--hand); color: var(--mid); }
+  .count {
+    font-size: 1.06rem;
+    line-height: 1.5;
+    letter-spacing: .035em;
+    color: var(--sub);
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (max-width: 890px) {
+    h1 { font-size: 2.53rem; }
+    p { font-size: 1.06rem; }
+  }
+
+  @media (max-width: 700px) {
+    :global(main.shell:has(> .writing-index)) { padding-top: 32px; }
+    .index-head { margin-bottom: 18px; }
+    .index-head, .name { column-gap: 11px; }
+    h1 { font-size: 2.24rem; }
+    p { font-size: .89rem; }
+    .count { font-size: .95rem; }
+    .name p span { display: none; }
+  }
+</style>

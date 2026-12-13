@@ -1,0 +1,42 @@
+---
+import { type CategorySlug } from '../../consts';
+
+interface Props { category: CategorySlug }
+const { category } = Astro.props;
+---
+<svg viewBox="0 0 86 48" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round" class="sign">
+  {category === 'gewu' && (<>
+    <g fill="none" stroke="currentColor" stroke-width="1.25">
+      <circle cx="42" cy="24" r="16" stroke-width=".9" stroke-dasharray="1 3" opacity=".54"/>
+      <ellipse cx="42" cy="24" rx="32.5" ry="9.1" transform="rotate(-22 42 24)"/>
+      <path d="M24 6C6 12 59 54 65 40C68 34 58 24 53 20M26 6Q35 6 45 14" opacity=".76"/>
+      <path d="M8 17h6m-3-3v6m57 8h4m-2-2v4" stroke-width=".9"/>
+    </g>
+    <circle cx="42" cy="24" r="5" fill="var(--ember)"/>
+    <circle cx="66.5" cy="10" r="2.65" fill="currentColor"/>
+    <circle cx="21" cy="39" r="1.4" fill="currentColor"/>
+  </>)}
+  {category === 'lunshi' && (<>
+    <circle cx="58" cy="13" r="5.5" fill="var(--ember)"/>
+    <g stroke="currentColor" fill="none" stroke-width="1.35">
+      <path d="M5 32Q11 32 15 30C27 24 31 15 43 15C55 15 61 24 71 29Q77 32 81 32M20 32C29 31 31 20 43 20C55 20 59 31 66 32"/>
+      <path d="M15 30v-6m7 2v-6m7 1v-6m7 2v-6m7 4V9m7 7v-5m13 14v-6m8 10v-5" stroke-width=".88"/>
+      <path d="M15 26C26 20 32 11 43 11Q49 11 51.5 12.8M62 19Q68 24 71 25" stroke-width="1"/>
+      <path d="M10 35h22m3 0h10m8 0h22m-51 4h27m-13 3h7m15-3h6" stroke-width="1" opacity=".62"/>
+    </g>
+  </>)}
+  {category === 'guanxin' && (<>
+    <circle cx="43" cy="10" r="5" fill="var(--ember)"/>
+    <g fill="none" stroke="currentColor" stroke-width="1.23">
+      <path d="M39 22C29 23 33 27 43 27S57 23 47 22M30 20C11 24 23 32 43 32C64 32 76 24 56 20"/>
+      <path d="M23 19C-5 26 11 38 43 38C77 38 92 26 63 19M32 42Q43 43 51 42" stroke-width=".94" opacity=".68"/>
+      <path d="M4 32h6m57 7h8m-58-1h4" stroke-width=".84"/>
+    </g>
+    <ellipse cx="43" cy="24" rx="3.2" ry=".95" fill="var(--ember)"/>
+  </>)}
+</svg>
+
+<style>
+  .sign { width: clamp(54px, 18vw, 74px); height: 44px; color: var(--stroke); flex: none; }
+  @media (min-width: 1001px) and (max-width: 1199px) { .sign { width: 60px; } }
+</style>

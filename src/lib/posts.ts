@@ -9,7 +9,7 @@ export type Post = CollectionEntry<'posts'>;
  */
 export async function getPosts(): Promise<Post[]> {
   const posts = await getCollection('posts', ({ data }) => import.meta.env.DEV || !data.draft);
-  return posts.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+  return posts.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf() || a.id.localeCompare(b.id));
 }
 
 export function postUrl(post: Post): string {
@@ -41,7 +41,7 @@ export function groupByCategory(posts: Post[]) {
 export function groupByYear(posts: Post[]): Array<{ year: number; posts: Post[] }> {
   const groups = new Map<number, Post[]>();
   for (const post of posts) {
-    const year = post.data.date.getFullYear();
+    const year = post.data.date.getUTCFullYear();
     const bucket = groups.get(year);
     if (bucket) bucket.push(post);
     else groups.set(year, [post]);

@@ -1,66 +1,89 @@
-<dialog id="image-lightbox" class="lightbox" aria-label="查看原图" aria-describedby="lightbox-caption">
-  <figure>
-    <figcaption>
-      <span id="lightbox-caption"></span>
-      <form method="dialog"><button type="submit" aria-label="关闭大图">关闭 ×</button></form>
-    </figcaption>
+<dialog id="image-lightbox" class="lightbox" aria-label="查看大图" aria-describedby="lightbox-caption" data-pagefind-ignore>
+  <div class="toolbar">
+    <button type="button" data-size="fit" aria-pressed="true">适宽</button>
+    <button type="button" data-size="original" aria-pressed="false">原图</button>
+    <button type="button" data-size="zoom" aria-pressed="false">放大</button>
+    <form method="dialog"><button type="submit" aria-label="关闭大图">关闭 ×</button></form>
+  </div>
+  <div class="image-scroll" tabindex="0" role="region" aria-label="可滚动的图片" data-size="fit">
     <img alt="" decoding="async" />
-  </figure>
+  </div>
+  <p id="lightbox-caption"></p>
 </dialog>
 
 <style>
+  :global(html:has(#image-lightbox[open], .work .gallery[open])) { overflow: hidden; }
   .lightbox {
+    width: fit-content;
     max-width: 94vw;
     max-height: 94dvh;
+    margin: auto;
     padding: 0;
-    border: 1px solid var(--rule);
+    border: 1px solid var(--sheet-line);
     border-radius: var(--radius-md);
-    background: var(--bg-elevated);
+    background: var(--sheet);
     color: var(--ink);
     box-shadow: var(--shadow-card);
   }
-  .lightbox::backdrop { background: rgb(22 18 26 / .82); }
-  figure { margin: 0; }
-  figcaption { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .5rem .85rem; border-bottom: 1px solid var(--rule-soft); font: .85rem/1.55 var(--font-ui); }
-  button { padding: .35rem .65rem; border: 1px solid var(--rule); border-radius: var(--radius-sm); background: var(--bg-subtle); color: var(--ink); font: inherit; white-space: nowrap; cursor: pointer; }
-  button:hover { border-color: var(--accent); color: var(--accent); }
-  img { display: block; max-width: 100%; max-height: calc(94dvh - 3.8rem); margin-inline: auto; object-fit: contain; }
+  .lightbox[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+  .lightbox::backdrop { background: rgb(15 25 32 / .82); }
+  .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 3px 8px; }
+  form { margin-left: auto; }
+  button { min-width: 44px; min-height: 44px; padding: 0 6px; border: 0; background: transparent; color: var(--lake); font: .9rem/1.4 var(--font-ui); cursor: pointer; }
+  button[aria-pressed="true"] { color: var(--accent); text-decoration: underline; text-underline-offset: 5px; }
+  button:hover { color: var(--accent); }
+  .image-scroll { min-width: 0; min-height: 0; max-width: calc(94vw - 2px); overflow: auto; overscroll-behavior: contain; }
+  .image-scroll:focus-visible { outline-offset: -3px; }
+  img { display: block; width: auto; height: auto; max-width: 100%; margin-inline: auto; }
+  [data-size='original'] img { max-width: none; }
+  [data-size='zoom'] img { min-width: 170vw; max-width: none; }
+  p { max-width: 60rem; max-height: 7em; overflow-y: auto; margin: 0; padding: .5rem .85rem; font: .85rem/1.55 var(--font-ui); overflow-wrap: anywhere; }
+  p:empty { display: none; }
 </style>
 
 <script>
   let controller: AbortController | undefined;
   document.addEventListener('astro:page-load', () => {
     controller?.abort();
-    controller = new AbortController();
-    const { signal } = controller;
     const dialog = document.querySelector<HTMLDialogElement>('#image-lightbox');
     if (!dialog) return;
+    controller = new AbortController();
+    const { signal } = controller;
     const image = dialog.querySelector('img')!;
     const caption = dialog.querySelector('#lightbox-caption')!;
-    const triggers = document.querySelectorAll<HTMLAnchorElement | HTMLButtonElement>(
-      'a[data-lightbox], button[data-lightbox], button[data-lightbox-src]'
-    );
-    for (const trigger of triggers) {
-      trigger.addEventListener('click', (event) => {
-        event.preventDefault();
-        const { lightboxSrc, lightboxAlt, lightboxCaption } = trigger.dataset;
-        const thumbnail = trigger.querySelector('img');
-        const nextSrc = lightboxSrc ?? (trigger instanceof HTMLAnchorElement ? trigger.href : thumbnail!.currentSrc);
-        if (image.getAttribute('src') !== nextSrc) {
-          image.removeAttribute('src');
-        }
-        image.alt = lightboxAlt ?? (thumbnail ? thumbnail.alt : trigger.textContent?.trim() ?? '');
-        caption.textContent = lightboxCaption ?? image.alt;
-        image.src = nextSrc;
-        dialog.showModal();
-      }, { signal });
+    const viewport = dialog.querySelector<HTMLElement>('.image-scroll')!;
+    const sizes = dialog.querySelectorAll<HTMLButtonElement>('button[data-size]');
+    function size(mode: string) {
+      viewport.dataset.size = mode;
+      sizes.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.size === mode)));
+      viewport.scrollTo(0, 0);
     }
+    sizes.forEach((button) => button.addEventListener('click', () => size(button.dataset.size!), { signal }));
+
+    document.querySelectorAll<HTMLElement>(
+      'a[data-lightbox], button[data-lightbox], button[data-lightbox-src]'
+    ).forEach((trigger) => {
+      trigger.addEventListener('click', (event) => {
+        if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+        const { lightboxSrc, lightboxAlt, lightboxCaption, lightboxDark } = trigger.dataset;
+        const thumbnail = trigger.querySelector('img');
+        const source = lightboxDark && document.documentElement.dataset.theme === 'dusk'
+          ? lightboxDark
+          : lightboxSrc ?? (trigger instanceof HTMLAnchorElement ? trigger.href : thumbnail?.currentSrc);
+        if (!source) return;
+        event.preventDefault();
+        image.alt = lightboxAlt ?? thumbnail?.alt ?? trigger.textContent?.trim() ?? '';
+        caption.textContent = lightboxCaption ?? image.alt;
+        image.src = source;
+        size('fit');
+        dialog.showModal();
+        viewport.focus({ preventScroll: true });
+      }, { signal });
+    });
     dialog.addEventListener('click', (event) => {
       if (event.target === dialog) dialog.close();
     }, { signal });
-    dialog.addEventListener('close', () => {
-      image.removeAttribute('src');
-    }, { signal });
+    dialog.addEventListener('close', () => image.removeAttribute('src'), { signal });
     signal.addEventListener('abort', () => {
       if (dialog.open) dialog.close();
     }, { once: true });

@@ -1,0 +1,31 @@
+/* 由 scripts/prepare-fonts.py 从站点已有字库提取。各字库和许可见 /fonts/OFL.txt。 */
+@font-face {
+  font-family: 'Huhuang Brush';
+  src: url('../assets/fonts/Brush.woff2') format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Huhuang Titles';
+  src: url('../assets/fonts/Titles.woff2') format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Huhuang Interface';
+  src: url('../assets/fonts/Interface.woff2') format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Huhuang Latin';
+  src: url('../assets/fonts/Latin.woff2') format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Huhuang Hand';
+  src: url('../assets/fonts/Hand.woff2') format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Huhuang Seal';
+  src: url('../assets/fonts/Seal.woff2') format('woff2');
+  font-display: swap;
+}

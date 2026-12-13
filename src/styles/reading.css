@@ -1,0 +1,341 @@
+/* 标题、纸面和目录使用同一组全站色值。代码、图表和脚注保留共用排版。 */
+html:has(.post-reader) {
+  scroll-padding-top: 28px;
+}
+
+#main:has(.post-reader) {
+  max-width: none;
+  padding: 58px var(--gutter) 0;
+}
+
+.post-reader {
+  --quote-border: #946549;
+  --quote-shadow: #dcd6ca;
+  --quote-ink: #322720;
+  display: grid;
+  align-items: start;
+  grid-template-columns: minmax(0, 744px) minmax(227px, 1fr);
+  gap: clamp(42px, 6.5vw, 94px);
+  margin-inline: auto;
+  max-width: 1100px;
+  font-family: var(--body);
+  overflow-wrap: anywhere;
+}
+
+html[data-theme='dusk'] .post-reader {
+  --quote-border: #c49f81;
+  --quote-shadow: #101820;
+  --quote-ink: var(--ink);
+}
+
+.post-reader:not(:has(.sidebar)) {
+  display: block;
+  max-width: 744px;
+}
+
+.post-reader .article {
+  min-width: 0;
+}
+
+.post-heading h1 {
+  font: clamp(2.82rem, 4.32vw, 3.88rem)/1.31 var(--brush);
+  letter-spacing: 0.012em;
+  text-wrap: balance;
+}
+
+.post-heading h1 > span {
+  display: inline-block;
+  max-width: 100%;
+}
+
+.post-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px 17px;
+  margin: 14px 0 41px;
+  font-size: 0.94rem;
+  line-height: 1.7;
+  font-variant-numeric: tabular-nums;
+  color: var(--sub);
+}
+
+.post-meta > * + *::before {
+  content: '·';
+  margin-right: 16px;
+  color: var(--sub);
+}
+
+.post-meta > a:first-child {
+  font: 1.235rem/1.4 var(--hand);
+}
+
+.post-meta a,
+.post-end a,
+.post-reader .adjacent a {
+  color: var(--lake);
+  text-decoration: none;
+}
+
+.post-reader .prose {
+  display: flow-root;
+  max-width: none;
+  font: 1.1765rem/1.92 var(--body);
+  letter-spacing: 0.017em;
+}
+
+.post-reader .prose > p {
+  margin: 1.14em 0;
+  text-wrap: pretty;
+}
+
+.post-reader .prose :is(h2, h3) {
+  display: block;
+  padding: 0;
+  color: var(--ink);
+}
+
+.post-reader .prose h2 {
+  font: 2.47rem/1.44 var(--brush);
+  margin: 1.45em 0 0.62em;
+  letter-spacing: 0.017em;
+}
+
+.post-reader .prose h3 {
+  font: 700 1.16em/1.7 var(--body);
+  margin: 1.6em 0 0.6em;
+}
+
+.post-reader .prose h4 {
+  font-family: var(--body);
+  margin-top: 1.3em;
+}
+
+.post-reader .prose :is(h2, h3, blockquote, hr)::after,
+.post-reader .prose :is(h2, h3, hr)::before {
+  content: none;
+}
+
+.post-reader .prose > hr {
+  display: block;
+  height: 0;
+  border-top: 1px solid var(--rule);
+  margin: 2.4em 0;
+}
+
+.post-reader .prose > hr:has(+ h2) {
+  display: none;
+}
+
+.post-reader .prose a {
+  color: var(--lake);
+  text-decoration-color: currentColor;
+}
+
+.post-reader .prose :is(p, li) strong {
+  padding: 0;
+  background: linear-gradient(
+    transparent 81%,
+    color-mix(in srgb, var(--mark) 54%, transparent) 81% 96%,
+    transparent 96%
+  );
+}
+
+.post-reader .prose blockquote {
+  padding: 28px 34px 26px 65px;
+  margin: 2em 0;
+  color: var(--quote-ink);
+  background: var(--sheet);
+  border: 1.5px solid var(--quote-border);
+  border-radius: 6px 12px 6px 10px / 10px 5px 9px 6px;
+  box-shadow: 3px 4px 0 var(--quote-shadow);
+  font: 1.35rem/1.78 'Huhuang Hand', 'Huhuang Quotation', 'Kaiti SC', STKaiti, KaiTi, serif;
+  letter-spacing: 0.025em;
+  transform: none;
+  break-inside: avoid;
+}
+
+.post-reader .prose blockquote::before {
+  top: 13px;
+  left: 17px;
+  color: var(--accent);
+  font: 70px/1 Georgia, serif;
+  opacity: 1;
+}
+
+.post-reader .prose blockquote p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+.post-reader .prose blockquote p + p {
+  margin-top: 1em;
+}
+
+.post-reader .prose blockquote :is(p, li) strong {
+  background: none;
+}
+
+.post-reader .prose blockquote [data-quote-credit] {
+  text-align: right;
+  font-size: 0.76em;
+  letter-spacing: 0.01em;
+  color: var(--mid);
+  text-wrap: balance;
+}
+
+.post-reader .prose > :first-child { margin-top: 0; }
+.post-reader .prose > :last-child { margin-bottom: 0; }
+
+.post-reader .prose table {
+  display: block;
+  overflow-x: auto;
+  max-width: 100%;
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+}
+
+.post-reader .prose th {
+  background: var(--sheet);
+}
+
+.post-reader .prose :is(th, td) {
+  min-width: 6em;
+  border-color: var(--sheet-line);
+}
+
+.post-end {
+  position: relative;
+  margin-top: 4rem;
+  border-top: 1px solid var(--rule);
+  padding-top: 24px;
+}
+
+.page-end {
+  position: absolute;
+  left: 50%;
+  top: -1px;
+  transform: translate(-50%, -50%);
+  width: 94px;
+  height: 24px;
+  padding-inline: 10px;
+  background: var(--paper);
+  pointer-events: none;
+}
+
+.post-actions, .post-details {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 16px;
+}
+
+.post-actions {
+  justify-content: space-between;
+  font: 1.06rem/1.5 var(--hand);
+}
+
+.post-actions a, .post-actions button {
+  min-height: 44px;
+  padding: 9px 0;
+}
+
+.post-actions button {
+  font: inherit;
+  cursor: pointer;
+  border: 0;
+  background: none;
+  color: var(--lake);
+}
+
+.post-details {
+  margin-top: 14px;
+  font-size: 0.88rem;
+  color: var(--sub);
+}
+
+.post-reader .adjacent {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  margin-top: 28px;
+  border-top: 1px solid var(--rule);
+  padding-top: 24px;
+  line-height: 1.65;
+}
+
+.post-reader .adjacent span {
+  display: block;
+  color: var(--sub);
+  font-size: 0.88rem;
+  margin-bottom: 5px;
+}
+
+.post-reader .adjacent-next {
+  grid-column: 2;
+  text-align: end;
+}
+
+.post-reader :is(.post-meta, .post-end, .adjacent, .prose) a:hover,
+.post-actions button:hover {
+  color: var(--accent);
+}
+
+@media (min-width: 1001px) and (max-width: 1200px) {
+  .post-reader { gap: 38px; }
+}
+
+@media (max-width: 1000px) {
+  .post-reader {
+    display: block;
+    max-width: 700px;
+  }
+  html:has(.post-reader) { scroll-padding-bottom: calc(66px + env(safe-area-inset-bottom)); }
+}
+
+@media (max-width: 700px) {
+  #main:has(.post-reader) { padding-top: 31px; }
+  .post-heading h1 { font-size: clamp(2.06rem, 10vw, 2.7rem); letter-spacing: 0; }
+  .post-meta { margin: 11px 0 31px; font-size: 0.824rem; column-gap: 10px; }
+  .post-meta > * + *::before { margin-right: 10px; }
+  .post-meta > a:first-child { font-size: 1.06rem; }
+  .post-reader .prose { font-size: 1.118rem; letter-spacing: 0.008em; }
+  .post-reader .prose > p { margin-block: 1.06em; }
+  .post-reader .prose h2 { font-size: 2rem; }
+  .post-reader .prose blockquote {
+    padding: 26px 19px 19px 23px;
+    margin: 1.8em 1px;
+    font-size: 1.1765rem;
+    letter-spacing: 0.01em;
+  }
+  .post-reader .prose blockquote:first-child:has([data-quote-credit]) > p:first-child {
+    font-size: clamp(1.06rem, 4.7vw, 1.1765rem);
+  }
+  .post-reader .prose blockquote::before {
+    left: 15px;
+    top: -11px;
+    font: 56px/0.96 Georgia, serif;
+    padding-inline: 3px;
+    background: linear-gradient(transparent 18%, var(--sheet) 18% 38%, transparent 38%);
+  }
+  .post-reader .prose blockquote [data-quote-credit] {
+    font-size: 0.88rem;
+    letter-spacing: 0;
+  }
+  .post-reader .adjacent { display: flex; flex-direction: column; }
+}
+
+@media (max-width: 360px) {
+  .post-reader .prose h2 { font-size: 1.88rem; }
+}
+
+@media (max-width: 410px) {
+  .post-reader .prose blockquote [data-quote-credit] { font-size: 0.824rem; }
+}
+
+@media print {
+  .post-reader { display: block; max-width: none; }
+  .post-reader .prose blockquote { color: #111; box-shadow: none; }
+  .post-end, .post-reader .adjacent, .series-card { display: none; }
+}

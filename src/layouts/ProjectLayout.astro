@@ -20,7 +20,7 @@ const { title, description, image } = Astro.props;
 </BaseLayout>
 
 <style is:global>
-  .project-crumb, .project-case { max-width: 72rem; margin-inline: auto; }
+  .project-crumb, .project-case { max-width: 1120px; margin-inline: auto; overflow-wrap: anywhere; }
   .project-crumb { margin-bottom: 1.2rem; font: .9rem/1.6 var(--font-hand); }
   .project-crumb a { color: var(--ink-soft); text-decoration: none; }
   .project-crumb a:hover { color: var(--accent); }
@@ -44,7 +44,7 @@ const { title, description, image } = Astro.props;
     padding: .22rem .65rem;
     border: 1px solid var(--rule);
     border-radius: var(--radius-hand);
-    background: var(--card);
+    background: var(--sheet);
     color: var(--ink-soft);
     font: .85rem/1.5 var(--font-hand);
   }
@@ -54,15 +54,16 @@ const { title, description, image } = Astro.props;
     align-items: center;
     justify-content: center;
     padding: .55rem 1.2rem;
-    border: 2px solid var(--ink);
+    border: 1px solid var(--sheet-line);
     border-radius: var(--radius-hand);
-    box-shadow: var(--shadow-ink);
+    box-shadow: 3px 3px 0 var(--sheet-shadow);
+    min-height: 44px;
     font: 400 1.18rem/1.2 var(--font-display);
     font-synthesis-weight: none;
     text-decoration: none;
     transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
   }
-  .project-case .btn-primary { background: var(--hl-sun); color: #1e1b18; }
+  .project-case .btn-primary { background: var(--lake); color: var(--paper); }
   .project-case .btn-ghost { background: var(--card); color: var(--ink); }
   .project-case :is(.btn-primary, .btn-ghost):is(:hover, :focus-visible) { box-shadow: var(--shadow-ink-lg); }
   @media (prefers-reduced-motion: no-preference) {
@@ -72,9 +73,9 @@ const { title, description, image } = Astro.props;
   .project-case .shot-trigger,
   .project-case .decision-grid > div,
   .project-case table {
-    border: 2px solid var(--ink);
-    background: var(--card);
-    box-shadow: 4px 4px 0 rgb(30 27 24 / 0.12);
+    border: 1px solid var(--sheet-line);
+    background: var(--sheet);
+    box-shadow: 3px 4px 0 var(--sheet-shadow);
   }
   .project-case .shot-trigger {
     display: block;
@@ -84,7 +85,7 @@ const { title, description, image } = Astro.props;
   }
   .project-case .shot-trigger img { display: block; width: 100%; height: auto; }
   .project-case figcaption { margin-top: .5rem; color: var(--ink-soft); font: .85rem/1.6 var(--font-hand); }
-  .project-case .case-section { padding-block: clamp(1.65rem, 4vw, 3.25rem); border-top: 2px dashed var(--rule); }
+  .project-case .case-section { padding-block: clamp(1.65rem, 4vw, 3.25rem); border-top: 1px solid var(--rule); }
   .project-case h2 { margin-bottom: 1rem; font-size: clamp(1.5rem, 2.5vw, 2.1rem); }
   .project-case .decision-grid { display: grid; gap: .8rem; }
   .project-case .decision-grid > div {
@@ -98,14 +99,10 @@ const { title, description, image } = Astro.props;
   .project-case :is(th, td) { padding: .65rem .45rem; border-bottom: 1px solid var(--rule-soft); text-align: start; }
   .project-case th { color: var(--ink-soft); font-family: var(--font-hand); }
   .project-case .shot-link { color: var(--accent); font: .8rem/1.6 var(--font-ui); cursor: zoom-in; }
-  html[data-theme='dusk'] .project-case :is(.btn-primary, .btn-ghost, .shot-trigger, .decision-grid > div, table) {
-    border: 1px solid var(--rule);
-    box-shadow: 0 2px 8px rgb(0 0 0 / 0.22);
-  }
-  html[data-theme='dusk'] .project-case .btn-primary { background: var(--accent); color: var(--on-accent); }
-  html[data-theme='dusk'] .project-case .btn-primary:is(:hover, :focus-visible) { background: var(--accent-hover); }
-  html[data-theme='dusk'] .project-case .case-section { border-top: 1px solid var(--rule); }
+  .project-case :is(.btn-primary, .btn-ghost):is(:hover, :focus-visible) { border-color: var(--lake); }
+  .project-case .btn-primary:is(:hover, :focus-visible) { background: var(--accent); color: var(--on-accent); }
+  .project-case kbd { font: .9em var(--font-ui); padding: .12em .35em; border: 1px solid var(--stroke); border-radius: 4px; box-shadow: 0 1px var(--stroke); }
   @media (max-width: 48rem) {
-    .project-case .case-hero { grid-template-columns: 1fr; }
+    .project-case .case-hero { grid-template-columns: minmax(0, 1fr); }
   }
 </style>

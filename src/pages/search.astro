@@ -1,93 +1,18 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-
-// Pagefind 的索引是在 astro build 之后由 CLI 生成的（见 package.json 的 build 脚本），
-// dev 模式下 /pagefind/ 不存在，所以这里做了降级提示。
-const isDev = import.meta.env.DEV;
+import SearchBox from '../components/SearchBox.astro';
 ---
 
-<BaseLayout title="站内检索" description="全文检索站内文章、作品案例与留声手记。">
-  <header class="writing-head search-head">
-    <p class="eyebrow">全站检索</p>
-    <h1><span class="hand-swipe" aria-hidden="true"></span>站内检索</h1>
-    <p class="meta">支持检索「有象」文章、「有物」案例与「留声」手记</p>
-  </header>
-
-  {
-    isDev ? (
-      <p class="empty-note">
-        搜索索引由构建流程生成，开发模式下不可用。
-        <br />
-        本地验证请运行 <code>npm run build &amp;&amp; npm run preview</code>。
-      </p>
-    ) : (
-      <>
-        <link rel="stylesheet" href="/pagefind/pagefind-ui.css" />
-        <div id="search" class="page-search-mount">
-          <noscript>
-            <p class="empty-note">全文搜索需要 JavaScript。可以改用 <a href="/archive/">编年</a> 或 <a href="/tags/">标签</a> 浏览。</p>
-          </noscript>
-        </div>
-        <script is:inline src="/pagefind/pagefind-ui.js"></script>
-        <script is:inline>
-          if (!window.__pfInit) document.addEventListener('astro:page-load', () => {
-            const search = document.getElementById('search');
-            if (!search || search.querySelector('.pagefind-ui') || typeof PagefindUI !== 'function') return;
-            new PagefindUI({
-              element: search,
-              showSubResults: true,
-              showImages: false,
-              resetStyles: false,
-              translations: {
-                placeholder: '搜索文章、专题研报、作品案例与留声手记',
-                clear_search: '清空',
-                load_more: '加载更多',
-                search_label: '站内搜索',
-                zero_results: '没有找到匹配 [SEARCH_TERM] 的内容',
-                many_results: '找到 [COUNT] 条匹配 [SEARCH_TERM] 的结果',
-                one_result: '找到 1 条匹配 [SEARCH_TERM] 的结果',
-                searching: '正在搜索 [SEARCH_TERM]…',
-              },
-            });
-          });
-          window.__pfInit = true;
-        </script>
-      </>
-    )
-  }
+<BaseLayout title="站内检索" description="全文检索站内文章、专题研报、作品案例与留声手记。" fullWidth>
+  <div class="search-page">
+    <h1>站内检索</h1>
+    <p>查找有象文章、专题研报、有物案例与留声手记</p>
+    <SearchBox id="search" />
+  </div>
 </BaseLayout>
 
-<style is:global>
-  .page-search-mount {
-    --pagefind-ui-scale: 0.85;
-    --pagefind-ui-primary: var(--accent);
-    --pagefind-ui-text: var(--ink);
-    --pagefind-ui-background: var(--bg);
-    --pagefind-ui-border: var(--rule);
-    --pagefind-ui-tag: var(--bg-elevated);
-    --pagefind-ui-border-width: 1px;
-    --pagefind-ui-border-radius: var(--radius-sm);
-    --pagefind-ui-font: var(--font-ui);
-  }
-
-  .page-search-mount .pagefind-ui__search-input {
-    font-family: var(--font-mono);
-  }
-
-  .page-search-mount .pagefind-ui__result-title {
-    font-family: var(--font-hand);
-    font-size: 1.05rem;
-  }
-
-  .page-search-mount mark {
-    background: transparent;
-    color: var(--accent);
-    font-weight: 700;
-  }
-</style>
-
 <style>
-  .search-head {
-    margin-bottom: 1.65rem;
-  }
+  .search-page { max-width: 46rem; margin: 0 auto; }
+  h1 { font: 2.75rem/1.35 var(--brush); }
+  p { margin-block: .6rem 1.4rem; color: var(--sub); }
 </style>

@@ -1,0 +1,204 @@
+---
+import { render } from 'astro:content';
+import { formatDate, isoDate, postUrl, readingTime, type Post } from '../../lib/posts';
+import { getChapters } from '../../lib/reading';
+
+interface Props { post: Post }
+const { post } = Astro.props;
+const { title, date, description, cardLead } = post.data;
+const [leadTitle, ...rest] = title.split('：');
+const subtitle = rest.join('：');
+const chapters = getChapters(post.id, (await render(post)).headings);
+const count = new Intl.NumberFormat('zh-CN-u-nu-hanidec').format(chapters.length);
+const chapterTitle = chapters.length < 10 ? `全篇${count}折` : `全篇 ${chapters.length} 节`;
+const url = postUrl(post);
+---
+
+<section class:list={['featured', { divided: chapters.length }]} data-book={post.id} aria-label="卷首长文">
+  <div class="feature-copy">
+    <div class="feature-meta">
+      <span class="chop">卷首长文</span>
+      <span><time datetime={isoDate(date)}>{formatDate(date)}</time>　·　约 {readingTime(post.body ?? '')} 分钟</span>
+    </div>
+    <h3 id="flagship-title">
+      <a href={url}>
+        {leadTitle}
+        {subtitle && <span>{subtitle.split(/(?=到“)/).map(phrase => <i>{phrase}</i>)}</span>}
+      </a>
+    </h3>
+    <p>{cardLead ?? description}</p>
+    <div class="actions">
+      <a class="resume" hidden></a>
+      <a class="begin" href={url}><span>展卷通读全文</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
+      <button type="button" hidden aria-label="清除卷首阅读记录">清除记录</button>
+    </div>
+  </div>
+  {chapters.length > 0 && (
+    <details class="chapter-page" open>
+      <summary>{chapterTitle}<span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></svg></span></summary>
+      <nav aria-label="卷首长文章节">
+        {chapters.map(({slug, text, label}, i) => (
+          <a href={url + '#' + encodeURIComponent(slug)} data-section-id={slug} title={text}>
+            <i>{String(i + 1).padStart(2, '0')}</i>
+            <span>{label}</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
+          </a>
+        ))}
+      </nav>
+    </details>
+  )}
+</section>
+
+<script>
+  function restoreBookmark() {
+    const book = document.querySelector<HTMLElement>('[data-book]');
+    if (!book) return;
+    const key = 'huhuang:chapter:' + book.dataset.book;
+    const chapterLinks = book.querySelectorAll<HTMLAnchorElement>('[data-section-id]');
+    const resume = book.querySelector<HTMLAnchorElement>('.resume')!;
+    const begin = book.querySelector<HTMLAnchorElement>('.begin')!;
+    const clear = book.querySelector('button')!;
+    let saved: string | null = null;
+    try { saved = sessionStorage.getItem(key); } catch { /* 关闭存储也可以使用章节直链。 */ }
+    const link = Array.from(chapterLinks).find(a => a.dataset.sectionId === saved);
+    chapterLinks.forEach(a => a.classList.toggle('saved', a === link));
+    begin.querySelector('span')!.textContent = link ? '从头读' : '展卷通读全文';
+    resume.hidden = clear.hidden = !link;
+    if (link) {
+      resume.href = link.href;
+      resume.textContent = '接着读 · ' + link.querySelector('span')!.textContent;
+      clear.onclick = () => {
+        try { sessionStorage.removeItem(key); } catch { /* 本页仍可从头读。 */ }
+        restoreBookmark();
+        begin.focus({ preventScroll: true });
+      };
+    }
+  }
+
+  const narrow = matchMedia('(max-width:700px)');
+  function setLayout() {
+    const details = document.querySelector<HTMLDetailsElement>('.chapter-page');
+    if (details) details.open = !narrow.matches;
+  }
+  narrow.addEventListener('change', setLayout);
+  document.addEventListener('astro:page-load', () => {
+    setLayout();
+    restoreBookmark();
+  });
+  window.addEventListener('pageshow', restoreBookmark);
+</script>
+
+<style>
+  .featured {
+    display: grid;
+    border: 1.5px solid color-mix(in srgb, var(--sheet-line) 66%, #52666c);
+    border-radius: 12px 8px 9px 6px / 7px 9px 6px 17px;
+    background: var(--sheet);
+    box-shadow: var(--shadow-card);
+  }
+  .divided { grid-template-columns: 1.55fr 1fr; }
+  .feature-copy {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 30px 42px 27px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .feature-meta, .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 20px; }
+  .feature-meta { color: var(--sub); font-size: .88rem; font-variant-numeric: tabular-nums; }
+  .chop {
+    color: var(--accent);
+    border: 1.5px solid currentColor;
+    border-radius: 3px 7px 4px 6px / 6px 3px 6px 4px;
+    transform: rotate(-1.4deg);
+    padding: 3px 10px 4px;
+    font: 1.12rem/1.12 var(--hand);
+    letter-spacing: .06em;
+  }
+  h3 { font-size: 3rem; line-height: 1.23; letter-spacing: 0; margin: 14px 0; }
+  a { text-decoration: none; }
+  h3 span { display: block; font: 1.35rem/1.55 var(--hand); margin-top: 7px; }
+  h3 i { display: inline-block; max-width: 100%; font-style: normal; }
+  p { max-width: 31em; margin: 0; color: var(--mid); font-size: 1.06rem; line-height: 1.85; text-wrap: pretty; }
+  .actions { margin-top: 13px; }
+  .actions a:not([hidden]), nav a {
+    display: flex; align-items: center; gap: 13px;
+    min-height: 44px; color: var(--lake); font: 1.24rem/1.45 var(--hand);
+  }
+  svg { width: 19px; height: 19px; stroke: currentColor; stroke-width: 1.65; fill: none; flex: none; }
+  .actions .resume:not([hidden]) { color: var(--accent); font: 1.06rem/1.5 var(--body); }
+  .resume:not([hidden]) + a svg, .saved svg { display: none; }
+  button { padding: 0; min-height: 44px; border: none; background: none; color: var(--sub); font: .88rem var(--body); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+  .chapter-page {
+    position: relative;
+    align-content: center;
+    padding: 31px 38px 27px 45px;
+    border-left: 1px dashed var(--sheet-line);
+  }
+  .chapter-page::after {
+    content: '';
+    position: absolute;
+    top: -2px;
+    right: 33px;
+    width: 19px;
+    height: 49px;
+    background: #b55240;
+    clip-path: polygon(0 0,100% 0,100% 100%,50% 82%,0 100%);
+    pointer-events: none;
+  }
+  .chapter-page::before {
+    content: '';
+    position: absolute;
+    top: 3px;
+    right: 37px;
+    z-index: 1;
+    width: 11px;
+    height: 29px;
+    border-inline: 1px dashed #ffedce82;
+    pointer-events: none;
+  }
+  summary { display: flex; align-items: center; justify-content: space-between; min-height: 46px; padding-right: 26px; cursor: pointer; color: var(--lake); font: 1.88rem/1.4 var(--brush); list-style: none; }
+  summary span { display: none; }
+  summary::-webkit-details-marker { display: none; }
+  nav { padding-top: 9px; }
+  nav a { gap: 15px; min-height: 46px; color: var(--ink); }
+  nav i { color: var(--lake); font: italic 1.06rem Georgia, serif; }
+  nav svg { margin-left: auto; width: 17px; color: var(--lake); opacity: .72; }
+  nav .saved, nav .saved i, a:hover, .actions a:not([hidden]):hover, button:hover { color: var(--accent); }
+  .saved::after { content: '上次'; margin-left: auto; white-space: nowrap; font: .83rem var(--body); }
+  @media (max-width: 1080px) {
+    .feature-copy { padding: 26px 28px 22px; }
+    .chapter-page { padding: 26px 24px 22px 32px; }
+    h3 { font-size: 2.6rem; }
+    h3 span { font-size: 1.18rem; }
+  }
+  @media (max-width: 890px) {
+    .divided { grid-template-columns: 1.32fr 1fr; }
+    .feature-copy { padding-inline: 21px; }
+    .chapter-page { padding-inline: 18px; }
+    .chapter-page::after { right: 15px; width: 15px; height: 36px; }
+    .chapter-page::before { right: 18px; width: 9px; height: 22px; }
+    nav a { gap: 9px; font-size: 1.06rem; }
+    .feature-meta { gap: 6px 12px; font-size: .77rem; }
+    .chop { font-size: .94rem; padding-inline: 7px; }
+  }
+  @media (max-width: 700px) {
+    .featured { display: block; }
+    .feature-copy { padding: 19px 21px 17px; }
+    h3 { font-size: 2.35rem; }
+    h3 span { font-size: 1.12rem; margin-top: 6px; }
+    p { font-size: 1rem; }
+    .actions { margin-top: 9px; gap: 0 16px; }
+    .actions a:not([hidden]) { font-size: 1.12rem; }
+    .resume { flex-basis: 100%; }
+    .chapter-page { border-top: 1px dashed var(--sheet-line); border-left: none; padding-block: 9px; }
+    summary { font-size: 1.47rem; }
+    summary span { display: inline-flex; align-items: center; gap: 7px; }
+    summary span::before { content: '展开章节'; font: .94rem var(--hand); }
+    [open] summary span::before { content: '收起章节'; }
+    [open] summary svg { transform: rotate(180deg); }
+    nav { padding: 0 0 7px; }
+  }
+</style>

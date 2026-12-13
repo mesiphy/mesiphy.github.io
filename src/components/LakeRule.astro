@@ -1,0 +1,55 @@
+<div class="lake-rule" aria-hidden="true">
+  <svg class="lake-mark" viewBox="0 0 496 48" focusable="false">
+    <defs>
+      <linearGradient id="morning-disc" x2="0" y2="1">
+        <stop stop-color="var(--rim)"/><stop offset="1" stop-color="var(--core)"/>
+      </linearGradient>
+      <linearGradient id="shore-ink">
+        <stop stop-color="var(--water)" stop-opacity=".02"/><stop offset=".29" stop-color="var(--water)" stop-opacity=".53"/>
+        <stop offset=".51" stop-color="var(--water)" stop-opacity=".21"/><stop offset=".78" stop-color="var(--water)" stop-opacity=".4"/><stop offset="1" stop-color="var(--water)" stop-opacity=".02"/>
+      </linearGradient>
+    </defs>
+    <g>
+      <path d="M233 24A15 15 0 0 1 263 24Z" fill="url(#morning-disc)"/>
+      <path d="M0 24C53 24 65 21 86 20C108 19 119 15 137 16C151 17 163 20 182 20C199 20 215 23 235 23L248 24H0ZM257 24C275 23 283 21 298 20C307 20 316 17 332 18C349 19 362 22 376 22C412 22 431 23 496 24Z" fill="url(#shore-ink)"/>
+      <path d="M57 24C83 23 99 23 112 22C138 20 147 19 157 19.5C172 20 185 23 211 23L228 24ZM275 24C298 24 315 21 332 21C347 21 362 18 375 18.5C390 19 411 23 451 24Z" fill="var(--water)" opacity=".16"/>
+    </g>
+    <g fill="var(--water)">
+      <path opacity=".46" d="M36 27.4L111 26.7Q145 26.4 184 27.4Q96 28.9 36 27.4ZM288 28.2C316 26.4 385 27.2 430 26.9Q387 28.5 288 28.2Z"/>
+      <path opacity=".35" d="M115 31.3Q163 29.4 204 30.8Q152 32.2 115 31.3ZM274 33.7Q297 32.2 333 33.1L344 33.5Q311 34.4 274 33.7ZM369 30.8L426 30L454 30.5L412 31.4Z"/>
+      <path opacity=".54" d="M172 26.7Q199 25.5 227 26.4Q205 27.9 172 26.7ZM157 35L178 34.1L190 34.6L171 35.4ZM279 30.6L317 29.5L330 30.1L299 31Z"/>
+      <path opacity=".29" d="M189 37.1L215 36.4L231 37Q211 38.2 189 37.1ZM280 38L303 37.1L314 37.6Q293 38.6 280 38Z"/>
+    </g>
+    <g fill="var(--reflection)">
+      <path d="M221 24L250 23L280 23.8L259 25.2L229 24.9ZM231 27.8Q245 26.3 264 27.9Q256 29 231 27.8Z"/>
+      <path opacity=".83" d="M211 31.4L241 30.6L254 31L246 32.1L227 32.3ZM259 31.7L269 31.1L278 31.6L265 32.2ZM235 35L256 34L266 34.6L253 35.8Z"/>
+      <path opacity=".69" d="M239 38.4L247 37.5L254 38.3L246 38.9ZM232 41L241 40.2L245 40.9L239 41.5Z"/>
+    </g>
+  </svg>
+</div>
+
+<style>
+  .lake-rule {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -29px;
+    height: 56px;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .lake-mark {
+    position: absolute;
+    top: 50%;
+    left: 37%;
+    width: clamp(370px, 37vw, 540px);
+    height: auto;
+    transform: translate(-50%, -50%);
+  }
+  @media (max-width: 700px) {
+    .lake-mark { left: 67%; width: min(72vw, 332px); }
+  }
+  @media (forced-colors: active), print {
+    .lake-rule { display: none; }
+  }
+</style>

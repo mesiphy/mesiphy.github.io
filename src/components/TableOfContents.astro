@@ -1,199 +1,252 @@
 ---
-import type { MarkdownHeading } from 'astro';
+import type { Chapter } from '../lib/reading';
 
 interface Props {
-  headings: MarkdownHeading[];
+  chapters: Chapter[];
 }
 
-const { headings } = Astro.props;
-
-// 只取正文 h2 / h3，过滤脚注自动生成的隐藏标题。
-let h2Count = 0;
-const items = headings
-  .filter((h) => (h.depth === 2 || h.depth === 3) && h.slug !== 'footnote-label')
-  .map((h) => ({ ...h, h2Index: h.depth === 2 ? ++h2Count : undefined }));
+const { chapters } = Astro.props;
 ---
 
-{
-  items.length > 1 ? (
-    <nav class="toc" aria-labelledby="toc-heading">
-      <p id="toc-heading" class="toc-title">
-        目录索引
-        <svg viewBox="0 0 44 6" aria-hidden="true" focusable="false">
-          <path d="M1 3 Q6 0 12 3 T23 3 T33 3 T43 3" />
-        </svg>
-      </p>
+<aside class="sidebar" aria-label="阅读进度与章节" data-pagefind-ignore>
+  <div class="side-card">
+    <div class="track">
+      <h2>本文目录</h2>
+      <span data-read-pct>0%</span>
+    </div>
+    <div class="read-track" aria-hidden="true"></div>
+    <nav class="toc" aria-label="本文目录">
       <ol>
-        {items.map(({ depth, slug, text, h2Index }) => (
-          <li class:list={['toc-item', `depth-${depth}`]}>
-            <a href={`#${slug}`}>
-              <span class="toc-dot" aria-hidden="true">{h2Index}</span>
-              <span>{text}</span>
+        {chapters.map(({ slug, label, text }, i) => (
+          <li>
+            <a href={`#${slug}`} data-chapter={slug} title={text}>
+              <span class="no" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+              <span class="label">{label}</span>
             </a>
           </li>
         ))}
       </ol>
     </nav>
-  ) : (
-    <p class="toc-short">短札一篇 · 一气读完</p>
-  )
-}
+    <a class="top-link" href="#article-title">↑ 回到篇首</a>
+  </div>
+</aside>
+
+<div class="dock" data-pagefind-ignore>
+  <div class="read-track" aria-hidden="true"></div>
+  <button type="button" data-open-mobile-toc aria-label="打开文章目录" aria-haspopup="dialog" aria-controls="article-toc">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" aria-hidden="true">
+      <path d="M8 5h13M8 12h13M8 19h13M2 5h1M2 12h1M2 19h1" />
+    </svg>
+    目录
+    <span class="current" data-current-chapter></span>
+    <span data-read-pct>0%</span>
+  </button>
+  <a class="top-link" href="#article-title" aria-label="回到篇首">↑</a>
+</div>
+
+<dialog id="article-toc" data-mobile-toc-dialog aria-label="文章章节目录" data-pagefind-ignore>
+  <div class="track">
+    <h2>本文目录</h2>
+    <span data-read-pct>0%</span>
+    <form method="dialog">
+      <button type="submit" data-close-mobile-toc aria-label="关闭目录">×</button>
+    </form>
+  </div>
+  <div class="mobile-toc-body"></div>
+</dialog>
 
 <style>
-  .toc {
-    padding: 0;
-    font-family: var(--font-hand);
-    font-size: 0.9rem;
-    line-height: 1.42;
+  .sidebar {
+    position: sticky;
+    top: 44px;
+    margin-top: 14px;
+    min-width: 0;
   }
-
-  .toc-short {
-    margin: 0;
-    padding: 0.35rem 0;
-    font-family: var(--font-hand);
-    font-size: 0.9rem;
-    color: var(--ink-subtle);
-  }
-
-  .toc-title {
-    margin: 0 0 0.75rem;
-    font-family: var(--font-hand);
-    font-size: 0.95rem;
+  .side-card, .dock, dialog {
+    background: var(--sheet);
     color: var(--ink);
+    border: 1px solid var(--sheet-line);
+    font: 1rem/1.65 var(--body);
   }
-
-  .toc-title svg {
-    display: block;
-    width: 2.25rem;
-    height: 6px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.6;
-    stroke-linecap: round;
+  .side-card {
+    display: flex;
+    flex-direction: column;
+    padding: 18px 18px 11px;
+    max-height: max(210px, 100svh - 78px);
+    border-radius: 7px 10px 9px 5px;
+    box-shadow: 3px 4px 0 var(--sheet-shadow);
   }
-
-  ol {
+  .track, button, .top-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .track {
+    flex-wrap: wrap;
+    margin-bottom: 11px;
+  }
+  .track h2 {
+    flex: 1;
+    font: 1.82rem/1.34 var(--brush);
+    letter-spacing: 0;
+  }
+  [data-read-pct] {
+    font: 0.94rem/1.4 Georgia, serif;
+    color: var(--lake);
+  }
+  .read-track {
     position: relative;
+    flex: none;
+    height: 2px;
+    margin-bottom: 14px;
+    background: linear-gradient(to right, var(--accent) var(--read, 0%), var(--sheet-line) var(--read, 0%));
+  }
+  :global([data-started]) .read-track::after {
+    content: '';
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    top: 1px;
+    left: clamp(5px, var(--read), 100% - 5px);
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: var(--rim);
+    box-shadow: 0 0 0 1px var(--sheet), inset 0 0 0 1px color-mix(in srgb, var(--accent) 60%, transparent);
+  }
+  .toc {
+    min-height: 0;
+    overflow: auto;
+    scrollbar-width: thin;
+  }
+  ol {
     list-style: none;
     margin: 0;
     padding: 0;
   }
-
-  ol::before {
-    content: '';
-    position: absolute;
-    inset-block: 13px;
-    left: 12px;
-    border-left: 2px dotted rgb(30 27 24 / 0.3);
-    pointer-events: none;
-  }
-
-  a {
-    position: relative;
-    display: grid;
-    grid-template-columns: 26px minmax(0, 1fr);
-    align-items: center;
-    gap: 0.6rem;
-    padding-block: 0.25rem;
+  .toc a {
+    display: flex;
+    gap: 10px;
+    align-items: baseline;
+    min-height: 44px;
+    padding: 11px 0 11px 11px;
+    color: var(--mid);
+    text-decoration: none;
+    border-left: 1px solid var(--sheet-line);
     overflow-wrap: anywhere;
-    color: var(--ink-soft);
+  }
+  .toc a:focus-visible { outline-offset: -3px; }
+  .no { font: 0.94rem/1.4 Georgia, serif; }
+  .toc a[aria-current] {
+    border-left: 3px solid var(--accent);
+    padding-left: 9px;
+  }
+  .toc a[aria-current], .toc a:hover, .top-link:hover, button:hover {
+    color: var(--accent);
+  }
+  .top-link {
+    margin-top: 9px;
+    font-size: 0.88rem;
+    min-height: 44px;
+    color: var(--lake);
     text-decoration: none;
   }
-
-  .toc-dot {
-    display: grid;
-    place-items: center;
-    justify-self: center;
-    width: 26px;
-    height: 26px;
-    border: 1.8px solid var(--ink);
-    border-radius: var(--radius-circle-hand);
-    background: var(--card);
-    color: var(--ink);
-    font-family: var(--font-hand);
-    line-height: 1;
+  button {
+    border: 0;
+    background: none;
+    padding: 0;
+    font: inherit;
+    color: var(--lake);
+    cursor: pointer;
+    min-width: 44px;
+    min-height: 44px;
+    justify-content: center;
   }
-
-  .depth-3 a {
-    column-gap: 0.95rem;
-    font-size: 0.84rem;
+  .dock { display: none; }
+  dialog {
+    width: 100%;
+    max-width: none;
+    max-height: 82svh;
+    max-height: 82dvh;
+    padding: 0;
+    margin: auto 0 0;
+    border-radius: 14px 14px 0 0;
+    overscroll-behavior: contain;
   }
-
-  .depth-3 .toc-dot {
-    width: 9px;
-    height: 9px;
-    border-width: 1.5px;
+  dialog::backdrop { background: #19242c66; }
+  dialog .track {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--sheet);
+    margin: 0;
+    padding: 14px max(1rem, 5vw) 8px;
+    border-bottom: 1px solid var(--sheet-line);
   }
-
-  a:is(:hover, :focus-visible),
-  a[aria-current='true'] {
-    color: var(--ink);
+  dialog button { font: 1.6rem/1 var(--body); }
+  .mobile-toc-body {
+    padding: 12px max(1rem, 5vw) calc(22px + env(safe-area-inset-bottom));
+    font-size: 1.06rem;
   }
-
-  .depth-2 a[aria-current='true'] .toc-dot {
-    background: var(--hl-sun);
-    color: #1e1b18;
-    font-weight: 700;
-    box-shadow: 0 0 6px 2px rgb(255 216 77 / 0.35);
+  :global(body:has([data-mobile-toc-dialog][open])) { overflow: hidden; }
+  @media (min-width: 1001px) and (max-width: 1200px) {
+    .side-card { padding-inline: 13px; font-size: 0.94rem; }
   }
-
-  .depth-3 a[aria-current='true'] .toc-dot {
-    background: var(--hl-leaf);
+  @media (max-width: 1000px) {
+    .sidebar { position: static; margin-top: 36px; }
+    .side-card { max-height: none; }
+    :global([data-reader-ready]) .sidebar { display: none; }
+    :global([data-reader-ready]) .dock {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      position: fixed;
+      z-index: 10;
+      inset: auto 0 0;
+      padding: 5px max(1rem, 6vw) calc(5px + env(safe-area-inset-bottom));
+      border-width: 1px 0 0;
+      font-size: 0.94rem;
+    }
+    .dock .read-track {
+      position: absolute;
+      inset: -1px 0 auto;
+      margin: 0;
+    }
+    .dock button {
+      min-width: 0;
+      flex: 1;
+      gap: 8px;
+    }
+    .dock svg { flex-shrink: 0; }
+    .current {
+      flex: 1;
+      min-width: 0;
+      text-align: left;
+      text-overflow: ellipsis;
+      overflow: hidden;
+      white-space: nowrap;
+      padding-left: 7px;
+      color: var(--sub);
+      font-size: 0.88rem;
+    }
+    .dock .top-link {
+      margin: 0 -10px 0 0;
+      justify-content: center;
+      font-size: 1.25rem;
+      min-width: 44px;
+    }
+    :global(body:has([data-reader-ready])) {
+      padding-bottom: calc(66px + env(safe-area-inset-bottom));
+    }
   }
-
-  :global(html[data-theme='dusk']) ol::before {
-    border-color: var(--rule);
-  }
-
-  :global(html[data-theme='dusk']) .toc-dot {
-    border-color: var(--ink-subtle);
-    color: var(--ink-soft);
-  }
-
-  :global(html[data-theme='dusk']) .toc-item a[aria-current='true'] .toc-dot {
-    border-color: var(--accent);
-    background: var(--accent);
-    color: var(--on-accent);
-    box-shadow: none;
+  @media print {
+    .sidebar, .dock, dialog { display: none !important; }
   }
 </style>
 
 <script>
-  let controller: AbortController | undefined;
+  import { mountReadingTools } from '../lib/reading-tools';
   document.addEventListener('astro:page-load', () => {
-    controller?.abort();
-    controller = new AbortController();
-    const { signal } = controller;
-    const links = document.querySelectorAll<HTMLAnchorElement>('.toc a');
-    if (!links.length) return;
-    const sections = Array.from(links, (link) => ({
-      link,
-      heading: document.getElementById(decodeURIComponent(link.hash.slice(1))),
-    })).filter((item): item is { link: HTMLAnchorElement; heading: HTMLElement } => Boolean(item.heading));
-    if (!sections.length) return;
-    let active: HTMLAnchorElement | undefined;
-    let frame = 0;
-    const paint = () => {
-      frame = 0;
-      const atBottom =
-        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 24;
-      const next = atBottom
-        ? sections.at(-1)?.link
-        : (sections.findLast(({ heading }) => heading.getBoundingClientRect().top <= 104)?.link ??
-          sections[0]?.link);
-      if (next === active) return;
-      active?.removeAttribute('aria-current');
-      next?.setAttribute('aria-current', 'true');
-      active = next;
-    };
-    const schedulePaint = () => {
-      if (!frame) frame = requestAnimationFrame(paint);
-    };
-    window.addEventListener('scroll', schedulePaint, { signal, passive: true });
-    window.addEventListener('resize', schedulePaint, { signal });
-    window.addEventListener('hashchange', schedulePaint, { signal });
-    signal.addEventListener('abort', () => cancelAnimationFrame(frame), { once: true });
-    paint();
+    const root = document.querySelector<HTMLElement>('[data-reader]');
+    if (root?.querySelector('.toc')) mountReadingTools(root);
   });
-  document.addEventListener('astro:before-swap', () => controller?.abort());
 </script>

@@ -19,6 +19,9 @@ const posts = defineCollection({
     date: z.coerce.date(),
     description: z.string(),
     category: z.enum(CATEGORY_NAMES),
+    /** 可选的首页短题与导读。正文、订阅、索引保留原题。 */
+    cardTitle: z.string().trim().min(1).optional(),
+    cardLead: z.string().trim().min(1).optional(),
     /** 可选：连载或专题名称（如「工业革命启示录」），与跨栏标签解耦 */
     series: z.string().trim().min(1).optional(),
     /** 可选：连载内的正序阅读序号（如 1=总览, 2=第一篇...） */

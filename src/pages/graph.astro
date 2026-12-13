@@ -1,8 +1,9 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import KnowledgeGraph from '../components/KnowledgeGraph.astro';
+import WritingIndex from '../components/WritingIndex.astro';
 import { GRAPH } from '../consts';
-import { getPosts, groupByCategory, postUrl } from '../lib/posts';
+import { getPosts, groupByCategory, postUrl, type Post } from '../lib/posts';
 import { buildStarGraph, getCategoryGraphs } from '../lib/graph';
 
 const posts = await getPosts();
@@ -11,101 +12,155 @@ const illustrated = getCategoryGraphs(counts).filter(({ image }) => image);
 const starGraph = illustrated.length ? undefined : buildStarGraph(posts);
 const title = GRAPH.title;
 const description = GRAPH.description;
+
+// 文字索引与星图复用同一组跨栏连线。优先显示共同母题最多的三篇。
+const relations = new Map<string, { post: Post; sharedTags: string[] }[]>();
+for (const { from, to, sharedTags } of starGraph?.bridges ?? []) {
+  for (const [source, peer] of [[from, to], [to, from]]) {
+    const items = relations.get(source.post.id) ?? [];
+    items.push({ post: peer.post, sharedTags });
+    relations.set(source.post.id, items);
+  }
+}
+for (const items of relations.values()) {
+  items.sort((a, b) => b.sharedTags.length - a.sharedTags.length || +b.post.data.date - +a.post.data.date);
+  items.splice(3);
+}
 ---
 
 <BaseLayout {title} {description} fullWidth>
-  <header class="writing-head">
-    <p class="eyebrow">有象 · 脉络图谱</p>
-    <div class="title-row">
-      <h1><span class="hand-swipe" style="background: var(--hl-air)" aria-hidden="true"></span>{title}</h1>
-      <p class="title-gloss">
-        <span class="gloss-seal" aria-hidden="true">星</span>
-        <strong>星连成脉</strong>
-        <span class="gloss-sep" aria-hidden="true">——</span>
-        <span>循着三脉与共同母题，从一个念头读到另一个。</span>
-      </p>
-    </div>
-    <p class="meta">
-      共 {posts.length} 颗文章星点 · 3 脉星区
-      {starGraph && <> · {starGraph.bridges.length} 条跨脉母题连线</>}
-    </p>
-  </header>
-
-  {starGraph ? (
-    <figure class="atlas">
-      <div class="map-scroll" tabindex="0" role="region" aria-label="思想星图，窄屏可横向滚动">
-        <svg viewBox="0 0 1080 680" role="group" aria-labelledby="map-title" data-star-atlas>
-          <title id="map-title">思想星图，悬停或聚焦星点可查看跨脉关联，点击阅读对应文章</title>
-          <g class="bridges" aria-hidden="true">
-            {starGraph.bridges.map(({ from, to, sharedTags }) => (
-              <line
-                x1={from.x}
-                y1={from.y}
-                x2={to.x}
-                y2={to.y}
-                data-bridge-from={from.post.id}
-                data-bridge-to={to.post.id}
-                data-tags={sharedTags.join(' · ')}
-              />
-            ))}
-          </g>
-          {starGraph.sectors.map(({ category, x, y, nodes, trail }) => (
-            <g id={category.slug} role="group" aria-label={`${category.name} · ${category.subtitle}`}>
-              {nodes.length > 0 && <polyline class="trail" points={trail} />}
-              <g class="center" aria-hidden="true">
-                <circle cx={x} cy={y} r="15" class="halo" />
-                <circle cx={x} cy={y} r="5" />
-                <text x={x} y={y + 32}>{category.name} · {category.subtitle}</text>
+  <WritingIndex {title} subtitle="星连成脉" detail="循着共同母题跨栏阅读" count={`${posts.length} 篇文章`}>
+    {starGraph ? (
+      <>
+        <a class="map-link" href="#atlas">查看完整星图 ↓</a>
+        <figure id="atlas" class="atlas">
+          <div class="map-scroll" tabindex="0" role="region" aria-label="思想星图，窄屏可横向滚动">
+            <svg viewBox="0 0 1080 680" role="group" aria-labelledby="map-title" data-star-atlas>
+              <title id="map-title">思想星图，悬停或聚焦星点可查看跨脉关联，点击阅读对应文章</title>
+              <g class="bridges" aria-hidden="true">
+                {starGraph.bridges.map(({ from, to, sharedTags }) => (
+                  <line
+                    x1={from.x}
+                    y1={from.y}
+                    x2={to.x}
+                    y2={to.y}
+                    data-bridge-from={from.post.id}
+                    data-bridge-to={to.post.id}
+                    data-tags={sharedTags.join(' · ')}
+                  />
+                ))}
               </g>
-              {nodes.map(({ post, x, y, lines }) => (
-                <a
-                  class="star"
-                  href={postUrl(post)}
-                  aria-label={`${post.data.title}（${post.data.category}）`}
-                  data-star-id={post.id}
-                >
-                  <title>{post.data.title} · #{post.data.tags.join(' #')}</title>
-                  <circle cx={x} cy={y} r="13" class="halo" />
-                  <circle cx={x} cy={y} r="4.5" />
-                  <text x={x} y={y + 24}>
-                    {lines.map((line, idx) => (
-                      <tspan x={x} dy={idx === 0 ? 0 : 16}>{line}</tspan>
-                    ))}
-                  </text>
-                </a>
+              {starGraph.sectors.map(({ category, x, y, nodes, trail }) => (
+                <g role="group" aria-label={`${category.name} · ${category.subtitle}`}>
+                  {nodes.length > 0 && <polyline class="trail" points={trail} />}
+                  <g class="center" aria-hidden="true">
+                    <circle cx={x} cy={y} r="15" class="halo" />
+                    <circle cx={x} cy={y} r="5" />
+                    <text x={x} y={y + 32}>{category.name} · {category.subtitle}</text>
+                  </g>
+                  {nodes.map(({ post, x, y, lines }) => (
+                    <a
+                      class="star"
+                      href={postUrl(post)}
+                      aria-label={`${post.data.title}（${post.data.category}）`}
+                      data-star-id={post.id}
+                    >
+                      <title>{post.data.title} · #{post.data.tags.join(' #')}</title>
+                      <circle cx={x} cy={y} r="13" class="halo" />
+                      <circle cx={x} cy={y} r="4.5" />
+                      <text x={x} y={y + 24}>
+                        {lines.map((line, idx) => (
+                          <tspan x={x} dy={idx === 0 ? 0 : 16}>{line}</tspan>
+                        ))}
+                      </text>
+                    </a>
+                  ))}
+                </g>
               ))}
-            </g>
+            </svg>
+          </div>
+          <figcaption>
+            实线串起同栏文章，虚线标出 {starGraph.bridges.length} 处跨栏关联。选择星点可读原文，下方可查看共同母题。
+            <a class="map-link" href="#relations">收起星图 ↑</a>
+          </figcaption>
+        </figure>
+        <div class="relations" id="relations">
+          {starGraph.sectors.map(({ category, nodes }) => (
+            <section id={category.slug}>
+              <h2><a href={category.href}>{category.name}</a> <small>{category.subtitle}</small></h2>
+              <ul>
+                {nodes.map(({ post }) => {
+                  const matches = relations.get(post.id);
+                  return (
+                    <li class="star-entry">
+                      <a class="original" href={postUrl(post)}>{post.data.title}</a>
+                      {matches && (
+                        <details name="star" data-source-id={post.id}>
+                          <summary aria-label={`看关联 · ${post.data.title}`}>看关联</summary>
+                          <ul class="related">
+                            {matches.map(({ post: peer, sharedTags }) => (
+                              <li>
+                                <a href={postUrl(peer)}>{peer.data.title}</a>
+                                <small>{peer.data.category} · 共同母题 {sharedTags.join('、')}</small>
+                              </li>
+                            ))}
+                          </ul>
+                        </details>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
           ))}
-        </svg>
+        </div>
+      </>
+    ) : (
+      <div class="stack">
+        {illustrated.map((graph, i) => (
+          <section id={graph.category.slug}>
+            <KnowledgeGraph variant="full" {graph} eager={i === 0} />
+            <p>{graph.category.description}</p>
+          </section>
+        ))}
       </div>
-      <figcaption>
-        实线串联同一脉内的文章，虚线连接跨脉且共享母题标签的文章（悬停或聚焦任一星点可高亮其跨脉共鸣）。<span> 窄屏可左右滑动查看全图。</span>
-      </figcaption>
-    </figure>
-  ) : (
-    <div class="stack">
-      {illustrated.map((graph, i) => (
-        <section id={graph.category.slug}>
-          <KnowledgeGraph variant="full" {graph} eager={i === 0} />
-          <p>{graph.category.description}</p>
-        </section>
-      ))}
-    </div>
-  )}
+    )}
 
-  <p class="back"><a href="/posts/">按时间浏览全部文章 →</a></p>
+    <p class="back"><a href="/posts/">按时间浏览全部文章 →</a></p>
+  </WritingIndex>
 </BaseLayout>
 
 <style>
-  .atlas, .stack { max-width: 68rem; margin: 1.6rem 0; }
+  .atlas, .stack { margin: 1.6rem 0; }
+  .map-link { display: none; }
+  .relations { display: grid; gap: 2rem; margin-top: 1.6rem; }
+  .relations h2 { font: 2rem/1.4 var(--brush); border-bottom: 1px solid var(--rule); padding-bottom: .5rem; }
+  .relations h2 a, .original { text-decoration: none; }
+  .relations small { font: .94rem/1.6 var(--body); color: var(--sub); }
+  .relations ul { list-style: none; margin: 0; padding: 0; }
+  .star-entry { position: relative; padding: .3rem 0; border-bottom: 1px solid var(--rule); }
+  .original { display: flex; align-items: center; min-height: 44px; margin-right: 5.5rem; font-size: 1.05rem; overflow-wrap: anywhere; }
+  summary {
+    cursor: pointer;
+    position: absolute;
+    top: .3rem;
+    right: 0;
+    min-height: 44px;
+    padding-block: .45rem;
+    color: var(--lake);
+    font: 1rem/1.5 var(--hand);
+  }
+  details[open] summary { color: var(--accent); }
+  .relations .related { padding: .2rem 1rem; background: var(--sheet); border-left: 2px solid var(--mark); }
+  .related li { padding-block: .45rem; }
+  .related small, .related a { display: block; overflow-wrap: anywhere; }
+  .related li + li { border-top: 1px dashed var(--sheet-line); }
+  .related a { padding-block: .35rem; }
   .map-scroll {
     overflow-x: auto;
     border: 1.5px solid var(--rule);
     border-radius: var(--radius-lg);
-    background:
-      radial-gradient(ellipse at 24% 48%, var(--accent-soft), transparent 56%),
-      radial-gradient(ellipse at 74% 30%, color-mix(in srgb, var(--hl-water) 16%, transparent), transparent 52%),
-      var(--bg-elevated);
+    background: var(--sheet);
   }
   svg { display: block; width: 100%; min-width: 54rem; }
   svg text { text-anchor: middle; }
@@ -163,7 +218,11 @@ const description = GRAPH.description;
   figcaption, .stack p { margin: .65rem 0 0; }
   .stack { display: grid; gap: 2rem; }
   .back { margin-block: 1.75rem 0; }
-  @media (min-width: 56rem) { figcaption span { display: none; } }
+  @media (max-width: 62rem) {
+    .map-link { display: flex; align-items: center; width: fit-content; min-height: 44px; color: var(--lake); }
+    .atlas:not(:target) { display: none; }
+    .relations { margin-top: .6rem; }
+  }
 </style>
 
 <script>
@@ -200,13 +259,24 @@ const description = GRAPH.description;
       }
     };
 
+    // 展开文字关联时保持星图选中，暂时查看其他星点后还原。
+    const restore = () => {
+      const selected = document.querySelector<HTMLDetailsElement>('.relations details[open]');
+      if (selected?.dataset.sourceId) highlight(selected.dataset.sourceId);
+      else clearFocus();
+    };
+    for (const item of document.querySelectorAll('.relations details')) {
+      item.addEventListener('toggle', restore, { signal });
+    }
+    restore();
+
     for (const star of stars) {
       const id = star.dataset.starId;
       if (!id) continue;
       star.addEventListener('pointerenter', () => highlight(id), { signal });
-      star.addEventListener('pointerleave', clearFocus, { signal });
+      star.addEventListener('pointerleave', restore, { signal });
       star.addEventListener('focus', () => highlight(id), { signal });
-      star.addEventListener('blur', clearFocus, { signal });
+      star.addEventListener('blur', restore, { signal });
     }
   });
 </script>

@@ -1,1652 +1,183 @@
 ---
-import '../styles/ma-shan-zheng-subset.css';
-import { render } from 'astro:content';
-import inkFont1 from '@chinese-fonts/ysyrxk/dist/slideyouran-Regular2_0/5c8b4278b569da45936ab319028b1bd3.woff2?url';
-import inkFont2 from '@chinese-fonts/ysyrxk/dist/slideyouran-Regular2_0/98ae4c0e35d3c3924125a2312597de74.woff2?url';
-import inkFont3 from '@chinese-fonts/ysyrxk/dist/slideyouran-Regular2_0/fcef2cc4cb6de9887102f5de4dab0797.woff2?url';
-import inkFont4 from '@chinese-fonts/ysyrxk/dist/slideyouran-Regular2_0/1d5ed7941213e9759f8eed2f82b6f9f8.woff2?url';
-import inkFont5 from '@chinese-fonts/ysyrxk/dist/slideyouran-Regular2_0/2c5975e99b08c47147d27e2025d03328.woff2?url';
-import inkFont6 from '@chinese-fonts/ysyrxk/dist/slideyouran-Regular2_0/a97ed4868062f9d3555e0c9774cf5ea5.woff2?url';
-import inkFont7 from '@chinese-fonts/ysyrxk/dist/slideyouran-Regular2_0/4fbd091f43b08dfa77f26b625a7fcf0f.woff2?url';
-import sealFont1 from '@fontsource/ma-shan-zheng/files/ma-shan-zheng-70-400-normal.woff2?url';
-import sealFont2 from '@fontsource/ma-shan-zheng/files/ma-shan-zheng-100-400-normal.woff2?url';
-import BaseHead from '../components/BaseHead.astro';
-import Footer from '../components/Footer.astro';
-import HandDrawnDefs from '../components/HandDrawnDefs.astro';
-import Header from '../components/Header.astro';
-import HomeScrollTrail from '../components/home/HomeScrollTrail.astro';
-import InkNarrator from '../components/home/InkNarrator.astro';
-import WelcomeMist from '../components/home/WelcomeMist.astro';
-import SearchModal from '../components/SearchModal.astro';
-import { SITE_MOTTO, SITE_TITLE, categoryByName } from '../consts';
-import { PROJECTS } from '../data/projects';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Cover from '../components/home/Cover.astro';
+import Featured from '../components/home/Featured.astro';
+import ColumnMark from '../components/home/ColumnMark.astro';
+import WorkCards from '../components/WorkCards.astro';
+import { PUBLIC_EMAIL, SITE_TITLE } from '../consts';
 import { HOME } from '../home.config';
-import { formatDate, getPosts, groupByCategory, isoDate, postUrl, readingTime, wordCount } from '../lib/posts';
+import { formatDate, getPosts, groupByCategory, isoDate, postUrl, readingTime } from '../lib/posts';
 
-const inscriptionClauses = [
-  {
-    delay: 40,
-    cols: [
-      { chars: ['道', '之', '为', '物'], shift: '0em' },
-      { chars: ['惟', '恍', '惟', '惚'], shift: '0.28em' },
-    ],
-  },
-  {
-    delay: 340,
-    cols: [
-      { chars: ['惚', '兮', '恍', '兮'], shift: '0.08em' },
-      { chars: ['其', '中', '有', '象'], shift: '0.38em' },
-    ],
-  },
-  {
-    delay: 640,
-    cols: [
-      { chars: ['恍', '兮', '惚', '兮'], shift: '0.14em' },
-      { chars: ['其', '中', '有', '物'], shift: '0.42em' },
-    ],
-  },
-] as const;
-
-const charScale: Record<string, string> = {
-  道: '1.08',
-  象: '1.06',
-  物: '1.05',
-  之: '0.91',
-  兮: '0.91',
-};
-
-const allPosts = await getPosts();
-const postsById = new Map(allPosts.map((post) => [post.id, post]));
-
-const flagshipPost = postsById.get('dissolving-the-intelligence-filter');
-if (!flagshipPost) throw new Error('首页「卷首长文」缺少已发布文章：dissolving-the-intelligence-filter');
-const { headings: flagshipHeadings } = await render(flagshipPost);
-const flagshipWords = wordCount(flagshipPost.body ?? '');
-const [flagshipLeadTitle, ...flagshipSubParts] = flagshipPost.data.title.split('：');
-const flagship = {
-  post: flagshipPost,
-  category: categoryByName(flagshipPost.data.category)!,
-  leadTitle: flagshipLeadTitle,
-  subTitle: flagshipSubParts.join('：'),
-  lead: '蒸汽机曾终结延续数千年的体力崇拜，AI 则正在击碎优绩社会最后的神龛。当物质匮乏与心智稀缺同时松动，从工业契约、单维应试到“分别心”本能，一切惯性都走到了重审关口。',
-  minutes: readingTime(flagshipPost.body ?? ''),
-  wordsLabel: flagshipWords >= 1000 ? `约 ${(flagshipWords / 1000).toFixed(1)} 千字` : `约 ${flagshipWords} 字`,
-  chapters: flagshipHeadings
-    .filter((h) => h.depth === 2)
-    .map((h, i) => ({
-      num: String(i + 1).padStart(2, '0'),
-      slug: h.slug,
-      label: h.text.replace(/^[一二三四五六七八九十]+、/u, ''),
-    })),
-};
-
-type ThoughtSeed = {
-  id: string;
-  theme: string;
-  quote: string;
-  href?: string;
-  badge?: string;
-  metaNote?: string;
-};
-
-const thoughtSeeds: ThoughtSeed[] = [
-  {
-    id: 'enterprise-ai-interaction-report',
-    theme: '人机交互的容器重构',
-    quote: '制约企业 AI 回报率的已不再是模型智商，而是交互容器错配——把强代理硬塞进聊天框，只会让员工背上沉重的“返工税”。',
-    href: '/reports/enterprise-ai-interaction/',
-    badge: '全景研报',
-    metaNote: '全 5 章 · 9 张图谱',
-  },
-  {
-    id: 'against-social-darwinism',
-    theme: '文明与人禽之辨',
-    quote: '我们常把文明丈量为能力的扩张，但远古洞穴里被同伴照料数十年的重残遗骸提醒我们：文明的本质，同样在于能力的自我限制。',
-  },
-  {
-    id: 'how-disposition-forms',
-    theme: '秉性与自我重塑',
-    quote: '一天就是一生的分形缩影。在无常的外境面前结果不由人算，但秉性，是人能够一点点重塑的那部分命运。',
-  },
-];
-
-const thoughts = thoughtSeeds.map(({ id, theme, quote, href, badge, metaNote }) => {
-  const post = postsById.get(id);
-  if (!post) throw new Error(`首页「有象」缺少已发布文章：${id}`);
-  const category = categoryByName(post.data.category)!;
-  const minutes = readingTime(post.body ?? '');
-  return {
-    post,
-    category,
-    theme,
-    tone: category.tone,
-    quote,
-    href: href ?? postUrl(post),
-    badge,
-    metaLabel: metaNote ?? `约 ${minutes} 分钟`,
-  };
-});
-
-const featuredIds = new Set([flagship.post.id, ...thoughts.map(({ post }) => post.id)]);
-const thoughtStreams = groupByCategory(allPosts).map(({ category, posts }) => {
-  const rest = posts.filter((p) => !featuredIds.has(p.id));
-  const featured = posts.filter((p) => featuredIds.has(p.id));
-  return {
-    category,
-    total: posts.length,
-    items: [...rest, ...featured].slice(0, 3),
-    tone: category.tone,
-  };
-});
-
-const heroPreloadFonts = [
-  inkFont1,
-  inkFont2,
-  inkFont3,
-  inkFont4,
-  inkFont5,
-  inkFont6,
-  inkFont7,
-  sealFont1,
-  sealFont2,
-];
+const posts = await getPosts();
+const featured = posts.find(post => post.id === HOME.featured) ?? posts[0];
+if (featured?.id !== HOME.featured) console.warn('卷首文章未发布，改用最新文章。');
+const streams = groupByCategory(posts.filter(post => post !== featured));
 ---
-<!doctype html>
-<html lang="zh-CN">
-  <head><BaseHead title={SITE_TITLE} image={HOME.desktopImage} preloadFonts={heroPreloadFonts} /></head>
-  <body>
-    <HandDrawnDefs />
-    <WelcomeMist />
-    <a href="#main" class="skip-link">跳到正文</a>
-    <Header immersive />
-    <main id="main" tabindex="-1">
-      <section
-        class="hero-twilight"
-        aria-labelledby="hero-title"
-        style={`--hero-pos-desktop: ${HOME.desktopPosition}; --hero-pos-mobile: ${HOME.mobilePosition}`}
-      >
-        <picture class="hero-backdrop">
-          <source media="(max-width: 48rem) and (orientation: portrait), (max-width: 34rem)" srcset={HOME.mobileImage} />
-          <img src={HOME.desktopImage} alt="" fetchpriority="high" />
-        </picture>
-        <div class="sky-stars" aria-hidden="true">
-          <i></i><i></i><i></i><i></i><i></i><i></i>
+
+<BaseLayout title={SITE_TITLE} image={HOME.desktopImage} fullWidth>
+  <Cover />
+  <div class="pages">
+    <section id="thoughts" aria-labelledby="thoughts-title">
+      <header>
+        <div class="section-name">
+          <h2 id="thoughts-title">有象</h2>
+          <span>形之端倪<span> · 思考与文章</span></span>
         </div>
-        <div class="shell">
-          <div class="hero-copy">
-            <div class="calligraphy-stage" data-ink-stage>
-              <h1 id="hero-title" class="calligraphy-scroll" aria-label={SITE_MOTTO}>
-                {inscriptionClauses.map((clause) => (
-                  <span class="ink-clause" style={`--d: ${clause.delay}ms`} aria-hidden="true">
-                    {clause.cols.map((col) => (
-                      <span class="ink-col" style={`--col-shift: ${col.shift}`}>
-                        {col.chars.map((ch) => (
-                          <span class="ink-char" style={`--char-scale: ${charScale[ch] ?? '1'}`}>
-                            {ch}
-                          </span>
-                        ))}
-                      </span>
-                    ))}
-                  </span>
-                ))}
-              </h1>
-              <div class="calligraphy-colophon">
-                <p class="colophon-cite" style="--d: 820ms">道德经廿一章</p>
-                <button
-                  type="button"
-                  class="hero-seal"
-                  style="--d: 1080ms"
-                  data-replay-ink
-                  title="轻点重观落墨"
-                  aria-label="重播书法浮现动画"
-                >
-                  <span>惚恍</span>
-                </button>
-              </div>
+        <a href="/posts/" class="more">全部 {posts.length} 篇文章 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
+      </header>
+      {featured && <Featured post={featured} />}
+      <div class="streams" aria-label="三脉近作">
+        {streams.map(({ category, posts: [post] }) => (
+          <article class="leaf">
+            <div class="leaf-top">
+              <a href={category.href} class="category"><b>{category.name}</b>{category.subtitle}</a>
+              <ColumnMark category={category.slug} />
             </div>
-            <div class="hero-sub">
-              <p class="hero-intro">积日累思，于混沌深处，<wbr />涌现秩序，映照道迹。</p>
-              <div class="hero-actions">
-                <a href="#thoughts" class="btn-hand">
-                  读有象 ↓
-                  <svg class="btn-scribble" viewBox="0 0 180 64" preserveAspectRatio="none" aria-hidden="true">
-                    <path d="M12 14 C56 3, 138 5, 166 20 C178 30, 170 50, 140 56 C96 63, 28 60, 10 44 C2 32, 6 18, 22 12" stroke-width="2.2" stroke-linecap="round" />
-                  </svg>
-                </a>
-                <a href="#works" class="btn-hand btn-hand--paper">观有物 ↓</a>
-              </div>
-              <nav class="hero-guide" aria-label="站内速览">
-                <a href="/posts/">有象（{allPosts.length} 篇文章）</a>
-                <span aria-hidden="true">·</span>
-                <a href="/projects/">有物（{PROJECTS.length} 件作品）</a>
-                <span aria-hidden="true">·</span>
-                <a href="/graph/">思想星图</a>
-              </nav>
-            </div>
-          </div>
-        </div>
-        <a class="scroll-cue" href="#thoughts">
-          <span>慢慢往下滑</span>
-          <svg width="33" height="39" viewBox="0 0 33 39" fill="none" stroke="currentColor"
-            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M4 3 C21 2 29 15 21 18 C13 20 14 8 22 13 Q30 19 21 35 M15 26 L21 35 L29 28" />
-          </svg>
-        </a>
-      </section>
-
-      <HomeScrollTrail />
-
-      <section id="thoughts" class="home-section shell" aria-labelledby="thoughts-title" data-reveal>
-        <header class="section-head">
-          <p class="eyebrow">Scene 01 / 02 · 惚兮恍兮，其中有象</p>
-          <div class="section-heading">
-            <h2 id="thoughts-title"><span class="hand-swipe" style="background: var(--hl-leaf)" aria-hidden="true"></span>有象 <small>形之端倪 · 思考与文章</small></h2>
-            <a href="/posts/">
-              全部 {allPosts.length} 篇文章 →
-              <svg class="section-underline" viewBox="0 0 96 8" preserveAspectRatio="none" aria-hidden="true">
-                <path data-draw-stroke d="M2 4 Q9 7 17 4 T33 4 T49 4 T65 4 T81 4 Q88 6 94 3" />
-              </svg>
-            </a>
-          </div>
-          <p class="section-intro">以技术史观照当下浪潮，在哲学批判与心性体察中厘清人的边界。</p>
-        </header>
-
-        <article class="thought-flagship" aria-labelledby="flagship-title" data-reveal>
-          <span class="hand-tape tape-left" aria-hidden="true"></span>
-          <span class="hand-tape tape-right" aria-hidden="true"></span>
-          <div class="flagship-main">
-            <header class="flagship-bar">
-              <div class="flagship-badges">
-                <span class="flagship-seal">卷首长文</span>
-                <a class:list={['thought-cat', `tone-${flagship.category.tone}`]} href={flagship.category.href}>{flagship.category.name}</a>
-                <span class="flagship-bridge">贯通三脉</span>
-              </div>
-              <span class="flagship-meta">
-                <time datetime={isoDate(flagship.post.data.date)}>{formatDate(flagship.post.data.date)}</time>
-                <span aria-hidden="true"> · </span>
-                <span>约 {flagship.minutes} 分钟</span>
-                <span aria-hidden="true"> · </span>
-                <span>{flagship.wordsLabel}</span>
-              </span>
-            </header>
-
-            <h3 id="flagship-title" class="flagship-title">
-              <a href={postUrl(flagship.post)}>
-                <span class="flagship-title-hl">{flagship.leadTitle}</span>{flagship.subTitle && <span class="flagship-title-sub">：{flagship.subTitle}</span>}
+            {post ? (
+              <a href={postUrl(post)} class="entry">
+                <h3>{(post.data.cardTitle ?? post.data.title).split(/(?<=，)|(?<=当编码速度)/u).map(phrase => <span>{phrase}</span>)}</h3>
+                <p>{post.data.cardLead ?? post.data.description}</p>
+                <div class="entry-foot">
+                  <span><time datetime={isoDate(post.data.date)}>{formatDate(post.data.date)}</time>　·　约 {readingTime(post.body ?? '')} 分钟</span>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
+                </div>
               </a>
-            </h3>
-
-            <p class="flagship-lead">{flagship.lead}</p>
-
-            <footer class="flagship-foot">
-              <ul class="flagship-tags" aria-label="文章标签">
-                {flagship.post.data.tags.map((tag) => (
-                  <li><a href={`/tags/${encodeURIComponent(tag)}/`}>#{tag}</a></li>
-                ))}
-              </ul>
-              <a class="btn-hand flagship-cta" href={postUrl(flagship.post)}>展卷通读全文 →</a>
-            </footer>
-          </div>
-
-          <aside class="flagship-chapters" aria-label="卷首长文章节脉络">
-            <p class="flagship-chapters-head">
-              <span>全篇五折 · 点选直达</span>
-              <svg viewBox="0 0 56 6" aria-hidden="true" focusable="false">
-                <path d="M1 3 Q8 0 15 3 T29 3 T43 3 T55 3" />
-              </svg>
-            </p>
-            <ol class="flagship-chapter-list">
-              {flagship.chapters.map(({ num, slug, label }) => (
-                <li>
-                  <a href={`${postUrl(flagship.post)}#${slug}`}>
-                    <span class="chapter-num" aria-hidden="true">{num}</span>
-                    <span class="chapter-label">{label}</span>
-                  </a>
-                </li>
-              ))}
-            </ol>
-          </aside>
-        </article>
-
-        <div class="thought-triptych">
-          {thoughts.map(({ theme, tone, quote, post, category, href, badge, metaLabel }, index) => (
-            <article class:list={['thought-card', `tone-${tone}`]} data-reveal>
-              <span class="hand-tape thought-tape" aria-hidden="true"></span>
-              <header class="thought-top">
-                <span class="thought-number">{String(index + 1).padStart(2, '0')}</span>
-                <div class="thought-heading">
-                  <div class="thought-tags">
-                    <a class="thought-cat" href={category.href}>{category.name}</a>
-                    {badge && <span class="thought-badge">{badge}</span>}
-                  </div>
-                  <h3><a href={href}>{theme}</a></h3>
-                </div>
-              </header>
-              <blockquote class="thought-quote">
-                <svg class="thought-quote-mark" width="28" height="20" viewBox="0 0 34 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M13 4 C7 6 4 11 4 17 C4 20 6.5 21.5 9.5 21 C12.5 20.5 13.5 18 13 15.5 C12.5 13.2 10 12.8 8 13.5" />
-                  <path d="M29 4 C23 6 20 11 20 17 C20 20 22.5 21.5 25.5 21 C28.5 20.5 29.5 18 29 15.5 C28.5 13.2 26 12.8 24 13.5" />
-                </svg>
-                <p>{quote}</p>
-              </blockquote>
-              <footer class="thought-source">
-                <a class="thought-post-title" href={href}>{post.data.title}</a>
-                <div class="thought-foot-row">
-                  <span class="meta">
-                    <time datetime={isoDate(post.data.date)}>{formatDate(post.data.date)}</time>
-                    <span aria-hidden="true"> · </span>
-                    <span>{metaLabel}</span>
-                  </span>
-                  <a class="read-link" href={href} aria-label={`阅读全文：${post.data.title}`}>展卷细读 →</a>
-                </div>
-              </footer>
-            </article>
-          ))}
+            ) : <p>{category.glossBody}</p>}
+          </article>
+        ))}
+      </div>
+    </section>
+    <section id="works" aria-labelledby="works-title">
+      <header>
+        <div class="section-name">
+          <h2 id="works-title">有物</h2>
+          <span>实之根基<span> · 作品与造物</span></span>
         </div>
-
-        <div class="thought-streams" data-reveal>
-          <span class="hand-tape tape-left" aria-hidden="true"></span>
-          <span class="hand-tape tape-right" aria-hidden="true"></span>
-          <div class="streams-grid">
-            {thoughtStreams.map(({ category, total, items, tone }) => (
-              <section class:list={['stream-col', `tone-${tone}`]} aria-labelledby={`stream-${category.slug}`}>
-                <header class="stream-head">
-                  <div class="stream-title-row">
-                    <h3 id={`stream-${category.slug}`}>
-                      <a href={category.href}>
-                        <span class="stream-dot" aria-hidden="true"></span>
-                        <span>{category.name}</span>
-                        <small>{category.subtitle}</small>
-                      </a>
-                    </h3>
-                    <span class="stream-count">{total} 篇</span>
-                  </div>
-                  <p class="stream-desc">{category.description}</p>
-                </header>
-                <ul class="stream-list">
-                  {items.map((item) => (
-                    <li>
-                      <a href={postUrl(item)}>
-                        <span class="stream-post-title">{item.data.title}</span>
-                        <time datetime={isoDate(item.data.date)}>{formatDate(item.data.date).slice(5)}</time>
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-                <a class="stream-more" href={category.href}>进入「{category.name}」→</a>
-              </section>
-            ))}
-          </div>
-          <div class="streams-bar">
-            <InkNarrator text="每篇文章都是一颗星点，循着共同母题还能在「思想星图」里串起脉络！" pose="point" />
-            <div class="streams-actions">
-              <a class="btn-hand" href="/posts/">
-                翻阅全部文章 →
-                <svg class="btn-scribble" viewBox="0 0 132 48" preserveAspectRatio="none" aria-hidden="true">
-                  <ellipse cx="66" cy="24" rx="63" ry="21" transform="rotate(-2 66 24)" vector-effect="non-scaling-stroke" />
-                </svg>
-              </a>
-              <a class="btn-hand btn-hand--paper" href="/graph/">漫游思想星图 →</a>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section id="works" class="home-section shell" aria-labelledby="works-title" data-reveal>
-        <header class="section-head">
-          <p class="eyebrow">Scene 02 / 02 · 恍兮惚兮，其中有物</p>
-          <div class="section-heading">
-            <h2 id="works-title"><span class="hand-swipe" aria-hidden="true"></span>有物 <small>实之根基 · 作品与造物</small></h2>
-            <a href="/projects/">
-              全部作品 →
-              <svg class="section-underline" viewBox="0 0 96 8" preserveAspectRatio="none" aria-hidden="true">
-                <path data-draw-stroke d="M2 5 Q10 1 18 4 T34 4 T50 4 T66 4 T82 4 Q89 2 94 3" />
-              </svg>
-            </a>
-          </div>
-          <p class="section-intro">以物证思——把日常思考与真实摩擦，顺手打磨成可运行、可验证的小工具。</p>
-        </header>
-        <div class="works-grid">
-          {PROJECTS.map((project, i) => {
-            const hasDarkCover = project.coverLight !== project.coverDark;
-            return (
-              <article class:list={['work-card', i % 2 === 1 && 'is-even']} data-reveal>
-                <span class="hand-tape work-tape" aria-hidden="true"></span>
-                <a href={project.href} class="work-thumb" aria-label={`查看${project.name}`} transition:name={`project-hero-${project.slug}`}>
-                  <img class:list={{ 'shot-light': hasDarkCover }} src={project.coverLight} alt={project.coverAlt} loading="lazy" />
-                  {hasDarkCover && <img class="shot-dark" src={project.coverDark} alt={project.coverAlt} loading="lazy" />}
-                </a>
-                <div class="work-body">
-                  <p class="work-meta">{project.meta}</p>
-                  <div class="work-title-row">
-                    <h3 transition:name={`project-title-${project.slug}`}>
-                      <span class="hand-swipe" style={i % 2 === 1 ? 'background: var(--hl-water)' : undefined} aria-hidden="true"></span><a href={project.href}>{project.name}</a>
-                    </h3>
-                    <span class="work-subtitle">{project.subtitle}</span>
-                  </div>
-                  <p class="work-tagline">{project.tagline}</p>
-                  <div class="work-foot">
-                    <ul class="highlights">
-                      {project.highlights.map((highlight) => <li>{highlight}</li>)}
-                    </ul>
-                    <a class="work-cta" href={project.href}>{project.cta} →</a>
-                  </div>
-                </div>
-              </article>
-            );
-          })}
-        </div>
-      </section>
-
-      <section id="outro" class="home-outro shell" aria-labelledby="outro-title" data-reveal>
-        <h2 id="outro-title">这里的文字与器物，都在持续生长。</h2>
-        <p>如果你想了解这些文字与作品背后的来龙去脉，或者只是想聊聊 AI 时代的思考与实践，欢迎继续走进去看看。</p>
-        <nav class="outro-links" aria-label="继续探索">
-          <a class="btn-hand btn-hand--paper" href="/about/">行迹与关于</a>
-          <a class="btn-hand btn-hand--paper" href="/rss.xml">RSS 订阅</a>
-          <a class="btn-hand btn-hand--paper" href="https://github.com/mesiphy" rel="me external">GitHub ↗</a>
-        </nav>
-      </section>
-    </main>
-    <Footer />
-    <SearchModal />
-  </body>
-</html>
+        <a href="/projects/" class="more">全部作品 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 19 5M6 5h13v13"/></svg></a>
+      </header>
+      <WorkCards />
+    </section>
+    <section id="outro" aria-labelledby="outro-title">
+      <h2 id="outro-title">这里的文字与器物，都在持续生长。</h2>
+      <nav aria-label="关于与联系">
+        <a href="/about/">行迹与关于 ↗</a>
+        {PUBLIC_EMAIL && <a href={`mailto:${PUBLIC_EMAIL}`}>邮件联系 ↗</a>}
+        <a href="/rss.xml" data-astro-reload>订阅文章摘要 ↗</a>
+      </nav>
+    </section>
+  </div>
+</BaseLayout>
 
 <style>
-  main { padding: 0; background: transparent; overflow-x: clip; }
-  main :global(.home-trail .trail-active-path) {
-    clip-path: inset(0 0 calc(100% - var(--trail-progress, 0%)) 0);
-  }
-  p, ul, blockquote { margin: 0; }
-
-  .hero-twilight {
-    --ink-brush: #1d1714;
-    --ink-cite: #473b33;
-    --ink-sub: #2d241f;
-    --ink-guide: #4f4239;
-    --seal-red: #b2372f;
+  :global(#main:has(> .pages)) {
     position: relative;
     isolation: isolate;
-    min-height: 100svh;
-    overflow: hidden;
-    color: var(--ink-brush);
-  }
-  :global(html[data-theme='dusk']) .hero-twilight {
-    --ink-brush: #f5ede3;
-    --ink-cite: rgb(245 237 227 / 0.76);
-    --ink-sub: rgb(248 241 234 / 0.9);
-    --ink-guide: rgb(245 237 227 / 0.78);
-    --seal-red: #cf4d44;
-  }
-  .hero-backdrop, .hero-twilight::before, .sky-stars {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-  }
-  .hero-backdrop { z-index: -3; }
-  .hero-backdrop img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: var(--hero-pos-desktop, 50% 50%);
-  }
-  .hero-twilight::before {
-    content: '';
-    z-index: -2;
+    overflow: clip;
+    padding: 0 0 56px;
+    --tint: #deebee;
+    --haze: #f7dacc;
     background:
-      linear-gradient(180deg, rgb(28 22 18 / 0.42) 0%, rgb(28 22 18 / 0.14) 4.4rem, transparent 8.5rem),
-      radial-gradient(ellipse 46% 54% at 69% 44%, rgb(252 246 236 / 0.68) 0%, rgb(248 239 226 / 0.34) 58%, transparent 84%);
-    transition: opacity 820ms var(--ease-out);
+      linear-gradient(transparent 68%, var(--paper)),
+      radial-gradient(ellipse 90% 50% at 0 43%, var(--tint), transparent 95%),
+      radial-gradient(ellipse 70% 55% at 98% 51%, color-mix(in srgb, var(--haze) 73%, var(--paper)), transparent 86%),
+      var(--paper);
   }
-  :global(html[data-theme='dusk']) .hero-twilight::before {
-    background:
-      linear-gradient(180deg, rgb(18 14 22 / 0.56) 0%, rgb(18 14 22 / 0.26) 45%, rgb(22 18 26 / 0.62) 100%),
-      radial-gradient(ellipse 48% 54% at 69% 44%, rgb(20 16 24 / 0.48) 0%, transparent 82%);
+  :global(html[data-theme='dusk'] #main:has(> .pages)) { --tint: #233d4e; --haze: #493234; }
+  .pages {
+    width: min(1120px, 100% - 2 * var(--gutter));
+    margin: auto;
+    position: relative;
+    isolation: isolate;
+    line-height: 1.7;
   }
-  :global(html.is-mist-active) .hero-twilight::before {
-    opacity: 0.42;
-  }
-  :global(.site-header.immersive),
-  :global(.home-trail) {
-    transition: background-color var(--dur-mid) var(--ease-out), color var(--dur-mid) var(--ease-out),
-      opacity 720ms var(--ease-out) 180ms;
-  }
-  .hero-copy,
-  .scroll-cue {
-    transition: opacity 780ms var(--ease-out) 160ms, transform 780ms var(--ease-out) 160ms;
-  }
-  :global(html.is-mist-active) .hero-copy,
-  :global(html.is-mist-active) .scroll-cue,
-  :global(html.is-mist-active .site-header.immersive),
-  :global(html.is-mist-active .home-trail) {
-    opacity: 0;
-    pointer-events: none;
-  }
-  :global(html.is-mist-active) .hero-copy {
-    transform: translateY(10px);
-  }
-  .hero-twilight::after {
+  .pages::before {
     content: '';
     position: absolute;
-    inset: auto 0 0;
+    inset: 0 calc((100% - 100vw) / 2);
+    pointer-events: none;
     z-index: -1;
-    height: clamp(6rem, 15vh, 10rem);
-    background: linear-gradient(180deg, transparent, var(--bg));
-    pointer-events: none;
+    background: repeating-linear-gradient(transparent 0 35px, var(--rule-line) 35px 36px);
+    mask-image: linear-gradient(transparent, black 6rem, black 92%, transparent);
   }
-  .sky-stars { z-index: -1; }
-  .sky-stars i {
-    position: absolute;
-    width: 2px;
-    height: 2px;
-    border-radius: 50%;
-    background: rgb(255 249 245 / 0.85);
-    opacity: 0.55;
-  }
-  .sky-stars i:nth-child(1) { left: 9%; top: 24%; --period: 5.1s; }
-  .sky-stars i:nth-child(2) { left: 21%; top: 12%; --period: 6.4s; }
-  .sky-stars i:nth-child(3) { left: 37%; top: 35%; --period: 4.2s; }
-  .sky-stars i:nth-child(4) { left: 49%; top: 9%; --period: 7.5s; }
-  .sky-stars i:nth-child(5) { left: 77%; top: 16%; --period: 5.8s; }
-  .sky-stars i:nth-child(6) { left: 91%; top: 32%; --period: 6.9s; }
-  .sky-stars i:nth-child(3n) { width: 3px; height: 3px; }
-  @keyframes starlight {
-    0%, 100% { opacity: 0.25; }
-    50% { opacity: 0.9; }
-  }
-
-  .hero-copy {
-    width: min(36rem, 56%);
-    margin-inline-start: auto;
-    padding-block: clamp(5rem, 12.5vh, 8.5rem) 4.8rem;
-  }
-
-  /* ---------- 竖排题跋与落款朱印 ---------- */
-  .calligraphy-stage {
-    display: inline-flex;
-    flex-direction: row-reverse;
-    align-items: flex-start;
-    gap: clamp(0.75rem, 1.8vw, 1.35rem);
-    padding-block: 0.2rem 0.4rem;
-  }
-  .calligraphy-scroll {
-    display: inline-flex;
-    flex-direction: row-reverse;
-    align-items: flex-start;
-    gap: clamp(0.75rem, 1.85vw, 1.32rem);
-    margin: 0;
-    font-family: 'slideyouran', var(--font-brush);
-    font-size: clamp(2.45rem, 3.8vw, 3.4rem);
-    font-weight: 400;
-    font-synthesis-weight: none;
-    line-height: 1.18;
-    color: var(--ink-brush);
-    filter: drop-shadow(0 1px 10px rgb(252 246 236 / 0.6));
-  }
-  :global(html[data-theme='dusk']) .calligraphy-scroll {
-    filter: drop-shadow(0 2px 10px rgb(16 12 20 / 0.68));
-  }
-  .ink-clause {
-    display: inline-flex;
-    flex-direction: row-reverse;
-    align-items: flex-start;
-    gap: clamp(0.4rem, 1.05vw, 0.76rem);
-  }
-  .ink-col {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.08em;
-    padding-top: var(--col-shift, 0em);
-  }
-  .ink-char {
-    display: inline-block;
-    transform: scale(var(--char-scale, 1));
-    transform-origin: center center;
-    user-select: none;
-  }
-  .calligraphy-colophon {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.65rem;
-    padding-top: clamp(2.1rem, 4.2vw, 3.2rem);
-    margin-inline-end: 0.15rem;
-  }
-  .colophon-cite {
-    writing-mode: vertical-rl;
-    letter-spacing: 0.18em;
-    font-family: 'LXGW WenKai', var(--font-hand);
-    font-size: clamp(0.86rem, 1.08vw, 0.98rem);
-    line-height: 1.2;
-    color: var(--ink-cite);
-    user-select: none;
-  }
-  .hero-seal {
-    display: inline-grid;
-    place-items: center;
-    padding: 0.28rem 0.24rem;
-    border: 2px solid var(--seal-red);
-    border-radius: 3px 6px 4px 5px;
-    background: color-mix(in srgb, var(--seal-red) 10%, transparent);
-    color: var(--seal-red);
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--seal-red) 28%, transparent);
-    font-family: 'Ma Shan Zheng', var(--font-brush);
-    font-size: clamp(0.88rem, 1.05vw, 0.98rem);
-    line-height: 1.05;
-    writing-mode: vertical-rl;
-    letter-spacing: 0.08em;
-    cursor: pointer;
-    transform: rotate(-2deg);
-    transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
-  }
-  .hero-seal:is(:hover, :focus-visible) {
-    background: color-mix(in srgb, var(--seal-red) 20%, transparent);
-    transform: rotate(0deg) scale(1.06);
-  }
-
-  .hero-sub {
-    margin-top: clamp(1.1rem, 2.4vh, 1.6rem);
-  }
-  .hero-intro {
-    position: relative;
-    display: inline-block;
-    max-width: min(100%, 30em);
-    padding: 0.52rem 1.02rem 0.52rem 0.9rem;
-    border: 1px solid rgb(30 24 20 / 0.14);
-    border-inline-start: 3.5px solid var(--seal-red);
-    border-radius: 3px 12px 10px 3px / 4px 10px 12px 4px;
-    background: linear-gradient(96deg, rgb(255 252 246 / 0.9), rgb(248 242 230 / 0.82));
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    box-shadow:
-      0 10px 24px -14px rgb(28 22 18 / 0.32),
-      0 1px 2px rgb(28 22 18 / 0.08);
-    color: var(--ink-brush);
-    font: 700 clamp(1.04rem, 1.26vw, 1.16rem)/1.62 'LXGW WenKai', var(--font-hand);
-    letter-spacing: 0.035em;
-    text-align: start;
-  }
-  :global(html[data-theme='dusk']) .hero-intro {
-    border-color: rgb(245 237 227 / 0.16);
-    border-inline-start-color: var(--seal-red);
-    background: linear-gradient(96deg, rgb(26 21 33 / 0.84), rgb(20 16 26 / 0.74));
-    box-shadow:
-      0 12px 28px -12px rgb(0 0 0 / 0.56),
-      inset 0 1px 0 rgb(255 255 255 / 0.05);
-    color: #f7f0e8;
-  }
-  .hero-actions, .outro-links { display: flex; flex-wrap: wrap; align-items: center; }
-  .hero-actions { gap: 1rem; margin-top: 1.15rem; }
-  .hero-guide {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: .3rem .55rem;
-    margin-top: 1rem;
-    color: var(--ink-guide);
-    font: .9rem/1.6 'LXGW WenKai', var(--font-hand);
-  }
-  .hero-guide a {
-    color: var(--ink-sub);
-    text-decoration-color: color-mix(in srgb, var(--ink-sub) 34%, transparent);
-  }
-  .hero-guide a:hover {
-    color: var(--accent);
-    text-decoration-color: var(--accent);
-  }
-  :global(html[data-theme='dusk']) .hero-guide a:hover {
-    color: var(--hl-sun);
-    text-decoration-color: var(--hl-sun);
-  }
-
-  @keyframes clause-emerge {
-    0% {
-      opacity: 0;
-      transform: translate3d(0, 8px, 0);
-    }
-    60% {
-      opacity: 0.94;
-      transform: translate3d(0, 0, 0);
-    }
-    100% {
-      opacity: 1;
-      transform: translate3d(0, 0, 0);
-    }
-  }
-  @keyframes seal-stamp {
-    0% {
-      opacity: 0;
-      transform: scale(1.24) rotate(-7deg);
-    }
-    68% {
-      opacity: 0.96;
-      transform: scale(0.96) rotate(-2deg);
-    }
-    100% {
-      opacity: 0.92;
-      transform: scale(1) rotate(-2deg);
-    }
-  }
-  @keyframes sub-fade-up {
-    0% {
-      opacity: 0;
-      transform: translate3d(0, 6px, 0);
-    }
-    100% {
-      opacity: 1;
-      transform: translate3d(0, 0, 0);
-    }
-  }
-
-  @media screen and (prefers-reduced-motion: no-preference) {
-    .ink-clause {
-      opacity: 0;
-      animation: clause-emerge 620ms var(--ease-out) var(--d, 0ms) forwards;
-    }
-    .colophon-cite {
-      opacity: 0;
-      animation: clause-emerge 540ms var(--ease-out) var(--d, 820ms) forwards;
-    }
-    .hero-seal {
-      opacity: 0;
-      animation: seal-stamp 440ms var(--ease-out) var(--d, 1080ms) forwards;
-    }
-    .hero-sub {
-      opacity: 0;
-      animation: sub-fade-up 680ms cubic-bezier(0.37, 0, 0.24, 1) 1240ms forwards;
-    }
-    .scroll-cue {
-      opacity: 0;
-      animation: sub-fade-up 640ms cubic-bezier(0.37, 0, 0.24, 1) 1420ms forwards;
-    }
-    :global(html.is-mist-active) .ink-clause,
-    :global(html.is-mist-active) .colophon-cite,
-    :global(html.is-mist-active) .hero-seal,
-    :global(html.is-mist-active) .hero-sub,
-    :global(html.is-mist-active) .scroll-cue,
-    .calligraphy-stage.is-resetting .ink-clause,
-    .calligraphy-stage.is-resetting .colophon-cite,
-    .calligraphy-stage.is-resetting .hero-seal {
-      animation: none !important;
-      opacity: 0;
-    }
-  }
-  .scroll-cue {
-    position: absolute;
-    left: 50%;
-    bottom: .6rem;
-    display: flex;
-    align-items: center;
-    gap: .25rem;
-    padding: .15rem .45rem;
-    color: var(--ink);
-    font: .94rem/1.3 var(--font-hand);
-    text-decoration: none;
-    text-shadow: 0 1px 10px rgb(252 246 236 / 0.85);
-    transform: translateX(-50%);
-  }
-  :global(html[data-theme='dusk']) .scroll-cue {
-    text-shadow: 0 2px 8px rgb(16 12 20 / 0.72);
-  }
-  .scroll-cue svg { transform-origin: 20% 5%; }
-
-  .home-section { padding-block-start: clamp(3.5rem, 7vw, 6rem); }
-  .section-head { margin-bottom: clamp(2rem, 4vw, 3.4rem); }
-  .eyebrow { color: var(--accent); font: .95rem/1.5 var(--font-hand); letter-spacing: .04em; }
-  .section-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .4rem 1rem; margin-block: .35rem .6rem; }
-  .section-heading h2 { font-size: clamp(2rem, 3.6vw, 2.85rem); }
-  .section-heading .hand-swipe { inset-inline-end: auto; width: 2.18em; }
-  .section-heading small { margin-inline-start: .35rem; color: var(--ink-soft); font: .95rem var(--font-hand); }
-  .section-heading a { position: relative; padding-bottom: .2rem; font: 1rem/1.5 var(--font-hand); text-decoration: none; }
-  .section-underline {
-    position: absolute;
-    inset: auto 0 0;
-    width: 100%;
-    height: .35rem;
-    fill: none;
-    stroke: var(--accent);
-    stroke-width: 1.6;
-    stroke-linecap: round;
-    pointer-events: none;
-  }
-  .section-intro { color: var(--ink-soft); font-size: .95rem; }
-
-  .hand-tape {
-    z-index: 1;
-    top: -.65rem;
-    width: clamp(3.2rem, 6vw, 5.4rem);
-    border-block: 1px solid rgb(122 92 50 / .14);
-    clip-path: polygon(1% 0, 100% 2%, 98% 32%, 100% 57%, 98% 100%, 0 96%, 2% 64%, 0 35%);
-  }
-  .tape-left { left: 1.15rem; transform: rotate(-8deg); }
-  .tape-right { right: 1.15rem; transform: rotate(8deg); }
-
-  /* ---------- Scene 01 · 有象（卷首长文 + 思想三折笺 + 三脉书目） ---------- */
-  .tone-leaf { --tone-color: var(--hl-leaf); }
-  .tone-water { --tone-color: var(--hl-water); }
-  .tone-sun { --tone-color: var(--hl-sun); }
-
-  .thought-flagship {
-    position: relative;
-    display: grid;
-    grid-template-columns: minmax(0, 1.32fr) minmax(19rem, 0.98fr);
-    gap: clamp(1.35rem, 2.6vw, 2rem);
-    margin-bottom: clamp(1.35rem, 2.6vw, 1.9rem);
-    padding: clamp(1.35rem, 2.8vw, 2.05rem);
-    border: 2px solid var(--ink);
-    border-radius: 9px 15px 10px 6px / 10px 6px 14px 8px;
-    background: var(--card);
-    box-shadow: 6px 6px 0 rgb(30 27 24 / 0.14);
-    transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
-  }
-  .flagship-main {
-    display: flex;
-    flex-direction: column;
-    gap: .95rem;
-    min-width: 0;
-  }
-  .flagship-bar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: .5rem .85rem;
-  }
-  .flagship-badges {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: .45rem;
-  }
-  .flagship-seal {
-    display: inline-block;
-    padding: .1rem .58rem;
-    border: 1.7px solid var(--accent);
-    border-radius: 4px 8px 5px 7px;
-    background: color-mix(in srgb, var(--accent) 10%, transparent);
-    color: var(--accent);
-    font: .82rem/1.45 var(--font-hand);
-    letter-spacing: .06em;
-    transform: rotate(-1.5deg);
-  }
-  .flagship-bridge {
-    color: var(--ink-subtle);
-    font: .82rem/1.45 var(--font-hand);
-  }
-  .flagship-bridge::before {
-    content: '· ';
-  }
-  .flagship-meta {
-    padding: .16rem .7rem;
-    background: var(--tape);
-    color: #1e1b18;
-    font: .82rem/1.45 var(--font-hand);
-    transform: rotate(-1deg);
-  }
-  .flagship-title {
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: clamp(1.68rem, 2.75vw, 2.28rem);
-    line-height: 1.3;
-  }
-  .flagship-title a {
-    color: var(--ink);
-    text-decoration: none;
-  }
-  .flagship-title a:is(:hover, :focus-visible) {
-    color: var(--accent);
-  }
-  .flagship-title-hl {
-    padding-inline: .1em;
-    background: linear-gradient(180deg, transparent 58%, rgb(255 216 77 / 0.56) 58%, rgb(255 216 77 / 0.56) 93%, transparent 93%);
-    -webkit-box-decoration-break: clone;
-    box-decoration-break: clone;
-  }
-  .flagship-title-sub {
-    font-size: .9em;
-  }
-  .flagship-lead {
-    padding: .78rem 1rem;
-    background: var(--paper);
-    border-left: 3.5px solid var(--accent);
-    border-radius: 0 8px 8px 0;
-    color: var(--ink-soft);
-    font: .96rem/1.76 'LXGW WenKai', var(--font-hand);
-    text-wrap: pretty;
-  }
-  .flagship-foot {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: .75rem 1rem;
-    margin-top: auto;
-    padding-top: .35rem;
-  }
-  .flagship-tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: .4rem .6rem;
-    padding: 0;
-    list-style: none;
-  }
-  .flagship-tags a {
-    color: var(--ink-subtle);
-    font: .84rem/1.5 var(--font-hand);
-    text-decoration: none;
-  }
-  .flagship-tags a:hover { color: var(--accent); }
-  .flagship-cta {
-    flex: none;
-    padding: .46rem 1.05rem;
-    font: .95rem/1.35 'LXGW WenKai', var(--font-hand);
-  }
-
-  .flagship-chapters {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: .7rem;
-    padding-inline-start: clamp(1.2rem, 2.4vw, 1.85rem);
-    border-inline-start: 1.5px dashed var(--rule);
-    min-width: 0;
-  }
-  .flagship-chapters-head {
-    display: flex;
-    flex-direction: column;
-    gap: .2rem;
-    color: var(--ink-subtle);
-    font: .86rem/1.4 var(--font-hand);
-  }
-  .flagship-chapters-head svg {
-    width: 3.1rem;
-    height: 6px;
-    fill: none;
-    stroke: var(--accent);
-    stroke-width: 1.6;
-    stroke-linecap: round;
-  }
-  .flagship-chapter-list {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: .42rem;
-    padding: 0;
-    list-style: none;
-  }
-  .flagship-chapter-list::before {
+  #thoughts { padding-top: 32px; }
+  #works { padding-top: 74px; }
+  header, .leaf-top, .entry-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  header { margin-bottom: 24px; flex-wrap: wrap; }
+  .section-name { display: flex; align-items: baseline; gap: 21px; font: 1.18rem/1.6 var(--hand); color: var(--mid); }
+  .section-name h2 { font-size: 3.06rem; line-height: 1.25; letter-spacing: .025em; color: var(--ink); }
+  .section-name h2, .category b { position: relative; isolation: isolate; }
+  .section-name h2::before, .category b::before {
     content: '';
     position: absolute;
-    inset-block: 12px;
-    left: 12px;
-    border-left: 1.8px dotted var(--rule);
-    pointer-events: none;
+    z-index: -1;
+    inset: 58% -5% 7%;
+    background: var(--mark);
+    transform: rotate(-2deg);
+    border-radius: 7% 25% 11% 15% / 49% 20% 40% 28%;
+    opacity: .84;
   }
-  .flagship-chapter-list a {
-    position: relative;
-    display: grid;
-    grid-template-columns: 25px minmax(0, 1fr);
-    align-items: center;
-    gap: .55rem;
-    padding: .24rem .4rem .24rem 0;
-    border-radius: var(--radius-sm);
-    color: var(--ink-soft);
-    font: .87rem/1.45 var(--font-hand);
-    text-decoration: none;
-    transition: color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
-  }
-  .chapter-num {
-    display: grid;
-    place-items: center;
-    width: 25px;
-    height: 25px;
-    border: 1.6px solid var(--ink);
-    border-radius: var(--radius-circle-hand);
-    background: var(--card);
-    color: var(--ink);
-    font: .78rem/1 var(--font-hand);
-    transition: background-color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
-  }
-  .chapter-label {
-    min-width: 0;
-  }
-  .flagship-chapter-list a:is(:hover, :focus-visible) {
-    color: var(--ink);
-    background: color-mix(in srgb, var(--hl-sun) 20%, transparent);
-  }
-  .flagship-chapter-list a:is(:hover, :focus-visible) .chapter-num {
-    background: var(--hl-sun);
-    color: #1e1b18;
-    transform: scale(1.06);
-  }
-
-  .thought-triptych {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: clamp(1.1rem, 2.2vw, 1.65rem);
-  }
-  .thought-card {
-    position: relative;
+  a { text-decoration: none; }
+  .more, .category, #outro a { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font: 1.18rem/1.4 var(--hand); color: var(--lake); }
+  .more { position: relative; }
+  .more::after { content: ''; position: absolute; bottom: 4px; left: 0; right: 0; height: 3px; border-top: 1.6px solid currentColor; border-radius: 55% 40%; transform: rotate(-1.4deg); }
+  svg { width: 19px; height: 19px; flex: none; stroke: currentColor; stroke-width: 1.65; fill: none; }
+  .streams { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-top: 34px; }
+  .leaf {
     display: flex;
     flex-direction: column;
-    gap: 1rem;
-    padding: clamp(1.25rem, 2.3vw, 1.7rem);
-    border: 2px solid var(--ink);
-    border-radius: 7px 14px 9px 6px;
-    background: var(--card);
-    box-shadow: 5px 5px 0 rgb(30 27 24 / 0.13);
-    transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
+    padding: 17px 26px 22px;
+    border: 1px solid var(--sheet-line);
+    border-radius: 8px 5px 11px 9px / 9px 8px 6px 6px;
+    background: var(--sheet);
+    box-shadow: var(--shadow-card);
+    overflow-wrap: anywhere;
   }
-  .thought-tape {
-    inset-inline: 0;
-    margin-inline: auto;
-    width: 4.1rem;
-    height: 1.05rem;
-    transform: rotate(-2.5deg);
+  .leaf:focus-within { border-color: var(--stroke); }
+  .category { font-size: .94rem; gap: 12px; }
+  .category b { font: 1.53rem/1.32 var(--brush); letter-spacing: .035em; white-space: nowrap; }
+  .category b::before { opacity: .42; inset: 61% -3px 9%; }
+  .entry { display: flex; flex-direction: column; flex: 1; }
+  .entry h3 { flex: 1; font-size: 2.06rem; line-height: 1.31; letter-spacing: 0; margin: 13px 0 9px; }
+  .entry h3 span { display: inline-block; max-width: 100%; }
+  .leaf p { margin: 0; font-size: 1rem; line-height: 1.84; color: var(--mid); text-wrap: pretty; }
+  .entry-foot { padding-top: 13px; margin-top: 19px; border-top: 1px dashed var(--sheet-line); color: var(--sub); font-size: .825rem; font-variant-numeric: tabular-nums; }
+  .entry-foot svg { color: var(--lake); }
+  #outro { text-align: center; padding-top: 86px; }
+  #outro h2 { font-size: 2.12rem; line-height: 1.5; text-wrap: balance; }
+  #outro nav { margin-top: 12px; display: flex; justify-content: center; flex-wrap: wrap; gap: 8px 28px; }
+  #outro a { font-size: 1.06rem; }
+  a:hover, #outro a:hover { color: var(--accent); }
+  @media (max-width: 1200px) {
+    .streams { gap: 16px; }
+    .leaf { padding-inline: 17px; }
+    .entry h3 { font-size: 1.88rem; }
+    .category { gap: 8px; font-size: .88rem; }
   }
-  .thought-card:nth-child(2) .thought-tape { transform: rotate(2deg); }
-  .thought-top {
-    display: flex;
-    align-items: flex-start;
-    gap: .7rem;
+  @media (max-width: 1000px) {
+    .streams { grid-template-columns: 1fr; }
+    .leaf { display: grid; grid-template-columns: 168px minmax(0, 1fr); column-gap: 22px; align-items: center; }
+    .leaf-top { flex-direction: column-reverse; justify-content: center; }
+    .entry h3 { margin: 0 0 5px; }
+    .entry-foot { margin-top: 12px; padding-top: 10px; }
   }
-  .thought-number {
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: 2.15rem;
-    height: 2.15rem;
-    margin-top: .12rem;
-    border: 2px solid var(--ink);
-    border-radius: var(--radius-circle-hand);
-    background: var(--tone-color, var(--hl-leaf));
-    color: #1e1b18;
-    font: 1.1rem/1 var(--font-hand);
+  @media (max-width: 700px) {
+    #thoughts { padding-top: 21px; }
+    #works { padding-top: 48px; }
+    header { margin-bottom: 17px; }
+    .section-name { gap: 11px; font-size: .89rem; }
+    .section-name h2 { font-size: 2.24rem; }
+    .section-name span span { display: none; }
+    .more { font-size: .95rem; gap: 5px; }
+    .streams { margin-top: 24px; gap: 18px; }
+    .leaf { display: block; padding: 13px 21px 18px; }
+    .leaf-top { flex-direction: row; justify-content: space-between; }
+    .category { font-size: .94rem; }
+    .entry h3 { margin-block: 7px; }
+    #outro { padding-top: 54px; }
+    #outro h2 { font-size: 1.65rem; }
   }
-  .thought-heading {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: .15rem;
-    min-width: 0;
-  }
-  .thought-tags {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: .38rem;
-  }
-  .thought-cat {
-    padding: .05rem .5rem;
-    border-radius: var(--radius-hand);
-    background: color-mix(in srgb, var(--tone-color, var(--hl-leaf)) 30%, var(--paper-shade));
-    color: var(--ink);
-    font: .8rem/1.5 var(--font-hand);
-    text-decoration: none;
-  }
-  .thought-cat:hover { color: var(--accent); }
-  .thought-badge {
-    padding: .04rem .48rem;
-    border: 1.4px solid var(--accent);
-    border-radius: 4px 7px 5px 6px;
-    background: color-mix(in srgb, var(--accent) 10%, transparent);
-    color: var(--accent);
-    font: .76rem/1.45 var(--font-hand);
-    letter-spacing: .04em;
-    transform: rotate(-1.2deg);
-  }
-  .thought-heading h3 { font-family: var(--font-display); font-size: clamp(1.52rem, 1.85vw, 1.66rem); line-height: 1.26; }
-  .thought-heading h3 a { text-decoration: none; }
-  .thought-quote {
-    display: flex;
-    flex-direction: column;
-    gap: .35rem;
-    font: 1.08rem/1.7 'LXGW WenKai', var(--font-hand);
-    color: var(--ink);
-  }
-  .thought-quote-mark {
-    flex: none;
-    color: var(--accent);
-    opacity: .5;
-  }
-  .thought-source {
-    display: flex;
-    flex-direction: column;
-    gap: .45rem;
-    margin-top: auto;
-    padding-top: .85rem;
-    border-top: 1px dashed var(--rule);
-  }
-  .thought-post-title {
-    color: var(--ink-soft);
-    font: .9rem/1.5 var(--font-ui);
-    text-decoration: none;
-  }
-  .thought-post-title:hover { color: var(--accent); }
-  .thought-foot-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: .4rem .75rem;
-  }
-  .read-link {
-    font: .98rem/1.4 var(--font-hand);
-    text-decoration: underline var(--tone-color, var(--hl-sun)) .22em;
-    text-underline-offset: .18em;
-  }
-
-  .thought-streams {
-    position: relative;
-    margin-top: clamp(1.4rem, 2.8vw, 2rem);
-    padding: clamp(1.3rem, 2.6vw, 2rem);
-    border: 2px solid var(--ink);
-    border-radius: 6px 11px 8px 4px;
-    background: var(--card);
-    box-shadow: 6px 6px 0 rgb(30 27 24 / 0.12);
-  }
-  .streams-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: clamp(1.1rem, 2.2vw, 1.75rem);
-  }
-  .stream-col {
-    display: flex;
-    flex-direction: column;
-    gap: .85rem;
-    min-width: 0;
-  }
-  .stream-col + .stream-col {
-    padding-inline-start: clamp(1.1rem, 2.2vw, 1.75rem);
-    border-inline-start: 1px dashed var(--rule);
-  }
-  .stream-title-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: .5rem;
-  }
-  .stream-title-row h3 {
-    font-family: var(--font-display);
-    font-size: 1.48rem;
-    line-height: 1.25;
-  }
-  .stream-title-row h3 a {
-    display: inline-flex;
-    align-items: baseline;
-    gap: .4rem;
-    text-decoration: none;
-  }
-  .stream-title-row h3 small {
-    font: .82rem/1.4 var(--font-hand);
-    color: var(--ink-subtle);
-  }
-  .stream-dot {
-    align-self: center;
-    width: .62rem;
-    height: .62rem;
-    flex: none;
-    border: 1.6px solid var(--ink);
-    border-radius: var(--radius-circle-hand);
-    background: var(--tone-color, var(--hl-leaf));
-  }
-  .stream-count {
-    padding: .05rem .5rem;
-    border: 1px solid var(--rule);
-    border-radius: var(--radius-hand);
-    background: var(--paper-shade);
-    color: var(--ink-subtle);
-    font: .78rem/1.5 var(--font-hand);
-    white-space: nowrap;
-  }
-  .stream-desc {
-    margin-top: .25rem;
-    color: var(--ink-soft);
-    font-size: .84rem;
-    line-height: 1.6;
-  }
-  .stream-list {
-    display: flex;
-    flex-direction: column;
-    gap: .5rem;
-    padding: 0;
-    list-style: none;
-  }
-  .stream-list a {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: .65rem;
-    padding: .36rem .5rem;
-    margin-inline: -.5rem;
-    border-radius: var(--radius-sm);
-    text-decoration: none;
-    transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
-  }
-  .stream-list a:is(:hover, :focus-visible) {
-    background: color-mix(in srgb, var(--tone-color, var(--hl-sun)) 22%, transparent);
-    color: var(--accent-hover);
-  }
-  .stream-post-title {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    font-size: .9rem;
-    line-height: 1.5;
-  }
-  .stream-list time {
-    flex: none;
-    color: var(--ink-subtle);
-    font: .75rem/1.4 var(--font-mono);
-  }
-  .stream-more {
-    margin-top: auto;
-    width: fit-content;
-    font: .92rem/1.5 var(--font-hand);
-    color: var(--accent);
-    text-decoration: none;
-  }
-  .stream-more:hover { text-decoration: underline; }
-  .streams-bar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem 1.5rem;
-    margin-top: 1.35rem;
-    padding-top: 1.15rem;
-    border-top: 1.5px dashed var(--rule);
-  }
-  .streams-actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: .75rem;
-  }
-
-  /* ---------- Scene 02 · 有物（轻巧双列作品卡） ---------- */
-  .works-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: clamp(1.25rem, 2.6vw, 2rem);
-  }
-  .work-card {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-    padding: clamp(1rem, 2vw, 1.35rem);
-    border: 2px solid var(--ink);
-    border-radius: 6px 12px 8px 5px;
-    background: var(--card);
-    box-shadow: 4px 4px 0 rgb(30 27 24 / 0.12);
-    transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
-  }
-  .work-tape {
-    top: -.55rem;
-    left: 1.35rem;
-    width: 4.1rem;
-    height: 1.05rem;
-    transform: rotate(-5deg);
-  }
-  .work-card.is-even .work-tape {
-    left: auto;
-    right: 1.35rem;
-    transform: rotate(5deg);
-  }
-  .work-thumb {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    overflow: hidden;
-    border: 1.6px solid var(--ink);
-    border-radius: 4px 7px 4px 6px;
-    background: var(--paper-shade);
-  }
-  .work-thumb img {
-    display: block;
-    grid-area: 1 / 1;
-    width: 100%;
-    aspect-ratio: 16 / 9;
-    max-height: 13.5rem;
-    object-fit: contain;
-  }
-  .work-thumb .shot-dark, :global(html[data-theme='dusk']) .work-thumb .shot-light { display: none; }
-  :global(html[data-theme='dusk']) .work-thumb .shot-dark { display: block; }
-  .work-body {
-    display: flex;
-    flex-direction: column;
-    flex: 1;
-    gap: .45rem;
-  }
-  .work-meta { color: var(--ink-subtle); font: .84rem/1.4 var(--font-hand); }
-  .work-title-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: .3rem .65rem;
-  }
-  .work-title-row h3 {
-    width: fit-content;
-    font-size: clamp(1.52rem, 2.4vw, 1.9rem);
-  }
-  .work-title-row h3 a { text-decoration: none; }
-  .work-subtitle { color: var(--ink-soft); font: .92rem/1.5 var(--font-hand); }
-  .work-tagline { color: var(--ink-soft); font-size: .92rem; line-height: 1.68; }
-  .work-foot {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: .6rem .9rem;
-    margin-top: auto;
-    padding-top: .65rem;
-    border-top: 1px dashed var(--rule);
-  }
-  .highlights { display: flex; flex-wrap: wrap; gap: .32rem; padding: 0; list-style: none; }
-  .highlights li {
-    padding: .08rem .5rem;
-    border: 1px solid var(--rule);
-    border-radius: var(--radius-hand);
-    background: var(--paper-shade);
-    color: var(--ink-soft);
-    font: .75rem/1.55 var(--font-ui);
-  }
-  .work-cta {
-    flex: none;
-    font: .98rem/1.4 var(--font-hand);
-    text-decoration: underline var(--hl-sun) .2em;
-    text-underline-offset: .18em;
-  }
-
-  @media (min-width: 56rem) and (prefers-reduced-motion: no-preference) {
-    .thought-flagship { transform: rotate(-0.25deg); }
-    .thought-card:nth-child(1) { transform: rotate(-0.55deg); }
-    .thought-card:nth-child(2) { transform: rotate(0.45deg); }
-    .thought-card:nth-child(3) { transform: rotate(-0.45deg); }
-    .work-card:nth-child(1) { transform: rotate(-0.45deg); }
-    .work-card:nth-child(2) { transform: rotate(0.45deg); }
-    .thought-flagship:is(:hover, :focus-within),
-    .thought-card:is(:hover, :focus-within),
-    .work-card:is(:hover, :focus-within) {
-      transform: rotate(0deg) translateY(-3px);
-      box-shadow: 7px 7px 0 rgb(30 27 24 / 0.16);
-    }
-  }
-
-  .home-outro { padding-block: clamp(4rem, 8vw, 7rem) 2rem; text-align: center; }
-  .home-outro h2 { font-size: clamp(1.4rem, 2.7vw, 2rem); }
-  .home-outro p { max-width: 35em; margin: 0.8rem auto 1.3rem; color: var(--ink-soft); font-size: 0.95rem; }
-  .outro-links { justify-content: center; gap: .8rem; }
-  .outro-links a { padding: .35rem .85rem; font: .95rem/1.4 var(--font-hand); }
-
-  :global(html[data-theme='dusk']) main {
-    --hl-leaf: #93b77e;
-    --hl-sun: #d6b763;
-    --hl-water: #81aec6;
-  }
-  :global(html[data-theme='dusk']) .hand-tape { opacity: 0.22; }
-  :global(html[data-theme='dusk']) .hand-swipe { opacity: .32; }
-  :global(html[data-theme='dusk']) .thought-flagship,
-  :global(html[data-theme='dusk']) .thought-card,
-  :global(html[data-theme='dusk']) .thought-streams,
-  :global(html[data-theme='dusk']) .work-card,
-  :global(html[data-theme='dusk']) .work-thumb { border-color: var(--rule); }
-  :global(html[data-theme='dusk']) .thought-flagship,
-  :global(html[data-theme='dusk']) .thought-card,
-  :global(html[data-theme='dusk']) .thought-streams,
-  :global(html[data-theme='dusk']) .work-card { box-shadow: var(--shadow-card); }
-  :global(html[data-theme='dusk']) .flagship-meta {
-    background: var(--bg-subtle);
-    color: var(--ink-soft);
-    border-radius: var(--radius-pill);
-    transform: none;
-  }
-  :global(html[data-theme='dusk']) .flagship-title-hl { background: none; }
-  :global(html[data-theme='dusk']) .flagship-lead { background: var(--bg-subtle); }
-  :global(html[data-theme='dusk']) .chapter-num {
-    border-color: var(--ink-subtle);
-    color: var(--ink-soft);
-  }
-  :global(html[data-theme='dusk']) .flagship-chapter-list a:is(:hover, :focus-visible) {
-    background: var(--accent-soft);
-    color: var(--accent);
-  }
-  :global(html[data-theme='dusk']) .flagship-chapter-list a:is(:hover, :focus-visible) .chapter-num {
-    border-color: var(--accent);
-    background: var(--accent);
-    color: var(--on-accent);
-  }
-  :global(html[data-theme='dusk']) .thought-cat {
-    background: var(--accent-soft);
-    color: var(--accent);
-  }
-  :global(html[data-theme='dusk']) .stream-list a:is(:hover, :focus-visible) {
-    background: var(--accent-soft);
-    color: var(--accent);
-  }
-
-  @media (min-width: 80rem) {
-    main .shell { width: calc(100% - 13rem); }
-  }
-
-  @media (width < 64rem) {
-    .thought-flagship,
-    .thought-triptych,
-    .streams-grid { grid-template-columns: minmax(0, 1fr); }
-    .flagship-chapters {
-      padding: 1.15rem 0 0;
-      border-inline-start: 0;
-      border-top: 1.5px dashed var(--rule);
-    }
-    .stream-col + .stream-col {
-      padding: 1.15rem 0 0;
-      border-inline-start: 0;
-      border-top: 1px dashed var(--rule);
-    }
-    .stream-post-title { white-space: normal; }
-  }
-
-  @media (width < 56rem) {
-    /* 下半屏留给人物；竖排题跋居右上，与左下观湖背影对角呼应。 */
-    .hero-twilight { display: grid; grid-template-rows: auto 1fr; }
-    .hero-twilight::before {
-      background:
-        linear-gradient(180deg, rgb(28 22 18 / 0.42) 0%, rgb(28 22 18 / 0.12) 4rem, transparent 7.5rem),
-        radial-gradient(ellipse 84% 48% at 64% 26%, rgb(252 246 236 / 0.72) 0%, rgb(248 239 226 / 0.34) 62%, transparent 88%);
-    }
-    :global(html[data-theme='dusk']) .hero-twilight::before {
-      background:
-        linear-gradient(180deg, rgb(18 14 22 / 0.62) 0%, rgb(18 14 22 / 0.3) 45%, rgb(22 18 26 / 0.66) 100%);
-    }
-    .hero-copy {
-      display: flex;
-      flex-direction: column;
-      width: min(100%, 28rem);
-      margin-inline-start: auto;
-      padding-block: clamp(4.2rem, 8.5svh, 5.5rem) 1rem;
-    }
-    .calligraphy-stage {
-      align-self: flex-end;
-      margin-inline-end: clamp(0.15rem, 1.5vw, 0.45rem);
-      gap: 0.6rem;
-    }
-    .calligraphy-scroll { font-size: clamp(1.92rem, 7vw, 2.5rem); gap: clamp(0.48rem, 2.4vw, 0.8rem); }
-    .ink-clause { gap: clamp(0.24rem, 1.4vw, 0.45rem); }
-    .calligraphy-colophon { padding-top: 1.5rem; gap: 0.45rem; }
-    .hero-sub {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      margin-top: 0.85rem;
-      text-align: center;
-    }
-    .hero-intro {
-      padding: 0.45rem 0.88rem 0.45rem 0.78rem;
-      font-size: clamp(0.98rem, 3.8vw, 1.06rem);
-      text-wrap: balance;
-    }
-    .hero-actions { justify-content: center; margin-top: 0.75rem; }
-    .hero-guide { justify-content: center; }
-  }
-  @media (max-width: 52rem) {
-    .works-grid { grid-template-columns: minmax(0, 1fr); }
-  }
-  @media (max-width: 48rem) {
-    .hero-backdrop img { object-position: 22% 55%; }
-  }
-  @media (max-width: 48rem) and (orientation: portrait), (max-width: 34rem) {
-    .hero-backdrop img { object-position: var(--hero-pos-mobile, 50% 100%); }
-    .hero-twilight::before {
-      background:
-        linear-gradient(180deg, rgb(32 24 20 / 0.54) 0%, rgb(32 24 20 / 0.22) 3.8rem, transparent 7.2rem),
-        radial-gradient(ellipse 84% 46% at 64% 26%, rgb(252 246 236 / 0.48) 0%, transparent 86%);
-    }
-    :global(html[data-theme='dusk']) .hero-twilight::before {
-      background:
-        linear-gradient(180deg, rgb(18 14 22 / 0.64) 0%, rgb(18 14 22 / 0.32) 45%, rgb(22 18 26 / 0.66) 100%);
-    }
-  }
-  @media screen and (prefers-reduced-motion: no-preference) {
-    .sky-stars i { animation: starlight var(--period) ease-in-out infinite; }
-    .scroll-cue svg { animation: hand-cue-wiggle 2.8s ease-in-out infinite; }
-    .reveal-ready [data-reveal] {
-      --swipe-animation: none;
-      --stroke-hidden: 1;
-      --paper-lift: .65rem;
-      --reveal-time: 0s;
-    }
-    .reveal-ready [data-reveal].is-visible {
-      --swipe-animation: hand-swipe-in var(--dur-reveal) var(--ease-out) both;
-      --stroke-hidden: 0;
-      --paper-lift: 0rem;
-      --reveal-time: var(--dur-reveal);
-    }
-    .reveal-ready .hand-swipe {
-      transform: rotate(-1.4deg) scaleX(0);
-      animation: var(--swipe-animation);
-    }
-    [data-draw-stroke] {
-      stroke-dasharray: var(--stroke-length, none);
-      stroke-dashoffset: calc(var(--stroke-length, 0px) * var(--stroke-hidden, 0));
-      transition: stroke-dashoffset var(--reveal-time, 0s) var(--ease-out);
-    }
-    .thought-flagship, .thought-card, .thought-streams, .work-card, .home-outro h2 {
-      translate: 0 var(--paper-lift, 0rem);
-      transition: translate var(--reveal-time, 0s) var(--ease-out);
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .btn-hand, .btn-hand .btn-scribble { transition: none; }
-    .btn-hand:is(:hover, :active) { transform: none; }
-    [data-draw-stroke] { stroke-dasharray: none; stroke-dashoffset: 0; }
+  @media (max-width: 365px) {
+    .section-name span { display: none; }
+    .entry h3 { font-size: 1.76rem; }
   }
 </style>
-
-<script>
-  let page: AbortController | undefined;
-
-  document.addEventListener('astro:page-load', () => {
-    page?.abort();
-    const trail = document.querySelector<HTMLElement>('.home-trail');
-    const main = trail?.closest('main');
-    if (!trail || !main) return;
-
-    page = new AbortController();
-    const { signal } = page;
-    const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    const inkStage = main.querySelector<HTMLElement>('[data-ink-stage]');
-    const replayBtn = main.querySelector<HTMLButtonElement>('[data-replay-ink]');
-    if (inkStage && replayBtn) {
-      replayBtn.addEventListener('click', () => {
-        if (motion.matches) return;
-        inkStage.classList.add('is-resetting');
-        void inkStage.offsetWidth;
-        inkStage.classList.remove('is-resetting');
-      }, { signal });
-    }
-    const targets = main.querySelectorAll<HTMLElement>('[data-reveal]');
-    const reveal = (target: Element) => target.classList.add('is-visible');
-    const observer = !motion.matches && typeof IntersectionObserver !== 'undefined'
-      ? new IntersectionObserver((entries, observer) => {
-          for (const { target, isIntersecting } of entries) {
-            if (isIntersecting) {
-              reveal(target);
-              observer.unobserve(target);
-            }
-          }
-        }, { rootMargin: '0px 0px -24px 0px' })
-      : undefined;
-
-    const revealAll = () => {
-      observer?.disconnect();
-      main.classList.remove('reveal-ready');
-      targets.forEach(reveal);
-    };
-    if (observer) {
-      for (const path of main.querySelectorAll<SVGPathElement>('path[data-draw-stroke]')) {
-        path.style.setProperty('--stroke-length', `${Math.ceil(path.getTotalLength())}px`);
-      }
-      main.classList.add('reveal-ready');
-      targets.forEach((target) => observer.observe(target));
-    } else {
-      revealAll();
-    }
-    motion.addEventListener('change', (event) => { if (event.matches) revealAll(); }, { signal });
-
-    const stops = Array.from(trail.querySelectorAll<HTMLAnchorElement>('a[href^="#"]'), (link) => {
-      link.classList.add('trail-stop');
-      return { link, section: document.getElementById(link.hash.slice(1))! };
-    });
-    let activeIndex = -1;
-    let frame = 0;
-
-    const updateTrail = () => {
-      frame = 0;
-      const y = window.scrollY;
-      const bottom = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-      const cursor = bottom - y < 1 ? bottom : Math.max(0, y);
-      // Clamp the last stops to reachable scroll positions, including on tall screens.
-      const starts = stops.map(({ section }) => Math.max(0, Math.min(bottom,
-        y + section.getBoundingClientRect().top - window.innerHeight * .35,
-      )));
-      let step = 0;
-      for (let i = 1; i < starts.length; i++) {
-        const start = starts[i - 1];
-        const end = starts[i];
-        if (cursor >= end) step = i;
-        else if (cursor > start) step = i - 1 + (cursor - start) / (end - start);
-      }
-      trail.style.setProperty('--trail-progress', `${100 * step / (stops.length - 1)}%`);
-
-      const current = Math.floor(step);
-      if (current === activeIndex) return;
-      activeIndex = current;
-      stops.forEach(({ link }, index) => {
-        const active = index === current;
-        link.dataset.active = String(active);
-        if (active) link.setAttribute('aria-current', 'location');
-        else link.removeAttribute('aria-current');
-      });
-    };
-    const scheduleTrail = () => {
-      if (!frame) frame = requestAnimationFrame(updateTrail);
-    };
-    window.addEventListener('scroll', scheduleTrail, { passive: true, signal });
-    window.addEventListener('resize', scheduleTrail, { signal });
-    scheduleTrail();
-
-    signal.addEventListener('abort', () => {
-      observer?.disconnect();
-      cancelAnimationFrame(frame);
-      main.classList.remove('reveal-ready');
-    }, { once: true });
-  });
-  document.addEventListener('astro:before-swap', () => {
-    page?.abort();
-    page = undefined;
-  });
-</script>

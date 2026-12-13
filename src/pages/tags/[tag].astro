@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import WritingIndex from '../../components/WritingIndex.astro';
 import PostList from '../../components/PostList.astro';
 import { getPosts, collectTags, type Post } from '../../lib/posts';
 
@@ -20,34 +21,21 @@ interface Props {
 const { tag, posts } = Astro.props;
 ---
 
-<BaseLayout title={`#${tag}`} description={`标签 ${tag} 下的全部文章。`}>
-  <p class="crumb meta"><a href="/tags/">标签</a> /</p>
-  <h1 class="page-title">#{tag}</h1>
-  <p class="page-sub meta">{posts.length} 篇</p>
-
-  <PostList {posts} />
+<BaseLayout title={`#${tag}`} description={`标签 ${tag} 下的全部文章。`} fullWidth>
+  <WritingIndex title={`#${tag}`} subtitle="母题" count={`${posts.length} 篇文章`}>
+    <a class="all-tags" href="/tags/">← 全部标签</a>
+    <PostList {posts} />
+  </WritingIndex>
 </BaseLayout>
 
 <style>
-  .crumb {
-    margin: 0 0 0.4rem;
-  }
-
-  .crumb a {
-    color: var(--ink-subtle);
+  .all-tags {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--lake);
+    border-bottom: 1px solid var(--rule);
     text-decoration: none;
   }
-
-  .crumb a:hover {
-    color: var(--accent);
-  }
-
-  .page-title {
-    margin-bottom: 0.35rem;
-    font-family: var(--font-mono);
-  }
-
-  .page-sub {
-    margin: 0 0 1rem;
-  }
+  .all-tags:hover { text-decoration: underline; }
 </style>

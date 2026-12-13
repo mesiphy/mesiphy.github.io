@@ -6,63 +6,44 @@ const { active } = Astro.props;
 ---
 
 <nav class="category-pills" aria-label="有象三脉筛选">
-  <a href="/posts/" aria-current={active === 'all' ? 'page' : undefined}>
-    <strong>全部</strong>
-  </a>
-  {CATEGORIES.map(({ slug, href, name, subtitle, tint }) => (
-    <a
-      {href}
-      style={`--pill-tint: ${tint}`}
-      aria-current={active === slug ? 'page' : undefined}
-    >
-      <strong>{name}</strong>
-      <small>{subtitle}</small>
+  <a href="/posts/" aria-current={active === 'all' ? 'page' : undefined}>全部</a>
+  {CATEGORIES.map(({ slug, href, name, subtitle }) => (
+    <a {href} aria-label={`${name} · ${subtitle}`} aria-current={active === slug ? 'page' : undefined}>
+      {name}
     </a>
   ))}
 </nav>
 
 <style>
-  .category-pills { display: flex; flex-wrap: wrap; gap: .55rem; margin-block: 1.25rem 1.75rem; }
+  .category-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 30px;
+    margin-bottom: 6px;
+    border-bottom: 1px solid var(--rule);
+    font: 1.3rem/1.4 var(--hand);
+    letter-spacing: .035em;
+  }
+
   a {
     display: inline-flex;
-    align-items: baseline;
-    gap: .42rem;
-    padding: .35rem .92rem;
-    border: 1.8px solid var(--ink);
-    border-radius: var(--radius-hand);
-    background: var(--card);
-    color: var(--ink);
-    font: 0.95rem/1.6 var(--font-hand);
+    align-items: center;
+    justify-content: center;
+    min-width: 65px;
+    min-height: 49px;
+    padding: 0 10px 8px;
+    border-bottom: 2px solid transparent;
+    color: var(--sub);
     text-decoration: none;
-    white-space: nowrap;
-    transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
   }
-  strong { font-weight: 700; letter-spacing: .04em; }
-  small {
-    font-size: .82rem;
-    color: var(--ink-subtle);
-    transition: color var(--dur-fast) var(--ease-out);
-  }
+
   a:is(:hover, :focus-visible, [aria-current='page']) {
-    background: var(--pill-tint, var(--hl-sun));
-    color: #1e1b18;
-    box-shadow: 3px 3px 0 var(--ink);
-    transform: translate(-1px, -1px);
+    color: var(--lake);
+    border-bottom-color: currentColor;
   }
-  a:is(:hover, :focus-visible, [aria-current='page']) small {
-    color: rgb(30 27 24 / 0.76);
-  }
-  :global(html[data-theme='dusk']) a { border-color: var(--rule); }
-  :global(html[data-theme='dusk']) a:is(:hover, :focus-visible, [aria-current='page']) {
-    background: var(--accent-soft);
-    color: var(--accent);
-    box-shadow: none;
-    transform: none;
-  }
-  :global(html[data-theme='dusk']) a:is(:hover, :focus-visible, [aria-current='page']) small {
-    color: var(--ink-soft);
-  }
-  @media (prefers-reduced-motion: reduce) {
-    a:is(:hover, :focus-visible, [aria-current='page']) { transform: none; }
+
+  @media (max-width: 700px) {
+    .category-pills { justify-content: space-between; gap: 0 6px; font-size: 1.18rem; }
+    a { min-width: 52px; padding: 0 7px 7px; }
   }
 </style>

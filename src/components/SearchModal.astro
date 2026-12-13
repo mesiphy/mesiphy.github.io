@@ -1,138 +1,110 @@
+---
+import SearchBox from './SearchBox.astro';
+---
+
 <dialog id="search-modal" class="search-modal" aria-label="站内搜索" transition:persist="site-search">
-  <div class="search-panel">
-    <header>
-      <h2>站内检索</h2>
-      <form method="dialog">
-        <kbd>ESC</kbd>
-        <button type="submit" aria-label="关闭搜索">关闭 ×</button>
-      </form>
-    </header>
-    {import.meta.env.DEV ? (
-      <p>搜索索引由 <code>npm run build</code> 生成，请用 <code>npm run preview</code> 体验。</p>
-    ) : (
-      <div id="modal-pagefind" class="modal-search-mount"></div>
-    )}
-  </div>
+  <header>
+    <h2>站内检索</h2>
+    <form method="dialog">
+      <kbd>ESC</kbd>
+      <button type="submit" aria-label="关闭搜索">关闭 ×</button>
+    </form>
+  </header>
+  <SearchBox id="modal-pagefind" />
 </dialog>
 
 <style>
   .search-modal {
-    width: min(38rem, calc(100% - 2rem));
+    width: min(38rem, 100% - 2rem);
     max-height: 80dvh;
-    margin: min(12dvh, 6rem) auto auto;
-    padding: 0;
-    border: 1px solid var(--rule);
-    border-radius: var(--radius-lg);
-    background: var(--bg-elevated);
+    margin: min(10dvh, 6rem) auto auto;
+    padding: 0 clamp(1rem, 3vw, 1.65rem) 1rem;
+    border: 1px solid var(--sheet-line);
+    border-radius: 10px;
+    background: var(--sheet);
     color: var(--ink);
     box-shadow: var(--shadow-card);
     overscroll-behavior: contain;
+    scroll-padding-block: 5.5rem 1rem;
   }
-  .search-modal::backdrop { background: rgb(22 18 26 / .64); }
-  .search-panel {
-    padding: clamp(1rem, 3vw, 1.65rem);
-    --pagefind-ui-primary: var(--accent);
-    --pagefind-ui-text: var(--ink);
-    --pagefind-ui-background: var(--bg-elevated);
-    --pagefind-ui-border: var(--rule);
-    --pagefind-ui-border-width: 1px;
-    --pagefind-ui-border-radius: var(--radius-sm);
-    --pagefind-ui-font: var(--font-ui);
+  .search-modal::backdrop { background: rgb(17 33 43 / 60%); }
+  header, form { display: flex; align-items: center; gap: .65rem; flex-wrap: wrap; }
+  header {
+    position: sticky;
+    z-index: 1;
+    top: 0;
+    padding-block: .85rem;
+    background: var(--sheet);
+    justify-content: space-between;
   }
-  .search-panel :global(mark) { color: var(--accent); background: var(--accent-soft); }
-  header, form { display: flex; align-items: center; gap: .65rem; }
-  header { justify-content: space-between; margin-bottom: 1.1rem; }
-  kbd { color: var(--ink-subtle); font: .72rem var(--font-mono); }
-  button { padding: .4rem .7rem; border: 1px solid var(--rule); border-radius: var(--radius-sm); background: var(--bg); color: var(--ink-soft); font: .8rem var(--font-ui); cursor: pointer; }
-  button:hover { border-color: var(--accent); color: var(--accent); }
-  p { margin: 0; color: var(--ink-soft); }
+  h2 { font: 2rem/1.35 var(--brush); }
+  kbd { color: var(--sub); font: .78rem var(--font-mono); }
+  button {
+    min-height: 44px;
+    padding: .4rem;
+    border: none;
+    background: transparent;
+    color: var(--lake);
+    font: .95rem var(--body);
+    cursor: pointer;
+  }
+  button:hover { color: var(--accent); }
+  @media (max-width: 480px) { kbd { display: none; } }
 </style>
 
 <script>
-  declare const PagefindUI: new (options: {
-    element: HTMLElement;
-    showSubResults: boolean;
-    showImages: boolean;
-    resetStyles: boolean;
-    translations?: Record<string, string>;
-  }) => unknown;
+  import { attachSearch } from '../lib/search';
 
-  const SEARCH_TRANSLATIONS = {
-    placeholder: '搜索文章、专题研报、作品案例与留声手记',
-    clear_search: '清空',
-    load_more: '加载更多',
-    search_label: '站内搜索',
-    zero_results: '没有找到匹配 [SEARCH_TERM] 的内容',
-    many_results: '找到 [COUNT] 条匹配 [SEARCH_TERM] 的结果',
-    one_result: '找到 1 条匹配 [SEARCH_TERM] 的结果',
-    searching: '正在搜索 [SEARCH_TERM]…',
-  };
-
-  async function mountSearch(dialog: HTMLDialogElement, mount: HTMLElement) {
-    const href = '/pagefind/pagefind-ui.css';
-    const css = document.querySelector<HTMLLinkElement>(`link[href="${href}"]`) ?? document.createElement('link');
-    css.rel = 'stylesheet';
-    css.href = href;
-    dialog.append(css);
-    if (typeof PagefindUI !== 'function') {
-      await new Promise<void>((resolve, reject) => {
-        const script = document.createElement('script');
-        script.src = '/pagefind/pagefind-ui.js';
-        script.onload = () => resolve();
-        script.onerror = () => reject(new Error('检索组件加载失败，请刷新页面后重试。'));
-        document.head.append(script);
-      });
-    }
-    new PagefindUI({
-      element: mount,
-      showSubResults: true,
-      showImages: false,
-      resetStyles: false,
-      translations: SEARCH_TRANSLATIONS,
-    });
-  }
-
-  let ready: Promise<void> | undefined;
   let controller: AbortController | undefined;
   document.addEventListener('astro:page-load', () => {
     controller?.abort();
     controller = new AbortController();
     const { signal } = controller;
+    const page = document.getElementById('search');
+    if (page) attachSearch(page, signal)?.();
+
     const dialog = document.querySelector<HTMLDialogElement>('#search-modal');
     if (!dialog) return;
-    async function openSearch() {
-      dialog!.showModal();
-      if (import.meta.env.DEV) return;
-      const mount = dialog!.querySelector<HTMLElement>('#modal-pagefind');
-      if (!mount) return;
-      try {
-        await (ready ??= mountSearch(dialog!, mount));
-      } catch (error) {
-        mount.textContent = (error as Error).message;
-        return;
+    const activate = attachSearch(dialog.querySelector<HTMLElement>('#modal-pagefind')!, signal);
+    const open = () => {
+      if (!dialog.open) {
+        dialog.showModal();
+        dialog.scrollTop = 0;
+        activate?.();
       }
-      if (dialog!.open && !signal.aborted) {
-        const input = mount.querySelector<HTMLInputElement>('input');
-        input?.focus();
-        input?.select();
-      }
-    }
+      const input = dialog.querySelector('input');
+      input?.focus();
+      input?.select();
+    };
+
     document.addEventListener('keydown', (event) => {
+      if (event.isComposing || event.defaultPrevented || event.repeat) return;
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        if (!dialog.open && document.querySelector('dialog[open]')) return;
         event.preventDefault();
-        openSearch();
+        open();
       }
     }, { signal });
-    document.querySelector('[data-open-search]')?.addEventListener('click', (event) => {
+    document.querySelector<HTMLAnchorElement>('[data-open-search]')?.addEventListener('click', (event) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
-      openSearch();
+      open();
+    }, { signal });
+    dialog.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !event.isComposing) {
+        event.preventDefault();
+        dialog.close();
+      }
     }, { signal });
     dialog.addEventListener('click', (event) => {
-      if (event.target === dialog || (event.target instanceof Element && event.target.closest('a[href]'))) dialog.close();
+      if (event.target instanceof Element && event.target.closest('a[href]')) {
+        if (!event.metaKey && !event.ctrlKey && !event.shiftKey) dialog.close();
+      } else if (event.target === dialog) {
+        const { left, right, top, bottom } = dialog.getBoundingClientRect();
+        if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) dialog.close();
+      }
     }, { signal });
-    signal.addEventListener('abort', () => {
-      if (dialog.open) dialog.close();
-    });
+    signal.addEventListener('abort', () => dialog.close(), { once: true });
   });
   document.addEventListener('astro:before-swap', () => controller?.abort());
 </script>

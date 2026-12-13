@@ -1,31 +1,47 @@
 :root {
   color-scheme: light;
-  --paper: #f6f0e2;
-  --card: #fffdf6;
-  --paper-shade: #ece3cf;
+  --paper: #fafaf6;
+  --sheet: #fdf8ef;
+  --sheet-line: #abb1ab;
+  --sheet-shadow: #39434620;
+  --paper-shade: #edf1ef;
+  --glass-bg: rgb(250 250 246 / 94%);
+  --ink: #242f33;
+  --mid: #414f52;
+  --sub: #526266;
+  --lake: #355768;
+  --mark: #b4c9cc;
+  --water: #527d8a;
+  --stroke: #486d79;
+  --ember: #d26a45;
+  --rim: #ea8964;
+  --core: #ffdda2;
+  --reflection: #e79e64;
+  --accent: #a1372d;
+  --accent-hover: #882c1d;
+  --accent-soft: rgb(161 55 45 / 10%);
+  --on-accent: #fff;
+  --rule: #c9d4d5;
+  --rule-soft: rgb(82 102 108 / 18%);
+  --rule-line: rgb(90 130 148 / 10%);
+  --rule-gap: 36px;
+  --tape: rgb(180 201 204 / 48%);
+  --gutter: clamp(21px, 6vw, 96px);
+
+  /* 现有栏目和作品共用同一套纸色。 */
   --bg: var(--paper);
-  --bg-elevated: var(--card);
+  --card: var(--sheet);
+  --bg-elevated: var(--sheet);
   --bg-subtle: var(--paper-shade);
-  --glass-bg: rgb(246 240 226 / 0.92);
-  --ink: #1e1b18;
-  --ink-soft: #5a534a;
-  --ink-subtle: #685f55;
-  --accent: #9c5b63;
-  --accent-hover: #7f444c;
-  --accent-soft: rgb(156 91 99 / 0.12);
-  --accent-cool: #4d6178;
-  --on-accent: #fffdf6;
-  --rule: rgb(30 27 24 / 0.16);
-  --rule-soft: rgb(30 27 24 / 0.08);
-  --rule-line: rgb(116 160 200 / 0.22);
-  --rule-gap: 32px;
-  --tape: rgb(255 232 160 / 0.78);
-  --hl-sun: #ffd84d;
-  --hl-leaf: #8bd96b;
-  --hl-water: #74c7f2;
-  --hl-air: #c3a8f5;
-  --hl-sugar: #ffb35c;
-  --shadow-card: 0 18px 30px -18px rgb(90 70 40 / 0.34), 0 1px 2px rgb(30 27 24 / 0.06);
+  --ink-soft: var(--mid);
+  --ink-subtle: var(--sub);
+  --accent-cool: var(--lake);
+  --hl-sun: var(--mark);
+  --hl-leaf: var(--mark);
+  --hl-water: var(--mark);
+  --hl-air: var(--mark);
+  --hl-sugar: var(--mark);
+  --shadow-card: 3px 4px 0 var(--sheet-shadow);
   --shadow-ink: 4px 4px 0 var(--ink);
   --shadow-ink-lg: 6px 6px 0 var(--ink);
 
@@ -40,11 +56,13 @@
   --dur-mid: 380ms;
   --dur-reveal: 650ms;
 
-  --font-display: 'Caveat Brush', 'slideyouran', 'LXGW WenKai', 'Wawati SC', 'HanziPen SC', cursive;
-  --font-brush: 'Ma Shan Zheng', 'Xingkai SC', 'Baoli SC', 'Kaiti SC', 'STKaiti', serif;
-  --font-hand: 'Patrick Hand', 'LXGW WenKai', 'HanziPen SC', 'Hannotate SC', 'Kaiti SC', cursive;
-  --font-text: 'Atkinson Hyperlegible', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB',
-    'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
+  --brush: 'Huhuang Latin', 'Huhuang Brush', 'Huhuang Heading', 'Huhuang Titles', 'Huhuang Interface', 'slideyouran', 'Kaiti SC', serif;
+  --hand: 'Huhuang Hand', 'LXGW WenKai', 'Kaiti SC', STKaiti, 'Songti SC', serif;
+  --body: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  --font-display: var(--brush);
+  --font-hand: var(--hand);
+  --font-brush: 'Huhuang Seal', 'Ma Shan Zheng', 'Kaiti SC', STKaiti, serif;
+  --font-text: var(--body);
   --font-serif: 'Noto Serif SC', 'Songti SC', 'Source Han Serif SC', serif;
   --font-editorial: var(--font-serif);
   --font-mono: 'Cascadia Mono', 'JetBrains Mono', 'SFMono-Regular', Consolas, Menlo, monospace,
@@ -56,24 +74,29 @@
 
 html[data-theme='dusk'] {
   color-scheme: dark;
-  --bg: #16121A;
-  --bg-elevated: #1E1924;
-  --bg-subtle: #27212F;
-  --glass-bg: rgb(22 18 26 / 0.80);
-  --ink: #EFE8E4;
-  --ink-soft: #BEB3BD;
-  --ink-subtle: #918594;
-  --accent: #D99499;
-  --accent-hover: #E6AEB2;
-  --accent-soft: rgb(217 148 153 / 0.14);
-  --accent-cool: #8EA9C4;
-  --on-accent: #16121A;
-  --rule: rgb(239 232 228 / 0.12);
-  --rule-soft: rgb(239 232 228 / 0.06);
-  --shadow-card: 0 16px 40px rgb(0 0 0 / 0.36), inset 0 1px 0 rgb(255 255 255 / 0.05);
-  --paper: var(--bg);
-  --card: var(--bg-elevated);
-  --paper-shade: var(--bg-subtle);
+  --paper: #19242c;
+  --sheet: #282e32;
+  --sheet-line: #637179;
+  --sheet-shadow: #12191f80;
+  --paper-shade: #202f38;
+  --glass-bg: rgb(25 36 44 / 94%);
+  --ink: #f4f0e8;
+  --mid: #d5dede;
+  --sub: #bdcbd0;
+  --lake: #aed7f4;
+  --mark: #49606b;
+  --water: #9bb9c8;
+  --stroke: #a2c6d2;
+  --ember: #ffb182;
+  --rim: #f1b18c;
+  --core: #ffe5b9;
+  --reflection: #efb98e;
+  --accent: #ffad96;
+  --accent-hover: #ffc9b7;
+  --accent-soft: rgb(255 173 150 / 14%);
+  --on-accent: #14232d;
+  --rule: #465760;
+  --rule-soft: rgb(211 221 223 / 15%);
   --shadow-ink: 4px 4px 0 rgb(0 0 0 / 0.55);
   --shadow-ink-lg: 6px 6px 0 rgb(0 0 0 / 0.65);
 }
@@ -87,10 +110,10 @@ html[data-theme='dusk'] {
 html {
   background-color: var(--bg);
   /* 中文小字号发虚，17px 起步 */
-  font-size: 17px;
+  font-size: 106.25%;
   -webkit-text-size-adjust: 100%;
   scroll-behavior: smooth;
-  scroll-padding-top: 5rem;
+  scroll-padding-top: 1rem;
 }
 
 ::view-transition-old(root),
@@ -121,10 +144,6 @@ body {
   position: relative;
   isolation: isolate;
   background-color: var(--bg);
-  background-image: repeating-linear-gradient(
-    to bottom, transparent 0, transparent calc(var(--rule-gap) - 1px),
-    var(--rule-line) calc(var(--rule-gap) - 1px), var(--rule-line) var(--rule-gap)
-  );
   color: var(--ink);
   font-family: var(--font-text);
   line-height: 1.85;
@@ -132,62 +151,22 @@ body {
   font-variant-ligatures: none;
 }
 
-html[data-theme='dusk'] body,
-body[data-section='music'] {
-  background-image: none;
-}
-
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: -2;
-  pointer-events: none;
-  background: none;
-}
-
-html[data-theme='dusk'] body::before {
-  background:
-    radial-gradient(60rem 38rem at 80% -10%, rgb(217 148 153 / 0.10), transparent 70%),
-    radial-gradient(50rem 34rem at 18% 4%, rgb(142 169 196 / 0.07), transparent 68%);
-}
-
-.hand-svg-defs {
-  position: absolute;
-  width: 0;
-  height: 0;
-  overflow: hidden;
-}
-
-.paper-grain {
-  position: fixed;
-  inset: 0;
-  z-index: 60;
-  pointer-events: none;
-  opacity: 0.28;
-  mix-blend-mode: multiply;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23grain)' opacity='.45'/%3E%3C/svg%3E");
-}
-
-html[data-theme='dusk'] .paper-grain,
-body[data-section='music'] .paper-grain {
-  display: none;
-}
-
 @media print {
-  :root {
+  :root, html[data-theme='dusk'] {
+    color-scheme: light;
     --bg: #fff;
+    --paper: #fff;
+    --sheet: #fff;
     --ink: #111;
+    --mid: #222;
+    --sub: #333;
+    --lake: #233b42;
+    --accent: #75291e;
+    --sheet-line: #777;
+    --sheet-shadow: transparent;
+    --rule: #999;
   }
-
-  body {
-    background-image: none;
-  }
-
-  body::before,
-  .paper-grain {
-    display: none;
-  }
+  .site-header, body > footer, .skip-link { display: none; }
 }
 
 /* ---------- 布局骨架 ---------- */
@@ -208,15 +187,6 @@ body[data-section='music'] .paper-grain {
 main {
   flex: 1;
   padding-block: 2.5rem 4rem;
-}
-
-/* 固定顶栏脱离文档流后，正文和页脚仍占首页网格的第二、三行。 */
-.home-scene > main {
-  grid-row: 2;
-}
-
-.home-scene > footer {
-  grid-row: 3;
 }
 
 .skip-link {
@@ -431,10 +401,10 @@ hr {
 .writing-head { padding-block: .65rem 1.25rem; border-bottom: 1px solid var(--rule); }
 .writing-head h1 { width: fit-content; margin: .25rem 0 .6rem; font-size: clamp(2.4rem, 5vw, 3.6rem); }
 .writing-head p { margin: 0; color: var(--ink-soft); }
-.writing-head .eyebrow { color: var(--accent); font: .95rem/1.6 'LXGW WenKai', var(--font-hand); letter-spacing: .04em; }
-.writing-head .meta { margin-top: .55rem; color: var(--ink-subtle); font: .86rem/1.5 'LXGW WenKai', var(--font-hand); letter-spacing: .03em; }
+.writing-head .eyebrow { color: var(--accent); font: .95rem/1.6 var(--font-hand); letter-spacing: .04em; }
+.writing-head .meta { margin-top: .55rem; color: var(--ink-subtle); font: .86rem/1.5 var(--font-hand); letter-spacing: .03em; }
 
-.hand-swipe.swipe-leaf { background: rgb(139 217 107 / 0.62); }
+.hand-swipe.swipe-leaf { background: var(--mark); }
 html[data-theme='dusk'] .writing-head .hand-swipe { background: var(--accent-soft); }
 
 .writing-head .title-row {
@@ -456,7 +426,7 @@ html[data-theme='dusk'] .writing-head .hand-swipe { background: var(--accent-sof
   gap: .25rem .38rem;
   padding-inline-start: 1rem;
   border-inline-start: 1.8px solid var(--rule);
-  font: clamp(.96rem, 1.25vw, 1.06rem)/1.65 'LXGW WenKai', var(--font-hand);
+  font: clamp(.96rem, 1.25vw, 1.06rem)/1.65 var(--font-hand);
   color: var(--ink-soft);
 }
 .gloss-seal {

@@ -17,6 +17,9 @@ const draftFilename = document.querySelector('#draft-filename');
 const draftMarkdown = document.querySelector('#draft-markdown');
 const draftPreview = document.querySelector('#draft-preview');
 const toast = document.querySelector('#toast');
+const outline = document.querySelector('#node-outline');
+const outlineSwitch = document.querySelector('[data-show-outline]');
+const graphSearch = document.querySelector('[data-graph-search]');
 
 const nodeData = {
   root: { title: '产品经理的必修课', question: '成为产品经理需要建立哪些核心能力？', status: '根问题' },
@@ -48,6 +51,11 @@ function setBackgroundInert(inert) {
 
 function showScreen(name) {
   currentScreen = name;
+  if (name === 'graph') {
+    setOutline(matchMedia('(max-width: 760px)').matches);
+    graphSearch.value = '';
+    applyGraphSearch();
+  }
   screens.forEach((screen) => {
     screen.hidden = screen.dataset.screen !== name;
   });
@@ -104,7 +112,9 @@ function setSelectedSession(title) {
 function bindSessionCard(card) {
   if (!card.hasAttribute('aria-pressed')) card.setAttribute('aria-pressed', 'false');
   card.addEventListener('click', () => {
-    setSelectedSession(card.dataset.sessionTitle);
+    const title = card.dataset.sessionTitle;
+    setSelectedSession(title);
+    updateNodeDetail(title === '测试会话' ? 'sql' : 'current');
     showScreen('detail');
   });
 }
@@ -240,17 +250,50 @@ function bindGraphNode(node) {
   });
 }
 
+function setOutline(visible) {
+  outline.hidden = !visible;
+  outlineSwitch.querySelector('span').textContent = visible ? '看图谱' : '看纲要';
+}
+
+function renderOutline(query) {
+  outline.replaceChildren();
+  document.querySelectorAll('.large-graph .graph-node:not(.is-filtered)').forEach((item) => {
+    const id = item.dataset.nodeId;
+    const node = nodeData[id];
+    if (id === 'parent' && node.title === nodeData.current.title) return;
+    if (!(node.title + node.question).toLocaleLowerCase().includes(query)) return;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = node.title;
+    if (id === currentNodeId) button.setAttribute('aria-current', 'true');
+    button.addEventListener('click', () => {
+      updateNodeDetail(id);
+      showScreen('detail');
+      const title = document.querySelector('[data-node-title]');
+      title.tabIndex = -1;
+      title.focus();
+    });
+    outline.append(button);
+  });
+  if (!outline.childElementCount) outline.textContent = '没有匹配的节点';
+}
+
 function applyGraphFilters() {
   const allowed = [...document.querySelectorAll('[data-status-filter]:checked')].map((input) => input.value);
   document.querySelectorAll('.large-graph .graph-node[data-status]').forEach((node) => {
-    node.classList.toggle('is-filtered', !allowed.includes(node.dataset.status));
+    const hidden = !allowed.includes(node.dataset.status);
+    node.classList.toggle('is-filtered', hidden);
+    node.setAttribute('tabindex', hidden ? '-1' : '0');
   });
+  applyGraphSearch();
 }
 
 function applyGraphSearch() {
-  const query = document.querySelector('[data-graph-search]').value.trim().toLocaleLowerCase();
+  const query = graphSearch.value.trim().toLocaleLowerCase();
+  renderOutline(query);
   document.querySelectorAll('.large-graph .graph-node').forEach((node) => {
-    const text = node.textContent.toLocaleLowerCase();
+    const data = nodeData[node.dataset.nodeId];
+    const text = (data.title + data.question).toLocaleLowerCase();
     node.classList.toggle('is-match', Boolean(query) && text.includes(query));
   });
 }
@@ -327,30 +370,32 @@ document.querySelector('[data-save-draft]').addEventListener('click', () => {
   if (draftContext.type === 'branch') {
     addBranchNode(draftContext.title, draftContext.question);
     showScreen('graph');
-    showToast('分支已保存到 Obsidian，并加入图谱。');
+    showToast('演示分支已加入当前图谱，未写入 Obsidian。');
   } else {
     showScreen('detail');
-    showToast('草稿已保存到 Obsidian。');
+    showToast('已模拟保存，刷新后重置。');
   }
 });
 
 document.querySelectorAll('.graph-node').forEach(bindGraphNode);
 document.querySelectorAll('[data-status-filter]').forEach((input) => input.addEventListener('change', applyGraphFilters));
-document.querySelector('[data-graph-search]').addEventListener('input', applyGraphSearch);
+graphSearch.addEventListener('input', applyGraphSearch);
 
 document.querySelector('[data-layout-graph]').addEventListener('click', () => {
+  setOutline(false);
   layoutCompact = !layoutCompact;
   document.querySelector('.large-graph').classList.toggle('is-compact', layoutCompact);
 });
 document.querySelector('[data-fit-graph]').addEventListener('click', () => {
+  setOutline(false);
   document.querySelector('.large-graph').classList.remove('is-compact');
   layoutCompact = false;
 });
 
-document.querySelector('[data-organize]').addEventListener('click', () => showToast('会话结构已整理。'));
-document.querySelector('[data-export-canvas]').addEventListener('click', () => showToast('已导出 Obsidian Canvas。'));
-document.querySelector('[data-show-outline]').addEventListener('click', () => showToast('纲要已根据当前节点生成。'));
-document.querySelector('[data-export-overview]').addEventListener('click', () => showToast('整览已导出。'));
+document.querySelector('[data-organize]').addEventListener('click', () => showToast('此原型仅演示会话整理入口。'));
+document.querySelector('[data-export-canvas]').addEventListener('click', () => showToast('仅演示 Canvas 导出流程，未生成文件。'));
+outlineSwitch.addEventListener('click', () => setOutline(outline.hidden));
+document.querySelector('[data-export-overview]').addEventListener('click', () => showToast('仅演示整览导出流程，未生成文件。'));
 document.querySelector('[data-read-node]').addEventListener('click', () => document.querySelector('.answer-block').scrollIntoView({ block: 'start' }));
 document.querySelector('.settings-button').addEventListener('click', () => showToast('设置将在产品实现中接入。'));
 document.querySelector('.vault-button').addEventListener('click', () => showToast('当前 Vault：LearnBranch 演示 Vault'));
