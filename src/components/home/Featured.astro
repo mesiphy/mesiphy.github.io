@@ -94,10 +94,13 @@ const url = postUrl(post);
 <style>
   .featured {
     display: grid;
-    border: 1.5px solid color-mix(in srgb, var(--sheet-line) 66%, #52666c);
+    border: 1.5px solid color-mix(in srgb, var(--sheet-line) 66%, var(--sub));
     border-radius: 12px 8px 9px 6px / 7px 9px 6px 17px;
     background: var(--sheet);
     box-shadow: var(--shadow-card);
+  }
+  :global(html[data-theme='dusk']) .featured {
+    border-color: color-mix(in srgb, var(--sheet-line) 66%, #52666c);
   }
   .divided { grid-template-columns: 1.55fr 1fr; }
   .feature-copy {

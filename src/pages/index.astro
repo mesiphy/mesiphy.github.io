@@ -60,15 +60,14 @@ const posts = await getPosts();
     isolation: isolate;
     overflow: clip;
     padding: 0 0 56px;
-    --tint: #deebee;
-    --haze: #f7dacc;
+  }
+  :global(html[data-theme="dusk"] body[data-section="home"] > main) {
     background:
       linear-gradient(var(--paper), transparent 8rem, transparent 68%, var(--paper)),
-      radial-gradient(ellipse 90% 50% at 0 43%, var(--tint), transparent 95%),
-      radial-gradient(ellipse 70% 55% at 98% 51%, color-mix(in srgb, var(--haze) 73%, var(--paper)), transparent 86%),
+      radial-gradient(ellipse 90% 50% at 0 43%, #233d4e, transparent 95%),
+      radial-gradient(ellipse 70% 55% at 98% 51%, color-mix(in srgb, #493234 73%, var(--paper)), transparent 86%),
       var(--paper);
   }
-  :global(html[data-theme="dusk"] body[data-section="home"] > main) { --tint: #233d4e; --haze: #493234; }
   .pages {
     width: min(1120px, 100% - 2 * var(--gutter));
     margin: auto;

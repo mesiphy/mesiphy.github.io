@@ -1,13 +1,18 @@
+/* 湖景封面单独保留原来的深墨色与按钮纸色。 */
+:root,
+html:not([data-theme='dusk']) .landing {
+  --ink: #242f33;
+  --mid: #414f52;
+  --sheet: #fdf8ef;
+}
+
 :root {
   color-scheme: light;
   --paper: #fafaf6;
-  --sheet: #fdf8ef;
   --sheet-line: #abb1ab;
   --sheet-shadow: #39434620;
   --paper-shade: #edf1ef;
   --glass-bg: rgb(250 250 246 / 94%);
-  --ink: #242f33;
-  --mid: #414f52;
   --sub: #526266;
   --lake: #355768;
   --mark: #b4c9cc;
@@ -72,9 +77,9 @@
   --shell: min(74rem, 100%);
 }
 
-/* 在根元素上切换纸墨，使 --bg 等派生色同步。首页湖景与图内的蓝笔保留原色。 */
+/* 首页下滑区与文字页共享纸墨，根元素上的 --bg 和 --shadow-card 同步派生。 */
 @media screen {
-  html:not([data-theme='dusk']):has(.writing-index, .post-reader, .about-page, .search-head) {
+  html:not([data-theme='dusk']):has(body[data-section='home'], .writing-index, .post-reader, .about-page, .search-page) {
     --paper: #faf6ed;
     --sheet: #fffdf6;
     --paper-shade: #ece3cf;
@@ -85,8 +90,10 @@
     --sub: #685f55;
     --lake: #784832;
     --mark: #efc47f;
+    --stroke: #946549;
     --rule: rgb(49 36 22 / 18%);
     --rule-soft: rgb(49 36 22 / 10%);
+    --rule-line: rgb(49 36 22 / 7%);
   }
 }
 
