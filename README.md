@@ -1,6 +1,6 @@
 # 惚恍
 
-mesiphy 的个人站点。首页从水墨山径展开，依次展示有象思考、有物代表作品和联系入口。主导航为「有象」「有物」「行迹」，有象二级导航切换全部文章、编年、标签与星图，页脚可进入留声、星图、RSS 与 GitHub。[访问惚恍](https://tzujan.me/)
+mesiphy 的个人站点。首页从湖畔初阳展开，依次展示卷首长文、三脉近作、两件作品与联系入口。主导航为「有象」「有物」「行迹」，页脚提供编年、标签、星图、留声、订阅与 GitHub 入口。[访问惚恍](https://tzujan.me/)
 
 本站使用 Astro 静态构建，文章和音乐感想以 Markdown 保存，支持晨雾与暮色双主题。主站由 GitHub Pages 托管，也支持 Cloudflare Workers Static Assets。
 
@@ -28,7 +28,7 @@ npm test        # 草稿过滤、专辑引用、排序与播放器地址的回�
 | 加一篇文章 | `content/posts/` | `小写英文-连字符.md`，文件名即 URL |
 | 加一张专辑 | `content/albums/` | `小写英文-连字符.md`，文件名即专辑标识 |
 | 加一首歌或修改感想 | `content/music/` | `小写英文-连字符.md`，正文就是感想 |
-| 换首页背景 | `public/home/` | 在 `src/home.config.ts` 设置 `desktopImage`，裁切由首页的 `.hero-backdrop img` 控制 |
+| 换首页背景 | `public/home/` | 在 `src/home.config.ts` 设置 `desktopImage` 与 `mobileImage`，裁切由 `Cover.astro` 控制 |
 | 更新首页与有物页的作品卡 | `src/data/projects.ts` | 编辑 `PROJECTS` 的摘要、封面和详情页地址 |
 | 更新行迹与联系方式 | `src/pages/about.astro` | 编辑 `milestones` 或填入真实的 `PUBLIC_EMAIL` |
 | 换音乐栏目背景 | `src/assets/backgrounds/music-scene.png` | 覆盖同名图片，构建时自动转成 WebP |
@@ -71,18 +71,30 @@ wrangler.jsonc          Cloudflare Workers 静态托管配置
 
 | 入口 | 内容与维护位置 |
 | --- | --- |
-| 首页 `/` | 湖畔首屏、有象思想切片与三脉书目、有物代表作及联系入口。作品标题、封面及行动链接均可进入案例。 |
-| 有象 `/posts/` | 分类胶囊通往格物 · 技术与系统（`/gewu/`）、论世 · 思想与秩序（`/lunshi/`）和观心 · 心性与认知（`/guanxin/`）。各栏目按日期倒序展示，文章详情提供阅读进度、目录及同栏目上下篇。 |
+| 首页 `/` | 读有象与观有物直接跳到原有的 `#thoughts` 和 `#works`。作品标题进入案例，截图打开可放大的场景预览。 |
+| 有象 `/posts/` | 栏目链接通往格物 · 技术与系统（`/gewu/`）、论世 · 思想与秩序（`/lunshi/`）和观心 · 心性与认知（`/guanxin/`）。各栏目按日期倒序展示，文章详情提供阅读进度、目录及同栏目上下篇。 |
 | 有物 `/projects/` | 卡片来自 `src/data/projects.ts`。LearnBranch 与逸扉面板的案例正文在 `src/pages/projects/`。 |
 | 行迹 `/about/` | 作者自述、与 AI 共作的方式、公开行迹及联系方式。补充经历时在 `milestones` 中填写年月、标题、详情。填入 `PUBLIC_EMAIL` 后会显示邮箱与复制按钮。 |
 | 留声 `/music/` | 歌曲卡片、曲目搜索、标签筛选与专辑入口。专辑在 `/music/albums/<id>/`，单曲与感想在 `/music/<id>/`。 |
 | 星图 `/graph/` | 按三脉与共享母题标签浏览文章。星图的维护方式见下文。 |
 
-主导航与页脚链接在 `src/consts.ts`。有象辅助导航通往全部文章、编年、标签和星图，`/gewu/#projects` 保留通往有物的入口。
+主导航与页脚链接在 `src/consts.ts`。有象入口打开文章列表，编年、标签与星图移至页脚，`/gewu/#projects` 保留通往有物的入口。
 
-晨雾为默认主题。顶栏的「暮 / 晨」切换按钮会保存选择，跨页沿用。双主题 Token 在 `src/styles/global.css` 的 `:root` 与 `html[data-theme='dusk']` 中，包括背景、文字、强调色、分隔线和顶栏玻璃底色。圆角、字体和动效时长也在此处维护。
+初次访问跟随系统明暗偏好，顶栏日月按钮可保存选择并跨页沿用。双主题 Token 在 `src/styles/global.css` 的 `:root` 与 `html[data-theme='dusk']` 中，包括背景、文字、强调色、分隔线与暖白卡片。圆角、字体和动效时长也在此处维护。
 
-更换湖畔插画时，把图片放入 `public/home/` 并更新 `src/home.config.ts` 中的 `desktopImage`。桌面和手机共用这张图片，裁切在 `src/pages/index.astro` 的 `.hero-backdrop img` 与其移动端媒体查询中调整。留声页共用 `src/assets/backgrounds/music-scene.png`，两套主题下的遮罩由 `src/styles/music.css` 控制。
+首页插画使用 `src/home.config.ts` 中的 `desktopImage` 和 `mobileImage`，在 `src/components/home/Cover.astro` 中调整裁切位置。700 px 及以下用竖幅，一次只加载对应的背景。留声页共用 `src/assets/backgrounds/music-scene.png`，两套主题下的遮罩由 `src/styles/music.css` 控制。
+
+### 卷首与书签
+
+- 修改 `src/home.config.ts` 中的 `featured` 选择已发布文章。卷首失效时取最新一篇，并在构建时给出提示。三脉近作各取一篇，排除当前卷首。可在 Markdown 开头填写 `cardTitle` 与 `cardLead`。它们仅用于首页，题名、正文、订阅和搜索仍保留原文。
+- 目录基于真实二级标题生成。过长的章名可在 `src/lib/reading.ts` 里按文章 ID 和完整标题指定简写。接读只为卷首保存当前标签页的章节锚点，用户可手动清除。章节不存在、读完或不能访问会话存储时，原文和章节链接照常可用。
+- 项目平台、状态、截图和场景放在 `src/data/projects.ts`，首页与有物共用 `WorkCards.astro`。修改公开邮箱请编辑 `src/consts.ts` 中的 `PUBLIC_EMAIL`。
+
+### 字体与发布检查
+
+首页题字、标题与引文使用本地字库，分别在 `src/styles/lake-fonts.css` 和文章布局中加载。字形来源见[演示字体](https://github.com/maoken-fonts/slidefont)、[霞鹜文楷](https://github.com/lxgw/LxgwWenKai) 及项目的 [字体许可文件](public/fonts/OFL.txt)。正式构建使用已提交的 WOFF2，不要求安装 Python。
+
+增加文章或改题后仍可照常发布，未缓存的题名用原始分片回退。需要更新缓存时，先运行 `npm ci` 和 `npm run build`，再运行 `uv run --with 'fonttools[woff]==4.69.1' scripts/prepare-fonts.py`。复查 `src/assets/fonts/` 的改动和未覆盖的字，删文时同时移除对应的两份文章缓存。重新构建并检查。CI 执行 `npm run check:site` 核对域名、订阅、站内链接、真实章节、连载和草稿隔离，开发机也可在构建后单独运行。
 
 旧入口通过 Astro 生成带 canonical 和 noindex 的静态跳转页，兼容 GitHub Pages 和 Cloudflare：
 
@@ -175,7 +187,9 @@ frontmatter 字段说明：
 | --- | --- | --- |
 | `title` | 是 | 文章标题 |
 | `date` | 是 | 发布日期，`YYYY-MM-DD` |
-| `description` | 是 | 摘要，用于列表页和 SEO |
+| `description` | 是 | 用于分享、SEO、RSS 与首页导读回退 |
+| `cardTitle` | 否 | 首页近作短标题 |
+| `cardLead` | 否 | 首页卷首或近作的一句导读 |
 | `category` | 是 | 必须是 `格物` / `论世` / `观心` 之一，写错构建会直接失败 |
 | `series` | 否 | 连载或专题名（如 `工业革命启示录`），与跨栏母题标签分离 |
 | `tags` | 否 | 跨栏母题标签数组，用于串联相关文章并绘制思想星图虚线，默认空 |
@@ -209,7 +223,7 @@ App --> User: 登录成功
 
 ## 更新思想星图
 
-三个栏目都没有外部图片时，`/graph/` 会在构建期从文章生成一张静态 SVG。点击星点或标题可直达文章，窄屏可横向滑动。实线沿各栏目的时间顺序排列，虚线连接跨栏目且共享标签的文章。发布文章或调整分类、日期、标签后，重新构建便会更新星图。
+三个栏目都没有外部图片时，`/graph/` 会在构建期从文章生成一张静态 SVG。点击星点或标题可直达文章，手机先展示文章和共同母题，可切换到完整星图。实线沿各栏目的时间顺序排列，虚线连接跨栏目且共享标签的文章。发布文章或调整分类、日期、标签后，重新构建便会更新星图。
 
 如需展示手绘脉络图，将图片放在 `src/assets/graph/`，按栏目命名。
 
@@ -223,15 +237,15 @@ App --> User: 登录成功
 
 ## 部署
 
-### GitHub Pages 主站
+### GitHub Pages 备份入口
 
-push 到 `main` 就会触发 `.github/workflows/deploy.yml`，跑 `npm ci` → `npm run check` → `npm test` → `npm run build`，然后发布到 GitHub Pages。仓库设置里 Pages 的 Source 需要选 **GitHub Actions**（不是 Deploy from a branch）。
+拉取请求只验证构建与站内链接。push 到 `main` 就会触发 `.github/workflows/deploy.yml`，跑 `npm ci` → `npm run check` → `npm test` → `npm run build` → `npm run check:site`，然后发布到 GitHub Pages。仓库设置里 Pages 的 Source 需要选 **GitHub Actions**（不是 Deploy from a branch）。
 
 `npm run check` 在部署流程里是一道闸：frontmatter 写错分类名、漏必填字段会在这里失败，而不是等到线上页面变成空白。所以部署失败先看 Actions 日志的这一步。
 
 站点是用户站（仓库名 `mesiphy.github.io`），部署在域名根路径，所以 `astro.config.mjs` 里不需要配 `base`。如果将来改成项目仓库（比如 `/blog/`），必须同时设置 `base`，否则全站资源会 404。
 
-### Cloudflare Workers 备用入口
+### Cloudflare Workers 主站
 
 使用 Workers Static Assets 直接托管 `dist/`，保持 Astro 纯静态输出，不需要 `@astrojs/cloudflare` 适配器、服务端入口或数据库。`wrangler.jsonc` 指定资源目录及 `404-page` 路由策略：不存在的地址返回现有 `404.html` 和 HTTP 404。
 
@@ -289,8 +303,6 @@ Cloudflare 自定义域名 `https://tzujan.me` 是主站，GitHub Pages（`https
 
 参考：[Astro 部署指南](https://docs.astro.build/en/guides/deploy/cloudflare/)、[Workers 构建配置](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/)、[构建环境](https://developers.cloudflare.com/workers/ci-cd/builds/build-image/)。
 
-## 换成自己的域名
+## 以后迁移域名
 
-1. 在 `public/` 下新建 `CNAME` 文件，内容是裸域名，例如 `example.com`
-2. DNS 加解析：`A` 记录指向 GitHub Pages 的四个 IP，或用 `CNAME` 指向 `mesiphy.github.io`
-3. 把 `src/consts.ts` 的 `SITE_URL` 和 `astro.config.mjs` 的 `site` 改成新域名，否则 sitemap、RSS 和 canonical 链接还指向旧地址
+如需再次切换主域名，同步修改 `src/consts.ts` 中的 `SITE_URL`、`astro.config.mjs` 中的 `site`、`public/robots.txt` 及 `scripts/check-site.mjs` 中的校验基准。构建后执行 `npm run check:site`。当前 Cloudflare 主站无需在仓库里添加 GitHub Pages 的 CNAME。

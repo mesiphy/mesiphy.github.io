@@ -3,22 +3,25 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   # 允许在 Actions 页面手动触发一次部署
   workflow_dispatch:
 
-# GITHUB_TOKEN 的权限：读仓库、写 Pages、申请 id-token 用于部署认证
+# 拉取请求只需读取仓库，发布权限仅授予部署任务。
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 # 同一时间只跑一个部署，新的 push 会取代排队中的旧任务
 concurrency:
-  group: pages
+  group: pages-${{ github.event.pull_request.number || 'deploy' }}
   cancel-in-progress: true
 
 jobs:
   build:
+    permissions:
+      contents: read
+      pages: read
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -41,13 +44,21 @@ jobs:
       # astro build 之后跑 pagefind，生成静态搜索索引
       - run: npm run build
 
+      - run: npm run check:site
+
       - uses: actions/configure-pages@v5
+        if: github.event_name != 'pull_request'
 
       - uses: actions/upload-pages-artifact@v4
+        if: github.event_name != 'pull_request'
         with:
           path: dist
 
   deploy:
+    if: github.event_name != 'pull_request'
+    permissions:
+      pages: write
+      id-token: write
     needs: build
     runs-on: ubuntu-latest
     environment:
