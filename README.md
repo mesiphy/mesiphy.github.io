@@ -90,6 +90,12 @@ wrangler.jsonc          Cloudflare Workers 静态托管配置
 - 目录基于真实二级标题生成。过长的章名可在 `src/lib/reading.ts` 里按文章 ID 和完整标题指定简写。接读只为卷首保存当前标签页的章节锚点，回到首页时可从书签接读，进入有象第一页时若书签有效则自动展开卷首，用户可手动清除。章节不存在、读完或不能访问会话存储时，原文和章节链接照常可用。
 - 项目平台、状态、截图和场景放在 `src/data/projects.ts`，首页和有物页共用 `WorkCards.astro`。修改公开邮箱请编辑 `src/consts.ts` 中的 `PUBLIC_EMAIL`。
 
+### 文章脉络与手绘目录
+
+- 在 [有象](https://tzujan.me/posts/) 点击「文章脉络」，或直接访问 [关系图](https://tzujan.me/posts/#map)。桌面点左侧篇名，手机展开「选择文章」。点选标题后，可读原文，也可沿线打开关联文章。关闭 JavaScript 时，图中的篇名仍可直接打开原文。
+- 关系数据由已发布文章生成。连载按 `seriesOrder` 排序，其余关系来自共同标签。同一篇文章只列一次，先归入同一连载，再按当前文章的标签顺序选择第一个交集。完整题名、分类与原文保持不变。原「思想星图」仍可从图下方进入。
+- 目录和关系图使用参考包的悠哉、龙藏字体子集，许可随站点发布在 `public/fonts/`。日常构建直接使用 `src/assets/fonts/Note*.woff2`。有原始参考包时，可用 `uv run --with 'fonttools[woff]==4.69.1' scripts/prepare-note-fonts.py /path/to/参考包.zip` 更新字形。新内容缺少的字形由站点的手写体和系统字体补足。
+
 ### 字体与发布检查
 
 首页题字、标题与引文使用本地字库，分别在 `src/styles/lake-fonts.css` 和文章布局中加载。字形来源见[演示字体](https://github.com/maoken-fonts/slidefont)、[霞鹜文楷](https://github.com/lxgw/LxgwWenKai) 及项目的 [字体许可文件](public/fonts/OFL.txt)。正式构建使用已提交的 WOFF2，不要求安装 Python。

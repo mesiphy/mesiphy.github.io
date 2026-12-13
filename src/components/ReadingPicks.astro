@@ -48,8 +48,7 @@ const streams = groupByCategory(posts.filter(post => post !== featured));
 </Container>
 
 <style>
-  :global(.writing-index > .index-head:has(+ .picks)) { margin-bottom: 0; }
-  details.picks { margin-bottom: 10px; }
+  details.picks { margin-bottom: 6px; }
   .picks[open] { margin-bottom: 32px; }
   summary {
     display: flex;
@@ -57,7 +56,7 @@ const streams = groupByCategory(posts.filter(post => post !== featured));
     gap: 12px;
     min-height: 44px;
     color: var(--lake);
-    font: 1.06rem/1.4 var(--hand);
+    font: .96rem/1.4 var(--hand);
     list-style: none;
     cursor: pointer;
   }
@@ -71,7 +70,7 @@ const streams = groupByCategory(posts.filter(post => post !== featured));
     background: var(--accent);
     clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
   }
-  .name { color: var(--sub); font: .9rem/1.5 var(--body); overflow-wrap: anywhere; }
+  .name { color: var(--sub); font: .85rem/1.5 var(--body); overflow-wrap: anywhere; }
   .name::before { content: '·'; margin-right: 12px; }
   .picks[open] > summary { margin-bottom: 12px; }
   .picks[open] > summary svg { transform: rotate(180deg); }

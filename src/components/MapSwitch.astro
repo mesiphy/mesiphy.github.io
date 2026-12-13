@@ -1,0 +1,42 @@
+---
+interface Props { onIndex?: boolean }
+const { onIndex = false } = Astro.props;
+---
+
+<a class="map-open" href={onIndex ? '#map' : '/posts/#map'}>
+  <svg viewBox="0 0 32 26" aria-hidden="true">
+    <path d="M5 13C15 12 12 4 22 4M5 13Q16 14 25 13M5 13C15 13 12 22 22 22"/>
+    <circle cx="3" cy="13" r="2" /><circle cx="24" cy="4" r="2" />
+    <circle cx="27" cy="13" r="2" /><circle cx="24" cy="22" r="2" />
+  </svg>
+  文章脉络
+</a>
+{onIndex && (
+  <a class="map-close" href="#list">
+    <svg viewBox="0 0 28 24" aria-hidden="true">
+      <path d="M3 5h1m4 0Q18 4 25 5M3 12h1m4 0h15M3 19h1m4 0Q15 18 25 19"/>
+    </svg>
+    返回列表
+  </a>
+)}
+
+<style>
+  a {
+    display: inline-flex;
+    gap: 7px;
+    align-items: center;
+    min-height: 44px;
+    text-decoration: none;
+    color: var(--lake);
+    font: 1.03rem/1.4 var(--hand);
+  }
+  a:hover { color: var(--accent); }
+  svg { width: 26px; height: 24px; stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round; }
+  svg circle:first-of-type { color: var(--accent); fill: currentColor; }
+  .map-close, :global(.writing-index:has(#map:is(:target, [data-restored]))) .map-open { display: none; }
+  :global(.writing-index:has(#map:is(:target, [data-restored]))) .map-close { display: inline-flex; }
+  @media (max-width: 700px) {
+    a { font-size: .94rem; gap: 4px; }
+    svg { width: 23px; }
+  }
+</style>

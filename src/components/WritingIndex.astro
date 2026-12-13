@@ -16,7 +16,10 @@ const { title, subtitle, count, detail } = Astro.props;
       <h1>{title}</h1>
       <p>{subtitle}{detail && <span> · {detail}</span>}</p>
     </div>
-    <p class="count">{count}</p>
+    <div class="tools">
+      <p class="count">{count}</p>
+      <slot name="actions" />
+    </div>
   </header>
   <slot />
 </div>
@@ -25,10 +28,10 @@ const { title, subtitle, count, detail } = Astro.props;
   :global(main.shell:has(> .writing-index)) {
     width: min(1120px, 100% - 2 * var(--gutter));
     padding-inline: 0;
-    padding-top: 54px;
+    padding-top: 38px;
   }
 
-  .index-head, .name {
+  .index-head, .name, .tools {
     display: flex;
     flex-wrap: wrap;
     gap: 8px 21px;
@@ -41,11 +44,12 @@ const { title, subtitle, count, detail } = Astro.props;
     margin-bottom: 24px;
   }
 
+  .tools { align-items: center; gap: 0 24px; }
   .name { min-width: 0; }
   h1 {
     position: relative;
     isolation: isolate;
-    font: 400 3.06rem/1.25 var(--brush);
+    font: 400 2.32rem/1.28 var(--brush);
     letter-spacing: .025em;
     overflow-wrap: anywhere;
   }
@@ -61,9 +65,9 @@ const { title, subtitle, count, detail } = Astro.props;
     opacity: .84;
   }
 
-  p { margin: 0; font: 1.18rem/1.6 var(--hand); color: var(--mid); }
+  p { margin: 0; font: 1rem/1.6 var(--hand); color: var(--mid); }
   .count {
-    font-size: 1.06rem;
+    font-size: .94rem;
     line-height: 1.5;
     letter-spacing: .035em;
     color: var(--sub);
@@ -71,17 +75,21 @@ const { title, subtitle, count, detail } = Astro.props;
   }
 
   @media (max-width: 890px) {
-    h1 { font-size: 2.53rem; }
-    p { font-size: 1.06rem; }
+    h1 { font-size: 2.1rem; }
+    p { font-size: .94rem; }
   }
 
   @media (max-width: 700px) {
-    :global(main.shell:has(> .writing-index)) { padding-top: 32px; }
+    :global(main.shell:has(> .writing-index)) { padding-top: 24px; }
     .index-head { margin-bottom: 18px; }
-    .index-head, .name { column-gap: 11px; }
-    h1 { font-size: 2.24rem; }
+    .index-head, .name, .tools { column-gap: 11px; }
+    h1 { font-size: 1.88rem; }
     p { font-size: .89rem; }
-    .count { font-size: .95rem; }
+    .count { font-size: .82rem; }
     .name p span { display: none; }
+    .tools { gap: 0 10px; }
+  }
+  @media (max-width: 369px) {
+    .tools:has(> :last-child:not(.count)) .count { display: none; }
   }
 </style>

@@ -224,7 +224,16 @@ check(same(entries, feed('rss/channel/item/guid')), 'RSS GUID 与原文不符');
 const rss = entries.map((url) => absolute(url, 'RSS'));
 check(same(rss.sort(), posts.map((post) => post.path).sort()), 'RSS 与公开文章集合不一致');
 
-const lists = [...pages.keys()].filter((path) => /^\/posts\/(page\/\d+\/)?$/.test(path)).flatMap(linksFrom);
+// 推荐与脉络图也有文章链接，单独检查列表，避免详情入口掩盖漏项。
+const lists = [...pages].filter(([path]) => /^\/posts\/(page\/\d+\/)?$/.test(path))
+  .flatMap(([, page]) => page.nodes.filter((el) => hasClass(el, 'post-row')))
+  .flatMap((row) => hrefs([...elements(row)]).map(decode));
+const index = pages.get('/posts/')?.nodes ?? [];
+const mapLinks = index.filter((node) => node.props['data-origin']).map((node) => decode(node.props.href));
+check(same(mapLinks.sort(), posts.map(post => post.path).sort()), '文章脉络必须恰好包括每篇公开文章一次');
+if (posts.length) {
+  check(hrefs(index).includes('#map') && hrefs(index).includes('#list'), '有象页缺少列表或脉络切换入口');
+}
 const archive = linksFrom('/archive/');
 const tagIndex = linksFrom('/tags/');
 let chapters = 0;

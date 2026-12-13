@@ -1,4 +1,5 @@
 ---
+import '../styles/notebook.css';
 import type { Chapter } from '../lib/reading';
 
 interface Props {
@@ -6,28 +7,48 @@ interface Props {
 }
 
 const { chapters } = Astro.props;
+// 奇偶两条笔迹交替；分支与主线按该行的实际高度伸缩，箭头不拉伸。
+const branch = ['M6 0C6.6 13 12 25 30 24', 'M6 0C5 16 15 23.5 30 24'];
+const stem = ['M6 0Q4.6 20 6 48', 'M6 0C7 20 5.4 32 6 48'];
 ---
 
 <aside class="sidebar" aria-label="阅读进度与章节" data-pagefind-ignore>
   <div class="side-card">
     <div class="track">
       <h2>本文目录</h2>
+      <div class="read-track" aria-hidden="true"></div>
       <span data-read-pct>0%</span>
     </div>
-    <div class="read-track" aria-hidden="true"></div>
     <nav class="toc" aria-label="本文目录">
       <ol>
         {chapters.map(({ slug, label, text }, i) => (
           <li>
             <a href={`#${slug}`} data-chapter={slug} title={text}>
-              <span class="no" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+              <span class="branch" aria-hidden="true">
+                <svg viewBox="0 0 34 48" preserveAspectRatio="none">
+                  {i + 1 < chapters.length && <path class="stem" d={stem[i % 2]} />}
+                  <path d={branch[i % 2]} />
+                </svg>
+                <svg class="arrow" viewBox="0 0 10 10"><path d="M2 1.8Q7 3.5 8.8 5Q5.5 6 2.8 8.5" /></svg>
+              </span>
+              <span class="no" aria-hidden="true">
+                {String(i + 1).padStart(2, '0')}
+                <svg class="circle" viewBox="0 0 36 30">
+                  <path d="M25.5 3.4C14 -1.6 1.4 5 2.5 16.6C3.4 27.6 19.6 31 29 24.5C38.2 18.2 33.2 3.6 18 2.5C10.3 1.9 4.3 6.4 3.2 11.5" />
+                </svg>
+              </span>
               <span class="label">{label}</span>
             </a>
           </li>
         ))}
       </ol>
     </nav>
-    <a class="top-link" href="#article-title">↑ 回到篇首</a>
+    <a class="top-link" href="#article-title">
+      <svg width="24" height="20" viewBox="0 0 24 20" aria-hidden="true">
+        <path d="M22 16C10 17 5 13 6 3M1.5 8Q4 4 6 2Q8 4 10 7" />
+      </svg>
+      回到篇首
+    </a>
   </div>
 </aside>
 
@@ -62,19 +83,18 @@ const { chapters } = Astro.props;
     margin-top: 14px;
     min-width: 0;
   }
-  .side-card, .dock, dialog {
+  .dock, dialog {
     background: var(--sheet);
-    color: var(--ink);
+    color: var(--note-ink);
     border: 1px solid var(--sheet-line);
     font: 1rem/1.65 var(--body);
   }
   .side-card {
     display: flex;
     flex-direction: column;
-    padding: 18px 18px 11px;
+    color: var(--note-ink);
+    padding-inline: 6px;
     max-height: max(210px, 100svh - 78px);
-    border-radius: 7px 10px 9px 5px;
-    box-shadow: 3px 4px 0 var(--sheet-shadow);
   }
   .track, button, .top-link {
     display: flex;
@@ -83,24 +103,47 @@ const { chapters } = Astro.props;
   }
   .track {
     flex-wrap: wrap;
-    margin-bottom: 11px;
+    margin-bottom: 19px;
   }
   .track h2 {
-    flex: 1;
-    font: 1.82rem/1.34 var(--brush);
-    letter-spacing: 0;
+    position: relative;
+    isolation: isolate;
+    font: 1.32rem/1.4 var(--note-hand);
+    letter-spacing: .02em;
   }
+  /* 纸面上的两遍荧光笔和一条略向上扬的墨线。 */
+  .track h2::before, .track h2::after, .label::before, .label::after {
+    content: '';
+    pointer-events: none;
+    position: absolute;
+    z-index: -1;
+  }
+  .track h2::before {
+    inset: 84% -4% -5%;
+    background: var(--note-orange);
+    box-shadow: 3px 2px 0 var(--note-orange);
+    transform: rotate(-1deg) skew(-13deg);
+  }
+  .track h2::after {
+    inset: 97% -5% auto -1%;
+    height: .16em;
+    border-top: 1.4px solid currentColor;
+    border-radius: 45% 62% 0 0;
+    transform: rotate(-1.6deg);
+  }
+  .read-track, [data-read-pct] { display: none; }
+  :global([data-reader-ready]) :is(.read-track, [data-read-pct]) { display: block; }
   [data-read-pct] {
-    font: 0.94rem/1.4 Georgia, serif;
-    color: var(--lake);
+    font: .94rem/1.4 var(--note-hand);
+    color: var(--note-blue);
   }
   .read-track {
     position: relative;
-    flex: none;
+    flex: 1;
     height: 2px;
-    margin-bottom: 14px;
-    background: linear-gradient(to right, var(--accent) var(--read, 0%), var(--sheet-line) var(--read, 0%));
+    background: linear-gradient(to right, var(--note-blue) var(--read, 0%), var(--rule) var(--read, 0%));
   }
+  .track .read-track { margin-inline: 6px 2px; transform: rotate(-.8deg); }
   :global([data-started]) .read-track::after {
     content: '';
     position: absolute;
@@ -111,12 +154,13 @@ const { chapters } = Astro.props;
     transform: translate(-50%, -50%);
     border-radius: 50%;
     background: var(--rim);
-    box-shadow: 0 0 0 1px var(--sheet), inset 0 0 0 1px color-mix(in srgb, var(--accent) 60%, transparent);
+    box-shadow: 0 0 0 1px var(--paper), inset 0 0 0 1px color-mix(in srgb, var(--accent) 60%, transparent);
   }
   .toc {
     min-height: 0;
     overflow: auto;
     scrollbar-width: thin;
+    scrollbar-color: var(--mark) transparent;
   }
   ol {
     list-style: none;
@@ -124,38 +168,84 @@ const { chapters } = Astro.props;
     padding: 0;
   }
   .toc a {
-    display: flex;
-    gap: 10px;
-    align-items: baseline;
-    min-height: 44px;
-    padding: 11px 0 11px 11px;
-    color: var(--mid);
+    display: grid;
+    grid-template-columns: 2em auto 1fr;
+    gap: .42em;
+    align-items: center;
+    min-height: max(44px, 2.76em);
+    color: var(--note-ink);
+    font: .98rem/1.48 var(--note-hand);
     text-decoration: none;
-    border-left: 1px solid var(--sheet-line);
     overflow-wrap: anywhere;
   }
   .toc a:focus-visible { outline-offset: -3px; }
-  .no { font: 0.94rem/1.4 Georgia, serif; }
-  .toc a[aria-current] {
-    border-left: 3px solid var(--accent);
-    padding-left: 9px;
+  .toc svg, .side-card .top-link svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.35;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    pointer-events: none;
   }
-  .toc a[aria-current], .toc a:hover, .top-link:hover, button:hover {
-    color: var(--accent);
+  .branch {
+    color: var(--note-muted);
+    position: relative;
+    align-self: stretch;
+  }
+  .branch svg, .circle { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .branch path { vector-effect: non-scaling-stroke; }
+  .branch .arrow { width: .59em; height: .59em; left: 62%; top: 50%; transform: translateY(-50%); }
+  .stem { color: var(--note-muted); }
+  .no {
+    position: relative;
+    color: var(--note-muted);
+    min-width: 1.96em;
+    text-align: center;
+    font-size: .93em;
+  }
+  .toc .circle {
+    display: none;
+    height: 1.8em;
+    top: 50%;
+    transform: translateY(-50%) rotate(-6deg);
+    stroke-width: 1.55;
+  }
+  li:nth-child(even) .circle { transform: translateY(-50%) rotate(5deg); }
+  .label {
+    position: relative;
+    isolation: isolate;
+    justify-self: start;
+    margin: .5em .28em .5em 0;
+  }
+  .toc a[aria-current] .no { color: var(--note-red); }
+  .toc a[aria-current] .circle { display: block; }
+  .toc a[aria-current], .toc a[aria-current] .branch,
+  .toc a:is(:hover, :focus-visible) { color: var(--note-blue); }
+  .toc a[aria-current] .label::before, .toc a[aria-current] .label::after {
+    inset: auto -.16em .08em -.18em;
+    height: .42em;
+    background: var(--note-sky);
+    transform: rotate(-1deg) skew(-10deg);
+  }
+  .toc a[aria-current] .label::after {
+    transform: rotate(.4deg) skew(-13deg) translate(.12em, -.11em);
+    opacity: .64;
   }
   .top-link {
-    margin-top: 9px;
-    font-size: 0.88rem;
+    margin-top: 8px;
+    font: .94rem/1.5 var(--note-hand);
     min-height: 44px;
-    color: var(--lake);
+    color: var(--note-blue);
     text-decoration: none;
   }
+  .side-card .top-link { align-self: flex-start; }
+  .top-link:hover, button:hover { color: var(--note-red); }
   button {
     border: 0;
     background: none;
     padding: 0;
     font: inherit;
-    color: var(--lake);
+    color: var(--note-blue);
     cursor: pointer;
     min-width: 44px;
     min-height: 44px;
@@ -183,13 +273,12 @@ const { chapters } = Astro.props;
     border-bottom: 1px solid var(--sheet-line);
   }
   dialog button { font: 1.6rem/1 var(--body); }
-  .mobile-toc-body {
-    padding: 12px max(1rem, 5vw) calc(22px + env(safe-area-inset-bottom));
-    font-size: 1.06rem;
-  }
+  .mobile-toc-body { padding: 14px max(1rem, 5vw) calc(22px + env(safe-area-inset-bottom)); }
+  dialog .track h2 { margin-right: auto; }
   :global(body:has([data-mobile-toc-dialog][open])) { overflow: hidden; }
   @media (min-width: 1001px) and (max-width: 1200px) {
-    .side-card { padding-inline: 13px; font-size: 0.94rem; }
+    .side-card { padding-inline: 2px; }
+    .toc a { font-size: .95rem; }
   }
   @media (max-width: 1000px) {
     .sidebar { position: static; margin-top: 36px; }

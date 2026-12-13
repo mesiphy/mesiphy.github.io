@@ -18,10 +18,10 @@ const { active } = Astro.props;
   .category-pills {
     display: flex;
     flex-wrap: wrap;
-    gap: 0 30px;
+    gap: 0 21px;
     margin-bottom: 6px;
     border-bottom: 1px solid var(--rule);
-    font: 1.3rem/1.4 var(--hand);
+    font: 1.08rem/1.4 var(--hand);
     letter-spacing: .035em;
   }
 
@@ -30,8 +30,8 @@ const { active } = Astro.props;
     align-items: center;
     justify-content: center;
     min-width: 65px;
-    min-height: 49px;
-    padding: 0 10px 8px;
+    min-height: 44px;
+    padding: 0 7px 4px;
     border-bottom: 2px solid transparent;
     color: var(--sub);
     text-decoration: none;
@@ -43,7 +43,7 @@ const { active } = Astro.props;
   }
 
   @media (max-width: 700px) {
-    .category-pills { justify-content: space-between; gap: 0 6px; font-size: 1.18rem; }
+    .category-pills { justify-content: space-between; gap: 0 6px; font-size: 1rem; }
     a { min-width: 52px; padding: 0 7px 7px; }
   }
 </style>

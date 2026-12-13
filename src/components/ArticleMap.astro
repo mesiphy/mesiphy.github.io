@@ -1,0 +1,250 @@
+---
+import '../styles/notebook.css';
+import { groupByCategory, postUrl, type Post } from '../lib/posts';
+import { mapLabel, inSeriesOrder, type MapArticle } from '../lib/article-map';
+
+interface Props { posts: Post[] }
+const { posts } = Astro.props;
+const articles: MapArticle[] = posts.map(post => {
+  const { title, cardTitle, tags, series, seriesOrder } = post.data;
+  return { id: post.id, title, href: postUrl(post), label: mapLabel(title, cardTitle), tags, series, seriesOrder };
+});
+const byId = new Map(articles.map(article => [article.id, article]));
+---
+
+<section id="map" aria-label="文章脉络" data-pagefind-ignore>
+  <article-map data-articles={JSON.stringify(articles)}>
+    <div class="guide">
+      <span>点选篇名，沿线看关联</span>
+      <span class="focus-note" aria-live="polite">
+        <span class="aside" aria-hidden="true">
+          从这里读
+          <svg viewBox="0 0 55 25"><path d="M2 6C13 21 37 24 52 6M43 7Q49 5 53 5Q52 9 49 14" /></svg>
+        </span>
+        <a data-read></a>
+      </span>
+    </div>
+    <div class="field">
+      <svg class="ink" aria-hidden="true"></svg>
+      <details class="catalog" open>
+        <summary>选择文章<span>{articles.length} 篇</span></summary>
+        <div class="sections">
+          {groupByCategory(posts).map(({category, posts: items}) => items.length > 0 && (
+            <div class="strand">
+              <h2>{category.name}</h2>
+              <ul>
+                {inSeriesOrder(items.map(post => byId.get(post.id)!)).map((post) => (
+                  <li>
+                    <a href={post.href} data-origin={post.id} title={post.title}>
+                      <span>{post.label}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </details>
+      <div class="connections" aria-label="相关文章">
+        <div class="branches"></div>
+        <p class="empty" hidden>这篇文章暂时没有同系列或同标签的文章。</p>
+      </div>
+    </div>
+    <p class="key">
+      <span>同一篇只连一次，优先显示连载，其次显示首个共同标签。</span>
+      <a href="/graph/">查看思想星图 <span aria-hidden="true">↗</span></a>
+    </p>
+  </article-map>
+</section>
+
+<script>
+  import { mountArticleMap } from '../lib/note-map-view';
+  class ArticleMap extends HTMLElement {
+    dispose?: () => void;
+    connectedCallback() {
+      this.dispose = mountArticleMap(this);
+    }
+    disconnectedCallback() { this.dispose?.(); }
+  }
+  if (!customElements.get('article-map')) customElements.define('article-map', ArticleMap);
+</script>
+
+<style>
+  #map { display: none; scroll-margin-top: 15rem; }
+  #map:is(:target, [data-restored]) { display: block; }
+  article-map {
+    display: block;
+    font: 1.06rem/1.48 var(--note-hand);
+    color: var(--note-ink);
+    margin-top: 15px;
+    container: notes / inline-size;
+  }
+  .guide, .key, .focus-note, summary {
+    display: flex;
+    gap: 10px 24px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .guide, .key { justify-content: space-between; font: .87rem/1.6 var(--body); color: var(--sub); }
+  .guide { padding-bottom: 12px; border-bottom: 1px solid var(--rule); }
+  .key { margin: 0; border-top: 1px solid var(--rule); padding-top: 14px; }
+  .key a { color: var(--note-blue); }
+  .focus-note { gap: 8px; min-width: 0; }
+  .aside {
+    display: inline-flex;
+    color: var(--note-red);
+    align-items: center;
+    gap: 1px;
+    font: 1.25rem/1.35 var(--note-pen);
+    transform: rotate(-4deg);
+  }
+  .aside svg { width: 44px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.65; stroke-linecap: round; }
+  [data-read] {
+    font: 1.12rem/1.48 var(--note-hand);
+    color: var(--note-blue);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    display: inline-flex;
+    gap: 12px;
+    align-items: center;
+    min-height: 44px;
+  }
+  [data-read]::after { content: '读原文 ↗'; flex: none; font: .84rem/1.2 var(--body); }
+  .field {
+    position: relative;
+    display: grid;
+    grid-template-columns: 33% 53%;
+    justify-content: space-between;
+    align-items: center;
+    padding: 22px 0 25px;
+  }
+  .ink { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .catalog { min-width: 0; }
+  summary { display: none; }
+  ul { list-style: none; padding: 0; margin: 0; }
+  .strand { display: grid; grid-template-columns: 16% 70%; align-items: center; justify-content: space-between; }
+  .strand + .strand { margin-top: 17px; }
+  .strand h2 {
+    font: 1.32rem/1.5 var(--note-hand);
+    color: var(--note-ink);
+    position: relative;
+    width: fit-content;
+    isolation: isolate;
+  }
+  .strand h2::before, .strand h2::after, [aria-pressed="true"] span::before, .branches :global(.topic span::before) {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    pointer-events: none;
+    inset: 67% -6% 7%;
+    background: var(--note-orange);
+    transform: rotate(-1.5deg) skew(-12deg);
+    box-shadow: 4px 2px var(--note-orange);
+  }
+  .strand h2::after {
+    inset: 89% -3px 0;
+    border-top: 1.35px solid var(--note-ink);
+    border-radius: 68% 28%;
+    transform: rotate(-2.5deg);
+    background: none;
+    box-shadow: none;
+  }
+  [data-origin], .branches :global(a) {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 2.27rem;
+    width: fit-content;
+    max-width: 100%;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    color: var(--note-ink);
+    cursor: pointer;
+  }
+  [data-origin] { font-size: 1.01rem; padding-block: 5px; }
+  [data-origin] span, .branches :global(.topic span) { position: relative; isolation: isolate; }
+  [aria-pressed="true"] span::before { inset: 66% -2px 4%; box-shadow: none; }
+  [data-origin][aria-pressed="true"] { color: var(--note-blue); }
+  .connections { min-width: 0; }
+  .branches { display: grid; gap: 31px; }
+  .branches :global(.group) {
+    display: grid;
+    grid-template-columns: 23% 57%;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .branches :global(.topic) {
+    font: 1.18rem/1.5 var(--note-hand);
+    position: relative;
+    width: fit-content;
+    max-width: 100%;
+    color: var(--note-blue);
+    overflow-wrap: anywhere;
+    margin: 0;
+  }
+  .branches :global(.topic span::before) {
+    inset: 68% -.12em 1%;
+    box-shadow: 3px 2px var(--note-sky);
+    background: var(--note-sky);
+  }
+  .branches :global(ul) { list-style: none; padding: 0; margin: 0; }
+  .branches :global(a) { gap: 10px; min-height: 2.55rem; padding-block: 5px; text-wrap: balance; }
+  .branches :global(a:hover), a:hover, a:focus-visible { color: var(--note-red); text-decoration: underline; text-underline-offset: 4px; }
+  .branches :global(a::after) { content: '↗'; color: var(--note-blue); font: .85rem var(--body); }
+  .empty { color: var(--note-muted); font: .94rem/1.7 var(--body); }
+  article-map:not(:defined) :is(.guide,.connections) { display: none; }
+  article-map:not(:defined) .field { display: block; }
+  @media (pointer: coarse) {
+    [data-origin], .branches :global(a) { min-height: 44px; }
+  }
+  @media (pointer: fine) and (max-height: 815px) and (min-width: 960px) {
+    #map { scroll-margin-top: 3.5rem; }
+    article-map { margin-top: 7px; }
+    .field { padding-block: 14px; }
+    .strand + .strand { margin-top: 12px; }
+    [data-origin] { min-height: 1.94rem; padding-block: 3px; }
+    .branches { gap: 16px; }
+    .branches :global(a) { min-height: 2.1rem; }
+    .key { padding-top: 10px; }
+  }
+  @container notes (min-width: 50rem) and (max-width: 58rem) {
+    [data-origin], .branches :global(a) { font-size: .93rem; }
+    .strand h2, .branches :global(.topic) { font-size: 1.04rem; }
+  }
+  @container notes (max-width: 50rem) {
+    .field { display: block; padding-top: 0; }
+    .guide { padding: 2px 0 12px; }
+    .guide > span:first-child { display: none; }
+    .focus-note { justify-content: space-between; width: 100%; }
+    .aside { display: none; }
+    [data-read] { justify-content: space-between; flex: 1; text-wrap: balance; }
+    summary {
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      font: .96rem var(--body);
+      min-height: 48px;
+      color: var(--note-blue);
+    }
+    summary::-webkit-details-marker { display: none; }
+    summary span { margin-left: auto; font-size: .85rem; }
+    summary::after { content: ''; border: solid currentColor; border-width: 0 1px 1px 0; transform: rotate(45deg); width: 7px; height: 7px; margin-right: 4px; }
+    .catalog[open] summary::after { transform: rotate(225deg); }
+    .catalog { margin-bottom: 18px; border-bottom: 1px dashed var(--rule); }
+    .sections { padding: 10px 0 20px; }
+    .strand { grid-template-columns: 17% 65%; }
+    .strand h2 { font-size: 1.15rem; }
+    .connections { padding-block: 4px; }
+    .branches { gap: 20px; }
+    .branches :global(.group) { grid-template-columns: 31% 56%; }
+    .branches :global(.topic) { font-size: .99rem; }
+    .branches :global(a) { font-size: 1rem; min-height: 44px; gap: 5px; }
+    .key { font-size: .82rem; }
+    .key a { padding-block: 8px; }
+  }
+  @container notes (max-width: 18rem) {
+    .branches :global(.topic) { font-size: .92rem; }
+    [data-read] { font-size: 1rem; }
+    .branches :global(a::after) { display: none; }
+  }
+</style>

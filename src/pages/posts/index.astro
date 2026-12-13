@@ -2,6 +2,8 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import WritingIndex from '../../components/WritingIndex.astro';
 import ReadingPicks from '../../components/ReadingPicks.astro';
+import ArticleMap from '../../components/ArticleMap.astro';
+import MapSwitch from '../../components/MapSwitch.astro';
 import PostList from '../../components/PostList.astro';
 import CategoryPills from '../../components/CategoryPills.astro';
 import { PAGE_SIZE } from '../../consts';
@@ -13,8 +15,18 @@ const total = Math.max(1, Math.ceil(posts.length / PAGE_SIZE));
 
 <BaseLayout title="有象" description="形之端倪——道中初显的脉络与形态。格物、论世与观心，按时间倒序收录的文章与思考。" fullWidth>
   <WritingIndex title="有象" subtitle="形之端倪" detail="思考与文章" count={`${posts.length} 篇文章`}>
-    {posts.length > 0 && <ReadingPicks {posts} collapsible />}
-    <CategoryPills active="all" />
-    <PostList posts={posts.slice(0, PAGE_SIZE)} current={1} {total} />
+    {posts.length > 0 && <MapSwitch slot="actions" onIndex />}
+    <div id="list">
+      {posts.length > 0 && <ReadingPicks {posts} collapsible />}
+      <CategoryPills active="all" />
+      <PostList posts={posts.slice(0, PAGE_SIZE)} current={1} {total} />
+    </div>
+    {posts.length > 0 && <ArticleMap {posts} />}
   </WritingIndex>
 </BaseLayout>
+
+<style>
+  #list { scroll-margin-top: 15rem; }
+  :global(#list:has(~ #map:is(:target, [data-restored]))) { display: none; }
+  :global(.writing-index > .index-head:has(+ #list)) { margin-bottom: 0; }
+</style>
