@@ -75,7 +75,7 @@
 /* 在根元素上切换纸墨，使 --bg 等派生色同步。首页湖景与图内的蓝笔保留原色。 */
 @media screen {
   html:not([data-theme='dusk']):has(.writing-index, .post-reader, .about-page, .search-head) {
-    --paper: #f6f0e2;
+    --paper: #faf6ed;
     --sheet: #fffdf6;
     --paper-shade: #ece3cf;
     --sheet-line: #bfaf97;
