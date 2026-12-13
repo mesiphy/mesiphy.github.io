@@ -4,19 +4,26 @@ import ColumnMark from './home/ColumnMark.astro';
 import { HOME } from '../home.config';
 import { formatDate, groupByCategory, isoDate, postUrl, readingTime, type Post } from '../lib/posts';
 
-interface Props { posts: Post[] }
-const { posts } = Astro.props;
+interface Props {
+  posts: Post[];
+  collapsible?: boolean;
+}
+
+const { posts, collapsible = false } = Astro.props;
+const Container = collapsible ? 'details' : 'div';
 const featured = posts.find(post => post.id === HOME.featured) ?? posts[0];
 if (featured?.id !== HOME.featured) console.warn('卷首文章未发布，改用最新文章。');
 const streams = groupByCategory(posts.filter(post => post !== featured));
 ---
 
-<details class="picks" data-pagefind-ignore>
-  <summary>
-    <span class="label">卷首与近作</span>
-    {featured && <span class="name">{featured.data.title.split('：')[0]}</span>}
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7" /></svg>
-  </summary>
+<Container class="picks" data-pagefind-ignore>
+  {collapsible && (
+    <summary>
+      <span class="label">卷首与近作</span>
+      {featured && <span class="name">{featured.data.title.split('：')[0]}</span>}
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7" /></svg>
+    </summary>
+  )}
   {featured && <Featured post={featured} />}
   <div class="streams" aria-label="三脉近作">
     {streams.map(({ category, posts: [post] }) => (
@@ -38,11 +45,11 @@ const streams = groupByCategory(posts.filter(post => post !== featured));
       </article>
     ))}
   </div>
-</details>
+</Container>
 
 <style>
   :global(.writing-index > .index-head:has(+ .picks)) { margin-bottom: 0; }
-  .picks { margin-bottom: 10px; }
+  details.picks { margin-bottom: 10px; }
   .picks[open] { margin-bottom: 32px; }
   summary {
     display: flex;

@@ -29,7 +29,7 @@ const {
   fullWidth = false,
   currentCategory,
 } = Astro.props;
-const home = Astro.url.pathname === '/';
+const home = Astro.slots.has('cover');
 const inMusic = Astro.url.pathname === '/music' || Astro.url.pathname.startsWith('/music/');
 const musicBackground = inMusic
   ? await getImage({ src: musicScene, format: 'webp', quality: 85 })
@@ -46,21 +46,30 @@ const musicBackground = inMusic
     style={musicBackground && { '--music-bg': `url("${musicBackground.src}")` }}
   >
     <a href="#main" class="skip-link">跳到正文</a>
-    <Header immersive={home} {currentCategory} />
+    {home ? (
+      <div class="landing">
+        <Header immersive />
+        <slot name="cover" />
+      </div>
+    ) : <Header {currentCategory} />}
     <main id="main" tabindex="-1" class:list={{shell: !home, 'column-inner': !home && !fullWidth}}>
       <slot />
     </main>
-    {!home && <Footer />}
+    <Footer />
     <SearchModal />
   </body>
 </html>
 
 <style>
-  body[data-section="home"] {
+  /* 只让湖景和导航占满第一屏，后面的栏目参与普通页面滚动。 */
+  .landing {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-rows: auto 1fr;
     min-height: 100vh;
     min-height: 100dvh;
   }
-  body[data-section="home"] > main { padding: 0; display: grid; }
 
   /* 内容收在与文章正文等宽的列里，右侧留白正好是文章页目录栏的位置 */
   .column-inner > :global(*) {

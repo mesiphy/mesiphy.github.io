@@ -173,12 +173,19 @@ for (const [path, { nodes }] of pages) {
 
 const home = pages.get('/')?.nodes ?? [];
 const cover = home.find((el) => hasClass(el, 'scene'));
-check(cover && !home.some((el) => el.tagName === 'article' || el.tagName === 'footer' || el.props['data-book']),
-  '首页应为独立湖景封面，不应追加文章、作品卡片或页脚');
-for (const [label, href] of [['读有象', '/posts/'], ['观有物', '/projects/']]) {
+const thoughts = home.find((el) => el.props.id === 'thoughts');
+const works = home.find((el) => el.props.id === 'works');
+const outro = home.find((el) => el.props.id === 'outro');
+check(cover && home.indexOf(cover) < home.indexOf(thoughts) && home.indexOf(thoughts) < home.indexOf(works)
+  && home.indexOf(works) < home.indexOf(outro) && home.some((el) => el.tagName === 'footer'),
+  '首页应在湖景之后依次展示有象、有物、联系与页脚');
+for (const [label, href] of [['读有象', '#thoughts'], ['观有物', '#works']]) {
   check(cover && [...elements(cover)].some((el) => el.tagName === 'a' && el.props.href === href && text(el).trim() === label),
     `首页缺少 ${label} → ${href}`);
 }
+const workLinks = works ? hrefs([...elements(works)]) : [];
+check(workLinks.includes('/projects/') && PROJECTS.every(({ href }) => workLinks.includes(href)),
+  '首页有物缺少作品入口');
 
 function collection(name, prefix) {
   return globSync(`content/${name}/*.md`).map((file) => {
@@ -192,6 +199,10 @@ function collection(name, prefix) {
 const allPosts = collection('posts', '/posts/');
 const posts = allPosts.filter(({ data }) => !data.draft);
 if (posts.length) {
+  const homePosts = thoughts ? [...elements(thoughts)] : [];
+  check(homePosts.some((el) => el.props['data-book']) && hrefs(homePosts).includes('/posts/')
+    && homePosts.filter((el) => hasClass(el, 'leaf')).length === CATEGORIES.length,
+    '首页有象应保留卷首、三脉近作和全部文章入口');
   const picks = pages.get('/posts/')?.nodes.find((el) => hasClass(el, 'picks'));
   check(picks && [...elements(picks)].some((el) => el.props['data-book']), '有象第一页缺少卷首');
 }

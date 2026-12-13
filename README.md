@@ -1,6 +1,6 @@
 # 惚恍
 
-mesiphy 的个人站点。首页是一屏湖畔初阳，「读有象」进入文章列表，「观有物」进入作品展示。主导航为「有象」「有物」「行迹」，内页页脚提供编年、标签、星图、留声、订阅与 GitHub 入口。[访问惚恍](https://tzujan.me/)
+mesiphy 的个人站点。首页第一屏是完整的湖畔初阳，可继续下滑浏览文章、作品与联系入口。画面中的「读有象」「观有物」分别滚动到首页对应分区。主导航为「有象」「有物」「行迹」，页脚提供编年、标签、星图、留声、订阅与 GitHub 入口。[访问惚恍](https://tzujan.me/)
 
 本站使用 Astro 静态构建，文章和音乐感想以 Markdown 保存，支持晨雾与暮色双主题。主站 `tzujan.me` 使用 Cloudflare Workers Static Assets，GitHub Pages 保留为备份入口。
 
@@ -29,7 +29,7 @@ npm test        # 草稿过滤、专辑引用、排序与播放器地址的回�
 | 加一张专辑 | `content/albums/` | `小写英文-连字符.md`，文件名即专辑标识 |
 | 加一首歌或修改感想 | `content/music/` | `小写英文-连字符.md`，正文就是感想 |
 | 换首页背景 | `public/home/` | 在 `src/home.config.ts` 设置 `desktopImage` 与 `mobileImage`，裁切由 `Cover.astro` 控制 |
-| 更新有物页的作品卡 | `src/data/projects.ts` | 编辑 `PROJECTS` 的摘要、封面和详情页地址 |
+| 更新首页和有物页的作品卡 | `src/data/projects.ts` | 编辑 `PROJECTS` 的摘要、封面和详情页地址 |
 | 更新行迹与联系方式 | `src/pages/about.astro` | 编辑 `milestones` 或填入真实的 `PUBLIC_EMAIL` |
 | 换音乐栏目背景 | `src/assets/backgrounds/music-scene.png` | 覆盖同名图片，构建时自动转成 WebP |
 | 换某栏目的脉络图 | `src/assets/graph/` | `knowledge-graph-<栏目slug>.png` |
@@ -51,7 +51,7 @@ public/                 直接拷贝到站点根目录的静态资源（robots.t
 src/
   assets/backgrounds/   留声栏目使用的背景插画 music-scene.png
   assets/graph/         思想星图手绘图（走 Astro 资源管线，会被自动压缩）
-  data/projects.ts      有物的项目摘要、场景与双主题封面
+  data/projects.ts      首页与有物共用的项目摘要、场景与双主题封面
   consts.ts             站点标题、分类登记表、导航、每页条数、脉络图配置
   content.config.ts     frontmatter 的 schema 校验
   home.config.ts        首页湖畔插画路径及有象卷首文章 ID
@@ -71,7 +71,7 @@ wrangler.jsonc          Cloudflare Workers 静态托管配置
 
 | 入口 | 内容与维护位置 |
 | --- | --- |
-| 首页 `/` | 完整湖景、题跋和两处直达入口。旧链接 `/#thoughts`、`/#works`、`/#outro` 在启用脚本时分别转到有象、有物和行迹。 |
+| 首页 `/` | 第一屏保留完整湖景和题跋。「读有象」定位到 `/#thoughts`，「观有物」定位到 `/#works`，页尾联系区为 `/#outro`。这三个地址均位于首页。顶栏导航和分区标题旁的「全部」链接打开独立页面。 |
 | 有象 `/posts/` | 第一页收录可展开的「卷首与近作」。栏目链接通往格物 · 技术与系统（`/gewu/`）、论世 · 思想与秩序（`/lunshi/`）和观心 · 心性与认知（`/guanxin/`）。各栏目按日期倒序展示，文章详情提供阅读进度、目录及同栏目上下篇。 |
 | 有物 `/projects/` | 卡片来自 `src/data/projects.ts`，标题进入案例，截图打开场景预览。LearnBranch 与逸扉面板的案例正文在 `src/pages/projects/`。 |
 | 行迹 `/about/` | 作者自述、与 AI 共作的方式、公开行迹及联系方式。补充经历时在 `milestones` 中填写年月、标题、详情。填入 `PUBLIC_EMAIL` 后会显示邮箱与复制按钮。 |
@@ -86,9 +86,9 @@ wrangler.jsonc          Cloudflare Workers 静态托管配置
 
 ### 卷首与书签
 
-- 修改 `src/home.config.ts` 中的 `featured` 选择已发布文章。卷首失效时取最新一篇，并在构建时给出提示。三脉近作各取一篇，排除当前卷首。可在 Markdown 开头填写 `cardTitle` 与 `cardLead`。它们仅用于有象第一页的卷首和三脉卡片，题名、正文、订阅和搜索仍保留原文。
-- 目录基于真实二级标题生成。过长的章名可在 `src/lib/reading.ts` 里按文章 ID 和完整标题指定简写。接读只为卷首保存当前标签页的章节锚点，返回有象第一页时，若书签有效则自动展开卷首，用户可手动清除。章节不存在、读完或不能访问会话存储时，原文和章节链接照常可用。
-- 项目平台、状态、截图和场景放在 `src/data/projects.ts`，有物页通过 `WorkCards.astro` 展示。修改公开邮箱请编辑 `src/consts.ts` 中的 `PUBLIC_EMAIL`。
+- 修改 `src/home.config.ts` 中的 `featured` 选择已发布文章。卷首失效时取最新一篇，并在构建时给出提示。三脉近作各取一篇，排除当前卷首。可在 Markdown 开头填写 `cardTitle` 与 `cardLead`。首页直接展示卷首和三脉卡片，有象第一页可展开同一组内容。短题与导读只用于这些卡片，题名、正文、订阅和搜索仍保留原文。
+- 目录基于真实二级标题生成。过长的章名可在 `src/lib/reading.ts` 里按文章 ID 和完整标题指定简写。接读只为卷首保存当前标签页的章节锚点，回到首页时可从书签接读，进入有象第一页时若书签有效则自动展开卷首，用户可手动清除。章节不存在、读完或不能访问会话存储时，原文和章节链接照常可用。
+- 项目平台、状态、截图和场景放在 `src/data/projects.ts`，首页和有物页共用 `WorkCards.astro`。修改公开邮箱请编辑 `src/consts.ts` 中的 `PUBLIC_EMAIL`。
 
 ### 字体与发布检查
 
@@ -187,7 +187,7 @@ frontmatter 字段说明：
 | --- | --- | --- |
 | `title` | 是 | 文章标题 |
 | `date` | 是 | 发布日期，`YYYY-MM-DD` |
-| `description` | 是 | 用于分享、SEO、RSS 与有象导读回退 |
+| `description` | 是 | 用于分享、SEO、RSS 与卷首与近作导读回退 |
 | `cardTitle` | 否 | 三脉近作短标题 |
 | `cardLead` | 否 | 有象卷首或近作的一句导读 |
 | `category` | 是 | 必须是 `格物` / `论世` / `观心` 之一，写错构建会直接失败 |
@@ -287,7 +287,8 @@ npx wrangler dev --ip 127.0.0.1 --port 8787
 
 `--dry-run` 只检查部署配置，不发布网站；`wrangler dev` 在本地模拟 Workers 静态托管。打开 `http://127.0.0.1:8787/` 检查：
 
-- 首页、文章详情、分类、中文标签、项目页可访问，直接刷新正常。
+- 首页首屏完整，下滑可见有象、有物和联系区。点击两个引导按钮及刷新分区链接时，路径保持为首页且目标可见。
+- 文章详情、分类、中文标签、项目页可访问，直接刷新正常。
 - 顶栏放大镜、`⌘K` / `Ctrl+K` 及独立页 `/search/` 均能检索，结果可跳转到对应内容。
 - 字体与图片正常加载。切换晨雾和暮色后，导航到文章与留声页，确认主题和文字对比度。
 - 不存在的路径显示自定义 404 页面，并返回 HTTP 404。

@@ -1,6 +1,6 @@
 # 网站更新指南（Agent）
 
-本站为 Astro 静态网站。以下路径均相对项目根目录；修改源文件，不修改 `dist/`。字段规则以 `src/content.config.ts` 为准。主导航的有象、有物、行迹分别通往 `/posts/`、`/projects/`、`/about/`；首页只展示湖景与入口。有象第一页保留卷首、三脉近作和全部文章。内页页脚提供编年、标签、留声、星图、RSS 与 GitHub，链接配置在 `src/consts.ts`。
+本站为 Astro 静态网站。以下路径均相对项目根目录；修改源文件，不修改 `dist/`。字段规则以 `src/content.config.ts` 为准。主导航的有象、有物、行迹分别通往 `/posts/`、`/projects/`、`/about/`；首页湖景占满首屏，「读有象」和「观有物」分别使用页内链接 `#thoughts` 和 `#works`。继续向下滚动可浏览卷首、三脉近作、作品和联系入口。页脚提供编年、标签、留声、星图、RSS 与 GitHub，链接配置在 `src/consts.ts`。
 
 ## 1. 新增或修改文章
 
@@ -32,7 +32,7 @@ Markdown 正文。
 | 更新内容 | 修改位置与效果 |
 | --- | --- |
 | 卷首与近作 | 在 `src/home.config.ts` 选定 `featured`。每栏自动选取除卷首外的最新文章，可通过 `cardTitle` 和 `cardLead` 单独提供卡片题名与导读。 |
-| 有物卡片 | 编辑 `src/data/projects.ts` 的 `PROJECTS`，摘要、详情页链接和双主题封面会更新到 `/projects/`。案例正文在 `src/pages/projects/`。 |
+| 有物卡片 | 编辑 `src/data/projects.ts` 的 `PROJECTS`，摘要、详情页链接和双主题封面同时更新到首页和 `/projects/`。案例正文在 `src/pages/projects/`。 |
 | 行迹 | 在 `src/pages/about.astro` 的 `milestones` 数组中按模板补入真实的 `period`、`title`、`detail`。在 `PUBLIC_EMAIL` 填入可公开的真实邮箱后，联系区会显示邮箱链接与复制按钮。 |
 | 思想星图 | `/graph/` 默认使用构建期 SVG，更新文章日期、栏目或标签即可改变节点或连线。需要手绘图时，以 `knowledge-graph-<栏目slug>.<扩展名>` 放进 `src/assets/graph/`，下次构建会优先展示已有图片。 |
 | 双主题 | 晨雾 Token 在 `src/styles/global.css` 的 `:root`，暮色覆盖值在 `html[data-theme='dusk']`。可用顶栏按钮切换检查。 |
