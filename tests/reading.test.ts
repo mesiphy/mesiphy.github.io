@@ -27,14 +27,14 @@ test('目录按真实 H2 生成，新增、调序和脚注不会串用旧章名'
   const headings = [
     { depth: 2, slug: 'inserted', text: '一、新增章节' },
     { depth: 3, slug: 'child', text: '二级下的小标题' },
-    { depth: 2, slug: 'education', text: '三、机器算得更快之后，求知与教育何为？' },
+    { depth: 2, slug: 'education', text: '三、当机器比人聪明，我们为什么还要学习？' },
     { depth: 2, slug: 'footnote-label', text: '脚注' },
     { depth: 2, slug: 'revised', text: '二、原章名已修订' },
   ] as const;
   const chapters = getChapters('dissolving-the-intelligence-filter', headings);
   assert.deepEqual(chapters.map(({ slug, label }) => [slug, label]), [
     ['inserted', '新增章节'],
-    ['education', '求知与教育何为'],
+    ['education', '我们为什么还要学习'],
     ['revised', '原章名已修订'],
   ]);
   assert.equal(chapters[1].text, headings[2].text);

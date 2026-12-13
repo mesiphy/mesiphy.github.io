@@ -129,7 +129,10 @@ def main():
     latin = MODULES / '@fontsource/caveat-brush/files/caveat-brush-latin-400-normal.woff2'
     collect([latin], ascii_letters + digits + ' ./&+-:#()', 'Latin')
     wenkai = list((MODULES / 'lxgw-wenkai-webfont/files').glob('*regular*.woff2'))
-    collect(wenkai, hand, 'Hand')
+    # 从构建结果补齐卷首短章名，换卷首时不影响各篇引文的字形分配。
+    home = (ROOT / 'dist/index.html').read_text(encoding='utf8')
+    chapters = re.findall(r'<a [^>]*data-section-id=[^>]*>(.*?)</a>', home, re.S)
+    collect(wenkai, hand | chinese(''.join(chapters)), 'Hand')
     for slug, text in posts.items():
         headings = chinese(''.join(re.findall(r'^(?:title: |## )(.+)', text, re.M)))
         quotes = chinese(''.join(re.findall(r'^> (.+)', text, re.M)))
