@@ -1,6 +1,6 @@
 # 惚恍
 
-mesiphy 的个人站点。首页从水墨山径展开，依次展示有象思考、有物代表作品和联系入口。主导航为「有象」「有物」「行迹」，有象二级导航切换全部文章、编年、标签与星图，页脚可进入留声、星图、RSS 与 GitHub。[访问惚恍](https://mesiphy.github.io/)
+mesiphy 的个人站点。首页从水墨山径展开，依次展示有象思考、有物代表作品和联系入口。主导航为「有象」「有物」「行迹」，有象二级导航切换全部文章、编年、标签与星图，页脚可进入留声、星图、RSS 与 GitHub。[访问惚恍](https://tzujan.me/)
 
 本站使用 Astro 静态构建，文章和音乐感想以 Markdown 保存，支持晨雾与暮色双主题。主站由 GitHub Pages 托管，也支持 Cloudflare Workers Static Assets。
 
@@ -283,7 +283,7 @@ npx wrangler dev --ip 127.0.0.1 --port 8787
 
 #### 主站地址约定
 
-GitHub Pages 是主站，Cloudflare 是备用入口。canonical、Open Graph URL、RSS、sitemap、robots.txt 中的站点地图及项目结构化数据继续指向 `https://mesiphy.github.io`，站内导航和搜索结果使用现有站内路径。不要为备用入口改写 `site` 或自动使用预览域名作为 canonical。
+Cloudflare 自定义域名 `https://tzujan.me` 是主站，GitHub Pages（`https://mesiphy.github.io`）保留为备份入口（不创建 `public/CNAME`）。canonical、Open Graph URL、RSS、sitemap、robots.txt 中的站点地图及项目结构化数据统一指向 `https://tzujan.me`，站内导航和搜索结果使用现有站内路径。不要为备用入口改写 `site` 或自动使用预览域名作为 canonical。
 
 部分文章图表通过浏览器请求 `kroki.io` 加载，增加 Cloudflare 部署不会消除这项外部依赖。使用自托管 Kroki 时，在两个平台的构建环境中配置相同的 `KROKI_BASE_URL`。
 

@@ -1,5 +1,6 @@
 ---
 import ProjectLayout from '../../layouts/ProjectLayout.astro';
+import { SITE_URL } from '../../consts';
 
 const title = '逸扉面板 · EffiPanel：Windows 效率面板';
 const description =
@@ -12,9 +13,9 @@ const structuredData = {
   description,
   applicationCategory: 'UtilitiesApplication',
   operatingSystem: 'Windows',
-  url: 'https://mesiphy.github.io/projects/effipanel/',
-  image: 'https://mesiphy.github.io/projects/effipanel/home-light.jpg',
-  author: { '@type': 'Person', name: 'mesiphy', url: 'https://mesiphy.github.io/about/' },
+  url: `${SITE_URL}/projects/effipanel/`,
+  image: `${SITE_URL}/projects/effipanel/home-light.jpg`,
+  author: { '@type': 'Person', name: 'mesiphy', url: `${SITE_URL}/about/` },
 };
 
 const scenes = [

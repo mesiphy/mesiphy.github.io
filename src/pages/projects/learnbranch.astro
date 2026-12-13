@@ -1,5 +1,6 @@
 ---
 import ProjectLayout from '../../layouts/ProjectLayout.astro';
+import { SITE_URL } from '../../consts';
 
 const title = 'LearnBranch：AI 产品工程案例';
 const description =
@@ -21,7 +22,7 @@ const structuredData = {
   author: {
     '@type': 'Person',
     name: 'mesiphy',
-    url: 'https://mesiphy.github.io/about/',
+    url: `${SITE_URL}/about/`,
   },
 };
 
