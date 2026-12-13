@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import KnowledgeGraph from '../components/KnowledgeGraph.astro';
+import StarAtlas from '../components/StarAtlas.astro';
 import WritingIndex from '../components/WritingIndex.astro';
 import { GRAPH } from '../consts';
 import { getPosts, groupByCategory, postUrl, type Post } from '../lib/posts';
@@ -10,10 +11,10 @@ const posts = await getPosts();
 const counts = new Map(groupByCategory(posts).map(({ category, posts }) => [category.name, posts.length]));
 const illustrated = getCategoryGraphs(counts).filter(({ image }) => image);
 const starGraph = illustrated.length ? undefined : buildStarGraph(posts);
-const title = GRAPH.title;
-const description = GRAPH.description;
+const { title, description } = GRAPH;
+const count = `${posts.length} 篇文章` + (starGraph ? ` · ${starGraph.bridges.length} 处关联` : '');
 
-// 文字索引与星图复用同一组跨栏连线。优先显示共同母题最多的三篇。
+// 星图和索引展示同一组跨栏关系，优先列出共同母题最多的文章。
 const relations = new Map<string, { post: Post; sharedTags: string[] }[]>();
 for (const { from, to, sharedTags } of starGraph?.bridges ?? []) {
   for (const [source, peer] of [[from, to], [to, from]]) {
@@ -24,84 +25,34 @@ for (const { from, to, sharedTags } of starGraph?.bridges ?? []) {
 }
 for (const items of relations.values()) {
   items.sort((a, b) => b.sharedTags.length - a.sharedTags.length || +b.post.data.date - +a.post.data.date);
-  items.splice(3);
 }
 ---
 
 <BaseLayout {title} {description} fullWidth>
-  <WritingIndex {title} subtitle="星连成脉" detail="循着共同母题跨栏阅读" count={`${posts.length} 篇文章`}>
+  <WritingIndex {title} subtitle="星连成脉" {count}>
     {starGraph ? (
-      <>
-        <a class="map-link" href="#atlas">查看完整星图 ↓</a>
-        <figure id="atlas" class="atlas">
-          <div class="map-scroll" tabindex="0" role="region" aria-label="思想星图，窄屏可横向滚动">
-            <svg viewBox="0 0 1080 680" role="group" aria-labelledby="map-title" data-star-atlas>
-              <title id="map-title">思想星图，悬停或聚焦星点可查看跨脉关联，点击阅读对应文章</title>
-              <g class="bridges" aria-hidden="true">
-                {starGraph.bridges.map(({ from, to, sharedTags }) => (
-                  <line
-                    x1={from.x}
-                    y1={from.y}
-                    x2={to.x}
-                    y2={to.y}
-                    data-bridge-from={from.post.id}
-                    data-bridge-to={to.post.id}
-                    data-tags={sharedTags.join(' · ')}
-                  />
-                ))}
-              </g>
-              {starGraph.sectors.map(({ category, x, y, nodes, trail }) => (
-                <g role="group" aria-label={`${category.name} · ${category.subtitle}`}>
-                  {nodes.length > 0 && <polyline class="trail" points={trail} />}
-                  <g class="center" aria-hidden="true">
-                    <circle cx={x} cy={y} r="15" class="halo" />
-                    <circle cx={x} cy={y} r="5" />
-                    <text x={x} y={y + 32}>{category.name} · {category.subtitle}</text>
-                  </g>
-                  {nodes.map(({ post, x, y, lines }) => (
-                    <a
-                      class="star"
-                      href={postUrl(post)}
-                      aria-label={`${post.data.title}（${post.data.category}）`}
-                      data-star-id={post.id}
-                    >
-                      <title>{post.data.title} · #{post.data.tags.join(' #')}</title>
-                      <circle cx={x} cy={y} r="13" class="halo" />
-                      <circle cx={x} cy={y} r="4.5" />
-                      <text x={x} y={y + 24}>
-                        {lines.map((line, idx) => (
-                          <tspan x={x} dy={idx === 0 ? 0 : 16}>{line}</tspan>
-                        ))}
-                      </text>
-                    </a>
-                  ))}
-                </g>
-              ))}
-            </svg>
-          </div>
-          <figcaption>
-            实线串起同栏文章，虚线标出 {starGraph.bridges.length} 处跨栏关联。选择星点可读原文，下方可查看共同母题。
-            <a class="map-link" href="#relations">收起星图 ↑</a>
-          </figcaption>
-        </figure>
-        <div class="relations" id="relations">
+      <div class="atlas-page">
+        <StarAtlas {...starGraph} />
+        <div id="relations" class="relations">
+          <h2>文章索引</h2>
           {starGraph.sectors.map(({ category, nodes }) => (
-            <section id={category.slug}>
-              <h2><a href={category.href}>{category.name}</a> <small>{category.subtitle}</small></h2>
+            <section id={category.slug} data-sector={category.slug} aria-label={category.name}>
               <ul>
                 {nodes.map(({ post }) => {
                   const matches = relations.get(post.id);
                   return (
-                    <li class="star-entry">
+                    <li class="entry">
                       <a class="original" href={postUrl(post)}>{post.data.title}</a>
                       {matches && (
                         <details name="star" data-source-id={post.id}>
-                          <summary aria-label={`看关联 · ${post.data.title}`}>看关联</summary>
+                          <summary aria-label={'看关联 · ' + post.data.title}>
+                            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 2l6 6-6 6"/></svg>
+                          </summary>
                           <ul class="related">
                             {matches.map(({ post: peer, sharedTags }) => (
                               <li>
                                 <a href={postUrl(peer)}>{peer.data.title}</a>
-                                <small>{peer.data.category} · 共同母题 {sharedTags.join('、')}</small>
+                                <small>{peer.data.category} · {sharedTags.join('、')}</small>
                               </li>
                             ))}
                           </ul>
@@ -114,7 +65,7 @@ for (const items of relations.values()) {
             </section>
           ))}
         </div>
-      </>
+      </div>
     ) : (
       <div class="stack">
         {illustrated.map((graph, i) => (
@@ -125,158 +76,120 @@ for (const items of relations.values()) {
         ))}
       </div>
     )}
-
     <p class="back"><a href="/posts/">按时间浏览全部文章 →</a></p>
   </WritingIndex>
 </BaseLayout>
 
 <style>
-  .atlas, .stack { margin: 1.6rem 0; }
-  .map-link { display: none; }
-  .relations { display: grid; gap: 2rem; margin-top: 1.6rem; }
-  .relations h2 { font: 2rem/1.4 var(--brush); border-bottom: 1px solid var(--rule); padding-bottom: .5rem; }
-  .relations h2 a, .original { text-decoration: none; }
-  .relations small { font: .94rem/1.6 var(--body); color: var(--sub); }
+  :global(main.shell:has(.atlas-page)) {
+    width: min(1350px, 100% - 2 * var(--gutter));
+    max-width: none;
+    padding-top: 31px;
+  }
+  :global(.writing-index:has(.atlas-page) .index-head) {
+    margin: 0 0 13px;
+    row-gap: 0;
+    align-items: baseline;
+  }
+  :global(.writing-index:has(.atlas-page) h1) { font-size: clamp(2rem, 3.22vw, 2.92rem); }
+  :global(.writing-index:has(.atlas-page) .name) { gap: 0 26px; padding-left: 9px; }
+  :global(.writing-index:has(.atlas-page) .index-head p) {
+    font-family: var(--font-serif);
+    font-size: clamp(.9rem, 1.18vw, 1.08rem);
+    letter-spacing: .08em;
+    color: var(--mid);
+  }
+  .atlas-page {
+    --atlas-rule: color-mix(in srgb, var(--sub) 53%, var(--paper));
+    --teal: #245b56;
+    --red: #963622;
+    --gold: #91651e;
+  }
+  :global([data-theme="dusk"]) .atlas-page {
+    --teal: #92d4ca;
+    --red: #ffab90;
+    --gold: #efc889;
+  }
+  .atlas-page :global([data-sector="gewu"]) { --tone: var(--teal); }
+  .atlas-page :global([data-sector="lunshi"]) { --tone: var(--red); }
+  .atlas-page :global([data-sector="guanxin"]) { --tone: var(--gold); }
+  .relations { margin-top: 18px; }
+  .relations h2 {
+    position: relative;
+    isolation: isolate;
+    width: fit-content;
+    padding: 0 8px;
+    font: 2rem/1.24 var(--brush);
+  }
+  .relations h2::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 58% 0 10%;
+    background: var(--mark);
+    opacity: .75;
+    border-radius: 18% 12% 20% 25% / 73% 42% 61% 32%;
+    transform: rotate(-1deg);
+  }
   .relations ul { list-style: none; margin: 0; padding: 0; }
-  .star-entry { position: relative; padding: .3rem 0; border-bottom: 1px solid var(--rule); }
-  .original { display: flex; align-items: center; min-height: 44px; margin-right: 5.5rem; font-size: 1.05rem; overflow-wrap: anywhere; }
+  .entry { position: relative; border-bottom: 1px solid var(--rule); }
+  .original {
+    display: flex;
+    align-items: flex-start;
+    gap: 1.12em;
+    min-height: 52px;
+    margin-right: 46px;
+    padding: .6em 0 .6em .76em;
+    font: 1.06rem/1.65 var(--font-serif);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+  .original::before {
+    content: '';
+    flex: none;
+    width: .56em;
+    height: .56em;
+    margin-top: .54em;
+    background: var(--tone);
+    border-radius: 50%;
+  }
   summary {
+    display: grid;
+    place-items: center;
     cursor: pointer;
     position: absolute;
-    top: .3rem;
-    right: 0;
-    min-height: 44px;
-    padding-block: .45rem;
-    color: var(--lake);
-    font: 1rem/1.5 var(--hand);
+    top: 2px;
+    right: -4px;
+    height: 46px;
+    width: 46px;
+    list-style: none;
   }
-  details[open] summary { color: var(--accent); }
-  .relations .related { padding: .2rem 1rem; background: var(--sheet); border-left: 2px solid var(--mark); }
-  .related li { padding-block: .45rem; }
-  .related small, .related a { display: block; overflow-wrap: anywhere; }
-  .related li + li { border-top: 1px dashed var(--sheet-line); }
-  .related a { padding-block: .35rem; }
-  .map-scroll {
-    overflow-x: auto;
-    border: 1.5px solid var(--rule);
-    border-radius: var(--radius-lg);
-    background: var(--sheet);
+  summary::-webkit-details-marker { display: none; }
+  summary svg { width: 16px; stroke: currentColor; fill: none; stroke-width: 1.3; }
+  summary:hover, details[open] summary { color: var(--accent); }
+  details[open] summary svg { transform: rotate(90deg); }
+  .relations .related { margin: 0 .76em .9em 2.52em; padding-inline-start: 1.2em; border-left: 1px solid var(--tone); }
+  .related li { padding: .6em 0; display: flex; flex-wrap: wrap; column-gap: 1.6em; align-items: baseline; justify-content: space-between; }
+  .related small { font: .88rem/1.7 var(--hand); color: var(--sub); }
+  .related li + li { border-top: 1px dashed var(--rule); }
+  .related a { font: 1rem/1.7 var(--font-serif); overflow-wrap: anywhere; }
+  @media (forced-colors: active) {
+    .original::before { forced-color-adjust: none; background: LinkText; }
   }
-  svg { display: block; width: 100%; min-width: 54rem; }
-  svg text { text-anchor: middle; }
-  .trail { fill: none; stroke: var(--rule); stroke-width: 1.1; transition: opacity var(--dur-fast) var(--ease-out); }
-  .bridges line {
-    stroke: var(--accent-soft);
-    stroke-width: 1.8;
-    stroke-dasharray: 4 5;
-    transition: stroke var(--dur-fast) var(--ease-out), stroke-width var(--dur-fast) var(--ease-out),
-      opacity var(--dur-fast) var(--ease-out);
-  }
-  .center { fill: var(--accent); font: 400 18.5px var(--font-display); letter-spacing: 0.03em; }
-  .halo { fill: var(--accent-soft); transition: transform var(--dur-fast) var(--ease-out), stroke var(--dur-fast) var(--ease-out); }
-  .center .halo { stroke: var(--accent); stroke-width: .8; }
-  .star {
-    fill: var(--accent-cool);
-    text-decoration: none;
-    transition: opacity var(--dur-fast) var(--ease-out), fill var(--dur-fast) var(--ease-out);
-  }
-  .star text {
-    fill: var(--ink-soft);
-    font: 13.2px/1.25 var(--font-ui);
-    paint-order: stroke;
-    stroke: var(--bg-elevated);
-    stroke-width: 3.5px;
-    stroke-linejoin: round;
-  }
-  .star:is(:hover, :focus-visible),
-  .star:is(:hover, :focus-visible) text,
-  svg.has-focus .star.is-linked,
-  svg.has-focus .star.is-linked text {
-    fill: var(--accent);
-  }
-  .star:is(:hover, :focus-visible) .halo,
-  svg.has-focus .star.is-linked .halo {
-    stroke: var(--accent);
-    stroke-width: 1.4;
-  }
-  svg.has-focus .star:not(.is-active):not(.is-linked) {
-    opacity: 0.28;
-  }
-  svg.has-focus .trail {
-    opacity: 0.35;
-  }
-  svg.has-focus .bridges line:not(.is-active) {
-    opacity: 0.14;
-  }
-  svg.has-focus .bridges line.is-active {
-    stroke: var(--accent);
-    stroke-width: 2.4;
-    stroke-dasharray: none;
-    opacity: 0.92;
-  }
-  figcaption, .stack p, .back { color: var(--ink-soft); font: .84rem/1.75 var(--font-ui); }
-  figcaption, .stack p { margin: .65rem 0 0; }
-  .stack { display: grid; gap: 2rem; }
+  .stack p, .back { color: var(--ink-soft); font: .84rem/1.75 var(--font-ui); }
+  .stack p { margin: .65rem 0 0; }
+  .stack { display: grid; gap: 2rem; margin: 1.6rem 0; }
   .back { margin-block: 1.75rem 0; }
-  @media (max-width: 62rem) {
-    .map-link { display: flex; align-items: center; width: fit-content; min-height: 44px; color: var(--lake); }
-    .atlas:not(:target) { display: none; }
-    .relations { margin-top: .6rem; }
+  @media (max-width: 700px) {
+    :global(main.shell:has(.atlas-page)) { padding-top: 22px; }
+    :global(.writing-index:has(.atlas-page) .name) { padding-left: 3px; gap: 0 10px; }
+    :global(.writing-index:has(.atlas-page) .index-head p) { font-size: .78rem; letter-spacing: 0; }
+    .relations { margin-top: 13px; }
+    .relations h2 { font-size: 1.63rem; }
+    .original { gap: 10px; padding-left: 2px; font-size: .99rem; }
+    .relations .related { margin-left: .42em; }
+  }
+  @media (max-width: 420px) {
+    :global(.writing-index:has(.atlas-page) .name p) { display: none; }
   }
 </style>
-
-<script>
-  let atlasCtrl: AbortController | undefined;
-  document.addEventListener('astro:page-load', () => {
-    atlasCtrl?.abort();
-    const svg = document.querySelector<SVGSVGElement>('[data-star-atlas]');
-    if (!svg) return;
-
-    atlasCtrl = new AbortController();
-    const { signal } = atlasCtrl;
-    const stars = [...svg.querySelectorAll<SVGAElement>('.star[data-star-id]')];
-    const lines = [...svg.querySelectorAll<SVGLineElement>('.bridges line')];
-    const starById = new Map(stars.map((el) => [el.dataset.starId!, el]));
-
-    const clearFocus = () => {
-      svg.classList.remove('has-focus');
-      for (const s of stars) s.classList.remove('is-active', 'is-linked');
-      for (const l of lines) l.classList.remove('is-active');
-    };
-
-    const highlight = (id: string) => {
-      clearFocus();
-      svg.classList.add('has-focus');
-      starById.get(id)?.classList.add('is-active');
-      for (const line of lines) {
-        const from = line.dataset.bridgeFrom;
-        const to = line.dataset.bridgeTo;
-        if (from === id || to === id) {
-          line.classList.add('is-active');
-          const peer = from === id ? to : from;
-          if (peer) starById.get(peer)?.classList.add('is-linked');
-        }
-      }
-    };
-
-    // 展开文字关联时保持星图选中，暂时查看其他星点后还原。
-    const restore = () => {
-      const selected = document.querySelector<HTMLDetailsElement>('.relations details[open]');
-      if (selected?.dataset.sourceId) highlight(selected.dataset.sourceId);
-      else clearFocus();
-    };
-    for (const item of document.querySelectorAll('.relations details')) {
-      item.addEventListener('toggle', restore, { signal });
-    }
-    restore();
-
-    for (const star of stars) {
-      const id = star.dataset.starId;
-      if (!id) continue;
-      star.addEventListener('pointerenter', () => highlight(id), { signal });
-      star.addEventListener('pointerleave', restore, { signal });
-      star.addEventListener('focus', () => highlight(id), { signal });
-      star.addEventListener('blur', restore, { signal });
-    }
-  });
-</script>

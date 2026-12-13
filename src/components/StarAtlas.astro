@@ -1,0 +1,432 @@
+---
+import type { buildStarGraph } from '../lib/graph';
+import { postUrl } from '../lib/posts';
+import { starLayout } from '../lib/star-layout';
+
+type Props = ReturnType<typeof buildStarGraph>;
+const { sectors, bridges } = Astro.props;
+const wide = starLayout(sectors);
+const narrow = starLayout(sectors, true);
+const relative = (v: number, size: number, unit = '%') => (v * 100 / size).toFixed(4) + unit;
+
+function position([x, y]: number[], [mx, my]: number[]) {
+  return {
+    '--x': relative(x, wide.width, 'cqw'), '--y': relative(y, wide.height),
+    '--mx': relative(mx, narrow.width, 'cqw'), '--my': relative(my, narrow.height),
+  };
+}
+---
+<figure id="atlas" data-star-atlas>
+  <div class="sky">
+    {[wide, narrow].map((chart) => (
+      <svg class:list={['plate', chart === narrow ? 'narrow' : 'wide']} viewBox={'0 0 ' + chart.width + ' ' + chart.height} aria-hidden="true">
+        <g class="dial" fill="none" stroke="currentColor" stroke-width=".65"
+          transform={chart === narrow ? 'translate(-167 0) scale(.505)' : undefined}>
+          {[.75, 12, 20].map((weight, i) => (
+            <path d="M-10 460 A748 748 0 0 1 1360 460" stroke-width={weight}
+              stroke-dasharray={[undefined, '.65 8.35', '.85 44.15'][i]} />
+          ))}
+          <g stroke-dasharray="1.3 2.2">
+            <path d="M-10 306A237 237 0 0 1 366 110M80 0A155 155 0 0 0 165 202M1020 430A220 220 0 0 1 1360 230"/>
+            <path d="M525 547A245 245 0 0 1 898 408" />
+          </g>
+        </g>
+        <g class="dial" fill="none" stroke="currentColor" stroke-width=".65"
+          transform={'translate(' + chart.width / 2 + ' ' + chart.height + ') scale(' + (chart === narrow ? .48 : 1) + ')'}>
+          <path d="M-687 -93A147 147 0 0 1 -448 35M447 30A230 230 0 0 1 695 -140M-150 -14A153 153 0 0 1 150 -14" stroke-dasharray="1.5 4"/>
+          <circle r="124"/><circle r="124" stroke-width="7" stroke-dasharray=".7 14.28"/>
+          {[-60,-30,0,30,60].map(angle => <path transform={'rotate(' + angle + ')'} d="M0 -124V-6"/>)}
+          <circle r="6"/>
+        </g>
+        <g class="dust">
+          {Array.from({ length: chart === narrow ? 46 : 93 }, (_, i) => (
+            <circle cx={((i * 619) % 991 + 4) * chart.width / 1000}
+              cy={((i * i * 241 + 41) % 983 + 5) * chart.height / 1000}
+              r={(i % 5 + 2) * (chart === narrow ? .135 : .23)} opacity={.35 + (i % 3) * .2} />
+          ))}
+        </g>
+        {chart.sectors.map(({ path }, i) => (
+          path && <polyline class="trail" data-sector={sectors[i].category.slug} points={path} />
+        ))}
+        <g class="bridges">
+          {bridges.map(({ from, to, sharedTags }) => (
+            <path d={chart.bridge(from.post.id, to.post.id)} data-from={from.post.id} data-to={to.post.id} data-tags={sharedTags.join(' · ')} />
+          ))}
+        </g>
+      </svg>
+    ))}
+    {sectors.map(({ category, nodes }, i) => (
+      <div role="group" data-sector={category.slug} aria-label={category.name}>
+        <a class="origin" href={category.href} style={position(
+          [wide.sectors[i].x, wide.sectors[i].y], [narrow.sectors[i].x, narrow.sectors[i].y]
+        )}>
+          <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 0 23 17 40 20 23 23 20 40 17 23 0 20 17 17Z"/></svg>
+          <span>{category.name}</span>
+          <small>{category.subtitle}</small>
+        </a>
+        {nodes.map(({ post, label }) => {
+          const [x, y, side, offset = 0] = wide.get(post.id);
+          const [mx, my, mobileSide, mobileOffset = 0] = narrow.get(post.id);
+          return (
+            <a class="star" href={postUrl(post)} data-star-id={post.id} aria-label={post.data.title}
+              style={{
+                ...position([x, y], [mx, my]),
+                '--dx': relative(offset, wide.width, 'cqw'),
+                '--mdx': relative(mobileOffset, narrow.width, 'cqw'),
+              }}>
+              <span class="dot"></span>
+              <span class="label" data-side={side} data-mobile={mobileSide}>
+                <span class="short">{label}</span><small class="shared"></small>
+              </span>
+            </a>
+          );
+        })}
+      </div>
+    ))}
+  </div>
+  <figcaption>
+    <div class="legend">
+      <span><svg viewBox="0 0 48 16" aria-hidden="true"><path d="M12 8H48"/><circle cx="7" cy="8" r="5"/></svg>同栏文章</span>
+      <span><svg viewBox="0 0 58 16" aria-hidden="true"><path d="M1 13Q29 -7 57 13" stroke-dasharray="2.5 4"/></svg>共同母题</span>
+    </div>
+    <div class="selection" hidden>
+      <a data-read>读原文<span class="read-title"></span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 13 3M4 3H13V12"/></svg></a>
+      <span data-count></span>
+    </div>
+    <span class="sr-only" role="status" data-announcement></span>
+    {bridges.length > 0 && <button type="button" aria-pressed="false" hidden data-toggle>
+      <svg viewBox="0 0 28 18" aria-hidden="true">
+        <path d="M5 12 12 5M16 5 23 12"/>
+        <circle cx="3.5" cy="14" r="2.25"/><circle cx="14" cy="3.5" r="2.25"/><circle cx="24.5" cy="14" r="2.25"/>
+      </svg>
+      <span>显示全部关联</span>
+    </button>}
+  </figcaption>
+</figure>
+
+<style>
+  figure {
+    --brass: #ab762b;
+    margin: 0;
+    border-block: 1px solid var(--atlas-rule);
+    font: 1rem/1.5 var(--font-serif);
+  }
+  :global([data-theme='dusk']) figure { --brass: #ecc082; }
+  .sky { position: relative; container-type: inline-size; isolation: isolate; }
+  .plate { display: block; width: 100%; height: auto; pointer-events: none; }
+  .narrow { display: none; }
+  .dial { color: var(--brass); opacity: .29; }
+  .dust { fill: var(--brass); }
+  .trail, .bridges path {
+    fill: none;
+    vector-effect: non-scaling-stroke;
+    stroke-width: 1px;
+    transition: opacity var(--dur-fast);
+  }
+  .trail { stroke: var(--tone); opacity: .63; }
+  .bridges path { stroke: var(--stroke); stroke-dasharray: 3 5; opacity: 0; }
+  .show-all .bridges path { opacity: .45; }
+  .has-focus .bridges path { opacity: 0; }
+  .has-focus .bridges path.active { opacity: .95; stroke-width: 1.45; stroke: var(--accent); }
+  .has-focus .trail { opacity: .23; }
+  .origin, .star {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    transform: translate(-50%, -50%);
+    color: var(--tone);
+    text-decoration: none;
+    display: grid;
+    place-items: center;
+    transition: color var(--dur-fast);
+  }
+  .origin {
+    font: 4.65cqw/.95 var(--brush);
+    white-space: nowrap;
+    letter-spacing: .06em;
+  }
+  .origin span { padding-left: .06em; margin-top: -.135em; }
+  .origin svg { width: .59em; fill: currentColor; margin-bottom: .055em; }
+  .origin small {
+    color: var(--ink);
+    font: 1.38cqw/1.6 var(--font-serif);
+    letter-spacing: .4em;
+    padding-left: .4em;
+  }
+  [data-sector="gewu"] .origin { font-size: 5.25cqw; }
+  .star { --offset: var(--dx); width: 44px; height: 44px; font-size: max(15px, 1.44cqw); }
+  /* 偏移的题名和星点之间也能持续悬停，点击文字仍走原生链接。 */
+  .star::before {
+    content: '';
+    position: absolute;
+    inset: 0 min(0px, -1 * var(--offset)) 0 min(0px, var(--offset));
+  }
+  .dot {
+    width: 1em;
+    height: 1em;
+    display: grid;
+    place-items: center;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    background: var(--paper);
+    transition: box-shadow var(--dur-fast), transform var(--dur-fast);
+  }
+  .dot::after {
+    content: '';
+    height: .5em;
+    width: .5em;
+    background: currentColor;
+    border-radius: 50%;
+  }
+  .label {
+    position: absolute;
+    left: calc(50% + var(--offset));
+    top: 50%;
+    color: var(--ink);
+    text-align: center;
+    line-height: 1.34;
+    white-space: nowrap;
+    letter-spacing: .008em;
+    transition: color var(--dur-fast);
+  }
+  .short { display: block; overflow: hidden; text-overflow: ellipsis; max-width: 21.4cqw; }
+  [data-side="top"] { transform: translate(-50%, calc(-100% - .82em)); }
+  [data-side="bottom"] { transform: translate(-50%, .84em); }
+  [data-side="left"] { transform: translate(calc(-100% - .95em), -50%); }
+  [data-side="right"] { transform: translate(.95em, -50%); }
+  [data-side="left"] .short { max-width: 10cqw; }
+  [data-side="right"] .short { max-width: 14cqw; }
+  /* 让曲线从字后穿过，所有文字在查看关联时仍然清楚。 */
+  .short, .shared, .origin span, .origin small {
+    background: var(--paper);
+    box-shadow: 0 0 5px 3px var(--paper);
+  }
+  .shared {
+    position: absolute;
+    left: 50%;
+    top: calc(100% + 3px);
+    transform: translateX(-50%);
+    font: .77em/1.25 var(--hand);
+    color: var(--accent);
+    letter-spacing: 0;
+  }
+  .shared:empty { display: none; }
+  .shared :global(span) { white-space: nowrap; }
+  .shared :global(span) + :global(span)::before { content: ' · '; }
+  [data-side="top"] .shared { top: auto; bottom: calc(100% + 3px); }
+  [data-side="left"] .shared { left: auto; right: 0; transform: none; }
+  [data-side="right"] .shared { left: 0; transform: none; }
+  .has-focus .origin, .has-focus .star:not(.current, .linked) {
+    color: color-mix(in srgb, var(--tone) 55%, var(--paper));
+  }
+  .has-focus .star:not(.current, .linked) .label, .has-focus .origin small {
+    color: color-mix(in srgb, var(--ink) 50%, var(--paper));
+  }
+  .origin:hover, .star:is(.current, .linked) .label { color: var(--tone); }
+  .origin:hover span { text-decoration: underline; text-decoration-thickness: 1px; }
+  .current .dot {
+    transform: scale(1.14);
+    box-shadow: 0 0 0 .32em color-mix(in srgb, var(--tone) 14%, transparent);
+  }
+  .current .short { text-decoration: underline; text-underline-offset: .19em; }
+  .star:focus-visible { outline: none; }
+  .star:focus-visible .dot { outline: 2px dashed var(--ink); outline-offset: .15em; }
+  .linked, .current { z-index: 1; }
+  figcaption, .legend, .legend span, button, .selection { display: flex; align-items: center; }
+  figcaption {
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 58px;
+    border-top: 1px solid var(--atlas-rule);
+    padding-inline: 8px 3px;
+    font-size: clamp(.88rem, 1.21vw, 1.05rem);
+    letter-spacing: .045em;
+  }
+  figcaption svg { width: 2.7em; height: 1em; stroke: currentColor; fill: none; stroke-width: 1.1; }
+  figcaption [hidden] { display: none; }
+  .legend, .selection { gap: 2.4em; }
+  .legend span, button { gap: .77em; }
+  .legend span + span svg { width: 3.6em; }
+  .selection { min-width: 0; gap: .85em; }
+  [data-read] { color: var(--accent); display: flex; min-width: 0; min-height: 44px; align-items: center; white-space: nowrap; }
+  .read-title { overflow: hidden; text-overflow: ellipsis; }
+  [data-read] svg { margin-left: .28em; width: .9em; flex-shrink: 0; }
+  [data-count] { color: var(--sub); flex-shrink: 0; }
+  button {
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    background: none;
+    border: none;
+    padding: 0;
+    min-height: 44px;
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+  button:is(:hover, [aria-pressed="true"]) { color: var(--accent); }
+  button svg { width: 1.5em; }
+  @media (forced-colors: active) {
+    .dot::after { forced-color-adjust: none; background: LinkText; }
+    .trail { stroke: CanvasText; }
+    .bridges path, .has-focus .bridges path.active { stroke: LinkText; }
+  }
+  @media (max-width: 1010px) {
+    .sky { max-width: 490px; margin: auto; }
+    .wide { display: none; }
+    .narrow { display: block; }
+    .star, .origin { left: var(--mx); top: var(--my); }
+    .origin, [data-sector="gewu"] .origin { font-size: 9.55cqw; }
+    .origin small { font-size: 3.38cqw; letter-spacing: .17em; padding-left: .17em; }
+    .origin svg { width: .55em; }
+    .star { --offset: var(--mdx); font-size: 4cqw; }
+    .label { --center: calc(var(--mx) + var(--offset)); }
+    .short { max-width: min(52cqw, 2 * var(--center) - 2cqw, 198cqw - 2 * var(--center)); }
+    [data-mobile="top"] { transform: translate(-50%, calc(-100% - .81em)); }
+    [data-mobile="bottom"] { transform: translate(-50%, .81em); }
+    [data-mobile="left"] { transform: translate(calc(-100% - .9em), -50%); }
+    [data-mobile="right"] { transform: translate(.9em, -50%); }
+    [data-mobile="left"] .short { max-width: 21cqw; }
+    [data-mobile="right"] .short { max-width: 26.5cqw; }
+    .shared { font-size: .84em; }
+    [data-mobile="right"] .shared, [data-mobile="left"] .shared { text-align: start; }
+    [data-mobile="left"] .shared { text-align: end; }
+    [data-mobile="left"] .shared :global(span), [data-mobile="right"] .shared :global(span) { display: block; }
+    [data-mobile="left"] .shared :global(span) + :global(span)::before, [data-mobile="right"] .shared :global(span) + :global(span)::before { content: none; }
+    /* 左右边缘的共同母题可能比短题长。仅移动超出图面的部分，不改变星位。 */
+    [data-mobile="top"] .shared {
+      top: auto;
+      bottom: 100%;
+      transform: translateX(clamp(1cqw - var(--center), -50%, 99cqw - var(--center) - 100%));
+    }
+    [data-mobile="right"] .shared { top: 100%; left: 0; transform: none; max-width: 28cqw; white-space: normal; }
+    [data-mobile="left"] .shared { max-width: 23cqw; white-space: normal; }
+    .bridges path { stroke-width: .8; }
+    .has-focus .bridges path.active { stroke-width: 1.2; }
+  }
+  @media (max-width: 600px) {
+    figcaption { font-size: clamp(12px, 3.44vw, 15px); gap: 6px; min-height: 49px; letter-spacing: 0; padding: 0; }
+    .legend { gap: 1em; }
+    .legend span, button { gap: .4em; }
+    .legend span svg, .legend span + span svg { width: 1.8em; }
+    .selection { gap: 10px; }
+    .read-title { display: none; }
+  }
+</style>
+
+<script>
+  let controller: AbortController | undefined;
+  document.addEventListener('astro:page-load', () => {
+    controller?.abort();
+    const atlas = document.querySelector<HTMLElement>('[data-star-atlas]');
+    if (!atlas) return;
+    controller = new AbortController();
+    const { signal } = controller;
+    const stars = new Map(Array.from(atlas.querySelectorAll<HTMLAnchorElement>('[data-star-id]'),
+      star => [star.dataset.starId!, star] as const));
+    const curves = [...atlas.querySelectorAll<SVGPathElement>('.bridges path')];
+    const toggle = atlas.querySelector<HTMLButtonElement>('[data-toggle]');
+    const legend = atlas.querySelector<HTMLElement>('.legend')!;
+    const selection = atlas.querySelector<HTMLElement>('.selection')!;
+    const read = atlas.querySelector<HTMLAnchorElement>('[data-read]')!;
+    const count = atlas.querySelector<HTMLElement>('[data-count]')!;
+    const announcement = atlas.querySelector<HTMLElement>('[data-announcement]')!;
+    let pinned: string | undefined;
+    let preview: string | undefined;
+
+    const render = () => {
+      const id = preview ?? pinned;
+      const peers = new Map<string, string>();
+      for (const curve of curves) {
+        const { from, to, tags } = curve.dataset;
+        const peer = id && (id === from ? to : id === to ? from : undefined);
+        curve.classList.toggle('active', !!peer);
+        if (peer) peers.set(peer, tags!);
+      }
+      atlas.classList.toggle('has-focus', !!id);
+      for (const [key, star] of stars) {
+        star.classList.toggle('current', key === id);
+        star.classList.toggle('linked', peers.has(key));
+        const tags = peers.get(key)?.split(' · ') ?? [];
+        star.querySelector('.shared')!.replaceChildren(...tags.map(tag => {
+          const span = document.createElement('span');
+          span.textContent = tag;
+          return span;
+        }));
+      }
+      return peers.size;
+    };
+
+    // 临时预览只改变图面。阅读入口与播报始终跟随固定项。
+    const pin = (id?: string) => {
+      pinned = id;
+      preview = undefined;
+      const total = render();
+      legend.hidden = !!id;
+      selection.hidden = !id;
+      if (!id) {
+        announcement.textContent = '';
+        return;
+      }
+      const star = stars.get(id)!;
+      const title = star.querySelector('.short')!.textContent;
+      read.href = star.href;
+      read.setAttribute('aria-label', '读原文 · ' + star.getAttribute('aria-label'));
+      read.querySelector('.read-title')!.textContent = ' · ' + title;
+      count.textContent = total + ' 篇关联';
+      announcement.textContent = title + '，' + count.textContent;
+    };
+
+    if (toggle) {
+      toggle.addEventListener('click', () => {
+        pin();
+        const all = atlas.classList.toggle('show-all');
+        toggle.setAttribute('aria-pressed', String(all));
+        toggle.querySelector('span')!.textContent = all ? '收起全部关联' : '显示全部关联';
+      }, { signal });
+      toggle.hidden = false;
+    }
+    for (const [id, star] of stars) {
+      const startPreview = () => {
+        if (preview === id) return;
+        preview = id;
+        render();
+      };
+      const endPreview = () => {
+        if (preview !== id) return;
+        preview = undefined;
+        render();
+      };
+      star.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') startPreview(); }, { signal });
+      star.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') endPreview(); }, { signal });
+      star.addEventListener('focus', startPreview, { signal });
+      star.addEventListener('blur', endPreview, { signal });
+      // 星点可固定关联，篇名直达原文。触屏先点选，再点同一篇阅读。
+      star.addEventListener('keydown', e => {
+        if (e.key !== ' ') return;
+        e.preventDefault();
+        if (!e.repeat) pin(pinned === id ? undefined : id);
+      }, { signal });
+      // 部分浏览器的 click 仍是 MouseEvent，沿用本次按下时的真实指针类型。
+      let pointerType: string;
+      star.addEventListener('pointerdown', e => { pointerType = e.pointerType; }, { signal });
+      star.addEventListener('click', e => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !e.detail) return;
+        const touch = (e.pointerType || pointerType) === 'touch';
+        if (touch ? pinned === id : (e.target as Element).closest('.label')) return;
+        e.preventDefault();
+        pin(pinned === id ? undefined : id);
+      }, { signal });
+    }
+    atlas.querySelector('.sky')!.addEventListener('click', e => {
+      if (!(e.target as Element).closest('a')) pin();
+    }, { signal });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') pin(); }, { signal });
+    for (const item of document.querySelectorAll<HTMLDetailsElement>('#relations [data-source-id]')) {
+      if (item.open) pin(item.dataset.sourceId);
+      item.addEventListener('toggle', () => {
+        if (item.open) pin(item.dataset.sourceId);
+        else if (pinned === item.dataset.sourceId) pin();
+      }, { signal });
+    }
+  });
+</script>

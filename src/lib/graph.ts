@@ -3,6 +3,7 @@ import path from 'node:path';
 import type { ImageMetadata } from 'astro';
 import { CATEGORIES, GRAPH, graphAlt } from '../consts';
 import { groupByCategory, type Post } from './posts';
+import { mapLabel } from './article-map';
 
 /**
  * 思想脉络图的解析。图片是外部生成后丢进 src/assets/graph/ 的，
@@ -112,58 +113,17 @@ export function getCategoryGraphs(counts: Map<string, number>): CategoryGraph[] 
   }));
 }
 
-/** 将文章标题精炼为 1~2 行高辨识度星图短标（单行不超过 10 字），消除长标题重叠与边缘裁切。 */
-function formatStarLines(title: string): string[] {
-  const episodeMatch = title.match(/^(.+?[（(][一二三四五六七八九十\d]+[）)])[：:](.+?)(?:——|--|$)/u);
-  if (episodeMatch) {
-    const prefix = episodeMatch[1].replace(/启示录/u, '').trim();
-    const sub = episodeMatch[2].trim();
-    return [
-      prefix.length > 10 ? `${prefix.slice(0, 9)}…` : prefix,
-      sub.length > 10 ? `${sub.slice(0, 9)}…` : sub,
-    ];
-  }
-
-  if (title.includes('（总览）')) {
-    const [lead] = title.split(/[：:]/u);
-    return [lead.length > 10 ? `${lead.slice(0, 9)}…` : lead, '总览 · AI 历史参照'];
-  }
-
-  const [rawHeading] = title.split(/[：:——]/u);
-  const heading = rawHeading.trim();
-  if (heading.length <= 10) return [heading];
-  if (heading.length <= 19) {
-    const mid = Math.ceil(heading.length / 2);
-    return [heading.slice(0, mid), heading.slice(mid)];
-  }
-  return [heading.slice(0, 9), `${heading.slice(9, 17)}…`];
-}
-
-/** 三个星区各沿一条舒展椭圆轨道错角排列，同日文章用 id 确定先后，确保零重叠与零裁切。 */
+/** 图上复用文章脉络的短题，连载分篇用时代名。原题保留在链接和索引里。 */
 export function buildStarGraph(posts: Post[]) {
-  const regions = {
-    gewu: { x: 255, y: 340, rx: 148, ry: 180 },
-    lunshi: { x: 730, y: 206, rx: 206, ry: 138 },
-    guanxin: { x: 730, y: 522, rx: 168, ry: 88 },
-  };
   const sectors = groupByCategory(posts).map(({ category, posts: items }) => {
-    const { x, y, rx, ry } = regions[category.slug];
-    items.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf() || a.id.localeCompare(b.id, 'en'));
-    const count = Math.max(1, items.length);
-    const angleOffset = -Math.PI / 2 + Math.PI / count;
-    const nodes = items.map((post, index) => {
-      const angle = (2 * Math.PI * index) / count + angleOffset;
-      const lines = formatStarLines(post.data.title);
-      return {
-        post,
-        x: Math.round(x + rx * Math.cos(angle)),
-        y: Math.round(y + ry * Math.sin(angle)),
-        lines,
-        label: lines.join(' '),
-      };
+    const nodes = items.map(post => {
+      const { title, cardTitle } = post.data;
+      const label = cardTitle ?? mapLabel(title)
+        .replace(/^工业革命 · /u, '')
+        .replace(/^工业革命启示录 · 总论$/u, '工业革命启示录');
+      return { post, label };
     });
-    const trail = [{ x, y }, ...nodes].map((point) => `${point.x},${point.y}`).join(' ');
-    return { category, x, y, nodes, trail };
+    return { category, nodes };
   });
   const stars = sectors.flatMap(({ nodes }) => nodes);
   const bridges = stars.flatMap((from, index) =>
@@ -171,7 +131,7 @@ export function buildStarGraph(posts: Post[]) {
       .slice(index + 1)
       .map((to) => {
         if (to.post.data.category === from.post.data.category) return undefined;
-        const sharedTags = to.post.data.tags.filter((tag) => from.post.data.tags.includes(tag));
+        const sharedTags = [...new Set(to.post.data.tags.filter((tag) => from.post.data.tags.includes(tag)))];
         return sharedTags.length > 0 ? { from, to, sharedTags } : undefined;
       })
       .filter((item): item is NonNullable<typeof item> => Boolean(item)),
