@@ -2,7 +2,7 @@
 
 mesiphy 的个人站点。首页是一屏湖畔初阳，「读有象」进入文章列表，「观有物」进入作品展示。主导航为「有象」「有物」「行迹」，内页页脚提供编年、标签、星图、留声、订阅与 GitHub 入口。[访问惚恍](https://tzujan.me/)
 
-本站使用 Astro 静态构建，文章和音乐感想以 Markdown 保存，支持晨雾与暮色双主题。主站由 GitHub Pages 托管，也支持 Cloudflare Workers Static Assets。
+本站使用 Astro 静态构建，文章和音乐感想以 Markdown 保存，支持晨雾与暮色双主题。主站 `tzujan.me` 使用 Cloudflare Workers Static Assets，GitHub Pages 保留为备份入口。
 
 ## 本地开发
 
