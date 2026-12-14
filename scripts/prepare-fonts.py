@@ -113,8 +113,9 @@ def main():
         '走出稀缺纪元当编码速度超越理解从被支配的人，到自由《德经》逸扉面板这里的文字与器物，都在持续生长。'
         '本文目录工业革命启示录关于我标签编年思想星图站内检索暮色拾音留声返回首页章节'
     )
+    cover_line = '积日累思，于混沌深处，涌现秩序，映照道迹。'
     hand = chinese(
-        '有象有物行迹道德经第二十一章积日累思，于混沌深处，涌现秩序，映照道迹。'
+        f'有象有物行迹道德经第二十一章{cover_line}'
         '形之端倪思考与文章实之根基作品与造物全部篇格物论世观心卷首长文'
         '从智力祛魅、旧序瓦解到“无分别心”的黎明当聪明不再稀缺工业旧序求知与教育何为制度尊严与人性以手指月'
         '个母题栏目搜索星连成脉循着共同跨栏阅读查看关联草稿篇章思想标签编年全部上下一页第'
@@ -138,7 +139,7 @@ def main():
         quotes = chinese(''.join(re.findall(r'^> (.+)', text, re.M)))
         collect(brush, headings - fixed, 'articles/' + slug, label='Heading')
         collect(wenkai, quotes - hand, 'quotes/' + slug, label='Quotation')
-    collect((MODULES / '@fontsource/ma-shan-zheng/files').glob('*400-normal.woff2'), '惚恍', 'Seal')
+    collect((MODULES / '@fontsource/ma-shan-zheng/files').glob('*400-normal.woff2'), '惚恍' + cover_line, 'Seal')
 
 
 if __name__ == '__main__':

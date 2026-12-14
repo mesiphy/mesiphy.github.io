@@ -26,7 +26,7 @@ const url = postUrl(post);
         {subtitle && <span>{subtitle.split(/(?=到“)/).map(phrase => <i>{phrase}</i>)}</span>}
       </a>
     </h3>
-    <p>{cardLead ?? description}</p>
+    {(cardLead ?? description).split(/\n\s*\n/).map(paragraph => <p>{paragraph}</p>)}
     <div class="actions">
       <a class="resume" hidden></a>
       <a class="begin" href={url}><span>展卷通读全文</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
@@ -128,6 +128,7 @@ const url = postUrl(post);
   h3 span { display: block; font: 1.35rem/1.55 var(--hand); margin-top: 7px; }
   h3 i { display: inline-block; max-width: 100%; font-style: normal; }
   p { max-width: 31em; margin: 0; color: var(--mid); font-size: 1.06rem; line-height: 1.85; text-wrap: pretty; }
+  p + p { margin-top: .65em; }
   .actions { margin-top: 13px; }
   .actions a:not([hidden]), nav a {
     display: flex; align-items: center; gap: 13px;

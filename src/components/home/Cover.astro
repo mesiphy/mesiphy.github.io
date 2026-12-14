@@ -72,7 +72,12 @@ import { SITE_MOTTO } from '../../consts';
     color: var(--accent);
     letter-spacing: 0;
   }
-  p { margin: clamp(24px, 2.15vw, 42px) auto 0; font: clamp(20px, 1.6vw, 27px)/1.65 var(--hand); letter-spacing: .02em; }
+  p {
+    margin: clamp(24px, 2.15vw, 42px) auto 0;
+    font: clamp(20px, 1.54vw, 26px)/1.65 var(--font-brush);
+    letter-spacing: .07em;
+    color: var(--mid);
+  }
   .choices { display: flex; flex-wrap: wrap; justify-content: center; gap: 26px; margin-top: 20px; font: 26px/1.1 var(--brush); letter-spacing: .055em; }
   .choices a {
     display: inline-flex;
@@ -129,6 +134,10 @@ import { SITE_MOTTO } from '../../consts';
     p span { display: block; }
     .choices { gap: 12px; }
   }
+  /* 桌面端让题字和按钮落在右上方的天空，给远山留白。 */
+  @media (orientation: landscape) and (min-width: 1024px) and (min-height: 600px) {
+    .intro { margin-left: 44%; translate: 0 -6dvh; }
+  }
   @media (max-aspect-ratio: 1/1) {
     .scene { padding: 12px 0 38dvh; }
     img { object-position: 34% bottom; }
@@ -136,7 +145,7 @@ import { SITE_MOTTO } from '../../consts';
     h1 { font-size: clamp(25px, min(7.48vw, 5.3dvh), 52px); gap: .42em; }
     small { margin-right: .19em; font-size: .37em; }
     b { border-width: 1.3px; font-size: 1.18em; }
-    p { font-size: clamp(19px, 3vw, 26px); line-height: 1.6; letter-spacing: .04em; margin-top: 20px; }
+    p { font-size: clamp(18.5px, 3vw, 26px); margin-top: 20px; }
     p span { display: block; }
     .choices { gap: 18px; font-size: clamp(23px, 3.8vw, 28px); margin-top: 19px; }
     .choices a { min-width: 119px; min-height: 45px; padding: 6px 11px 7px; }
