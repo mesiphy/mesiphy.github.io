@@ -6,6 +6,7 @@ import { getPosts } from '../lib/posts';
 
 const posts = await getPosts();
 
+const bio = '于技术浪潮与古典哲思的交界处，走出一条我自己的路。';
 const focusTopics = ['哲学与心性', '技术史与 AI', '认知与控制论', '桌面效率工具'];
 
 const principles = [
@@ -67,7 +68,7 @@ const milestones = [
 ];
 ---
 
-<BaseLayout title="行迹" description="关于 mesiphy：于技术浪潮与古典哲思的交界处，格物造器，论世观心。" fullWidth>
+<BaseLayout title="行迹" description={`关于 ${SITE_AUTHOR}：${bio}`} fullWidth>
   <div class="about-page" data-pagefind-body>
     <section class="about-spread" aria-label="自述与站主档案">
       <div>
@@ -80,34 +81,30 @@ const milestones = [
         <div class="letter-sheet">
           <span class="letter-seal" aria-hidden="true">手记 · 自述</span>
           <div class="self-portrait">
+            <p>你好，我是 <strong>{SITE_AUTHOR}</strong><span class="name-note">（爱迷与思的人）</span>。我学工科，也爱古典哲思。</p>
             <p>
-              你好，我是 <strong>{SITE_AUTHOR}</strong>，一个习惯在技术系统与古典哲思的交界处驻足的人。这座小站取名「惚恍」，典出《道德经》第二十一章——在混沌未明的变化深处，辨认思想的端倪（<strong>有象</strong>），打磨可堪凭依的器物（<strong>有物</strong>）。
+              这座小站取名「惚恍」，典出<cite>《道德经》</cite>第二十一章——在混沌未明的变化深处，辨认思想的端倪（<strong>有象</strong>），打磨可堪凭依的器物（<strong>有物</strong>）。
             </p>
             <nav class="contact-links" aria-label="联系与订阅" data-pagefind-ignore>
               {PUBLIC_EMAIL && <a href={`mailto:${PUBLIC_EMAIL}`}>邮件联系</a>}
               <a href={`https://github.com/${SITE_AUTHOR}`} rel="me external">GitHub ↗</a>
               <a href="/rss.xml">订阅文章摘要</a>
             </nav>
+            <p>AI 给我们带来了什么？</p>
+            <p>眼下，我最先想到的是焦虑。</p>
             <p>
-              这个网站想纪录的是：<br />
-              AI给我们带来的什么呢？<br />
-              焦虑。<br />
-              无论是对于前沿AI研究漩涡中心的人【算子】、已经、尚未被ai浪潮席卷的人、还是像我这样尚未进入社会的学生。<br />
-              百年未有之大变局，不同时间点都回产生新的认识，对变局影响之大、之深的恐惧。<br />
-              我也身处迷茫，我也恐惧未知，我也不知道未来会发生什么。<br />
-              身处这个时代，身处中美对抗、AI革命的时代叙事中，我们别无选择，只能选择前进，即使这意味着失去。<br />
-              我们不面对，后来人终将面对。<br />
-              我希望AI带来的这场"智能革命"能给人类社会带来崭新的明天，一个能走向大同社会、共产主义的道路。<br />
-              谁也不知道明天会发什么，不知道明天的自己是否还认可今日所想。<br />
-              所以，我在这里记下我的路、记下思考、记下此刻对未来的设想。<br />
-              不知道有什么用，就像人生一样。
+              做 <a href="/projects/learnbranch/">LearnBranch</a> 时，我盯着几行 AI 写的代码，怎么看都觉得多余，却不敢删。明明是自己从头做起的项目，怎么渐渐像个外人了？
             </p>
             <p>
-              比起悬在半空的概念清谈，我更信赖“以物证思”的诚实——当线性聊天框淹没了深度学习的脉络，便动手写下分支学习工具 <a href="/projects/learnbranch/">LearnBranch</a>；当多窗口切屏不断打断桌面心流，便用 Rust 与 Tauri 打磨 <a href="/projects/effipanel/">逸扉面板 EffiPanel</a>。器物在真实摩擦中跑通或碰壁的反馈，往往比一百句抽象推演更能校准认知的盲区。
+              我还没走出校门，就忍不住想，等我毕业，今天学的东西还有多少能派上用场？「百年未有之大变局」落到我身上，有时就是这么一问。
             </p>
             <p>
-              这里不兜售速成的确定性答案，只诚实地留存一套持续生长的坐标系——写给未来的自己，也留给偶然路过、恰有同感的同行者。
+              身处中美对抗与 AI 革命的浪潮中，我也迷茫，也害怕，不知道往前走会失去什么。可我们今天绕开的问题，后来人终究要面对。我们享受着前人留下的文明成果，总也该为后来人做点什么。
             </p>
+            <p>我希望这场「智能革命」能让我们离大同社会、离共产主义更近一步。</p>
+            <p>谁也不知道明天会发生什么。明天的我，还会认同今日所想吗？</p>
+            <p>所以，我在这里记下走过的路、沿途的思考，还有此刻对未来的设想。</p>
+            <p>不知道有什么用，就像人生一样。</p>
           </div>
           <p class="letter-sign">—— {SITE_AUTHOR}</p>
         </div>
@@ -123,7 +120,7 @@ const milestones = [
           <span class="dossier-stamp" aria-hidden="true">惚恍</span>
         </div>
 
-        <p class="dossier-bio">于技术浪潮与古典哲思的交界处，格物造器，论世观心。</p>
+        <p class="dossier-bio">{bio}</p>
 
         <div class="dossier-stats" aria-label="站内足迹统计">
           <a href="/posts/" class="stat-tile">
@@ -280,7 +277,9 @@ const milestones = [
     transform: rotate(-2deg);
   }
   .self-portrait { font: 1.06rem/1.92 var(--body); }
-  .self-portrait p { margin: 1.12em 0 0; }
+  .self-portrait p { margin: 1.12em 0 0; text-wrap: balance; }
+  .self-portrait .name-note, .self-portrait cite, .self-portrait strong { white-space: nowrap; }
+  .self-portrait cite { font-style: normal; }
   .self-portrait strong { font-weight: 600; }
   .letter-sign { margin: 1rem 0 0; text-align: right; font: 1.17rem/1.5 var(--hand); color: var(--mid); }
   .contact-links {

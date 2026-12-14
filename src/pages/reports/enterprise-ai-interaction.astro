@@ -4,51 +4,52 @@ import ReportFigure from '../../components/reports/ReportFigure.astro';
 import ChartsPart1 from '../../components/reports/enterprise-ai/ChartsPart1.astro';
 import ChartsPart2 from '../../components/reports/enterprise-ai/ChartsPart2.astro';
 
-const title = '穿越交互噪音：2025–2026 企业级 AI 产品交互形态全景研报（完整图谱版）';
+const title = '穿越交互噪音：2025–2026 企业 AI 交互研究';
 const description =
-  '【全五章 · 九张原创图谱专题版】制约企业 AI 回报率的已不再是模型智商，而是交互容器错配。本报告以 Bitter Lesson 三分法、四维企业级标尺及 Coding Agent 可验证性参照系梳理 6 组主流交互形态与商业化拐点，并以 Kimi 多端矩阵为切片，剖析人与 Agent 交互的深层痛点与组织激励相容演进方向。';
+  '以财报改稿、竞品周报两项任务比较六种人机协作方式，观察从初稿到验收的时间花在了哪里，讨论定价与团队接手，最后以 Kimi 为例提出改进方案。';
 const publishedDate = new Date('2026-12-04');
+const updatedDate = new Date('2026-12-14');
 
 const tocItems = [
-  { href: '#exec-summary', label: '核心观点速览', level: 1 },
-  { href: '#chapter-1', label: '一、定标尺与演进规律', level: 1 },
-  { href: '#sec-1-1', label: '1.1 投入狂飙与回报剪刀差', level: 2 },
-  { href: '#sec-1-2', label: '1.2 Bitter Lesson 三分法', level: 2 },
-  { href: '#sec-1-3', label: '1.3 企业级四维检验标尺', level: 2 },
-  { href: '#sec-1-4', label: '1.4 Coding Agent 先行参照', level: 2 },
-  { href: '#chapter-2', label: '二、主流交互形态拆解', level: 1 },
-  { href: '#sec-2-1', label: '2.1 全景图谱与总览矩阵', level: 2 },
-  { href: '#sec-2-2', label: '2.2 纯对话流：意图路由层', level: 2 },
-  { href: '#sec-2-3', label: '2.3 共编工作区与原生交付', level: 2 },
-  { href: '#sec-2-4', label: '2.4 内嵌插件 vs. 桌面 Agent', level: 2 },
-  { href: '#sec-2-5', label: '2.5 异步多 Agent 与集群', level: 2 },
-  { href: '#sec-2-6', label: '2.6 拖拽编排 vs. Skills+MCP', level: 2 },
-  { href: '#sec-2-7', label: '2.7 GUI 盲点接管与重语音', level: 2 },
-  { href: '#chapter-3', label: '三、两大企业任务横评', level: 1 },
-  { href: '#sec-3-1', label: '3.1 横评维度设计逻辑', level: 2 },
-  { href: '#sec-3-2', label: '3.2 任务A：财报建模与局改', level: 2 },
-  { href: '#sec-3-3', label: '3.3 任务B：竞品周报自动化', level: 2 },
-  { href: '#sec-3-4', label: '3.4 三大行业共性观测锚点', level: 2 },
-  { href: '#chapter-4', label: '四、商业化与竞争格局', level: 1 },
-  { href: '#sec-4-1', label: '4.1 三角博弈与 NDR 飞轮', level: 2 },
-  { href: '#sec-4-2', label: '4.2 纯坐席模式的隐性危机', level: 2 },
-  { href: '#sec-4-3', label: '4.3 三大阵营生态位格局', level: 2 },
-  { href: '#chapter-5', label: '五、人与 Agent 交互深析', level: 1 },
-  { href: '#sec-5-1', label: '5.1 为何以 Kimi 矩阵作切片', level: 2 },
-  { href: '#sec-5-2', label: '5.2 当下人机交互四大痛点', level: 2 },
-  { href: '#sec-5-3', label: '5.3 四重架构演进与改进方向', level: 2 },
-  { href: '#sec-5-4', label: '5.4 战略克制清单', level: 2 },
+  { href: '#exec-summary', label: '摘要', level: 1 },
+  { href: '#chapter-1', label: '一、怎样判断省了多少工夫', level: 1 },
+  { href: '#sec-1-1', label: '1.1 两份调查的口径', level: 2 },
+  { href: '#sec-1-2', label: '1.2 哪些操作还会留下', level: 2 },
+  { href: '#sec-1-3', label: '1.3 四个检查点', level: 2 },
+  { href: '#sec-1-4', label: '1.4 写代码的经验', level: 2 },
+  { href: '#chapter-2', label: '二、六种协作方式', level: 1 },
+  { href: '#sec-2-1', label: '2.1 对照表与选择', level: 2 },
+  { href: '#sec-2-2', label: '2.2 对话', level: 2 },
+  { href: '#sec-2-3', label: '2.3 共编与文件', level: 2 },
+  { href: '#sec-2-4', label: '2.4 插件和桌面助手', level: 2 },
+  { href: '#sec-2-5', label: '2.5 后台并行', level: 2 },
+  { href: '#sec-2-6', label: '2.6 工作流与技能', level: 2 },
+  { href: '#sec-2-7', label: '2.7 界面操作和语音', level: 2 },
+  { href: '#chapter-3', label: '三、两道验收题', level: 1 },
+  { href: '#sec-3-1', label: '3.1 怎样作比较', level: 2 },
+  { href: '#sec-3-2', label: '3.2 财报与演示稿', level: 2 },
+  { href: '#sec-3-3', label: '3.3 竞品周报', level: 2 },
+  { href: '#sec-3-4', label: '3.4 记录结果', level: 2 },
+  { href: '#chapter-4', label: '四、团队为什么续费', level: 1 },
+  { href: '#sec-4-1', label: '4.1 谁得到好处', level: 2 },
+  { href: '#sec-4-2', label: '4.2 三种计费办法', level: 2 },
+  { href: '#sec-4-3', label: '4.3 从哪里开始试用', level: 2 },
+  { href: '#chapter-5', label: '五、以 Kimi 为例', level: 1 },
+  { href: '#sec-5-1', label: '5.1 观察的范围', level: 2 },
+  { href: '#sec-5-2', label: '5.2 四个容易卡住的地方', level: 2 },
+  { href: '#sec-5-3', label: '5.3 我想怎样改', level: 2 },
+  { href: '#sec-5-4', label: '5.4 可以往后放的事', level: 2 },
 ] as const;
 ---
 
-<BaseLayout {title} {description} type="article" {publishedDate} currentCategory="gewu" fullWidth>
+<BaseLayout {title} {description} type="article" {publishedDate} {updatedDate} currentCategory="gewu" fullWidth>
   <div class="report-page">
     <div class="report-progress" aria-hidden="true"></div>
 
     <nav class="report-crumb" aria-label="研报关联导航" data-pagefind-ignore>
       <a href="/gewu/">← 返回格物</a>
       <span class="crumb-sep" aria-hidden="true">·</span>
-      <a href="/posts/enterprise-ai-interaction-report/">精炼导读文章 →</a>
+      <a href="/posts/enterprise-ai-interaction-report/">短篇导读 →</a>
     </nav>
 
     <div class="report-layout">
@@ -90,11 +91,11 @@ const tocItems = [
             <button type="button" class="btn-report-primary" data-print-report>打印 / 另存高清 PDF</button>
             <div class="side-action-row">
               <button type="button" class="btn-report-ghost" data-scroll-top>↑ 回到顶部</button>
-              <a class="btn-report-ghost" href="/posts/enterprise-ai-interaction-report/">精炼版</a>
+              <a class="btn-report-ghost" href="/posts/enterprise-ai-interaction-report/">短篇导读</a>
             </div>
             <p class="sidebar-meta">
               全 5 章 · 9 张原创图谱<br />
-              数据口径：2025–2026 公开研报与一线产品观察
+              依据公开报告、产品文档和作者的任务设计
             </p>
           </div>
         </div>
@@ -148,18 +149,18 @@ const tocItems = [
 
           <div class="hero-inner">
             <div class="hero-kicker">
-              <span>格物 · 深度行业研究专题</span>
+              <span>格物 · 产品研究</span>
               <span aria-hidden="true">·</span>
               <span>ENTERPRISE AI INTERACTION 2025–2026</span>
             </div>
-            <h1>穿越交互噪音：2025–2026 企业级 AI 产品交互形态全景研究</h1>
+            <h1>穿越交互噪音：2025–2026 企业 AI 交互研究</h1>
             <p class="hero-subtitle">
-              从“同步对话容器”到“代理式生产力底座”——基于第一性原理与 <em>The Bitter Lesson</em> 演进视角，系统辨析当下 AI 产品交互形态中的<strong>结构性趋势</strong>、<strong>阶段性过渡态</strong>与<strong>高危噪音</strong>，并以 Kimi 多端产品矩阵为现实切片，深度解剖当下人与 Agent 交互的结构性痛点与演进方向。
+              一份表，交上去以后要改两次。一份周报，到了下周要换一个人接着做。把计时的终点放在这里，再来看看我们替谁省了多少工夫。
             </p>
             <nav class="reading-paths" aria-label="选择研报阅读入口" data-pagefind-ignore>
-              <a href="#exec-summary">看结论</a>
-              <a href="#sec-2-1">看数据</a>
-              <a href="#chapter-1">读完整论证</a>
+              <a href="#exec-summary">先读摘要</a>
+              <a href="#sec-2-1">比较六种用法</a>
+              <a href="#chapter-3">看两道验收题</a>
             </nav>
             <div class="hero-meta-grid">
               <div class="hero-meta-item">
@@ -167,16 +168,16 @@ const tocItems = [
                 <span class="hero-meta-val">全 5 章 · 9 张原创图谱</span>
               </div>
               <div class="hero-meta-item">
-                <span class="hero-meta-label">核心分析视角</span>
-                <span class="hero-meta-val">Bitter Lesson × 四维标尺</span>
+                <span class="hero-meta-label">主要问题</span>
+                <span class="hero-meta-val">初稿以后还有多少工作</span>
               </div>
               <div class="hero-meta-item">
-                <span class="hero-meta-label">重点横评生态</span>
-                <span class="hero-meta-val">Claude / OpenAI / Kimi / M365 / 飞书豆包 / Dify·n8n</span>
+                <span class="hero-meta-label">观察对象</span>
+                <span class="hero-meta-val">办公软件、桌面助手与团队工作流</span>
               </div>
               <div class="hero-meta-item">
-                <span class="hero-meta-label">成稿日期</span>
-                <span class="hero-meta-val">2026 年 12 月</span>
+                <span class="hero-meta-label">修订日期</span>
+                <span class="hero-meta-val">2026 年 12 月 14 日</span>
               </div>
             </div>
           </div>
@@ -186,36 +187,36 @@ const tocItems = [
           <!-- Executive Summary -->
           <section class="exec-summary" id="exec-summary">
             <div class="exec-header">
-              <h2 class="exec-title">Executive Summary｜核心观点速览</h2>
-              <span class="exec-tag">3 分钟抓核心结论</span>
+              <h2 class="exec-title">我会先看这四件事</h2>
+              <span class="exec-tag">研究摘要</span>
             </div>
             <div class="exec-grid">
               <div class="exec-card">
-                <div class="exec-card-num">INSIGHT 01 · 行业本质矛盾</div>
-                <h3>制约企业 AI 回报率的已不是模型智商，而是交互容器错配</h3>
+                <div class="exec-card-num">01　投入</div>
+                <h3>钱花得多，不能说明省了多少工</h3>
                 <p>
-                  2026 年企业 AI 支出预计跃升至 <strong>1768 亿美元</strong>，Agent 已占约 <strong>80%</strong> Token 消耗；但麦肯锡显示 <strong>80%</strong> 员工认同个人提效的同时，仅 <strong>6%</strong> 企业实现显著 EBIT 利润增长。把强代理模型硬塞进聊天框，直接催生了吃掉红利的“返工税”。
+                  市场支出、个人节约的时间和企业的利润各有各的算法。要看交互设计的影响，我选了两件可以重新做一遍的工作。
                 </p>
               </div>
               <div class="exec-card">
-                <div class="exec-card-num">INSIGHT 02 · 方法论升级</div>
-                <h3>拒绝简单二分：用“结构性趋势 / 阶段性过渡态 / 高危噪音”做标尺</h3>
+                <div class="exec-card-num">02　修改</div>
+                <h3>同一句话，改在原处和另写一份差别很大</h3>
                 <p>
-                  许多前两年的热门交互（如静态 Prompt 表单、面向业务人员的繁复拖拽连线）并非当时做错，而是弱推理时代的<strong>临时脚手架</strong>。随着百万上下文与原生多智能体成熟，它们正被 <em>Bitter Lesson</em> 迅速吞噬。
+                  初稿交付后再换一次统计口径。看谁能找全相关的表格、图和文字，又保得住同事其间自己改的那几处。
                 </p>
               </div>
               <div class="exec-card">
-                <div class="exec-card-num">INSIGHT 03 · 行业收敛图景</div>
-                <h3>原生交付、桌面沙盒、异步熔断与 Skills+MCP 构成新范式底座</h3>
+                <div class="exec-card-num">03　交接</div>
+                <h3>让没有读过聊天记录的人来接手</h3>
                 <p>
-                  穿越模型周期的企业级交互正收敛向四大支柱：<strong>人机共编出原生文件</strong>、<strong>本地桌面 Agent 消灭上下文搬运</strong>、<strong>异步集群配套 Elicitation 熔断审批</strong>，以及用 <strong>Skills + MCP</strong> 把个人技巧转化为组织资产；商业化正从纯坐席走向“治理底座 + 弹性算力池”。
+                  下一位同事能否找到数字原出处、辨认上一次的例外、独立完成下一期周报？这里最费时的几步，值得先做进软件。
                 </p>
               </div>
               <div class="exec-card">
-                <div class="exec-card-num">INSIGHT 04 · 人与 Agent 交互深层瓶颈</div>
-                <h3>跨端失忆、黑盒监督税、经验蒸发与签字责任断层</h3>
+                <div class="exec-card-num">04　取舍</div>
+                <h3>有些停顿我愿意保留</h3>
                 <p>
-                  以 Kimi 多端产品矩阵（Web / Work / Office 插件 / Swarm / Code）为现实横截面可见，当下人机交互的深水区矛盾已转向<strong>多端上下文断联</strong>、<strong>长链路控制的黑盒焦虑</strong>、<strong>10% 极客孤岛</strong>以及“Agent 出 80 分结果却由人背负 100% 签字责任”的信任断层。
+                  找材料可以分头去做。两份公告彼此矛盾、统计范围变了，或要把成品发给别人，我希望助手停下来，给我看具体差别。
                 </p>
               </div>
             </div>
@@ -225,130 +226,130 @@ const tocItems = [
           <section id="chapter-1" class="chapter-section">
             <div class="chapter-header">
               <span class="chapter-num">CHAPTER 01</span>
-              <h2>定标尺：为什么决定企业 AI 生死的已不再是“模型智商”，而是“交互形态”？</h2>
+              <h2>从第一份草稿到有人肯签字</h2>
               <p class="chapter-lead">
-                在没有建立清晰的检验标尺之前，谈论任何 AI 交互的“趋势”或“噪音”都是主观臆断。本章先用 2025–2026 年的公开市场数据锚定行业痛点，再建立一套面向企业级知识工作的第一性原理判定框架。
+                做 LearnBranch 时，我觉得，模型交来的回答再好，也应当由我决定什么时候收进自己的笔记。换成一家公司的工作，这一下确认就有点复杂了。发出指令、读过原始材料、最后署名的，往往分属不同的人。
               </p>
             </div>
 
-            <h3 id="sec-1-1"><span class="sec-idx">1.1</span> 行业拐点：投入狂飙与 6% 高绩效企业的残酷剪刀差</h3>
+            <h3 id="sec-1-1"><span class="sec-idx">1.1</span> 两份报告回答的是两个问题</h3>
             <p>
-              2025 至 2026 年，企业级 AI 正式走出了“概念验证（PoC）与个人尝鲜”的蜜月期，进入真金白银算总账的深水区。根据 Menlo Ventures 发布的企业级 AI 年度追踪报告，企业端 AI 部署支出在 2025 年达到 <strong>370 亿美元</strong>（同比增长 3.2 倍），至 2026 年估算已跃升至 <strong>1768 亿美元</strong>（单年跃升约 4.8 倍）；企业实际支出普遍超出原定预算的 <strong>2.5 倍</strong>，且其中 <strong>55%</strong> 来自净新增预算而非存量 SaaS 替换。更值得警惕的变化发生在消费结构上：随着自主代理（AI Agents）越过可用拐点，<strong>Agent 已贡献约 80% 的平台 Token 消耗</strong>，其活跃度在超越人工问答后实现了 <strong>37 倍</strong> 的爆发式增长。
+              <a href="https://menlovc.com/perspective/2026-the-state-of-enterprise-ai/">Menlo Ventures 2026 年的估算</a>把企业使用生成式 AI 的支出和训练模型的投入分开列。沿用这一版的可比口径，前一项在 2025 年约为 330 亿美元，至 2026 年 9 月约为 1,768 亿美元，约是前者的 5.4 倍。这是市场规模的估算。具体到一家公司的办公软件，采购部门手里的账单可以回答花了多少钱，回答不了同事用它做成了什么。
             </p>
             <p>
-              然而，与资本开支的狂热形成刺眼反差的，是企业财务报表上的“静默”。麦肯锡（McKinsey）《2025–2026 AI 现状报告》揭示了一道剧烈的<strong>生产力—利润剪刀差</strong>：高达 <strong>80%</strong> 的职场受访者认可 AI 提升了个人工作效率，但仅有 <strong>37%–39%</strong> 的组织观测到企业级 EBIT（息税前利润）的正向变化，而真正称得上“AI 高绩效企业”（AI 贡献 ≥5% EBIT 且影响显著）的比例更是低至 <strong>6%</strong>。与此同时，Gartner 发出预测预警：<strong>超过 40% 的 Agentic AI 项目可能在 2027 年底前被取消</strong>——其核心死因极少是“底层模型不够聪明”，而是<strong>递归调用导致的成本失控、演示能力与业务结果脱节，以及失控的权限与审计风险</strong>。
+              我曾想从<a href="https://www.mckinsey.com/capabilities/quantumblack/our-insights/the-state-of-ai-2025">麦肯锡 2025 年的全球调查</a>里找一个能与之对照的收益数字。88% 的受访者说，组织中至少有一项业务经常使用 AI。39% 的受访者认为 AI 对企业整体的息税前利润（EBIT）有所贡献。约 6% 的受访者同时满足报告划定的两个条件，估计 AI 的贡献至少占 EBIT 的 5%，并且认为 AI 给组织带来了显著价值。
             </p>
 
             <ReportFigure
               id="fig-1"
-              title="图 1｜2025–2026 企业级 AI 的“投入狂飙”与“回报剪刀差”双面板数据图"
-              subtitle="模型能力已显著外溢，决定 ROI 的核心分水岭在于工作流与交互重构"
-              source="注：左图整理自 Menlo Ventures《The State of Generative AI in the Enterprise 2025》及 2026 年度追踪报告；右图整理自 McKinsey《The State of AI 2025/2026》与 Gartner Agentic AI 取消率预测。"
+              title="图 1｜企业花了多少钱，受访者怎样评价成效"
+              subtitle="左图是市场估算，右图是受访者的回答。两边没有一一对应的公司样本。"
+              source="来源为 Menlo Ventures 2026 年企业 AI 报告及麦肯锡 2025 年全球调查。右图各项可以重叠，6% 指符合两个条件的受访者占比。"
             >
               <ChartsPart1 figure={1} />
             </ReportFigure>
 
             <p>
-              是什么造成了这道巨大的断层？麦肯锡给出了一组极具说服力的对照数字：在 6% 的高绩效企业中，<strong>近 75% 实质性重构了底层工作流与人机协同界面</strong>；而在普通企业中，这一比例仅有 <strong>25%</strong>。这一规律在工业史上并不陌生——正如<a href="/posts/industrial-revolution-overview/">《工业革命启示录》</a>中所梳理的电气化进程：早期工厂单纯把蒸汽机换成电动机，并未立刻兑现生产率跃迁；直到人们拆除头顶的传动皮带、围绕独立电机按工序流向重排整个车间，红利才在数十年后集中爆发。现实中，Microsoft 365 Copilot 的大规模推广也提供了同样的现代注脚：员工在旧工作流里外挂一个侧边聊天窗，生成看似流利的初稿，随后却不得不花同样甚至更长的时间核查幻觉、复制粘贴并重调格式——所谓的“<strong>返工税</strong>”（Rework Penalty）吃掉了绝大部分提效红利，最终迫使 CFO 在续约周期严格裁剪低活席位。
+              把左右两边连起来，说大量投入只换来了少量利润，很诱人。可是这两份材料连调查时间和对象都不同。麦肯锡调查中，上述 6% 的受访者更常报告自己所在的组织从根本上改过工作流程。也可能恰恰是原来管理得较好的组织，两件事都做得好。这条线索使我想起<a href="/posts/industrial-revolution-electric/">工厂电气化</a>时那些挪过位置的机床。我想看看办公室里哪些事情也要跟着挪一挪。
             </p>
 
             <div class="callout">
-              <div class="callout-label">核心破题判断｜为什么“交互形态”成为 2026 年企业 AI 的主战场？</div>
+              <div class="callout-label">我给这份研究划的范围</div>
               <p>
-                当主流前沿底座（Claude、GPT、Kimi、Gemini 等最新推理与长上下文序列）已经迈入百万级上下文与强工具调用时代，<strong>“模型能不能答对”已不再是第一瓶颈；“产品交互能否以最低摩擦承接真实上下文、约束执行边界并产出原生可流转结果”才是决定企业采纳深度与续费率（NDR）的生死线。</strong>把代理式引擎硬塞进纯对话框里，本质上是用马车车厢去拉喷气发动机。
+                下文把公开资料、我做工具时的经验和我设计的验收题分开。产品文档能证明有某个入口。交给它同一份文件，谁花的时间更短，谁漏改的地方更少，要在同样的条件下动手试过才能知道。第三章给出试法，供拿自己的材料复核。
               </p>
             </div>
 
-            <h3 id="sec-1-2"><span class="sec-idx">1.2</span> 摆脱二元对立：用“Bitter Lesson 三分法”替代拍脑袋预测</h3>
+            <h3 id="sec-1-2"><span class="sec-idx">1.2</span> 模型再好一些，哪些操作还用得着</h3>
             <p>
-              行业观察者常常习惯把 AI 交互粗暴地切分为“好/坏”或“趋势/噪音”。这种静态视角在技术迭代按季度计的 AI 行业极易失效——许多在 2023–2024 年广受追捧的交互设计，并不是当时产品经理犯了错，而是<strong>在模型推理脆弱、上下文受限、工具调用不稳的历史阶段，不得不搭建的“人类补偿性脚手架”</strong>。
+              假定一份调查有两百页。旧工具一次只能看十页，得由人把文件拆开，分别问二十次，再拼起来。哪天模型能一次读进整本书，还找得到表下那行小字，这份分段的工夫多半可以省掉。可刚才那句「AI 对利润有所贡献」，是谁说的，按什么口径算的，依旧得有人说清楚。
             </p>
             <p>
-              强化学习先驱 Rich Sutton 在经典文章 <em>The Bitter Lesson（苦涩的教训）</em> 中指出：长期来看，依赖人类手工编码经验与复杂规则的方法，终将被借助算力规模持续进化的通用学习方法击败。这一规律在 AI 产品交互层同样冷酷地生效。因此，本报告提出一套动态的<strong>“三分法演进模型”</strong>：
+              里奇·萨顿的<a href="https://nparikh.org/assets/pdf/sipa6545/readings/sutton-bitter-lesson.pdf">《苦涩的教训》</a>讨论的是人工智能研究。能不断借助更多计算的搜索和学习方法，长远看常能超过精心编入许多人类经验的做法。我把这个提醒借来读产品，暂把操作分成下面三类。这是我的分法，换一种任务，同一项操作也可能换一类。
             </p>
             <ul class="clean-list">
               <li>
-                <span class="badge badge-signal">结构性趋势 · Signal</span>
-                <strong>随模型变强而价值放大的交互</strong>：它们解决的不是模型的短期缺陷，而是人类认知带宽、协作编辑习惯、企业权责边界与组织资产沉淀等<strong>永恒约束</strong>。即使明天模型智商再翻 10 倍，这类交互不仅不会被淘汰，反而会释放更大杠杆。
+                <span class="badge badge-signal">仍要保留</span>
+                知道原文在哪里，能单独撤回一处改动，知道谁同意发出成品。即使文字次次都答得好，几个人一起做事，仍有理由留下这些记录。
               </li>
               <li>
-                <span class="badge badge-scaffold">阶段性过渡态 · Scaffold</span>
-                <strong>随模型变强而被吞噬的脚手架</strong>：典型如强迫用户填写十几个字段的“Prompt 模板表单”、把业务知识拆成零碎问答的“Bot 广场”，以及让业务人员手工连线 30 个条件分支的“重型可视化编排画布”。一旦底层模型具备自主规划、长记忆与动态调用工具能力，这些繁琐交互便迅速退化为维护成本极高的技术债。
+                <span class="badge badge-scaffold">暂时帮忙</span>
+                为了迁就一次能读的篇幅，规定每份文件怎样拆、怎样命名。遇到新版本，我会先拿老任务去掉这些步骤重跑一次，看看还会不会出原来的错。
               </li>
               <li>
-                <span class="badge badge-noise">高危噪音 · Noise</span>
-                <strong>违背企业场景底层物理规律的伪需求</strong>：在发布会上视觉冲击力极强，但一旦放进开放式办公室、强监管金融/法务合规流、多人接力协作等真实企业环境，便在效率密度、容错成本或安全审计上全面失灵。
+                <span class="badge badge-noise">可能添乱</span>
+                一遍遍点「继续」，却没有一回知道点过以后会发生什么。假如连最认真校对的人也说不出几次确认各自拦住了哪种错误，我很怀疑这些打断值不值得。
               </li>
             </ul>
 
-            <h3 id="sec-1-3"><span class="sec-idx">1.3</span> 四把企业级第一性原理检验标尺（The 4-Lens Enterprise Filter）</h3>
+            <h3 id="sec-1-3"><span class="sec-idx">1.3</span> 从接到材料到交给下一个人</h3>
             <p>
-              消费级（To C）产品追求的是“Aha Moment（惊艳感）”与低频娱乐/情绪价值，而企业级（To B）产品面对的是<strong>高频重复、容错率低、多人协作且“使用者 ≠ 买单者”</strong>的严肃生产现场。任何一种交互形态，在贴上“趋势”或“噪音”标签之前，都必须接受以下 4 把第一性原理标尺的穿透检验：
+              我会把一个具体任务从头到尾做一遍，另外请一个没看过这次对话的人来接手。沿途只要有人重新抄写、回头找资料、重做已经做过的事，或者根本不敢继续，就停一下，记清他当时缺的是什么。
             </p>
 
             <div class="four-lens-grid">
               <div class="lens-card">
                 <div class="lens-card-top">
                   <span class="lens-num">01</span>
-                  <h4>上下文摩擦成本（Context Friction）</h4>
+                  <h4>拿到材料</h4>
                 </div>
-                <p>企业知识天然散落在本地文件夹、Office 文档、ERP/CRM、代码库与聊天记录里。交互是强迫员工“人肉搬运资料喂给 AI”，还是让 AI 在受控权限下直达工作现场？</p>
-                <div class="lens-verdict"><strong>检验标准：</strong>上下文搬运步数越趋近于 0，越接近结构性趋势。</div>
+                <p>文件夹里有两份同名年报，一份后来更正过。开始之前能看清实际取用了哪一份吗？</p>
+                <div class="lens-verdict">记下找文件、转格式、重新上传的时间。</div>
               </div>
               <div class="lens-card">
                 <div class="lens-card-top">
                   <span class="lens-num">02</span>
-                  <h4>可控性与纠偏成本（Control &amp; Rework）</h4>
+                  <h4>改得动</h4>
                 </div>
-                <p>面对非确定性的概率模型，“完全黑盒一键生成”反而是企业噩梦。如果 AI 后台跑了 15 分钟产出 80 分结果却无法局部修正，人类审校与返工成本会瞬间吞噬全部提效。</p>
-                <div class="lens-verdict"><strong>检验标准：</strong>过程可见、中途可打断、结果可局部微调与溯源。</div>
+                <p>只想改第三行的单位，却收到了一张全新的表。哪里还动过，能单独撤回来吗？</p>
+                <div class="lens-verdict">核对该改的、误改的和漏改的地方。</div>
               </div>
               <div class="lens-card">
                 <div class="lens-card-top">
                   <span class="lens-num">03</span>
-                  <h4>交付物原生度（Artifact Fidelity）</h4>
+                  <h4>接得住</h4>
                 </div>
-                <p>企业工作流以标准化载体交接：财务要带动态公式的 Excel，管理层要可直接改字的 PPT，研发要能通过 CI 的 PR。停留在“对话框 Markdown 文本”的产出永远只是半成品。</p>
-                <div class="lens-verdict"><strong>检验标准：</strong>交付物能否零损直接进入企业下一道流转环节。</div>
+                <p>表格接着要重算，演示稿还要挪图。能打开文件只是第一步。</p>
+                <div class="lens-verdict">换个单价，公式和引用它的图都要跟着变。</div>
               </div>
               <div class="lens-card">
                 <div class="lens-card-top">
                   <span class="lens-num">04</span>
-                  <h4>组织复利与治理边界（Org Leverage）</h4>
+                  <h4>交得出去</h4>
                 </div>
-                <p>仅靠 10% 极客员工精通 Prompt 无法撑起公司级采购续约。企业买单的前提是：个人空间与企业数据隔离、零训练合规、操作可审计，且明星员工的经验能低成本复制给全员。</p>
-                <div class="lens-verdict"><strong>检验标准：</strong>能否完成从“单人提效”到“可治理的组织资产”跃迁。</div>
+                <p>明天换个人值班，他知道口径和例外吗？他能看到的材料，是否恰好够用？</p>
+                <div class="lens-verdict">让接手人独立做第二次，记录求助和等待。</div>
               </div>
             </div>
 
             <ReportFigure
               id="fig-2"
-              title="图 2｜企业 AI 交互的“Bitter Lesson 三分法演进曲线”与四维检验标尺"
-              subtitle="区分“会被模型吞噬的过渡脚手架”与“随模型增值而放大的结构性交互”"
-              source="方法论说明：结合 Rich Sutton《The Bitter Lesson》技术演进逻辑与 To B 组织治理约束构建。"
+              title="图 2｜模型能力提高以后，一项操作还值不值得留"
+              subtitle="从帮模型读材料，到帮人复核与交接"
+              source="上图是作者的判断示意，虚线不代表实际测出的临界值。下面四个问题用于逐项核对。"
             >
               <ChartsPart1 figure={2} />
             </ReportFigure>
 
-            <h3 id="sec-1-4"><span class="sec-idx">1.4</span> 先行参照系：为什么唯独 Coding Agent 率先跑通了企业级闭环？</h3>
+            <h3 id="sec-1-4"><span class="sec-idx">1.4</span> 从写代码借两样东西</h3>
             <p>
-              在所有企业职能中，有一个极其醒目的结构性例外——<strong>软件研发领域的 Coding Agent</strong>（如 Claude Code、Cursor、Codex 等）。麦肯锡调研显示，已有逾三成技术组织开始用研发 Agent 实质性替代外部常规外包或自建内部工具，其付费留存与深水区采纳率远超财务、法务、市场等通用办公助手。如果底层调用的是同一代前沿基座模型，为什么唯独写代码的 Agent 率先跑通了商业闭环？
+              常听人拿编程举例，仿佛有了编译器和测试，写程序的人就一定省事。我在<a href="/posts/agent-coding-early-vs-maintenance/">自己的项目</a>里也遇到过程序改得太快，理解跟不上的情形。要是只准我从写代码的工具里挑两样搬进办公室，我会选下面这两样。
             </p>
             <p>
-              用前文的四维标尺做一次解剖，答案不在“程序员更懂提示词”，而在于软件工程历经半个世纪演化，早已提前备好了通用办公现场严重匮乏的<strong>两大结构性基础设施</strong>：
+              拿一份已经花了一周时间核过的工作簿来试。周五下午来了一个更正说明，改的是其中一个数字。
             </p>
             <ul class="clean-list">
               <li>
-                <strong>纯文本文件树与 Git 赋予的“零损可 Diff 性”</strong>：代码库天然是结构化的纯文本目录，Agent 在本地终端可以直接使用 <code>grep</code> 精准定位上下文（摩擦趋近于 0），修改结果以行级 <code>git diff</code> 呈现——人类一眼就能审视改了哪三行、波及哪些模块，局部接受或一键回滚的纠偏成本极低。反观通用办公的 <code>.xlsx</code>、<code>.pptx</code>、<code>.docx</code> 长期被锁在封闭的二进制/复杂 XML 容器中，一旦缺乏原生结构化工作区，人机之间就只能靠肉眼全篇比对。
+                <strong>逐处比较新旧版本。</strong> 我想看到这个数字在表格、脚注、图和结论里各改成了什么。原来那一周费过的心思，不能因为又生成了一份文件就全得重来。
               </li>
               <li>
-                <strong>编译器、类型系统与测试套件构成的“确定性验证器（Deterministic Verifier）”</strong>：这是更深层的分水岭。Coding Agent 写完代码后，不需要人类盯屏逐字检查语法，Linter、TypeScript 类型检查、编译器报错和单元测试会在毫秒级给出客观、无歧义的真伪反馈，驱动 Agent 在沙盒内完成“生成→报错→自愈”的多轮闭环。而在绝大多数通用知识工作中，一份尽调报告的推理是否严密、一张财务预测表的口径是否合乎潜规则、一封商务方案的分寸是否得体，<strong>天然缺乏自动化的客观 Verifier（即“验证赤字”）</strong>。
+                <strong>把犯过的错留成下次能再做的题。</strong> 譬如一家公司用元，另一家用万元。把两种都放进样本，改完公式再跑一遍。工作簿同样能检查合计、期间和单位。至于两家的收入到底能不能合在一起比，光靠加法算对了还不够。
               </li>
             </ul>
             <div class="callout">
-              <div class="callout-label">从 Coding Agent 推导通用企业 AI 的破局公式</div>
+              <div class="callout-label">一个常被忽略的方便</div>
               <p>
-                通用企业 AI 产品要想复刻 Coding Agent 的 ROI 跃迁，本质上就是在办公场景中补齐这两块缺失的拼图：一方面通过<strong>本地桌面沙盒 + 原生格式共编与单元格级溯源</strong>重建办公文档的“可 Diff 性”；另一方面通过<strong>企业级 Skills 规范与 Elicitation 熔断</strong>，把散落在业务专家脑中的隐性验收口径显式化为“准确定性 Verifier”。这也为我们进入第二章拆解六大交互形态提供了最锋利的参照坐标。
+                我不一定要看完助手做过的每一个动作。能把一处改动退回上个版本，能拿同一组例子再试一次，才使我敢把还没想清楚的办法也交给它试。
               </p>
             </div>
           </section>
@@ -357,22 +358,22 @@ const tocItems = [
           <section id="chapter-2" class="chapter-section">
             <div class="chapter-header">
               <span class="chapter-num">CHAPTER 02</span>
-              <h2>全景拆解：2025–2026 主流企业 AI 交互形态的真伪判定</h2>
+              <h2>六种协作方式，放在同一件事里看</h2>
               <p class="chapter-lead">
-                基于第一章建立的“三分法 + 四维标尺”，本章对当前企业级 AI 市场中最具代表性的 6 大组交互形态进行逐一拆解，横跨 OpenAI、Anthropic、Microsoft 365、WPS AI、Kimi 企业版与 Dify/n8n 等一线产品实践，给出“该押注什么、该重构什么、该果断放弃什么”的通用判定。
+                替我找出一张表、在表里改一个数、下个月还照此办理，是三次很不同的请求。谈产品时，我常把它们一句话说完，试用时才知道中间有多少事还得自己来。
               </p>
             </div>
 
-            <h3 id="sec-2-1"><span class="sec-idx">2.1</span> 全景定位图谱与核心判定矩阵</h3>
+            <h3 id="sec-2-1"><span class="sec-idx">2.1</span> 我会在什么时候换一种工具</h3>
             <p>
-              将第一章建立的两套分析工具合二为一——以<strong>“四维企业级标尺综合表现（企业工作流适配度与组织复利）”为横轴</strong>、以<strong>“Bitter Lesson 模型演进抗淘汰度”为纵轴</strong>，把当下活跃的主流交互形态投射到同一张二维坐标上，行业格局立刻变得清晰：真正的长期护城河高度集中在右上角，即那些既顺应强模型演化、又能无缝嵌入企业文件体系与治理边界的新形态；而左下角与中下区的拥挤赛道，正在经历残酷的出清与职能降级。
+              下表有的行讲界面，有的讲任务怎样分工。它们经常一起出现。把它们暂且分开，是为了看清一个功能单独解决了哪一步的麻烦。图上的位置是我在改稿与交接这类工作中的取舍。
             </p>
 
             <ReportFigure
               id="fig-3"
-              title="图 3｜2025–2026 企业 AI 交互形态全景判定四象限矩阵"
-              subtitle="绿色 = 结构性趋势 · 蓝色 = 分化双轨 · 琥珀色 = 阶段性过渡态 · 玫红色 = 高危噪音"
-              source="判定方法：依据四维标尺综合打分与 2025–2026 全球及国内头部产品公开演进轨迹落位。"
+              title="图 3｜哪些做法值得长期保留"
+              subtitle="横向看下一位同事接手是否方便，纵向看模型进步后这一步是否仍有用。"
+              source="图示表达作者对工作方式的判断。点的位置没有数值含义，不能按两点间的距离给产品打分。"
             >
               <ChartsPart1 figure={3} />
             </ReportFigure>
@@ -381,174 +382,174 @@ const tocItems = [
               <table>
                 <thead>
                   <tr>
-                    <th style="width:17%;">交互形态</th>
-                    <th style="width:14%;">最终判定</th>
-                    <th style="width:21%;">行业标杆产品代表</th>
-                    <th style="width:18%;">四维标尺核心表现</th>
-                    <th style="width:30%;">一句话穿透结论</th>
+                    <th style="width:17%;">操作方式</th>
+                    <th style="width:14%;">我的判断</th>
+                    <th style="width:21%;">例子</th>
+                    <th style="width:18%;">适合做什么</th>
+                    <th style="width:30%;">容易忽略的问题</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr>
-                    <td><strong>纯对话流（Chat-only）</strong></td>
-                    <td><span class="badge badge-scaffold">职能退位</span></td>
-                    <td>早期 ChatGPT / Kimi 等网页问答窗</td>
-                    <td>入口摩擦低；交付原生度与局改能力差</td>
-                    <td>永远不会消亡，但从“主工作区”退位为<strong>意图总控路由入口</strong>；硬塞重交付是噪音。</td>
+                    <td><strong>日常对话</strong></td>
+                    <td><span class="badge badge-scaffold">看任务</span></td>
+                    <td>问答窗口</td>
+                    <td>厘清一段原文</td>
+                    <td>修改要回到哪一份原稿？</td>
                   </tr>
                   <tr>
-                    <td><strong>共编工作区与原生文件交付</strong></td>
-                    <td><span class="badge badge-signal">结构性趋势</span></td>
-                    <td>OpenAI Canvas、Claude Artifacts、Kimi PPT/表格智能体</td>
-                    <td>交付原生度极高；大幅降低返工税</td>
-                    <td>打通对话到交付的最后一公里，核心壁垒在于<strong>局部精准编辑与无损导出原生格式</strong>。</td>
+                    <td><strong>原稿共编</strong></td>
+                    <td><span class="badge badge-signal">保留</span></td>
+                    <td>文档与表格编辑器</td>
+                    <td>修改已圈出的范围</td>
+                    <td>原注释和公式会不会跟着丢？</td>
                   </tr>
                   <tr>
-                    <td><strong>软件内嵌 Copilot vs. 本地桌面 Agent</strong></td>
-                    <td><span class="badge badge-dual">双轨分化</span></td>
-                    <td>M365 Copilot / WPS AI / Kimi Office vs. Claude Cowork / Kimi Work</td>
-                    <td>上下文摩擦均极低；桌面端破除生态孤岛</td>
-                    <td>高频轻改靠内嵌，跨文件/跨网页/定时长链任务靠<strong>受控沙盒本地桌面 Agent</strong>。</td>
+                    <td><strong>插件与桌面助手</strong></td>
+                    <td><span class="badge badge-dual">分工</span></td>
+                    <td>Copilot、Kimi Work</td>
+                    <td>从选区或文件夹开始</td>
+                    <td>换到另一个窗口，出处还在吗？</td>
                   </tr>
                   <tr>
-                    <td><strong>异步多 Agent / 智能体集群</strong></td>
-                    <td><span class="badge badge-signal">结构性趋势</span></td>
-                    <td>OpenAI Deep Research、Anthropic Tasks、Kimi Agent Swarm</td>
-                    <td>任务吞吐量质变；成败系于可控与预算透明</td>
-                    <td>交互重心从“盯屏转圈”转向<strong>任务委派、过程观测、Elicitation 熔断与成本护栏</strong>。</td>
+                    <td><strong>后台协作</strong></td>
+                    <td><span class="badge badge-signal">保留</span></td>
+                    <td>深度研究、并行助手</td>
+                    <td>分别核查多份资料</td>
+                    <td>两边意见冲突时谁来处理？</td>
                   </tr>
                   <tr>
-                    <td><strong>拖拽编排画布 vs. Skills + MCP</strong></td>
-                    <td><span class="badge badge-scaffold">过渡态</span> → <span class="badge badge-signal">强趋势</span></td>
-                    <td>Dify / n8n vs. Skills over MCP / 企业共享技能库</td>
-                    <td>组织复利与 Bitter Lesson 抗性全面领先</td>
-                    <td>业务端手工画流程图正被强模型吞噬；<strong>自然语言 Skills + 确定性 Runtime 护栏</strong>胜出。</td>
+                    <td><strong>流程与技能</strong></td>
+                    <td><span class="badge badge-scaffold">看任务</span></td>
+                    <td>Dify、n8n、Skills</td>
+                    <td>按约定重复操作</td>
+                    <td>流程变过一次，谁负责修改？</td>
                   </tr>
                   <tr>
-                    <td><strong>纯视觉 GUI 接管 / 办公重语音</strong></td>
-                    <td><span class="badge badge-noise">高危噪音</span></td>
-                    <td>无隔离 Computer Use / 语音对话办公模式</td>
-                    <td>审计失真、高脆性、高 Token 消耗</td>
-                    <td>企业系统连接必走 <strong>MCP/API + 本地沙盒</strong>；GUI 仅作无接口老系统最后兜底。</td>
+                    <td><strong>界面操作与语音</strong></td>
+                    <td><span class="badge badge-noise">看环境</span></td>
+                    <td>代操作、口述输入</td>
+                    <td>减少手工录入</td>
+                    <td>中途认错对象，能否及时发现？</td>
                   </tr>
                 </tbody>
               </table>
             </div>
-            <p class="table-mobile-hint" aria-hidden="true" data-pagefind-ignore>← 左右滑动查看完整矩阵 →</p>
+            <p class="table-mobile-hint" aria-hidden="true" data-pagefind-ignore>左右滑动查看完整对照表</p>
 
             <!-- Interactive Filter Bar -->
             <div class="filter-bar" role="group" aria-label="按判定类别筛选深度拆解卡片" data-pagefind-ignore>
-              <span class="filter-label">快速筛选拆解卡片：</span>
-              <button type="button" class="filter-btn active" data-filter="all" aria-pressed="true">全部 6 组形态</button>
-              <button type="button" class="filter-btn" data-filter="signal" aria-pressed="false">仅看结构性趋势</button>
-              <button type="button" class="filter-btn" data-filter="dual" aria-pressed="false">仅看双轨分化</button>
-              <button type="button" class="filter-btn" data-filter="scaffold" aria-pressed="false">仅看过渡态 / 退位</button>
-              <button type="button" class="filter-btn" data-filter="noise" aria-pressed="false">仅看高危噪音</button>
+              <span class="filter-label">按用途筛选</span>
+              <button type="button" class="filter-btn active" data-filter="all" aria-pressed="true">全部 6 组</button>
+              <button type="button" class="filter-btn" data-filter="signal" aria-pressed="false">值得保留</button>
+              <button type="button" class="filter-btn" data-filter="dual" aria-pressed="false">适合分工</button>
+              <button type="button" class="filter-btn" data-filter="scaffold" aria-pressed="false">随任务取舍</button>
+              <button type="button" class="filter-btn" data-filter="noise" aria-pressed="false">依环境而定</button>
               <span class="filter-label" data-filter-count role="status"></span>
             </div>
 
             <!-- PARADIGM 1 -->
             <article class="paradigm-card card-scaffold" data-category="scaffold" id="sec-2-2">
               <div class="paradigm-head">
-                <h3><span class="sec-idx">2.2</span> 形态一｜纯对话流（Chat-only）：永不消亡，但正在从“主界面”退位为“意图路由层”</h3>
-                <span class="badge badge-scaffold">职能退位 · 硬塞重交付是噪音</span>
+                <h3><span class="sec-idx">2.2</span> 对话最能帮我把话问准</h3>
+                <span class="badge badge-scaffold">随任务取舍</span>
               </div>
               <div class="paradigm-reps">
-                <strong>代表演进：</strong>早期 ChatGPT / Kimi / Claude 网页问答框 → 如今普遍保留对话框作为顶层输入口，但将重度输出分流至独立工作区或后台任务流。
+                适合还不知道该改哪一处的时候。
               </div>
               <p>
-                每隔半年行业就会响起“Chat UI 已死”的口号，但这一论断只对了一半。在企业办公中，人类的初始需求往往是模糊、非结构化的（例如“帮我看看这季华东区毛利率下滑是不是受退货率影响”），此时<strong>自然语言对话依然是认知门槛最低、表达带宽最灵活的“意图入口”</strong>，它绝不会消失。
+                请人替我写一句摘要，常常说了三回还是嫌不对劲。等到两句都摆在面前，指着差别问「把这个词换掉，意思还一样吗」，倒很快看清我本来想说什么。对话把我列不全的条件，一次一次问了出来。
               </p>
               <p>
-                真正沦为噪音的，是<strong>试图用一维线性聊天流承载二维复杂知识生产</strong>。当一份 30 页的行业尽调或一张 12 个工作表的财务模型需要在对话瀑布流中反复迭代 15 轮时，用户会立刻陷入“滚动灾难”：无法直观比对版本差异、难以锁定某一段落只改口径不动结构、每次微调都伴随全量重写带来的幻觉漂移，最终被迫手工复制回 Word/Excel 拼凑——这正是企业端“返工税”的最大温床。<strong>正确定位是：Chat 退居“总控台与意图路由器”，专业编辑与交付必须移交独立工作面。</strong>
+                可要是其中一句已经被写进二十页的报告，我对它的要求就变了。刚才的讨论再好，也得能把选中的那一句放回正文，让我看见它跟上下两段合不合。这个动作多做几次，我就愿意离开聊天窗口。
               </p>
               <div class="lens-mini-grid">
-                <div class="lens-pill"><span class="lp-k">上下文摩擦</span><span class="lp-v lp-bad">高（频繁手动上传）</span></div>
-                <div class="lens-pill"><span class="lp-k">纠偏可控性</span><span class="lp-v lp-bad">差（全量重写易飘）</span></div>
-                <div class="lens-pill"><span class="lp-k">交付原生度</span><span class="lp-v lp-bad">低（纯文本需粘贴）</span></div>
-                <div class="lens-pill"><span class="lp-k">组织复利</span><span class="lp-v lp-mid">弱（散落个人对话）</span></div>
+                <div class="lens-pill"><span class="lp-k">起点</span><span class="lp-v">回到原文</span></div>
+                <div class="lens-pill"><span class="lp-k">修改</span><span class="lp-v">保留两种解释</span></div>
+                <div class="lens-pill"><span class="lp-k">验收</span><span class="lp-v">摘录标页码</span></div>
+                <div class="lens-pill"><span class="lp-k">交接</span><span class="lp-v">记下选用理由</span></div>
               </div>
             </article>
 
             <!-- PARADIGM 2 -->
             <article class="paradigm-card card-signal" data-category="signal" id="sec-2-3">
               <div class="paradigm-head">
-                <h3><span class="sec-idx">2.3</span> 形态二｜人机共编工作区与原生文件交付：打通企业“最后一公里”的强趋势</h3>
-                <span class="badge badge-signal">结构性趋势 · Signal</span>
+                <h3><span class="sec-idx">2.3</span> 让已经核过的东西留在原处</h3>
+                <span class="badge badge-signal">值得保留</span>
               </div>
               <div class="paradigm-reps">
-                <strong>代表产品：</strong>OpenAI Canvas、Anthropic Artifacts、Kimi 办公智能体（表格 / PPT / 文档智能体）、飞书智能创作等
+                适合对一份已有人读过、改过的材料继续动笔。
               </div>
               <p>
-                如果说纯对话流解决了“想到”，那么人机共编工作区与原生文件交付解决的是企业唯一愿意付钱的环节——<strong>“交差”</strong>。OpenAI Canvas 与 Claude Artifacts 率先确立了“左侧意图对话 + 右侧实时产物渲染与划词局改”的双栏范式，将单次修改的颗粒度从“重写整篇”压缩到“精确修改某一段落/某几行代码”，直接击碎了全量返工痛点。
+                拿一张表格举例。昨天我费了半小时给几个异常值加了批注。今天换算单位，数字变了，批注还该跟着相应的行走。假如助手替我生成了一张排版很漂亮的新表，它花了十秒钟，我花的那半小时可能全白费了。
               </p>
               <p>
-                进入 2025–2026 年，这一趋势进一步向<strong>原生办公格式深水区</strong>演进。在真实的企业流转中，PDF 或网页预览往往不够用——财务部门需要能追溯单元格逻辑的 <code>.xlsx</code>，咨询与战略团队需要可继续套用母版微调的 <code>.pptx</code>。新一代办公交付智能体（如 Claude 原生文件生成与 Kimi 表格/PPT 智能体）已能直接基于长文本资料输出<strong>包含真实计算公式、数据透视表与可编辑版式的原生文件</strong>。这一交互之所以是强趋势，是因为无论模型推理能力如何演进，<strong>人类对最终交付物的审校权、局部修改权以及跨部门原生文件兼容性需求都是永恒的</strong>。
+                判断一次共编好不好用，我会多做一个动作。把助手关掉，在下一个人要用的软件里打开文件，换一项输入。公式跟着重算吗，原来引用的图更新吗，删改记录留着吗？这些问题往往到交付以后才暴露。
               </p>
               <div class="lens-mini-grid">
-                <div class="lens-pill"><span class="lp-k">上下文摩擦</span><span class="lp-v lp-mid">中（需结合本地直连）</span></div>
-                <div class="lens-pill"><span class="lp-k">纠偏可控性</span><span class="lp-v lp-good">极高（支持局部精修）</span></div>
-                <div class="lens-pill"><span class="lp-k">交付原生度</span><span class="lp-v lp-good">极高（真 Excel/PPT）</span></div>
-                <div class="lens-pill"><span class="lp-k">组织复利</span><span class="lp-v lp-good">高（模板与口径复用）</span></div>
+                <div class="lens-pill"><span class="lp-k">起点</span><span class="lp-v">圈出修改范围</span></div>
+                <div class="lens-pill"><span class="lp-k">修改</span><span class="lp-v">撤回单项改动</span></div>
+                <div class="lens-pill"><span class="lp-k">验收</span><span class="lp-v">检查公式与图表</span></div>
+                <div class="lens-pill"><span class="lp-k">交接</span><span class="lp-v">保留同事批注</span></div>
               </div>
             </article>
 
             <!-- PARADIGM 3 -->
             <article class="paradigm-card card-dual" data-category="dual" id="sec-2-4">
               <div class="paradigm-head">
-                <h3><span class="sec-idx">2.4</span> 形态三｜软件内嵌 Copilot vs. 本地系统级桌面 Agent：不是替代，而是双轨分化</h3>
-                <span class="badge badge-dual">双轨分化趋势 · 场景清晰分工</span>
+                <h3><span class="sec-idx">2.4</span> 选中一个格子，还是打开一个目录</h3>
+                <span class="badge badge-dual">适合分工</span>
               </div>
               <div class="paradigm-reps">
-                <strong>内嵌代表：</strong>Microsoft 365 Copilot、WPS AI、Kimi Office 插件、IDE 编程插件 &nbsp;|&nbsp; <strong>桌面系统代表：</strong>Claude Cowork、Kimi Work 桌面端
+                比较办公软件中的操作入口与能跨文件做事的桌面助手。
               </div>
               <p>
-                “AI 应该寄生在现有办公软件里，还是另起炉灶做独立客户端？”这是 2025–2026 年企业产品架构最核心的路线之争。一线实战给出的答案是：<strong>二者并非零和替代，而是按任务复杂度发生清晰的双轨分化</strong>。
+                我把鼠标停在第三行，说「查一查这个数」，已经交代了一半意思。至于另一半，要看凭据还在不在这个工作簿里。
               </p>
               <ul class="clean-list">
                 <li>
-                  <strong>内嵌 Copilot（守住高频轻操作）</strong>：寄生于 Office、WPS 或 IDE 中的侧边插件，最大优势是“零窗口切换”，适合原地润色段落、公式补全、单表分析等秒级微交互。但 Microsoft 365 Copilot 暴露出的天花板同样清晰：它被锁死在单一软件生态内，一旦任务横跨本地杂乱文件、外部网页与非同类 SaaS（如 ERP/CRM），能力便断崖式下跌；更棘手的是，直接挂载企业网盘极易触发历史目录权限混乱导致的<strong>“数据过曝（Oversharing）”危机</strong>。
+                  <a href="https://support.microsoft.com/en-us/excel/copilot/get-started-with-copilot-in-excel">Excel 里的 Copilot</a> 可以编辑单元格、公式和工作表。若任务只是在当前表里解释差值，能直接对着选中位置来回商量，起点就很合适。
                 </li>
                 <li>
-                  <strong>本地系统级桌面 Agent（2026 最具爆发力的跃迁）</strong>：以 <strong>Claude Cowork</strong> 与 <strong>Kimi Work 桌面端</strong>为代表，它们打破了浏览器沙盒的物理桎梏——用户在授权受控沙盒（如虚拟化沙盒或企业独立空间隔离）的前提下，允许 Agent 直接读写指定本地项目文件夹、调用浏览器扩展采集信息、在本地跑脚本清洗数据，并配置<strong>定时任务（Cron）</strong>周期性产出原生文件。这彻底消灭了知识工作者每天重复数十次的“下载→传网页→等输出→再下载覆写”的上下文搬运摩擦，成为承接跨软件、多文件重度任务的最优交互容器。
+                  若上一版在本地目录，另有两份补发的说明，问题就跨出了这张表。像 <a href="https://support.claude.com/en/articles/13345190-get-started-with-claude-cowork">Claude Cowork</a>、<a href="https://www.kimi.com/help/kimi-work/overview">Kimi Work</a> 这样从文件着手的助手，可以把几份材料放在一起处理。等到我把工作簿交还给同事，还得检查他有没有办法回到那份说明。
                 </li>
               </ul>
               <div class="lens-mini-grid">
-                <div class="lens-pill"><span class="lp-k">上下文摩擦</span><span class="lp-v lp-good">极低（直达文件现场）</span></div>
-                <div class="lens-pill"><span class="lp-k">纠偏可控性</span><span class="lp-v lp-good">高（沙盒读写+可控）</span></div>
-                <div class="lens-pill"><span class="lp-k">交付原生度</span><span class="lp-v lp-good">极高（直接落盘原生件）</span></div>
-                <div class="lens-pill"><span class="lp-k">组织复利</span><span class="lp-v lp-good">高（需配套企业空间）</span></div>
+                <div class="lens-pill"><span class="lp-k">起点</span><span class="lp-v">限定资料目录</span></div>
+                <div class="lens-pill"><span class="lp-k">修改</span><span class="lp-v">看清修改文件</span></div>
+                <div class="lens-pill"><span class="lp-k">验收</span><span class="lp-v">回原软件打开</span></div>
+                <div class="lens-pill"><span class="lp-k">交接</span><span class="lp-v">带上出处</span></div>
               </div>
             </article>
 
             <!-- PARADIGM 4 -->
             <article class="paradigm-card card-signal" data-category="signal" id="sec-2-5">
               <div class="paradigm-head">
-                <h3><span class="sec-idx">2.5</span> 形态四｜异步多 Agent 与智能体集群：交互重心从“盯屏等待”转向“委派、观测与熔断”</h3>
-                <span class="badge badge-signal">结构性趋势 · 交互标准定义窗口期</span>
+                <h3><span class="sec-idx">2.5</span> 把工作分下去以后，谁来合</h3>
+                <span class="badge badge-signal">值得保留</span>
               </div>
               <div class="paradigm-reps">
-                <strong>代表产品：</strong>OpenAI Deep Research、Anthropic Background Tasks &amp; Elicitation、Kimi Agent Swarm（基于 PARL 并行架构）
+                可以对照 <a href="https://help.openai.com/en/articles/10500283-deep-research-in-chatgpt">ChatGPT 的深度研究</a>选择站点与检查引文的做法，和 <a href="https://www.kimi.com/help/agent/agent-overview">Kimi 的多 Agent 协作</a>。
               </div>
               <p>
-                当 OpenAI Deep Research 将单次研报生成拉长到 5–20 分钟深度检索、Anthropic 推出后台任务与多子代理协作、国内以 Kimi Agent Swarm 为代表实现主智能体动态调度数十个子智能体并行执行工具调用时，沿用了三年的“同步流式打字机交互”彻底过时了。没有人愿意死盯着屏幕看一个进度条转 15 分钟。
+                五家公司各自发布了新公告，查找原件的时候，可以分五路走。若目标是比较五家的价格变动，还得先商量一句，按标价比还是按折后价比？从哪一天起算？若一家按年、一家按月、一家连使用量也没说明，分得越早，合起来时越费劲。
               </p>
               <p>
-                异步多 Agent 毫无疑问是拉动 80% Token 消耗的长期强趋势，但它在企业落地中正面临一场<strong>交互范式重建</strong>。直击 Gartner 40% 取消率预警的解法，在于把“放任黑盒狂奔”改造为具备四大支柱的<strong>可治理异步交互</strong>：① <strong>非阻塞任务队列与完成推送</strong>（人可随时切换处理其他工作）；② <strong>可观测执行树</strong>（随时展开查看子 Agent 正在查什么源、卡在哪一步，支持中途纠偏而非等跑完才发现方向全错）；③ <strong>高危节点 Elicitation（显式审批中断）</strong>（借鉴 Anthropic 的 Elicitation 机制，在涉及写数据库、外发邮件、大额 API 费用前自动暂停等待人类确认）；④ <strong>单任务 Token 预算上限与成本回显</strong>。谁先定义清楚这套“委派—观测—熔断—验收”的标准交互语言，谁就握住了企业级 Agent 时代的主导权。
+                对一项跑半小时的工作，我不想看每一秒的动作。我希望开始时能看见查找范围和预计花费，中途只有在我的回答会改变下一步做法时才来找我。两条路互不相干，其中一条查不到资料，先把另一条做完就好。等我回来，别把「没查到」写成「没有变化」。
               </p>
               <div class="lens-mini-grid">
-                <div class="lens-pill"><span class="lp-k">上下文摩擦</span><span class="lp-v lp-good">低（多源并行拉取）</span></div>
-                <div class="lens-pill"><span class="lp-k">纠偏可控性</span><span class="lp-v lp-mid">待定型（关键看熔断）</span></div>
-                <div class="lens-pill"><span class="lp-k">交付原生度</span><span class="lp-v lp-good">高（深度研报/工程）</span></div>
-                <div class="lens-pill"><span class="lp-k">组织复利</span><span class="lp-v lp-good">极高（吞吐量指数级）</span></div>
+                <div class="lens-pill"><span class="lp-k">起点</span><span class="lp-v">拆开独立问题</span></div>
+                <div class="lens-pill"><span class="lp-k">修改</span><span class="lp-v">暂停一项任务</span></div>
+                <div class="lens-pill"><span class="lp-k">验收</span><span class="lp-v">列出分歧</span></div>
+                <div class="lens-pill"><span class="lp-k">交接</span><span class="lp-v">留下未决事项</span></div>
               </div>
             </article>
 
             <ReportFigure
               id="fig-4"
-              title="图 4｜人机协作时序范式迁移：同步对话流 vs. 人机共编 vs. 异步集群委派（含 Elicitation 熔断）"
-              subtitle="从“人服务于聊天框”演进为“人掌控目标设定、风险审批与组织沉淀”"
-              source="注：Elicitation（交互式审批中断）机制参考 Anthropic MCP/Agent 扩展协议，异步集群并行架构参考主流多智能体协作工程实践。"
+              title="图 4｜从同一份材料开始，三种交付方式"
+              subtitle="比较一直对话、回到原稿和后台分头做事三种过程。"
+              source="示意图画的是可以怎样安排人和助手的工作。选择哪一种取决于材料和任务，复杂的办法也会带来额外开销。"
             >
               <ChartsPart1 figure={4} />
             </ReportFigure>
@@ -556,78 +557,78 @@ const tocItems = [
             <!-- PARADIGM 5 -->
             <article class="paradigm-card card-scaffold" data-category="scaffold" id="sec-2-6">
               <div class="paradigm-head">
-                <h3><span class="sec-idx">2.6</span> 形态五｜重型拖拽 Workflow 画布 vs. 自然语言 Skills + MCP：Bitter Lesson 吞噬脚手架的教科书现场</h3>
+                <h3><span class="sec-idx">2.6</span> 哪些步骤该写死，哪些可以用几句话交代</h3>
                 <div class="head-badge-pair">
-                  <span class="badge badge-scaffold">业务端过渡态</span>
-                  <span class="badge badge-signal">Skills + MCP 为强趋势</span>
+                  <span class="badge badge-scaffold">看任务</span>
+                  <span class="badge badge-signal">两种写法可以并用</span>
                 </div>
               </div>
               <div class="paradigm-reps">
-                <strong>演进对照：</strong>Dify / Coze / n8n 节点连线画布 &nbsp;vs.&nbsp; Anthropic <strong>Skills over MCP</strong>（<code>SKILL.md</code> 渐进式披露）、企业共享专属 Skills 与 Vibe Coding 轻应用
+                流程编辑器如 Dify、n8n。另可参考 <a href="https://agentskills.io/specification">Agent Skills 规范</a>与 <a href="https://modelcontextprotocol.io/docs/learn/server-concepts">MCP 的工具说明</a>。
               </div>
               <p>
-                2024 年，几乎所有企业 AI 平台都在卷“低代码可视化 Workflow 画布”，试图让业务人员像搭乐高一样拖出 20–30 个条件分支、Prompt 节点与错误处理循环。但到了 2026 年，<em>The Bitter Lesson</em> 在这里展现得淋漓尽致：<strong>过去需要人工硬编码在画布里的意图路由、容错重试与多步拆解，如今已被强推理模型的原生 Agentic Loop 直接接管</strong>；反而是那些沉重的节点连线，成了阻碍模型自由发挥的“抽象陷阱”与高昂的维护负担——绝大多数业务员工根本不想为了提效先考一张“流程图架构师证”。
+                刚画流程图的时候，矩形框一只接一只，连起来很清楚。后来每遇到一家措辞不同的公司，就得另画一条线。若只是想说「找到与去年的订阅收入相当的项目，改过名称的请说明理由」，我宁可把这句话写下来，另附两条容易认错的例子。
               </p>
               <p>
-                取代它的结构性新趋势，是 <strong>Skills（可复用业务技能包）+ MCP（标准化工具协议）+ 确定性 Runtime 护栏</strong> 的分层架构：
+                但我不愿把所有框都擦掉。原始材料不全，须留空，不能算作零。成品未复核，只能存为草稿。这些要求一旦定下，就值得交给程序逐项检查。软件更新后，还可以把过去出过错的文件拿来再试。
               </p>
               <ul class="clean-list">
                 <li>
-                  <strong>把“如何做业务”封装成自然语言 Skill</strong>：正如行业在 2026 年广泛推进的 <em>Skills over MCP</em> 实践（由工具服务商伴随接口下发 <code>SKILL.md</code> 操作手册并采用<strong>渐进式披露</strong>按需加载，不撑爆上下文），以及主流企业版平台将标准工作流沉淀为团队共享技能与轻应用（麦肯锡数据显示，已有 <strong>32%</strong> 的企业因内部可用 Coding Agent 自建工具而放弃采购外部零散软件）。
+                  <strong>给人的经验留个位置。</strong> 一份技能说明可以在 <code>SKILL.md</code> 里写明适用场合、步骤和例子，旁边附模板与脚本。下次例外多了，先找出改哪一段能让新人也读明白。
                 </li>
                 <li>
-                  <strong>拖拽式 Workflow 不会彻底归零，但将收缩至 IT 底层护栏</strong>：像 n8n 这类拥有上千种企业 API 连接器的确定性自动化引擎依然有价值，但其定位已从“替模型思考流程”退守为“替企业管住鉴权、限流、数据库事务写入与合规审计”的<strong>确定性底座（Guardrail &amp; Harness）</strong>。
+                  <strong>让执行的条件可以核对。</strong> MCP 帮应用找到和调用工具。以什么身份看哪一份文件、谁能发出成品，仍由应用和相应的业务系统决定。<a href="https://modelcontextprotocol.io/docs/learn/client-concepts">向人补问资料</a>是其中一种交互办法。答过一个问题，不等于同意了随后每一个动作。
                 </li>
               </ul>
               <div class="lens-mini-grid">
-                <div class="lens-pill"><span class="lp-k">Bitter Lesson 抗性</span><span class="lp-v lp-good">Skills 极强 / 业务连线弱</span></div>
-                <div class="lens-pill"><span class="lp-k">业务上手门槛</span><span class="lp-v lp-good">Skills 自然语言即用</span></div>
-                <div class="lens-pill"><span class="lp-k">确定性治理</span><span class="lp-v lp-good">需配套 MCP 权限网关</span></div>
-                <div class="lens-pill"><span class="lp-k">组织资产复利</span><span class="lp-v lp-good">极高（一键全员分发）</span></div>
+                <div class="lens-pill"><span class="lp-k">起点</span><span class="lp-v">标明模板版本</span></div>
+                <div class="lens-pill"><span class="lp-k">修改</span><span class="lp-v">只改一条例外</span></div>
+                <div class="lens-pill"><span class="lp-k">验收</span><span class="lp-v">测试旧样本</span></div>
+                <div class="lens-pill"><span class="lp-k">交接</span><span class="lp-v">明确维护人</span></div>
               </div>
             </article>
 
             <!-- PARADIGM 6 -->
             <article class="paradigm-card card-noise" data-category="noise" id="sec-2-7">
               <div class="paradigm-head">
-                <h3><span class="sec-idx">2.7</span> 形态六｜纯视觉 GUI 盲点接管与开放工位重语音：光环最盛、落地最脆的现阶段高危噪音</h3>
-                <span class="badge badge-noise">高危噪音 · 仅限极窄场景兜底</span>
+                <h3><span class="sec-idx">2.7</span> 看着屏幕操作和开口说话</h3>
+                <span class="badge badge-noise">依环境而定</span>
               </div>
               <div class="paradigm-reps">
-                <strong>典型表现：</strong>无沙盒隔离的纯视觉 Computer Use（截屏识图→模拟鼠键操作 ERP/网页）、主打“全语音对话办公”的拟人化工作台
+                我把这两种方式放在一起讨论，是因为换一间办公室、换一位使用者，取舍就可能颠倒过来。
               </div>
               <p>
-                在科技发布会上，最容易收获满堂喝彩的交互永远是两个：对着电脑像《钢铁侠》里的贾维斯一样自然聊天，以及看着鼠标光标自己动起来替你点网页、填表单。但只要把它们放到真实企业 IT 与一线办公环境里过一遍四维标尺，就会发现二者在现阶段都是<strong>典型的“Demo 极炫、生产极脆”高危噪音</strong>。
+                我在电脑前改表格，能指着一个格子说「这里」，很少愿意从文件名、工作表名一路念到行列号。同样一段话，碰上手不方便用键盘，或是正对着实物做记录的时候，能说出来又变得很有用。我在自己座位上觉得麻烦的动作，未必人人都嫌麻烦。
               </p>
               <ul class="clean-list">
                 <li>
-                  <strong>纯视觉 GUI 接管（Computer Use）的四大企业硬伤</strong>：① <strong>审计与追责彻底失真</strong>——GUI Agent 借用人类员工的本地活跃会话与鼠标点击干活，企业安全系统根本无法区分操作来自员工本人还是 AI，直接击穿金融、政务、大型制造的合规红线；② <strong>脆弱性极高</strong>——网页改一个弹窗、变一下 CSS 布局或网络延迟 2 秒，坐标点击链条便全盘崩溃；③ <strong>糟糕的 Token 经济性</strong>——每走一步都要高频截屏送入多模态视觉推理，延迟以秒计、成本远高于结构化接口；④ <strong>致命的间接提示词注入（Indirect Prompt Injection）</strong>——屏幕上一封恶意邮件或网页文本就可能劫持拥有全系统键鼠权限的 Agent 执行删库或外泄操作。因此，<strong>结构化协议（MCP / API）+ 本地受控沙盒才是企业连接的主干道，纯 GUI 接管只应用于“完全没有接口的老旧遗留系统”做最后兜底</strong>。
+                  <strong>界面操作。</strong> 遇到只有网页可查的老系统，先让助手把查到的条目、位置和准备做的修改列出。把两条名称相近的记录并列，再换一次排序，看能否仍然指向正确的对象。对没法撤回的提交，我希望有清楚的预览和回执。
                 </li>
                 <li>
-                  <strong>开放工位“重语音办公”的反人性悖论</strong>：语音交互在车载、步行录音纪要或私密移动场景确有价值，但在开放式格子间里，员工既不愿当众口述敏感商业数据，也难以忍受语音极低的线性信息吞吐速度——人眼扫读一张财务对比表只需 3 秒，听 AI 念完却要 2 分钟，更无法用语音精准框选某个图表做微调。
+                  <strong>语音。</strong> 试一试「一万五」改成「一万五千元」，再试「把它换成去年那个数」。前一句要听清单位，后一句还要知道「它」指什么。能在原稿上亮出选区和即将填入的数，常比多读一句确认提示有用。
                 </li>
               </ul>
               <div class="lens-mini-grid">
-                <div class="lens-pill"><span class="lp-k">执行可靠性</span><span class="lp-v lp-bad">极脆（UI 微改即崩）</span></div>
-                <div class="lens-pill"><span class="lp-k">Token 经济性</span><span class="lp-v lp-bad">极差（高频视觉截屏）</span></div>
-                <div class="lens-pill"><span class="lp-k">审计与安全</span><span class="lp-v lp-bad">高危（冒充员工会话）</span></div>
-                <div class="lens-pill"><span class="lp-k">合理定位</span><span class="lp-v lp-mid">老旧无 API 系统兜底</span></div>
+                <div class="lens-pill"><span class="lp-k">起点</span><span class="lp-v">展示目标窗口</span></div>
+                <div class="lens-pill"><span class="lp-k">修改</span><span class="lp-v">提交前再看一眼</span></div>
+                <div class="lens-pill"><span class="lp-k">验收</span><span class="lp-v">核对回执</span></div>
+                <div class="lens-pill"><span class="lp-k">交接</span><span class="lp-v">记录谁来负责</span></div>
               </div>
             </article>
 
             <ReportFigure
               id="fig-5"
-              title="图 5｜企业系统触达三条技术交互路线深度对标：GUI 视觉点击 vs. CLI 终端 vs. MCP + Skills"
-              subtitle="决定企业级 Agent 能否走出 Demo、通过 CIO 安全评审的底层交互分水岭"
-              source="注：安全与协议特性综合参考 Linux Foundation Agentic AI Foundation（MCP 开源标准）、Cloud Security Alliance 及 2026 企业安全架构分析。"
+              title="图 5｜从界面、命令或工具调用开始，分别要核对什么"
+              subtitle="以读取记录、生成草稿和确认提交为例。"
+              source="三条路径可以同时存在。接口格式相容只能解决一部分问题，能否访问、如何撤销要看具体实现。"
             >
               <ChartsPart1 figure={5} />
             </ReportFigure>
 
             <div class="callout callout-emerald">
-              <div class="callout-label">第二章收束与推演引出｜从形态判定走向真实任务检验</div>
+              <div class="callout-label">我会怎么选</div>
               <p>
-                综合前两章的标尺与拆解，2025–2026 年企业级 AI 产品交互正在完成一次决定性的分工收敛：<strong>纯对话退居“意图总控入口”，内嵌插件承接高频微操作，受控沙盒桌面端与异步集群（Swarm + Elicitation）吞下跨文件长链路重活，共编工作区把关原生文件交付，最终通过 Skills + MCP 将个人隐性经验沉淀为全员共享、IT 可治理的组织资产。</strong>这套收敛图景在逻辑上环环相扣，但落回高压、高频改口径的真实企业办公现场，各大头部生态的实际差距究竟卡在哪些具体交互节点？下一章将通过两套重度基准任务给出端到端验证。
+                只有一个问题，我愿意先聊清楚。已经有了要交付的文件，我愿意尽早在原件上改。下一次还会再做，就把这一次分歧最大、最费时间的那一步留下来，看看接手的人能否借它少走一段弯路。
               </p>
             </div>
           </section>
@@ -636,52 +637,52 @@ const tocItems = [
           <section id="chapter-3" class="chapter-section">
             <div class="chapter-header">
               <span class="chapter-num">CHAPTER 03</span>
-              <h2>端到端交互摩擦拆解：两大典型企业任务跨生态横评</h2>
+              <h2>我会怎样试用一款企业 AI</h2>
               <p class="chapter-lead">
-                行业判断如果不能落回真实办公任务，就只是纸上谈兵。本章选取企业知识工作中“返工税”最高的两类重度场景，基于 2025–2026 各头部生态公开的真实交互链路，对 Claude 生态、ChatGPT Enterprise、Kimi 企业版矩阵以及 Microsoft 365 Copilot / Dify·n8n 进行平等的端到端摩擦拆解。
+                有一类演示，看完以后最想再多坐五分钟。主持人把漂亮的幻灯片放到大屏幕上，我很想请他当场改个口径，看看台底下那张表、旁边的图和开头的结论，还能不能对得上。
               </p>
             </div>
 
-            <h3 id="sec-3-1"><span class="sec-idx">3.1</span> 横评方法论：为什么必须考“中途改口径”与“周期复用”，而非“首轮惊艳度”？</h3>
+            <h3 id="sec-3-1"><span class="sec-idx">3.1</span> 先约定怎样算做完</h3>
             <p>
-              市面上绝大多数 AI 产品评测停留在“输入一段 Prompt，看谁第一轮生成的文字更漂亮”。但在企业真实生产流里，<strong>首稿从来不是终点，而是协同与修改的起点</strong>。一次完整的商业交付往往横跨 3 个以上软件窗口、经历至少 2 轮领导或客户临时改口径，并且会在下周或下月反复执行。
+              下面是两道可以带走的验收题。我把它们写得具体些，方便不同的人拿同一份材料再试。没有一套同版本、同权限的实测记录之前，不给几家产品排先后。四种入口的分工也可以互换。要作产品比较，仍要让各家把整道题做完。
             </p>
             <p>
-              因此，本章将第一章确立的<strong>四维企业级标尺</strong>进一步操作化为 <strong>8 项端到端交互检查点</strong>，嵌入两类极具代表性的企业级基准任务中：<strong>任务 A（重度文件交付与局部纠偏）</strong>重点检验“上下文导入、原生文件质量、临时改口径纠偏与隐私隔离”；<strong>任务 B（跨文件周期自动化与团队复用）</strong>重点检验“本地直连与定时调度、并行吞吐、异常熔断接管与 Skill 沉淀”。对照组选取 <strong>Claude 生态、ChatGPT Enterprise、Kimi 企业版矩阵</strong>三大独立 AI 原生阵营，第四对照列按任务形态精准匹配传统路径——任务 A 对标单文件内嵌代表 <strong>Microsoft 365 Copilot</strong>，任务 B 对标传统流程编排代表 <strong>Dify / n8n</strong>。
+              先各留一份原件，事先由熟悉材料的人做好核对表。版本、账号能用的功能、允许读写的范围、截止时刻都记清楚。人工做一遍，用工具再做一遍。为免第二遍占了熟悉材料的便宜，换一组同样难的材料，把先后次序颠倒。另找一位同事只看结果作验收，没通过的项目和放弃的尝试都留下来。
             </p>
 
             <!-- Benchmark Task A -->
             <article class="task-card" id="sec-3-2">
               <div class="task-head">
                 <div>
-                  <span class="task-tag">BENCHMARK TASK A · 重度文件交付与局部纠偏</span>
-                  <h3><span class="sec-idx">3.2</span> 任务 A：多源长财报动态建模 + 管理层 PPT + 2 轮临时口径变更</h3>
+                  <span class="task-tag">任务 A　文件修改</span>
+                  <h3><span class="sec-idx">3.2</span> 三份年报，一本工作簿，两次临时改动</h3>
                 </div>
-                <span class="badge badge-signal">高频核心痛点：金融 / 咨询 / 战投</span>
+                <span class="badge badge-signal">看公式、图表与出处</span>
               </div>
               <div class="task-scenario">
-                <strong>任务设定：</strong>一次性输入 3 家上市公司共 400+ 页年报 PDF 及 2 份业绩电话会纪要，要求输出：① 一份包含核心毛利率、费用率与现金流动态计算公式的对比 <code>.xlsx</code>；② 一份 10 页管理层汇报 <code>.pptx</code>；并在初稿完成后，模拟决策者临时提出两次修改——<em>“剔除非经常性损益重新算口径”</em>与<em>“将第 6 页柱状图换为折线图并补充风险提示”</em>。
+                取三家公司的年报共四百余页，加两份业绩说明会纪要。先做一份保留公式的 <code>.xlsx</code>，比较毛利率、费用率和经营现金流，再做十页可编辑的 <code>.pptx</code>。第一轮改动，另列剔除非经常性损益后的净利润，保留原值，没有依据就标明缺项。第二轮，把第六页按季度排列的柱形图改成折线图，补一条风险说明。其间由人悄悄改一条无关的批注，看它能否保留。
               </div>
               <div class="eco-compare-grid">
                 <div class="eco-box">
-                  <div class="eco-title">Claude 生态 <span>Cowork 桌面端 + Artifacts</span></div>
-                  <p><strong>强项表现：</strong>通过 Cowork 直接挂载本地项目文件夹读取全部财报，免去网页上传摩擦，并能直接在本地生成规范原生 Office 文件，长文档逻辑一致性与合规审计接口（Compliance API）成熟。</p>
-                  <p><strong>关键摩擦点：</strong>本土中文财报格式习惯（如 A 股/港股特有科目排版、WPS 深度样式兼容）及本地化企业服务支撑仍有明显差距。</p>
+                  <div class="eco-title">Claude Cowork <span>从目录开始</span></div>
+                  <p>材料夹放两份同名文件，一份是更正稿。请它先列出采用的版本、日期、计量单位和页码，再开始制表。</p>
+                  <p>换个目录重新打开结果。离开原来的电脑，能否凭文件名和页码找回原表？</p>
                 </div>
                 <div class="eco-box">
-                  <div class="eco-title">ChatGPT Enterprise <span>Deep Research + Canvas</span></div>
-                  <p><strong>强项表现：</strong>Canvas 的双栏划词局部修改体验非常丝滑，适合针对文字分析段落与分析脚本进行多轮精细打磨；企业级 SOC 2 / EKM 安全体系完善。</p>
-                  <p><strong>关键摩擦点：</strong>Canvas 原生偏向文档与代码共编，遇到复杂多 Sheet 动态财务模型与高颜值可编辑中文 PPT 排版时，仍需频繁在对话文件导出与本地 Office 精修间来回切换。</p>
+                  <div class="eco-title">ChatGPT <span>从材料的分歧开始</span></div>
+                  <p>提醒它纪要和年报有一处数字不同，但不告诉它在哪里。请分别引用两段原话，区分四舍五入和统计范围变动。</p>
+                  <p>让它暂时保留两种口径。换一个口径后，摘要里关于三家公司先后的判断有没有跟着复查？</p>
                 </div>
                 <div class="eco-box">
-                  <div class="eco-title">Kimi 企业版矩阵 <span>K3 百万上下文 + 表格/PPT 智能体 + Office 插件</span></div>
-                  <p><strong>强项表现：</strong>百万级上下文可一次性吞下全部中文长财报与纪要（配合 Kimi Work 本地挂载可免去网页逐个上传），减少切片丢数；表格与 PPT 智能体可直接产出含公式与透视表的原生文件，首稿交付完成度在中文商研场景优势明显。</p>
-                  <p><strong>关键摩擦点：</strong>一旦成品 <code>.xlsx/.pptx</code> 落盘并转入本地 WPS/Excel、准备通过 Kimi Office 插件执行第 2 轮临时改口径时，<strong>上游长财报推理链路与本地 Office 插件之间的上下文尚未完全无感延续</strong>，仍存在一次轻量的“重新解释背景与口径来源”的跨端断点。</p>
+                  <div class="eco-title">Kimi <span>从表格接到演示稿</span></div>
+                  <p>把同一张表用在第六页和附录。先在工作簿里改一组数据，再要求更新两张图。</p>
+                  <p>试着在演示软件里点开数据系列。能否继续修改？原来手工加的批注和图例有没有被新版本盖掉？</p>
                 </div>
                 <div class="eco-box">
-                  <div class="eco-title">Microsoft 365 Copilot <span>Excel / PPT / Word 原生内嵌</span></div>
-                  <p><strong>强项表现：</strong>全程留在熟悉的 Office 界面中，零窗口切换，适合对既有单张表格进行快速公式补全或基于现成大纲套企业母版。</p>
-                  <p><strong>关键摩擦点：</strong>面对 400+ 页多份异构财报的跨文档深推理时容易出现口径遗漏与幻觉，引发显著的<strong>“返工税”</strong>；且若 SharePoint 历史目录权限未提前治理，极易触发敏感文件越权检索风险。</p>
+                  <div class="eco-title">Excel Copilot <span>从一个单元格逆推</span></div>
+                  <p>改动一个明确的输入，如把某项成本从 60 改成 65，观察相关的差额与毛利率。另放一个显示数字相同、含义无关的格子。</p>
+                  <p>第二个格子不该变。若工作簿里已更新，演示稿需要手动重贴，把这一步的工时也记上。</p>
                 </div>
               </div>
             </article>
@@ -690,43 +691,43 @@ const tocItems = [
             <article class="task-card" id="sec-3-3">
               <div class="task-head">
                 <div>
-                  <span class="task-tag">BENCHMARK TASK B · 跨文件跨网页周期自动化与组织复用</span>
-                  <h3><span class="sec-idx">3.3</span> 任务 B：本地历史夹 + 5 家竞品官网动态追踪 → 周期周报沉淀全员复用</h3>
+                  <span class="task-tag">任务 B　换人接手</span>
+                  <h3><span class="sec-idx">3.3</span> 五家公司的消息，第二周由另一人来查</h3>
                 </div>
-                <span class="badge badge-dual">高频核心痛点：市场 / 战略 / 产品运营</span>
+                <span class="badge badge-dual">看遗漏、误报与交接</span>
               </div>
               <div class="task-scenario">
-                <strong>任务设定：</strong>每周一早 8:30 自动读取电脑本地过去 4 周的历史竞品周报文件夹，同时联网抓取 5 家核心竞品过去 7 天的官网定价变更、新品发布与行业报道，生成增量差异对比周报落盘本地；随后要求市场部 15 名不懂代码的新同事也能一键复跑同一套追踪流程。
+                取过去四周的本地周报，约定每周一上午八点半按同一个时区检查五家公司过去七天的公开消息。交一份只写变化的周报，把链接和查阅日期附上，留在指定目录等人核对。第二周换人做，只交文件和说明。为公平比较，另备一套固定网页副本，藏入旧闻换标题、价格单位改变、网页暂时打不开三种情形。
               </div>
               <div class="eco-compare-grid">
                 <div class="eco-box">
-                  <div class="eco-title">Claude 生态 <span>Cowork + Skills over MCP + Elicitation</span></div>
-                  <p><strong>强项表现：</strong>在“流程资产化”与“安全治理”上树立了行业标杆——支持将完整追踪 SOP 封装为 <code>SKILL.md</code> 在企业工作区统一分发，高危外部动作自动触发 <strong>Elicitation</strong> 确认，且本地运行于虚拟化沙盒内。</p>
-                  <p><strong>关键摩擦点：</strong>国内企业常用 SaaS（飞书、钉钉、微信生态、国内行业数据库）的官方 MCP 生态覆盖与本土网络访问体验存在天然壁垒。</p>
+                  <div class="eco-title">Claude Cowork <span>旧报里有旧约定</span></div>
+                  <p>让它先读四期周报，把已经报道过的事分出来。上个月发布的消息，这星期被另一家媒体原样转载。</p>
+                  <p>这算不算新增？查看判断依据是事件日期、网页发布日期，还是搜到它的时间。</p>
                 </div>
                 <div class="eco-box">
-                  <div class="eco-title">ChatGPT Enterprise <span>ChatGPT Agent + Scheduled Tasks</span></div>
-                  <p><strong>强项表现：</strong>云端虚拟浏览器操作开箱即用，无需复杂本地环境配置，且可与企业级共享工作区额度打通。</p>
-                  <p><strong>关键摩擦点：</strong>云端容器与员工电脑本地未同步的杂乱项目文件夹之间依然隔着一层上传墙，本地文件直接读写闭环弱于桌面端 Agent。</p>
+                  <div class="eco-title">ChatGPT 深度研究 <span>限定资料来源</span></div>
+                  <p>先指定五家公司的公开站点。故意在准备的样本里让一家只在帮助中心披露变化，新闻栏目没有更新。</p>
+                  <p>抽查它实际查过的页面。若没有权限或没读到正文，能否把这一家留作待查？</p>
                 </div>
                 <div class="eco-box">
-                  <div class="eco-title">Kimi 企业版矩阵 <span>Kimi Work 桌面端 + Cron + Agent Swarm</span></div>
-                  <p><strong>强项表现：</strong>本地文件夹挂载 + 定时任务（Cron）+ 浏览器扩展覆盖了跨本地与跨网页需求；面对“5 家竞品并行调研”，<strong>Agent Swarm 并行集群</strong>可将原本串行耗时数十分钟的检索压缩至分钟级。</p>
-                  <p><strong>关键摩擦点：</strong>① 后台无人值守运行浏览器扩展时，一旦触及登录墙、反爬拦截或改版弹窗，仍偶发重试消耗，亟需显式的<strong>熔断接管提示（Elicitation）</strong>；② 个人跑通的 Goal Mode 任务一键沉淀为“团队级带权限审核的可复用 Skill”仍有进一步降门槛空间。</p>
+                  <div class="eco-title">Kimi Work <span>先分头查，再一起核</span></div>
+                  <p>五家公司分别查。合稿时，一家官网显示按月的价格，帮助页写的是按年付费的月均价。</p>
+                  <p>若两边其实是同一个方案，能否先保留原文、换成相同的计价单位，再报告有无涨价？</p>
                 </div>
                 <div class="eco-box">
-                  <div class="eco-title">传统编排平台 <span>Dify / n8n 可视化工作流</span></div>
-                  <p><strong>强项表现：</strong>一旦由 IT 工程师接通稳定 API 与 Webhook，定时触发的确定性、日志监控与失败告警极其稳健，适合固化的后台数据管道。</p>
-                  <p><strong>关键摩擦点：</strong>前期搭建需手动拖曳大量解析、去重、异常分支节点，市场部普通运营几乎无法自行维护；一旦竞品页面结构变化或新增分析维度，修改流程图的维护成本极高。</p>
+                  <div class="eco-title">Dify 或 n8n <span>留下一次失败</span></div>
+                  <p>让任务跑到一半，给其中一项送入一份空白快照。另四项应当保留。补齐那一家以后再跑一次。</p>
+                  <p>原有四条会不会重复写入？恢复时接手人要改一处配置，还是得重问最初画流程的人？</p>
                 </div>
               </div>
             </article>
 
             <ReportFigure
               id="fig-6"
-              title="图 6｜两大企业基准任务 × 四大主流生态“端到端交互摩擦热力矩阵”"
-              subtitle="绿色 = 低摩擦/强优势 · 琥珀色 = 中摩擦/演进中 · 玫红色 = 高摩擦/核心短板"
-              source="核心发现：2026 年没有任何单一生态彻底消灭全部断层；行业胜负手正集中在本地直连（A1/B1）、跨端局改接力（A3）、异常熔断审批（B3）与轨迹转 Skill（B4）四大关键节点。"
+              title="图 6｜两道验收题的记录表"
+              subtitle="每一行是一项可以复查的动作。四列从准备样本到保留凭据，按从左到右的顺序读。"
+              source="作者拟定的测试安排。颜色标记步骤，列内所举的是预期结果与复查办法，未给厂商评分。"
             >
               <ChartsPart2 figure={6} />
             </ReportFigure>
@@ -734,24 +735,24 @@ const tocItems = [
             <!-- 3.4 Industry Common Observation Anchors -->
             <div class="validation-panel" id="sec-3-4">
               <div class="vp-header">
-                <span class="vp-badge">端到端验证锚点 · Validation Protocol</span>
-                <h3><span class="sec-idx">3.4</span> 决定下一代产品分水岭的三大行业共性观测指标</h3>
+                <span class="vp-badge">记录办法</span>
+                <h3><span class="sec-idx">3.4</span> 把做得快、交得准和别人接得住分开记</h3>
               </div>
               <p class="vp-lead">
-                综合任务 A 与任务 B 的链路拆解可见，头部大模型底座在单轮质量上已趋于焦灼，真正拉开企业体验与留存差距的，是能否在产品架构中把以下 3 个隐性摩擦断点转化为可度量的工程指标：
+                样本很少时，我宁可看每次试用的原始记录。一次没碰到例外，不能当成软件已经会处理例外。把偶然的漏改专门留下来，第二次试用会有意思得多。
               </p>
               <div class="es-grid">
                 <div class="es-item">
-                  <strong>观测点 ① · 跨端局改上下文续接完整度</strong>
-                  <span>追踪“重型生产端（Web/桌面 Agent）落盘原生文件 → 轻量内嵌插件（Office/WPS）执行二轮改口径”时，上游引用源与推理口径的保留率及人工复述步数。</span>
+                  <strong>每次交付用了谁的时间</strong>
+                  <span>从收到材料计到验收。另列操作、等待、请同事解答和返工用时。两人同时工作半小时，耗时半小时，合计一个人时。</span>
                 </div>
                 <div class="es-item">
-                  <strong>观测点 ② · 并行效费比与异常熔断接管率</strong>
-                  <span>追踪多源并行任务与强串行分析任务下，智能体集群相对单线程的耗时压缩比、Token 消耗倍率，以及遇反爬/高危动作时由人类在熔断点接管的成功率。</span>
+                  <strong>哪些改动通过了复核</strong>
+                  <span>对照事先列好的清单，区分改对、漏改、无关改动。数据没有出处、文件打不开、误发给别人，单列说明。</span>
                 </div>
                 <div class="es-item">
-                  <strong>观测点 ③ · 个人轨迹向无代码团队成员的复用率</strong>
-                  <span>追踪资深员工跑通的复杂任务轨迹中，有多少比例能被抽象为参数化 Skill 并被无代码背景的团队新成员零报错复跑，以此衡量组织沉淀闭环的真实成熟度。</span>
+                  <strong>换一个人还能不能做</strong>
+                  <span>请第二位同事找回一条证据、处理一种例外、重做一次。留下向谁求助、为什么问和改了哪段说明。</span>
                 </div>
               </div>
             </div>
@@ -761,58 +762,58 @@ const tocItems = [
           <section id="chapter-4" class="chapter-section">
             <div class="chapter-header">
               <span class="chapter-num">CHAPTER 04</span>
-              <h2>商业化穿透与竞争格局：交互形态如何决定企业级 AI 的激活率与续费率（NDR）？</h2>
+              <h2>团队为什么会续费</h2>
               <p class="chapter-lead">
-                商业化与产品交互从来不是两张皮。本章从 2025–2026 企业级 AI SaaS 真实基准数据出发，拆解交互设计如何左右首单转化、席位激活与年度净留存（NDR），并分析纯坐席收费在 Agent 时代的深层张力与三大生态位格局。
+                一项工作从四小时缩短到一小时，头一回看到这样的数字，我会很高兴。只是拿去算采购预算以前，得再看一眼，计时的那个人把表交给谁了。
               </p>
             </div>
 
-            <h3 id="sec-4-1"><span class="sec-idx">4.1</span> “使用者 ≠ 买单者”的三角博弈：安全促成首单，组织复利决定续约</h3>
+            <h3 id="sec-4-1"><span class="sec-idx">4.1</span> 省下来的时间落在谁手里</h3>
             <p>
-              在消费级市场，用户觉得好用就会掏钱；但在企业级市场，一个产品必须同时过三道关：<strong>一线员工要“低摩擦、快交差”，IT 与安全合规团队要“零训练、空间隔离、可审计”，而真正签字付钱的 CFO 与业务负责人只看“全员席位激活率与可归因 ROI”</strong>。
+              假定一个团队有五个人。一人每周从几份材料里整理数据，要四小时。其余四人各用半小时核对。按旧办法，每周一共用六个人时。
             </p>
             <p>
-              海外标杆案例（ChatGPT Enterprise、Claude Enterprise）及国内企业版实践清晰揭示了企业采购的两段式逻辑：<strong>第一年的首单签约，往往是由“收编 Shadow AI（影子 AI）”驱动的</strong>——当企业发现员工正源源不断地把敏感代码、财务报表和客户资料粘贴进个人账号时，IT 部门不得不紧急采购企业版，通过“企业/个人双空间隔离 + 零数据训练承诺 + 管理员席位回收”把风险关进笼子。
+              用上助手，整理只花一个小时。四位同事打开文件，发现表上没有出处，想确认数字得再从头查。假如每人改花一小时，合计五个人时，仍省了一点。假如每人花到一小时一刻钟，先前省的三小时就全还了回去。
             </p>
             <p>
-              然而，<strong>“合规安全”只能卖出一单，却绝不可能自动带来第二年的续约与增购</strong>。2025–2026 年基准数据显示，AI/ML 产品的激活率中位数虽高达 <strong>54.8%</strong>（远超传统通用 SaaS 的 37.5%），但企业端真正意义上的激活不再是“员工登录过一次聊天框”，而是<strong>“完成首次成功的工作流委派（First Successful Delegation）”</strong>。如果交互停留在个人对话流，一家公司买了 100 个坐席，最终大概率只剩 10 个极客高频使用、90 个坐席沉睡——到了次年续约谈判桌，CFO 的第一刀就会精准砍向这些沉睡坐席。只有把 10% 极客探索出的最佳实践通过 <strong>Skills 与共享工作区</strong>低门槛复制给其余 90% 员工，企业版才能跨过续费死亡谷。
+              三次的结果都是一份表。第一次试用，问制作人，很容易得到「时间省了四分之三」的好评。我愿意第二周带着同一张表去问问后面四个人。他们宁愿把助手用在制表、找原文，还是把去年的公式留得更清楚？再往后，还得把安装、教人、维护和软件本身的支出算进去。
             </p>
 
             <ReportFigure
               id="fig-7"
-              title="图 7｜企业级 AI 商业化四阶转化漏斗：从 Shadow AI 收编到 NDR &gt;120% 的交互飞轮"
-              subtitle="每一层商业指标跃迁，背后都有不可替代的交互载体与治理机制支撑"
-              source="数据来源：整理自 ICONIQ 2025–2026 Pacesetters 基准、IDC 商业化预测、Gartner 合约研究及企业级 SaaS 公开行业报告。"
+              title="图 7｜五个人怎样分摊一份表的工作"
+              subtitle="上半部是采购时可以逐步询问的人，下半部是同一份表的三种用时。"
+              source="假设每周做一份，整理者一人、复核者四人。用时完全是为了说明算法而设的数，不是厂商报告的节省率。"
             >
               <ChartsPart2 figure={7} />
             </ReportFigure>
 
-            <h3 id="sec-4-2"><span class="sec-idx">4.2</span> 纯坐席模式的隐性危机：为什么“按人头收费”正在 Agent 时代失灵？</h3>
+            <h3 id="sec-4-2"><span class="sec-idx">4.2</span> 按人、按用量，还是按件</h3>
             <p>
-              审视当前海内外主流企业级 AI 产品定价（如 Microsoft 365 Copilot 约 $30/座/月、海外主流独立模型企业版按席年付、国内如 Kimi Business 定价 ¥4,200/座/年且 2 座起售并配套离职待释放流转规则），“按坐席订阅”是建立企业级 PMF 与降低采购理解成本最快的方式，尤其精准适配券商投研、咨询、律所与研发等高客单密集知识团队。
+              <a href="https://www.kimi.com/help/kimi-business/kimi-business">Kimi Business 的公开说明</a>写明每座每年 4,200 元，两座起购。只看这项订阅，五人各买一座，一年就是 21,000 元。假使这五个人只做上面的工作，一年按五十期算，平均每份摊到 420 元。实际一人通常还会用它做别的事，就不能把五份订阅都算到周报头上。
             </p>
             <p>
-              但穿透到 Agentic 时代的长期商业化，<strong>纯按人头年付（Pure Seat-based）存在一道无法回避的“坐席收缩悖论”</strong>：
+              按人买容易作预算，团队里谁一天做几十份报告、谁只在月底改一次表，却不大看得出来。我试着换两种计价办法，发现每一种都要先把产品里的一件事讲清楚。
             </p>
             <ul class="clean-list">
               <li>
-                <strong>算力消耗的极端二八分化</strong>：在并行智能体集群与后台定时任务（Cron）下，1 位重度分析师每周调度数十上百个子智能体消耗的算力成本，可能是 10 位轻度行政同事的 50 倍。纯按人头一刀切定价，要么迫使平台对重度用户设置硬配额上限（伤及最忠实的核心买家），要么造成高强度调用客户的毛利承压。
+                <strong>按用量计。</strong> 同样是查五家公司，助手自己反复重试十次，多出来的钱谁付？我希望开始前有个能看懂的上限，接近时有权缩小范围，事后能看出花在了哪一家公司。若基础席位已经包含用量，账单还得分清包含的部分和另收的部分。
               </li>
               <li>
-                <strong>人头上限反噬增长空间</strong>：AI Agent 的本质是让 5 人团队干出 20 人的活。IDC 明确预测 <strong>70%</strong> 的软件厂商正在脱离纯按坐席计费；基准研究也显示，采用<strong>“平台基础坐席费 + 弹性 AI Credits/用量池”混合定价</strong>的厂商，其 NDR 普遍比纯按座软件高出约 <strong>10 个百分点</strong>（~108%+ vs. ~98%）。只有把增购锚点从“扩招多少人头”逐步解绑为“自动化执行了多少复杂任务”，独立 AI 厂商才能真正迈向 <strong>120%–130%+</strong> 的高净留存俱乐部。
+                <strong>按完成的任务计。</strong> 第一稿交来以后才发现漏了一家，补齐要不要再算一次？若下周口径变了，重新解释上周数字呢？没有约定验收条件时，按件收费不过是把争论从怎么算用量移到了怎样算一件。
               </li>
             </ul>
 
-            <h3 id="sec-4-3"><span class="sec-idx">4.3</span> 2026 企业级 AI 办公三大生态位格局（全球演进 × 国内落地）</h3>
+            <h3 id="sec-4-3"><span class="sec-idx">4.3</span> 先去看那份东西平常放在哪里</h3>
             <p>
-              从全球与国内市场拉通来看，企业级 AI 办公已分化出格局极其鲜明的三大阵营：依托 IM 与协同平台的<strong>协同套件融合派</strong>（如飞书+豆包、钉钉 AI、Google Workspace/Slack AI）、依托既有编辑软件基盘的<strong>存量办公内嵌派</strong>（如 WPS AI、Microsoft 365 Copilot），以及依托前沿模型与强代理吞吐切入高价值任务的<strong>独立深度代理派</strong>（如 Claude Enterprise、ChatGPT Enterprise、Kimi 企业版）。三者并非简单的存量绞杀，而是长期在组织的不同工作流层形成能力分工。
+              同事们耗费时间找旧消息，可以先从协作软件里找，像 <a href="https://slack.com/help/articles/28310650165907/Security-for-AI-features-in-Slack">Slack 的问答</a>就会把回答连回原消息。时间花在反复核算同一张表，可以先试编辑器里的助手。若最费事的是从不同文件、网站和往年材料里找齐一套证据，再试独立的桌面助手。三种入口也可能来自同一家厂商。
             </p>
 
             <ReportFigure
               id="fig-8"
-              title="图 8｜2026 企业级 AI 办公三大生态位格局（全球演进 × 国内落地对照）"
-              subtitle="协同套件守住全员普惠流转，存量办公守住原地轻改，独立深度代理锚定复杂知识生产"
-              source="信息来源：整理自 2025–2026 公开产品与商业化资料（Anthropic、OpenAI、Microsoft、金山办公 WPS AI、字节飞书/豆包整合报道、Kimi Business 定价页）。"
+              title="图 8｜从人们每天打开的地方开始试"
+              subtitle="比较协作空间、办公软件与独立助手三种起点。"
+              source="按工作场合列举可选入口。部署范围和文件访问条件各家不同，须在自己的团队里核对。"
             >
               <ChartsPart2 figure={8} />
             </ReportFigure>
@@ -822,139 +823,139 @@ const tocItems = [
           <section id="chapter-5" class="chapter-section">
             <div class="chapter-header">
               <span class="chapter-num">CHAPTER 05</span>
-              <h2>现状切片与深度思考：从 Kimi 多端产品矩阵看当下“人与 Agent 交互”的深层困境与破局方向</h2>
+              <h2>拿 Kimi 做一次交接推演</h2>
               <p class="chapter-lead">
-                前四章完成了对行业规律、交互范式与商业化逻辑的通用梳理。本章不再停留于宏观分类，而是选取<strong>国内产品形态最齐全的代表样本——Kimi 现有多端产品矩阵</strong>作为“微缩沙盘”，从真实一线使用摩擦切入，深度解剖当下整个行业在“人与 Agent 交互”深水区面对的四大结构性痛点与可行破局方向。
+                前面用过好几家的产品来出题。现在暂时不换品牌，只换使用者、窗口和日期，看看一件事能否接得下去。
               </p>
             </div>
 
-            <h3 id="sec-5-1"><span class="sec-idx">5.1</span> 为何选择 Kimi 矩阵作为观察 2026 人机交互的切片？</h3>
+            <h3 id="sec-5-1"><span class="sec-idx">5.1</span> 从现有的功能出发</h3>
             <p>
-              在 2026 年的独立 AI 产品中，Kimi 几乎把前文归纳的全部“结构性趋势”触点都铺进了同一套产品矩阵里：<strong>Web 端与表格/PPT/文档智能体</strong>（对应人机共编与原生文件交付）、<strong>Kimi Work 桌面端</strong>（对应本地沙盒挂载、Goal Mode 目标委派与 Cron 定时调度）、<strong>Kimi Office 插件</strong>（对应 WPS/Office 内嵌原地微交互）、<strong>Agent Swarm</strong>（对应基于 PARL 并行架构的异步多智能体集群），以及面向研发的 <strong>Kimi Code</strong> CLI 工具与企业双空间隔离体系。
+              据 Kimi 的帮助文档，<a href="https://www.kimi.com/help/docs-and-sheets/docs-and-sheets-overview">网页版可以生成带公式的表格</a>，<a href="https://www.kimi.com/help/kimi-work/overview">Work 模式可以处理本地文件并调用工具</a>。翻<a href="https://www.kimi.com/help/kimi-work/release-notes">发布日志</a>，还可以看到选中文档局部修改、预览和插件共享等功能的变化。
             </p>
             <p>
-              正因这套矩阵覆盖了从对话入口、桌面沙盒、原生文档到集群并行的完整光谱，<strong>它在当下真实使用中暴露出来的交互断点与张力，几乎就是整个行业现阶段“人与 Agent 交互”真实水位线的精准投影</strong>——许多问题并不只是某一家产品的工程未完成项，而是所有跨端、代理式 AI 产品共同面临的深层认知与控制论难题。
+              我会请做表的人先在桌面端处理材料，送给第二个人复核。第二个人不看第一次对话，直接在办公软件里改。一个月后由第三个人换材料再来一遍。下面列出这条路上我会停下检查的地方。有些能力产品可能已经具备，有些是我的设想，不能把它们当成已经复现的缺陷。
             </p>
 
-            <h3 id="sec-5-2"><span class="sec-idx">5.2</span> 穿透表象：当下人与 Agent 交互的四大结构性痛点</h3>
+            <h3 id="sec-5-2"><span class="sec-idx">5.2</span> 同一件事，会在哪些地方断开</h3>
             <p>
-              跳出“某按钮位置合不合理”的表层界面挑刺，沿着真实复杂知识工作流走完闭环，当下人与 Agent 之间正卡在以下四道深水区矛盾上：
+              我很容易把自己知道的事情也算到成品头上。刚读完一份公告，看到表格里的数，自然知道它出自哪里。隔一个月，情形就大不一样。下面四种情形里，接手的人各缺一样东西。
             </p>
 
             <div class="pain-grid">
               <article class="pain-card">
                 <div class="pain-top">
-                  <span class="pain-num">PAIN 01 · 容器割裂与记忆断层</span>
-                  <span class="badge badge-noise">人按“任务”思考，产品按“端”切分</span>
+                  <span class="pain-num">01　换个窗口</span>
+                  <span class="badge badge-noise">文件和依据</span>
                 </div>
-                <h4>痛点一：多端矩阵下的“心智分裂”与“上下文失忆”</h4>
+                <h4>数字有了，附注在哪里</h4>
                 <p>
-                  <strong>真实摩擦：</strong>面对“做季度财报模型并汇报”，用户常陷入认知迟疑——究竟该在 Web 端开表格智能体、在 Kimi Work 桌面端挂文件夹跑，还是直接在 WPS 里唤起 Kimi Office 插件？更致命的是，当用户用桌面端吞下 400 页 PDF 跑出带公式的 <code>.xlsx</code> 并落盘本地、再用 WPS/Excel 打开做第二轮临时改口径时，Office 插件面对的只是一个孤立的静态文件壳，上游全部的财报页码依据、计算口径与推理链条瞬间断联。
+                  工作簿里写着去年的收入，旁边还有计算公式。可数字来自更正前的报表，还是更正后那一份？纪要里的话只用来解释变动，还是也被当成了计算依据？
                 </p>
                 <p class="pain-root">
-                  <strong>本质矛盾：</strong>软件工程习惯按“浏览器 / 桌面 / Office 插件 / CLI”划分容器边界，但人的真实任务是连续流动的对象。跨端上下文一旦无法跟随产出物自动迁移，人类就不得不重新降格为不同 AI 容器之间的“肉身黏合剂”，重复搬运背景说明。
+                  我希望从格子回到原文件、版本和页码。即便对方不能看原文件，也得知道应该向谁申请复核。没有理由顺手开放整个目录。
                 </p>
               </article>
 
               <article class="pain-card">
                 <div class="pain-top">
-                  <span class="pain-num">PAIN 02 · 自动化下的控制权悖论</span>
-                  <span class="badge badge-scaffold">“盯屏等待”变成了“黑盒监督税”</span>
+                  <span class="pain-num">02　稍后回来</span>
+                  <span class="badge badge-scaffold">进度和分歧</span>
                 </div>
-                <h4>痛点二：异步长链路中的“黑盒焦虑”与新型监督税</h4>
+                <h4>查了四家，还有一家怎么了</h4>
                 <p>
-                  <strong>真实摩擦：</strong>Kimi Agent Swarm 与 Kimi Work 的后台定时任务把人从同步流式等待中解放出来，却悄然制造了另一种焦虑：面对严格串行的分析任务盲目开集群会浪费算力与耗时；后台浏览器扩展遇到登录墙、反爬或弹窗时，如果缺乏显式中断提示，要么暗自空转重试，要么偏离目标继续生成看似合理的错误内容；而过长的原始工具调用日志让用户“既不敢不看，又根本看不过来”。
+                  出门以前请助手查五家。回来只见到四家。第五家没有消息、页面没打开、两个版本说法不一，都会使周报少一行，接下来却要做完全不同的事。
                 </p>
                 <p class="pain-root">
-                  <strong>本质矛盾：</strong>当执行时长从“5 秒”拉长到“15 分钟”、执行权限从“只读文本”扩大到“本地写盘与多节点并发”时，没有信任锚点的自动化不仅不省心，反而把执行时间转化成了更高的心理监督成本与重跑代价。
+                  让我知道究竟哪一步还没有结论，比告诉我任务已经完成了百分之八十有用。我也许只消补一份原件，就能让它继续下去。
                 </p>
               </article>
 
               <article class="pain-card">
                 <div class="pain-top">
-                  <span class="pain-num">PAIN 03 · 隐性经验的一次性蒸发</span>
-                  <span class="badge badge-scaffold">个人对话气泡里的经验无法组织复利</span>
+                  <span class="pain-num">03　再做一回</span>
+                  <span class="badge badge-scaffold">惯例和例外</span>
                 </div>
-                <h4>痛点三：“10% 极客孤岛”与团队资产沉淀断链</h4>
+                <h4>这一次的改动下周还算数吗</h4>
                 <p>
-                  <strong>真实摩擦：</strong>一位资深投研或运营同事花了两小时在 Goal Mode 里调通了一套“读取本地 4 周历史文件夹 + 抓取 5 家竞品官网 + 按固定口径落盘对比”的完整链路，产出极其惊艳。但当需要让部门另外 15 位不懂提示词工程的同事下周一按同一标准复跑时，所有口径约束、纠偏诀窍和文件结构规则都散落在那一次长会话的上下文气泡里，几乎无法零门槛平移复用。
+                  同事把本周的活动价格从长期价格表里拿掉了。下周还照此处理，可能恰好漏掉一项已由促销改为常设的优惠。
                 </p>
                 <p class="pain-root">
-                  <strong>本质矛盾：</strong>当前人机交互依然深度绑定“即时对话线程（Thread-centric）”而非“可复用流程对象（Skill-centric）”。只要成功轨迹不能低摩擦地被脱敏、参数化并分发给组织，企业 AI 就永远只能服务 10% 的极客，跨不过次年续约的规模门槛。
+                  重复的是「先核对有效期」这个动作。这一周的判断，最好还留在这一周的材料旁边。把两者一起复制，省下几分钟，也把错误留给了下一个人。
                 </p>
               </article>
 
               <article class="pain-card">
                 <div class="pain-top">
-                  <span class="pain-num">PAIN 04 · 责任与信任的终极断层</span>
-                  <span class="badge badge-noise">Agent 出 80 分草稿，人负 100% 责任</span>
+                  <span class="pain-num">04　签字以前</span>
+                  <span class="badge badge-noise">复核的范围</span>
                 </div>
-                <h4>痛点四：认知外包与“签字责任”的剧烈不对称</h4>
+                <h4>看过一页，能替整份稿子作保吗</h4>
                 <p>
-                  <strong>真实摩擦：</strong>在严肃企业现场，Agent 可以独立完成 80% 的检索、算表与成稿工作，但永远承担不了那 1% 的签字责任——发给客户的数据错了一位、汇报的口径少剔除一项损益，最终担责的是人类员工本人。而当前多数产物生成界面为了追求演示时的“丝滑全自动”，往往刻意隐藏中间推理分叉、原始页码引用与低置信度预警，交给人一个看起来无比精致、实则难以逐项核验的黑盒成品。
+                  我亲自改过摘要里的一个百分数。第六页的图是同事做的，表格里的数又是另一人从年报上抄的。成品角上只有一个「已确认」，究竟是哪一部分通过了谁的确认？
                 </p>
                 <p class="pain-root">
-                  <strong>本质矛盾：</strong>这与我在个人项目 <a href="/projects/learnbranch/">LearnBranch</a> 中坚持“AI 草稿必须经人工审核才能入库”出于同一条第一性原理——<strong>当界面让人既难以快速核查真伪、又难以局部修正细节时，人类就会陷入“要么盲信担风险、要么推翻自己重做”的信任僵局</strong>，甚至在长期认知外包中逐渐丧失自身判断与掌控感。
+                  在 <a href="/projects/learnbranch/">LearnBranch</a> 里，我把 AI 草稿和自己认可的笔记分开。一旦有几个人共同编辑，还需要把这份认可同当时读过的版本放在一起。
                 </p>
               </article>
             </div>
 
-            <h3 id="sec-5-3"><span class="sec-idx">5.3</span> 演进与改进方向：走向“以任务和信任为中心”的四重架构跃迁</h3>
+            <h3 id="sec-5-3"><span class="sec-idx">5.3</span> 如果由我来排修改的先后</h3>
             <p>
-              回应上述四大深水区痛点，下一阶段企业级交互（以 Kimi 矩阵为具体落点，但同样适用于 Claude、ChatGPT 等所有代理式产品）的演进重心，不应是继续堆砌更拟人化的聊天外壳，而是完成以下四重架构转向：
+              先从最后一位签字的人往回走。他没法判断眼前的数，最先补的是依据。看得懂却改不动，才去改编辑和执行的方式。至于一键把整次任务分享给团队，我会放到后面。
             </p>
 
             <div class="rec-grid">
               <article class="rec-card">
                 <div class="rec-top">
-                  <span class="rec-num">DIRECTION 01 · 以“任务对象”替代“软件容器”</span>
-                  <span class="badge badge-signal">打通多端接力协议（Task Handoff）</span>
+                  <span class="rec-num">01　资料</span>
+                  <span class="badge badge-signal">先能查</span>
                 </div>
-                <h4>方向一：建立跨端统一的“Task Context ID”，跑通重生产到原地精修的接力</h4>
+                <h4>给数字留一张出处卡</h4>
                 <p>
-                  不再让用户纠结“该去哪个端”，而是明确三端分工后用统一任务上下文串成流水线：例如在 Kimi 矩阵中，<strong>Web 端</strong>作为轻意图入口与企业技能库总控台；<strong>Kimi Work 桌面端</strong>承接跨本地文件、定时任务与 Swarm 并行重生产；一旦产物 <code>.xlsx/.pptx</code> 落盘并被 WPS/Excel 打开，<strong>Kimi Office 插件</strong>通过文件写入的元数据识别对应的 <code>Task Context ID</code>，自动承接上游全部财报页码引用与口径定义。用户选中单元格原地追问“剔除非经常性损益重算”，插件无需重新上传原始 PDF 即可精准溯源局改，真正消灭“多端失忆”。
+                  在表格旁留下原值、单位、文件版本、页码和换算办法。导出时一并带走一张索引表。引用改动了，依赖它的图和段落就标成待复核。换一台电脑，只靠这份文件能找到旧值和新值，才算把这一步做好。
                 </p>
               </article>
 
               <article class="rec-card">
                 <div class="rec-top">
-                  <span class="rec-num">DIRECTION 02 · 把异步黑盒改造为“可校准信任界面”</span>
-                  <span class="badge badge-dual">智能路由 + 决策树 + Elicitation 熔断</span>
+                  <span class="rec-num">02　执行</span>
+                  <span class="badge badge-dual">局部重做</span>
                 </div>
-                <h4>方向二：用“串并行智能降级 + 关键决策树 + 显式熔断审批”消除监督税</h4>
+                <h4>只补查没做完的那一家</h4>
                 <p>
-                  异步多 Agent 交互要从“胆战心惊”变成“放心委派”，需要三道交互护栏：① <strong>执行前自动评估并行度</strong>——严格依赖前置推导的强串行任务自动降级单 Agent 执行，避免为炫技开集群空烧耗时与算力；② <strong>用结构化决策树替代流水账日志</strong>——只把关键分支选择、数据源命中状态与当前预算进度暴露给人类观测，支持单节点中途纠偏；③ <strong>标准化 Elicitation 熔断节点</strong>——当后台任务遇反爬登录墙、批量覆写本地重要文件、外部表单提交或单次调用逼近 Token 预算阈值时，自动暂停并在桌面端或飞书/钉钉卡片弹窗请求人类一次点击授权接管。
+                  按公司展示查到了什么、跳过了什么、哪一处要人作主。允许停止其中一项，补上材料后只重做相关部分。遇到两种计价办法，让人看过差别再定。长任务同时列出已用的额度和预计还要花的上限。
                 </p>
               </article>
 
               <article class="rec-card">
                 <div class="rec-top">
-                  <span class="rec-num">DIRECTION 03 · 从“手写 Prompt”转向“轨迹蒸馏”</span>
-                  <span class="badge badge-signal">Learn-by-Demonstration 组织飞轮</span>
+                  <span class="rec-num">03　复核</span>
+                  <span class="badge badge-signal">看得出差别</span>
                 </div>
-                <h4>方向三：将“个人成功执行轨迹”一键抽象为“参数化团队 Skill”，并配齐激励相容归因</h4>
+                <h4>让人只签自己看过的版本</h4>
                 <p>
-                  降低 90% 非极客员工使用门槛的最高效途径，不是教全员背 Prompt 模板，而是<strong>在成功任务验收时顺手完成资产沉淀</strong>。当资深员工在 Kimi Work 的 Goal Mode 或 Swarm 中跑通一次复杂分析后，在验收面板提供高频入口“封装为团队 Skill”：系统自动剔除本次具体文件与敏感实体，将多步检索逻辑、口径校验规则和输出模板抽象为符合 <code>SKILL.md</code> 渐进式披露规范、只需填写几个参数槽位（如“对比竞品名”“目标文件夹”）的标准技能包，经企业管理员合规审核后上架公司专属库。更重要的是，必须直面<strong>组织政治中的“激励不相容”阻力</strong>——在真实职场里，若资深专家交出独门工作流只意味着自我稀释不可替代性，分享飞轮必然停摆。因此企业级 Skill 市场必须在交互与治理层内建<strong>创作者署名归因、团队复用次数/节省工时看板与弹性算力配额反哺机制</strong>，让每一次被同事调用的 Skill 都转化为专家可见的组织杠杆绩效，从制度上打通从个人诀窍到组织资产的最后一环。
+                  列出这次改动前后的内容，直接跳到受影响的格子和图表。复核人可以接受一处、驳回一处、请同事帮忙看另一处。后来又有修改，旧签名留在旧版本上，受影响的部分再请人过目。
                 </p>
               </article>
 
               <article class="rec-card">
                 <div class="rec-top">
-                  <span class="rec-num">DIRECTION 04 · 守住人类最终裁决权与商业弹性</span>
-                  <span class="badge badge-signal">可溯源审校界面 + 共享算力池</span>
+                  <span class="rec-num">04　复用</span>
+                  <span class="badge badge-signal">有人维护</span>
                 </div>
-                <h4>方向四：把“证据链锚点与低置信度预警”做成一级交互，并配套弹性算力池</h4>
+                <h4>把改错的缘由交给下一个人</h4>
                 <p>
-                  为解决“谁为 80 分结果签字”的责任焦虑，原生交付物不应只给出一张干干净净的成品表或 PPT，而应支持在审校视图里<strong>点击任意关键数字直达原始财报页码与摘录上下文</strong>，并对跨文档口径冲突、推算填补值或低置信度推断自动标黄预警——让人类有限的注意力精准集中于需要专业判断的 20% 关键决策点，把“看全篇防幻觉”变成“核重点再签字”。商业模式上，则顺势将纯人头坐席升级为<strong>“基础治理坐席底座 + 企业共享 Swarm 弹性算力池”</strong>，既保护轻度用户不浪费、又让重度团队和组织的自动化任务吞吐转化为正向增购引擎。
+                  在驳回一次建议时，顺手记一句为什么。等类似的例子出现了几次，再请熟悉业务的人把它们整理成可共用的规则和练习材料。分享以前，检查有没有把本次客户的内容也带进去。写清是谁整理的、谁可以修改、遇到例外找谁，维护这份东西也应算进工作时间。
                 </p>
               </article>
             </div>
 
             <ReportFigure
               id="fig-9"
-              title="图 9｜面向“人与 Agent 协同”的四层目标交互架构（以 Kimi 多端矩阵为现实映射）"
-              subtitle="从“多端割裂与黑盒监督税”迈向“任务中心接力、可验证裁决、轨迹转 Skill 与弹性治理底座”"
-              source="架构说明：结合前四章行业规律与 Kimi 现有多端矩阵（Web / Work / Office / Swarm / Code）交互切面推演构建。"
+              title="图 9｜我希望一份材料怎样从初稿走到下一次使用"
+              subtitle="沿用同一份任务记录，串起原件、改动、确认和复用。"
+              source="这是作者的设计建议，借用 Kimi 的使用场合作说明。它不描述某款产品的内部实现或发布计划。"
             >
               <ChartsPart2 figure={9} />
             </ReportFigure>
@@ -962,49 +963,49 @@ const tocItems = [
             <!-- 5.4 Stop Doing List -->
             <section class="stop-doing-box" id="sec-5-4">
               <div class="sd-head">
-                <span class="badge badge-noise">STOP DOING LIST · 边界与克制</span>
-                <h3><span class="sec-idx sec-idx-noise">5.4</span> 战略克制清单：独立深度代理产品最应拒绝的 3 个高热诱惑</h3>
+                <span class="badge badge-noise">稍后再做</span>
+                <h3><span class="sec-idx sec-idx-noise">5.4</span> 有三件很吸引人的事，我会往后放</h3>
               </div>
               <p class="sd-lead">
-                在竞争高度同质化、概念热词层出不穷的当下，决定产品锋利度的往往不是“多做了什么”，而是“清楚什么不该自己重做”。对包括 Kimi 企业版在内的独立深度代理派产品而言，以下三类方向投入产出比极低，应保持清醒克制：
+                时间有限，先拿第三章那两道题试一下。还有几处出处找不回来，或者总是覆盖同事手动改的内容，就先把这些事办好。
               </p>
               <div class="sd-grid">
                 <div class="sd-item">
-                  <div class="sd-num">DON'T 01</div>
-                  <h4>不要自建重型 IM 与全套协同文档底座</h4>
-                  <p>飞书、钉钉、WPS 与 Microsoft 365 已在组织协同与即时通讯层深耕十年以上，从零重造只会陷入漫长的基建消耗战。坚持以开放插件与 MCP 协议融入外部协同生态，专注成为最锋利的深度生产引擎。</p>
+                  <div class="sd-num">01</div>
+                  <h4>再建一个聊天群</h4>
+                  <p>通知能送到大家本来就去的地方，点开能回到待办的那份原稿，我觉得就够了。还要多守一个群，交接又多了一层。</p>
                 </div>
                 <div class="sd-item">
-                  <div class="sd-num">DON'T 02</div>
-                  <h4>不要面向业务人员堆砌 30 节点拖拽编排画布</h4>
-                  <p>顺应 <em>The Bitter Lesson</em>，随着推理与自主编排能力持续上移，让普通员工手画复杂条件分支的画布正迅速贬值。把 80% 业务流交给自然语言 + 轨迹蒸馏 Skills，仅在底层 IT 网关保留确定性护栏。</p>
+                  <div class="sd-num">02</div>
+                  <h4>请每个人都画流程</h4>
+                  <p>负责长期维护的人需要检查流程。临时代班的人也许只想换一下日期，再看一眼本周例外。两个人不必用同一张图。</p>
                 </div>
                 <div class="sd-item">
-                  <div class="sd-num">DON'T 03</div>
-                  <h4>不要盲目鼓吹无审计 GUI 盲点接管与工位重语音</h4>
-                  <p>金融、法律、投研等高价值企业客户对合规审计与信息密度要求极严。系统连接必须坚持“受控本地沙盒 + 标准化协议优先”，绝不为了发布会演示炫技而牺牲可追溯与可验证底线。</p>
+                  <div class="sd-num">03</div>
+                  <h4>把找到、写完、发出并成一步</h4>
+                  <p>查错一个数字可以再查，寄错一份材料却很难收回。先把交付给谁、哪个版本、哪些地方还没核清楚放在一起给人看。</p>
                 </div>
               </div>
             </section>
 
             <!-- Final Closing Callout -->
             <div class="callout callout-emerald closing-callout">
-              <div class="callout-label">全文终章收束｜穿越模型周期的人机交互第一性原理</div>
+              <div class="callout-label">最后想留的一道题</div>
               <p>
-                回望 AI 产品交互形态从 2023 年走到 2026 年的剧烈洗牌，所有喧嚣终将归于一条朴素的第一性原理：<strong>真正能穿越模型代际周期的企业级交互，从来不是让机器在外观或腔调上看起来更像人类黑盒替身，而是以最低的上下文摩擦、最清晰的信任断点与最原生的可溯源交付，让 Agent 接管高重复的信息搬运与并行探索，让人类牢牢守住问题定义、价值权衡、组织资产沉淀与最终签字的自主权。</strong>
+                若只剩半天时间试一款产品，我会把一份已经有人用过、改过、还犯过一次错的文件给它。第一遍看它怎样补好那处错，第二遍故意把材料换掉，再请另一个人来。要是这人不需找我解释昨天的来龙去脉，就能发现今天该作出不同的判断，我会很愿意留下这件工具。
               </p>
             </div>
           </section>
 
           <!-- References -->
           <footer class="refs">
-            <h4>主要数据与行业信息来源（2025–2026）</h4>
+            <h4>资料和可复查的例子</h4>
             <ol>
-              <li>Menlo Ventures, <em>The State of Generative AI in the Enterprise 2025</em> &amp; <em>2026: The State of Enterprise AI</em>（企业支出 370 亿→1768 亿美元、预算超支 2.5× 及 Agent 贡献约 80% Token 消耗数据）。</li>
-              <li>McKinsey &amp; Company, <em>The State of AI in 2025: Agents, innovation, and transformation</em> &amp; <em>The State of AI in 2026: On the road to ROI</em>（80% 个人提效、6% 高绩效企业、75% vs. 25% 工作流重构及 32% Coding Agent 自建替代数据）。</li>
-              <li>Gartner, <em>Agentic AI Project Cancellation Forecast (by end of 2027)</em>（&gt;40% 项目取消率预测及成本/价值/治理根因）；IDC &amp; ICONIQ 2025–2026 Enterprise AI SaaS Benchmarks（AI 产品 54.8% 激活中位数、AI-Native 120%–130%+ NDR、70% 厂商脱离纯按座收费与混合定价约 10pct NDR 优势）。</li>
-              <li>月之暗面（Moonshot AI）公开产品与商业化资料：Kimi Business 企业版（¥4,200/座/年、2 座起售、双空间隔离与零数据训练）、Kimi Work 桌面端（Goal Mode / 定时任务 / 本地挂载）、Kimi Office 插件、Agent Swarm（PARL 并行集群）、Kimi Code 及表格/PPT/文档智能体。</li>
-              <li>Anthropic、OpenAI、Microsoft 及国内生态公开资料：Claude Cowork 沙盒架构、Skills over MCP（<code>SKILL.md</code> 渐进式披露）、Background Tasks &amp; Elicitation；OpenAI Canvas / Deep Research / ChatGPT Enterprise；Microsoft 365 Copilot 企业复盘；字节跳动飞书与豆包整合及 WPS AI 公开资料；Cloud Security Alliance 对 GUI Computer Use 与 MCP（OAuth 2.1）的对比分析。</li>
+              <li><a href="https://menlovc.com/perspective/2026-the-state-of-enterprise-ai/">Menlo Ventures，2026 年企业 AI 支出估算</a>。图 1 两年的支出数字都取自该版，采用报告的部署支出口径。</li>
+              <li><a href="https://www.mckinsey.com/capabilities/quantumblack/our-insights/the-state-of-ai-2025">麦肯锡，2025 年全球 AI 调查</a>。参看企业采用、EBIT 贡献、高绩效组定义及图 11。关于这个数字在旧稿里的误读，见<a href="/posts/enterprise-ai-interaction-report/">导读</a>。</li>
+              <li><a href="https://nparikh.org/assets/pdf/sipa6545/readings/sutton-bitter-lesson.pdf">Rich Sutton，The Bitter Lesson</a>。操作的分类和两项验收题由我拟定。可另查<a href="https://agentskills.io/specification">技能说明格式</a>、<a href="https://docs.dify.ai/zh/use-dify/build/predefined-error-handling-logic">Dify 错误处理</a>和 <a href="https://docs.n8n.io/workflows/executions/all-executions/">n8n 执行记录</a>。</li>
+              <li><a href="https://www.kimi.com/help/kimi-business/kimi-business">Kimi Business 订阅与成员说明</a>、<a href="https://www.kimi.com/help/kimi-work/release-notes">Kimi Work 更新记录</a>。功能和价格按写作时的公开版本记录。</li>
+              <li>任务入口参考 <a href="https://support.claude.com/en/articles/13345190-get-started-with-claude-cowork">Claude Cowork</a>、<a href="https://help.openai.com/en/articles/10500283-deep-research-in-chatgpt">ChatGPT 深度研究</a>及 <a href="https://support.microsoft.com/en-us/excel/copilot/get-started-with-copilot-in-excel">Microsoft Excel Copilot</a> 的产品说明。不同套餐、版本和组织设置会影响可用范围。</li>
             </ol>
           </footer>
         </div>
@@ -2996,8 +2997,17 @@ const tocItems = [
       page-break-inside: avoid;
     }
 
-    .paradigm-card, .task-card { break-inside: auto; page-break-inside: auto; }
-    .report-body p { orphans: 2; widows: 2; }
+    .chapter-header, .paradigm-card, .task-card {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .paradigm-card, .task-card { margin: 9pt 0; padding: 10pt; }
+    .report-body :is(.paradigm-card, .task-card) p {
+      font-size: 10.5pt !important;
+      line-height: 1.68;
+    }
+    .report-body p { orphans: 3; widows: 3; }
+    #chapter-1,
     #chapter-2,
     #chapter-4,
     #chapter-5 {

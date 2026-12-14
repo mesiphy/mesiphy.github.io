@@ -80,7 +80,7 @@ wrangler.jsonc          Cloudflare Workers 静态托管配置
 
 主导航与页脚链接在 `src/consts.ts`。有象入口打开文章列表，编年、标签与星图移至页脚，`/gewu/#projects` 保留通往有物的入口。
 
-初次访问跟随系统明暗偏好，顶栏日月按钮可保存选择并跨页沿用。双主题 Token 在 `src/styles/global.css` 的 `:root` 与 `html[data-theme='dusk']` 中，包括背景、文字、强调色、分隔线与暖白卡片。圆角、字体和动效时长也在此处维护。
+初次访问默认使用暖色的「晨雾」主题，顶栏日月按钮可保存选择并跨页沿用。双主题 Token 在 `src/styles/global.css` 的 `:root` 与 `html[data-theme='dusk']` 中，包括背景、文字、强调色、分隔线与暖白卡片。圆角、字体和动效时长也在此处维护。
 
 首页插画使用 `src/home.config.ts` 中的 `desktopImage` 和 `mobileImage`，在 `src/components/home/Cover.astro` 中调整裁切位置。竖屏和方形窗口用竖幅，横屏用横幅。按屏幕比例裁切边缘，一次只加载对应的背景。留声页共用 `src/assets/backgrounds/music-scene.png`，两套主题下的遮罩由 `src/styles/music.css` 控制。
 
