@@ -86,7 +86,8 @@ wrangler.jsonc          Cloudflare Workers 静态托管配置
 
 ### 卷首与书签
 
-- 修改 `src/home.config.ts` 中的 `featured` 选择已发布文章。卷首失效时取最新一篇，并在构建时给出提示。三脉近作各取一篇，排除当前卷首。可在 Markdown 开头填写 `cardTitle` 与 `cardLead`。首页直接展示卷首和三脉卡片，有象第一页可展开同一组内容。短题与导读只用于这些卡片，题名、正文、订阅和搜索仍保留原文。
+- 修改 `src/home.config.ts` 中的 `featured` 选择已发布文章。卷首失效时取最新一篇，并在构建时给出提示。三脉近作各取一篇，排除当前卷首。可在 Markdown 开头填写 `cardTitle` 与 `cardLead`。首页双篇卷首并列展示长文和完整研报，下面的三脉近作会略过研报导读。有象第一页保留原来的折叠卷首和近作。短题与导读只用于这些卡片，题名、正文、订阅和搜索仍保留原文。
+- 修改首页长文的两段导读，在 `src/home.config.ts` 的 `FEATURED_LEADS` 按文章 ID 配置。未填写时沿用 `cardLead` 或 `description`。研报标题、导读、章节与图数保存在 `src/data/enterprise-ai.ts`，首页和研报共用。两份目录默认收起，桌面只开一份时横跨双页，同时展开时各占一页。
 - 目录基于真实二级标题生成。过长的章名可在 `src/lib/reading.ts` 里按文章 ID 和完整标题指定简写。接读只为卷首保存当前标签页的章节锚点，回到首页时可从书签接读，进入有象第一页时若书签有效则自动展开卷首，用户可手动清除。章节不存在、读完或不能访问会话存储时，原文和章节链接照常可用。
 - 项目平台、状态、截图和场景放在 `src/data/projects.ts`，首页和有物页共用 `WorkCards.astro`。修改公开邮箱请编辑 `src/consts.ts` 中的 `PUBLIC_EMAIL`。
 

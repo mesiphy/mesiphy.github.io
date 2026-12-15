@@ -1,10 +1,11 @@
 ---
 import { render } from 'astro:content';
+import FeaturedSpread from './FeaturedSpread.astro';
 import { formatDate, isoDate, postUrl, readingTime, type Post } from '../../lib/posts';
 import { getChapters } from '../../lib/reading';
 
-interface Props { post: Post }
-const { post } = Astro.props;
+interface Props { post: Post; spread: boolean }
+const { post, spread } = Astro.props;
 const { title, date, description, cardLead } = post.data;
 const [leadTitle, ...rest] = title.split('：');
 const subtitle = rest.join('：');
@@ -12,42 +13,47 @@ const chapters = getChapters(post.id, (await render(post)).headings);
 const count = new Intl.NumberFormat('zh-CN-u-nu-hanidec').format(chapters.length);
 const chapterTitle = chapters.length < 10 ? `全篇${count}折` : `全篇 ${chapters.length} 节`;
 const url = postUrl(post);
+const minutes = readingTime(post.body ?? '');
 ---
 
-<section class:list={['featured', { divided: chapters.length }]} data-book={post.id} aria-label="卷首长文">
-  <div class="feature-copy">
-    <div class="feature-meta">
-      <span class="chop">卷首长文</span>
-      <span><time datetime={isoDate(date)}>{formatDate(date)}</time>　·　约 {readingTime(post.body ?? '')} 分钟</span>
+{spread ? (
+  <FeaturedSpread {post} {minutes} {chapters} {chapterTitle} />
+) : (
+  <section class:list={['featured', { divided: chapters.length }]} data-book={post.id} aria-label="卷首长文">
+    <div class="feature-copy">
+      <div class="feature-meta">
+        <span class="chop">卷首长文</span>
+        <span><time datetime={isoDate(date)}>{formatDate(date)}</time>　·　约 {minutes} 分钟</span>
+      </div>
+      <h3 id="flagship-title">
+        <a href={url}>
+          {leadTitle}
+          {subtitle && <span>{subtitle.split(/(?=到“)/).map(phrase => <i>{phrase}</i>)}</span>}
+        </a>
+      </h3>
+      {(cardLead ?? description).split(/\n\s*\n/).map(paragraph => <p>{paragraph}</p>)}
+      <div class="actions">
+        <a class="resume" hidden></a>
+        <a class="begin" href={url}><span>展卷通读全文</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
+        <button type="button" hidden aria-label="清除卷首阅读记录">清除记录</button>
+      </div>
     </div>
-    <h3 id="flagship-title">
-      <a href={url}>
-        {leadTitle}
-        {subtitle && <span>{subtitle.split(/(?=到“)/).map(phrase => <i>{phrase}</i>)}</span>}
-      </a>
-    </h3>
-    {(cardLead ?? description).split(/\n\s*\n/).map(paragraph => <p>{paragraph}</p>)}
-    <div class="actions">
-      <a class="resume" hidden></a>
-      <a class="begin" href={url}><span>展卷通读全文</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
-      <button type="button" hidden aria-label="清除卷首阅读记录">清除记录</button>
-    </div>
-  </div>
-  {chapters.length > 0 && (
-    <details class="chapter-page" open>
-      <summary>{chapterTitle}<span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></svg></span></summary>
-      <nav aria-label="卷首长文章节">
-        {chapters.map(({slug, text, label}, i) => (
-          <a href={url + '#' + encodeURIComponent(slug)} data-section-id={slug} title={text}>
-            <i>{String(i + 1).padStart(2, '0')}</i>
-            <span>{label}</span>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
-          </a>
-        ))}
-      </nav>
-    </details>
-  )}
-</section>
+    {chapters.length > 0 && (
+      <details class="chapter-page" open>
+        <summary>{chapterTitle}<span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></svg></span></summary>
+        <nav aria-label="卷首长文章节">
+          {chapters.map(({slug, text, label}, i) => (
+            <a href={url + '#' + encodeURIComponent(slug)} data-section-id={slug} title={text}>
+              <i>{String(i + 1).padStart(2, '0')}</i>
+              <span>{label}</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
+            </a>
+          ))}
+        </nav>
+      </details>
+    )}
+  </section>
+)}
 
 <script>
   function restoreBookmark() {
@@ -62,7 +68,7 @@ const url = postUrl(post);
     try { saved = sessionStorage.getItem(key); } catch { /* 关闭存储也可以使用章节直链。 */ }
     const link = Array.from(chapterLinks).find(a => a.dataset.sectionId === saved);
     chapterLinks.forEach(a => a.classList.toggle('saved', a === link));
-    begin.querySelector('span')!.textContent = link ? '从头读' : '展卷通读全文';
+    begin.querySelector('span')!.textContent = link ? '从头读' : (book.dataset.beginLabel ?? '展卷通读全文');
     resume.hidden = clear.hidden = !link;
     if (link) {
       // 只在有有效书签时展开推荐，通常直接露出按时间排列的文章。

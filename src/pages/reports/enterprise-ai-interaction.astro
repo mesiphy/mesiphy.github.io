@@ -3,43 +3,13 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import ReportFigure from '../../components/reports/ReportFigure.astro';
 import ChartsPart1 from '../../components/reports/enterprise-ai/ChartsPart1.astro';
 import ChartsPart2 from '../../components/reports/enterprise-ai/ChartsPart2.astro';
+import { enterpriseAI, reportChapterCount, tocItems } from '../../data/enterprise-ai';
 
-const title = '穿越交互噪音：2025–2026 企业 AI 交互研究';
-const description =
-  '假如 AI 替做表的人省了三个小时，接手的四位同事却各多花了四十五分钟核对。第一天演示时，大家都看见了省下的三个小时。第二年续费时，谁还记得那四个四十五分钟？';
+const title = [enterpriseAI.title, enterpriseAI.subtitle].join('：');
+const description = enterpriseAI.lead.join('');
+const lengthLabel = `全 ${reportChapterCount} 章 · ${enterpriseAI.figures} 张原创图谱`;
 const publishedDate = new Date('2026-12-04');
 const updatedDate = new Date('2026-12-14');
-
-const tocItems = [
-  { href: '#exec-summary', label: '摘要', level: 1 },
-  { href: '#chapter-1', label: '一、怎样判断省了多少工夫', level: 1 },
-  { href: '#sec-1-1', label: '1.1 两份调查的口径', level: 2 },
-  { href: '#sec-1-2', label: '1.2 哪些操作还会留下', level: 2 },
-  { href: '#sec-1-3', label: '1.3 四个检查点', level: 2 },
-  { href: '#sec-1-4', label: '1.4 写代码的经验', level: 2 },
-  { href: '#chapter-2', label: '二、六种协作方式', level: 1 },
-  { href: '#sec-2-1', label: '2.1 对照表与选择', level: 2 },
-  { href: '#sec-2-2', label: '2.2 对话', level: 2 },
-  { href: '#sec-2-3', label: '2.3 共编与文件', level: 2 },
-  { href: '#sec-2-4', label: '2.4 插件和桌面助手', level: 2 },
-  { href: '#sec-2-5', label: '2.5 后台并行', level: 2 },
-  { href: '#sec-2-6', label: '2.6 工作流与技能', level: 2 },
-  { href: '#sec-2-7', label: '2.7 界面操作和语音', level: 2 },
-  { href: '#chapter-3', label: '三、两道验收题', level: 1 },
-  { href: '#sec-3-1', label: '3.1 怎样作比较', level: 2 },
-  { href: '#sec-3-2', label: '3.2 财报与演示稿', level: 2 },
-  { href: '#sec-3-3', label: '3.3 竞品周报', level: 2 },
-  { href: '#sec-3-4', label: '3.4 记录结果', level: 2 },
-  { href: '#chapter-4', label: '四、团队为什么续费', level: 1 },
-  { href: '#sec-4-1', label: '4.1 谁得到好处', level: 2 },
-  { href: '#sec-4-2', label: '4.2 三种计费办法', level: 2 },
-  { href: '#sec-4-3', label: '4.3 从哪里开始试用', level: 2 },
-  { href: '#chapter-5', label: '五、以 Kimi 为例', level: 1 },
-  { href: '#sec-5-1', label: '5.1 观察的范围', level: 2 },
-  { href: '#sec-5-2', label: '5.2 四个容易卡住的地方', level: 2 },
-  { href: '#sec-5-3', label: '5.3 我想怎样改', level: 2 },
-  { href: '#sec-5-4', label: '5.4 可以往后放的事', level: 2 },
-] as const;
 ---
 
 <BaseLayout {title} {description} type="article" {publishedDate} {updatedDate} currentCategory="gewu" fullWidth>
@@ -49,7 +19,7 @@ const tocItems = [
     <nav class="report-crumb" aria-label="研报关联导航" data-pagefind-ignore>
       <a href="/gewu/">← 返回格物</a>
       <span class="crumb-sep" aria-hidden="true">·</span>
-      <a href="/posts/enterprise-ai-interaction-report/">短篇导读 →</a>
+      <a href={enterpriseAI.guideHref}>短篇导读 →</a>
     </nav>
 
     <div class="report-layout">
@@ -91,10 +61,10 @@ const tocItems = [
             <button type="button" class="btn-report-primary" data-print-report>打印 / 另存高清 PDF</button>
             <div class="side-action-row">
               <button type="button" class="btn-report-ghost" data-scroll-top>↑ 回到顶部</button>
-              <a class="btn-report-ghost" href="/posts/enterprise-ai-interaction-report/">短篇导读</a>
+              <a class="btn-report-ghost" href={enterpriseAI.guideHref}>短篇导读</a>
             </div>
             <p class="sidebar-meta">
-              全 5 章 · 9 张原创图谱<br />
+              {lengthLabel}<br />
               依据公开报告、产品文档和作者的任务设计
             </p>
           </div>
@@ -153,7 +123,7 @@ const tocItems = [
               <span aria-hidden="true">·</span>
               <span>ENTERPRISE AI INTERACTION 2025–2026</span>
             </div>
-            <h1>穿越交互噪音：2025–2026 企业 AI 交互研究</h1>
+            <h1>{title}</h1>
             <p class="hero-subtitle">{description}</p>
             <nav class="reading-paths" aria-label="选择研报阅读入口" data-pagefind-ignore>
               <a href="#exec-summary">先读摘要</a>
@@ -163,7 +133,7 @@ const tocItems = [
             <div class="hero-meta-grid">
               <div class="hero-meta-item">
                 <span class="hero-meta-label">研究篇幅</span>
-                <span class="hero-meta-val">全 5 章 · 9 张原创图谱</span>
+                <span class="hero-meta-val">{lengthLabel}</span>
               </div>
               <div class="hero-meta-item">
                 <span class="hero-meta-label">主要问题</span>
@@ -1000,7 +970,7 @@ const tocItems = [
             <h4>资料和可复查的例子</h4>
             <ol>
               <li><a href="https://menlovc.com/perspective/2026-the-state-of-enterprise-ai/">Menlo Ventures，2026 年企业 AI 支出估算</a>。图 1 两年的支出数字都取自该版，采用报告的部署支出口径。</li>
-              <li><a href="https://www.mckinsey.com/capabilities/quantumblack/our-insights/the-state-of-ai-2025">麦肯锡，2025 年全球 AI 调查</a>。参看企业采用、EBIT 贡献、高绩效组定义及图 11。关于这个数字在旧稿里的误读，见<a href="/posts/enterprise-ai-interaction-report/">导读</a>。</li>
+              <li><a href="https://www.mckinsey.com/capabilities/quantumblack/our-insights/the-state-of-ai-2025">麦肯锡，2025 年全球 AI 调查</a>。参看企业采用、EBIT 贡献、高绩效组定义及图 11。关于这个数字在旧稿里的误读，见<a href={enterpriseAI.guideHref}>导读</a>。</li>
               <li><a href="https://nparikh.org/assets/pdf/sipa6545/readings/sutton-bitter-lesson.pdf">Rich Sutton，The Bitter Lesson</a>。操作的分类和两项验收题由我拟定。可另查<a href="https://agentskills.io/specification">技能说明格式</a>、<a href="https://docs.dify.ai/zh/use-dify/build/predefined-error-handling-logic">Dify 错误处理</a>和 <a href="https://docs.n8n.io/workflows/executions/all-executions/">n8n 执行记录</a>。</li>
               <li><a href="https://www.kimi.com/help/kimi-business/kimi-business">Kimi Business 订阅与成员说明</a>、<a href="https://www.kimi.com/help/kimi-work/release-notes">Kimi Work 更新记录</a>。功能和价格按写作时的公开版本记录。</li>
               <li>任务入口参考 <a href="https://support.claude.com/en/articles/13345190-get-started-with-claude-cowork">Claude Cowork</a>、<a href="https://help.openai.com/en/articles/10500283-deep-research-in-chatgpt">ChatGPT 深度研究</a>及 <a href="https://support.microsoft.com/en-us/excel/copilot/get-started-with-copilot-in-excel">Microsoft Excel Copilot</a> 的产品说明。不同套餐、版本和组织设置会影响可用范围。</li>

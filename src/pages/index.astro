@@ -69,7 +69,7 @@ const posts = await getPosts();
       var(--paper);
   }
   .pages {
-    width: min(1120px, 100% - 2 * var(--gutter));
+    width: min(1120px, 100% - 44px);
     margin: auto;
     position: relative;
     isolation: isolate;
@@ -81,28 +81,29 @@ const posts = await getPosts();
     inset: 0 calc((100% - 100vw) / 2);
     pointer-events: none;
     z-index: -1;
-    background: repeating-linear-gradient(transparent 0 35px, var(--rule-line) 35px 36px);
-    mask-image: linear-gradient(transparent, black 6rem, black 92%, transparent);
+    background: repeating-linear-gradient(transparent 0 31px, var(--rule-line) 31px 32px) 0 -18px / auto 32px;
+    mask-image: linear-gradient(black 92%, transparent);
   }
   /* 抵消全站锚点留白，避免跳转后露出上一屏的底边。 */
-  #thoughts, #works { scroll-margin-top: -1rem; padding-top: 32px; }
-  #works { margin-top: 42px; }
-  header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 24px; flex-wrap: wrap; }
-  .section-name { display: flex; align-items: baseline; gap: 21px; font: 1.18rem/1.6 var(--hand); color: var(--mid); }
-  .section-name h2 { position: relative; isolation: isolate; font-size: 3.06rem; line-height: 1.25; letter-spacing: .025em; color: var(--ink); }
+  #thoughts, #works { scroll-margin-top: -1rem; padding-top: 15px; }
+  #works { margin-top: 59px; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 19px; flex-wrap: wrap; }
+  .section-name { display: flex; align-items: baseline; gap: 20px; font: 1.16rem/1.55 var(--hand); color: var(--mid); }
+  .section-name h2 { position: relative; isolation: isolate; font-size: 2.85rem; line-height: 1.18; letter-spacing: .09em; color: var(--ink); }
   .section-name h2::before {
     content: '';
     position: absolute;
     z-index: -1;
-    inset: 58% -5% 7%;
+    inset: 54% -2% 5% -4%;
     background: var(--mark);
-    transform: rotate(-2deg);
-    border-radius: 7% 25% 11% 15% / 49% 20% 40% 28%;
-    opacity: .84;
+    transform: rotate(-2.5deg);
+    border-radius: 17% 20% 13% 20% / 37% 30% 31% 35%;
+    opacity: .85;
   }
   a { text-decoration: none; }
   .more, #outro a { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font: 1.18rem/1.4 var(--hand); color: var(--lake); }
-  .more { position: relative; }
+  .more { position: relative; font-size: 1.16rem; }
+  :global(html[data-theme='dusk']) .more { color: #ffb182; }
   .more::after { content: ''; position: absolute; bottom: 4px; left: 0; right: 0; height: 3px; border-top: 1.6px solid currentColor; border-radius: 55% 40%; transform: rotate(-1.4deg); }
   svg { width: 19px; height: 19px; flex: none; stroke: currentColor; stroke-width: 1.65; fill: none; }
   #outro { text-align: center; padding-top: 86px; }
@@ -110,18 +111,24 @@ const posts = await getPosts();
   #outro nav { margin-top: 12px; display: flex; justify-content: center; flex-wrap: wrap; gap: 8px 28px; }
   #outro a { font-size: 1.06rem; }
   a:hover, #outro a:hover { color: var(--accent); }
-  @media (max-width: 700px) {
-    #thoughts, #works { padding-top: 21px; }
-    #works { margin-top: 27px; }
-    header { margin-bottom: 17px; }
-    .section-name { gap: 11px; font-size: .89rem; }
-    .section-name h2 { font-size: 2.24rem; }
+  @media (max-width: 740px) {
+    .pages { width: calc(100% - 36px); }
+    #thoughts, #works { padding-top: 14px; }
+    #works { margin-top: 34px; }
+    header { margin-bottom: 13px; }
+    .section-name { gap: 12px; font-size: .86rem; }
+    .section-name h2 { font-size: 2.15rem; letter-spacing: .04em; }
     .section-name span span { display: none; }
-    .more { font-size: .95rem; gap: 5px; }
+    .more { font-size: .95rem; gap: 4px; }
+    .more svg { width: 1em; }
+    .more::after { bottom: 7px; }
     #outro { padding-top: 54px; }
     #outro h2 { font-size: 1.65rem; }
   }
-  @media (max-width: 365px) {
-    .section-name span { display: none; }
+  @media (max-width: 374px) {
+    .pages { width: calc(100% - 28px); }
+    .section-name { gap: 9px; font-size: .8rem; }
+    .section-name h2 { font-size: 1.9rem; }
+    .more { font-size: .86rem; }
   }
 </style>

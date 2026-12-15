@@ -6,6 +6,7 @@ import { parse as parseYaml } from 'yaml';
 import config from '../astro.config.mjs';
 import { CATEGORIES, SITE_URL } from '../src/consts.ts';
 import { PROJECTS } from '../src/data/projects.ts';
+import { enterpriseAI } from '../src/data/enterprise-ai.ts';
 
 const origin = 'https://tzujan.me';
 const problems = new Set();
@@ -203,6 +204,25 @@ if (posts.length) {
   check(homePosts.some((el) => el.props['data-book']) && hrefs(homePosts).includes('/posts/')
     && homePosts.filter((el) => hasClass(el, 'leaf')).length === CATEGORIES.length,
     '首页有象应保留卷首、三脉近作和全部文章入口');
+  const book = homePosts.find(el => el.props['data-book']);
+  const bookPath = '/posts/' + book.props['data-book'] + '/';
+  const reportPath = enterpriseAI.href;
+  const primary = homePosts.filter(el => hasClass(el, 'begin'));
+  check(same(hrefs(primary), [bookPath, reportPath]), '双篇卷首应分别直达长文与完整研报');
+  check(same(hrefs(homePosts.filter(el => hasClass(el, 'guide'))), [enterpriseAI.guideHref]),
+    '研报目录缺少短篇导读');
+  check(!hrefs(homePosts.filter(el => hasClass(el, 'entry'))).includes(enterpriseAI.guideHref),
+    '首页三脉近作重复推荐研报导读');
+  const targets = (attribute) => homePosts.filter(el => el.props[attribute]).map(el => decode(el.props.href));
+  const headings = pages.get(bookPath).nodes.filter(el => el.props['data-chapter']);
+  check(same(targets('data-section-id'), headings.map(el => bookPath + '#' + el.props['data-chapter'])),
+    '首页长文目录与正文不符');
+  const report = pages.get(reportPath).nodes;
+  const sections = report.filter(el => el.tagName === 'section' && /^(exec-summary|chapter-\d+)$/.test(el.props.id));
+  check(same(targets('data-report-section'), sections.map(el => reportPath + '#' + el.props.id)),
+    '首页研报目录与专题正文不符');
+  check(report.filter(el => 'data-report-figure' in el.props).length === enterpriseAI.figures,
+    '首页研报图数与专题正文不符');
   const picks = pages.get('/posts/')?.nodes.find((el) => hasClass(el, 'picks'));
   check(picks && [...elements(picks)].some((el) => el.props['data-book']), '有象第一页缺少卷首');
 }

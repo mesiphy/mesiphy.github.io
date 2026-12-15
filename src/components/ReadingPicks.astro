@@ -2,6 +2,7 @@
 import Featured from './home/Featured.astro';
 import ColumnMark from './home/ColumnMark.astro';
 import { HOME } from '../home.config';
+import { enterpriseAI } from '../data/enterprise-ai';
 import { formatDate, groupByCategory, isoDate, postUrl, readingTime, type Post } from '../lib/posts';
 
 interface Props {
@@ -13,7 +14,10 @@ const { posts, collapsible = false } = Astro.props;
 const Container = collapsible ? 'details' : 'div';
 const featured = posts.find(post => post.id === HOME.featured) ?? posts[0];
 if (featured?.id !== HOME.featured) console.warn('卷首文章未发布，改用最新文章。');
-const streams = groupByCategory(posts.filter(post => post !== featured));
+// 研报与短篇导读在首页共用一个推荐位置。
+const streams = groupByCategory(posts.filter(post =>
+  post !== featured && (collapsible || postUrl(post) !== enterpriseAI.guideHref)
+));
 ---
 
 <Container class="picks" data-pagefind-ignore>
@@ -24,7 +28,7 @@ const streams = groupByCategory(posts.filter(post => post !== featured));
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7" /></svg>
     </summary>
   )}
-  {featured && <Featured post={featured} />}
+  {featured && <Featured post={featured} spread={!collapsible} />}
   <div class="streams" aria-label="三脉近作">
     {streams.map(({ category, posts: [post] }) => (
       <article class="leaf">
