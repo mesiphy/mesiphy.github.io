@@ -69,25 +69,6 @@ export function isoDate(date: Date): string {
 }
 
 /**
- * 中英混排的粗略字数统计（中文字符 + 英文词数）。
- */
-export function wordCount(body: string): number {
-  const cjk = (body.match(/[一-鿿]/g) ?? []).length;
-  const words = (body.match(/[A-Za-z0-9]+/g) ?? []).length;
-  return cjk + words;
-}
-
-/**
- * 中英混排的粗略阅读时间。中文按字数、英文按词数分别计，再取和。
- * 只是给读者一个量级参考，不追求精确。
- */
-export function readingTime(body: string): number {
-  const cjk = (body.match(/[一-鿿]/g) ?? []).length;
-  const words = (body.match(/[A-Za-z0-9]+/g) ?? []).length;
-  return Math.max(1, Math.round(cjk / 400 + words / 200));
-}
-
-/**
  * 提取 Markdown 正文中的第一张站内图片路径，供未显式配置 data.image 的文章作 Open Graph 社交封面。
  */
 export function firstPostImage(body: string): string | undefined {

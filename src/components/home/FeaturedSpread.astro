@@ -102,24 +102,22 @@ const pages = [
   .spread {
     --inset: 39px;
     --finish: 18px;
-    --edge: #a4947f;
-    --essay: var(--lake);
-    --report: #255974;
-    --red-ribbon: #b55240;
-    --blue-ribbon: #6c8fa3;
+    --essay: var(--accent);
+    --report: #285b70;
+    --red-ribbon: #b84d37;
+    --blue-ribbon: #4b7886;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     background: var(--sheet);
-    border: 1.35px solid var(--edge);
-    border-radius: 10px 8px 7px 5px / 6px 7px 6px 12px;
-    box-shadow: var(--shadow-card);
+    border: 1.35px solid var(--rule-soft);
+    border-radius: 2px 3px 1px 3px;
+    box-shadow: 0 1px var(--sheet), 0 2px var(--rule), 0 4px var(--sheet),
+      0 5px var(--rule), 0 10px 20px -9px #1e343945;
   }
   :global(html[data-theme='dusk']) .spread {
-    --edge: #73848b;
-    --essay: #ffb182;
-    --report: var(--lake);
-    --red-ribbon: #c26250;
-    --blue-ribbon: #6b93aa;
+    --report: #a9d1e1;
+    --red-ribbon: #dc8163;
+    --blue-ribbon: #84a6ae;
   }
   article {
     --action: var(--essay);
@@ -137,7 +135,7 @@ const pages = [
     --action: var(--report);
     --seal: var(--report);
     --ribbon: var(--blue-ribbon);
-    border-inline-start: 1px dashed var(--sheet-line);
+    border-inline-start: 1px solid transparent;
   }
   a { color: inherit; text-decoration: none; }
   a:focus-visible, summary:focus-visible { outline-color: var(--action); }
@@ -316,6 +314,11 @@ const pages = [
   }
 
   @media (min-width: 741px) {
+    /* 中缝只画在双页底纸上，展开的跨页目录自然盖住它。 */
+    .spread {
+      background-image: linear-gradient(90deg, transparent 46%, #162e3212 49.9%,
+        var(--sheet-line) 50%, transparent 50.12%, #162e321a 50.32%, transparent 52.3%);
+    }
     /* 只展开一边时目录跨过中缝，同时展开时各占一页。 */
     .spread:not(:has(article + article details[open])) article:first-child nav,
     .spread:not(:has(article:first-child details[open])) article + article nav {

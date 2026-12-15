@@ -1,3 +1,5 @@
+import { readChapter, saveChapter } from './bookmarks';
+
 /** 桌面侧栏和手机抽屉共享一份目录，锚点和当前位置始终一致。 */
 export function mountReadingTools(root: HTMLElement) {
   if (root.hasAttribute('data-reader-ready')) return;
@@ -9,6 +11,7 @@ export function mountReadingTools(root: HTMLElement) {
   const dialog = root.querySelector<HTMLDialogElement>('[data-mobile-toc-dialog]')!;
   const sheet = dialog.querySelector('.mobile-toc-body')!;
   const opener = root.querySelector<HTMLButtonElement>('[data-open-mobile-toc]')!;
+  const dock = root.querySelector<HTMLElement>('.dock')!;
   const current = root.querySelector<HTMLElement>('[data-current-chapter]')!;
   const meters = root.querySelectorAll<HTMLElement>('[data-read-pct]');
   const compact = matchMedia('(max-width: 1000px)');
@@ -20,18 +23,37 @@ export function mountReadingTools(root: HTMLElement) {
   if (!chapters.length) return;
 
   let frame = 0;
+  let start = 0;
   let end = 0;
   let percent = -1;
   let active: HTMLAnchorElement | undefined;
-  let bookmark: string | undefined;
-  const key = root.dataset.readKey;
+  const id = root.dataset.reader!;
+  const note = root.querySelector<HTMLElement>('.chapter-bookmark')!;
+  const resume = note.querySelector('a')!;
+  let returning = false;
+  let bookmark = readChapter(id);
+  const saved = chapters.find(({ heading }) => heading.id === bookmark);
+  function pointTo(link: HTMLAnchorElement) {
+    resume.href = link.href;
+    resume.textContent = '接着读 · ' + link.querySelector('.label')!.textContent;
+  }
+  if (saved && !location.hash) {
+    pointTo(saved.link);
+    note.hidden = false;
+    note.querySelector('button')!.addEventListener('click', () => {
+      note.hidden = true;
+      bookmark = null;
+      saveChapter(id, null);
+      root.querySelector<HTMLElement>('h1')!.focus({ preventScroll: true });
+    }, { signal });
+  }
 
   function paint() {
     frame = 0;
     const top = Math.max(0, window.scrollY);
-    const distance = Math.max(1, end - innerHeight + (compact.matches ? 65 : 0));
-    const finished = top >= distance;
-    const value = finished ? 100 : Math.floor(100 * top / distance);
+    const bottom = end - innerHeight;
+    const finished = top >= bottom - 1;
+    const value = finished ? 100 : Math.floor(100 * Math.max(0, top - start) / Math.max(1, bottom - start));
     const visible = chapters.findLast((chapter) => chapter.top <= top + Math.min(180, innerHeight / 4));
     const chapter = finished ? chapters[chapters.length - 1] : visible ?? chapters[0];
 
@@ -46,24 +68,33 @@ export function mountReadingTools(root: HTMLElement) {
       active = chapter.link;
       active.setAttribute('aria-current', 'location');
       current.textContent = active.querySelector('.label')!.textContent;
+      if (!compact.matches) {
+        const box = toc.getBoundingClientRect();
+        const row = active.getBoundingClientRect();
+        if (row.top < box.top) toc.scrollTop -= box.top - row.top;
+        if (row.bottom > box.bottom) toc.scrollTop += row.bottom - box.bottom;
+      }
     }
 
-    // 首章之前保留上次阅读位置，读至文末才清除。
-    const next = finished ? '' : visible?.heading.id;
-    if (!key || next === undefined || next === bookmark) return;
-    bookmark = next;
-    try {
-      if (next) sessionStorage.setItem(key, next);
-      else sessionStorage.removeItem(key);
-    } catch {
-      // 存储不可用时仍允许正常阅读和跳转。
+    // 回篇首的平滑滚动会路过前面几章，这些中间位置不应改写书签。
+    if (returning) {
+      if (!visible) returning = false;
+      return;
     }
+    const next = finished ? null : visible?.heading.id;
+    if (next === undefined || next === bookmark) return;
+    bookmark = next;
+    saveChapter(id, next);
+    if (finished) note.hidden = true;
+    else if (!note.hidden) pointTo(chapter.link);
   }
 
   function measure() {
     cancelAnimationFrame(frame);
     const y = window.scrollY;
-    end = prose.getBoundingClientRect().bottom + y;
+    const rect = prose.getBoundingClientRect();
+    start = rect.top + y;
+    end = rect.bottom + y + dock.offsetHeight;
     for (const section of chapters) section.top = section.heading.getBoundingClientRect().top + y;
     paint();
   }
@@ -71,6 +102,13 @@ export function mountReadingTools(root: HTMLElement) {
   function restoreRail() {
     if (!dialog.open && toc.parentElement === sheet) railSlot.before(toc);
   }
+
+  for (const top of root.querySelectorAll<HTMLAnchorElement>('.top-link')) {
+    top.addEventListener('click', event => {
+      if (!(event.metaKey || event.ctrlKey || event.altKey || event.shiftKey)) returning = true;
+    }, { signal });
+  }
+  document.addEventListener('scrollend', () => { returning = false; }, { signal });
 
   opener.addEventListener('click', () => {
     sheet.append(toc);
@@ -89,6 +127,7 @@ export function mountReadingTools(root: HTMLElement) {
     const link = event.target instanceof Element && event.target.closest('a[data-chapter]');
     const section = link && chapters.find((chapter) => chapter.link === link);
     if (!section) return;
+    returning = false;
     if (dialog.open) dialog.close();
     // 原生链接负责锚点和历史记录，键盘焦点跟随到正文。
     section.heading.tabIndex = -1;

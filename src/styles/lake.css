@@ -1,0 +1,115 @@
+/* 全站沿用卷首原画。画面只在页眉、页边与作品区出现，正文保持素纸。 */
+@media screen and (forced-colors: none) {
+  body {
+    --dawn: var(--dawn-landscape);
+    --mist: #e4edeb;
+    --shore: #fae8d6;
+    --shallow: #edf1eb;
+    --lake-paper: #e3edeb;
+    --wash: multiply;
+  }
+  html[data-theme='dusk'] body {
+    --mist: #1a2e32;
+    --shore: #5d6367;
+    --shallow: #203237;
+    --lake-paper: #142627;
+    --wash: soft-light;
+  }
+
+  /* 通常只取天空。目录页的远山代替导航下方的小日出。 */
+  body:not([data-section], .lakeside)::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: clamp(126px, 16vw, 214px);
+    z-index: -1;
+    pointer-events: none;
+    background: var(--dawn) left 28% / max(100%, 840px) auto no-repeat, var(--mist);
+    background-blend-mode: var(--wash);
+    filter: grayscale(.65);
+    mask-image: linear-gradient(#0008, transparent 90%);
+  }
+  body:has(> main > .writing-index) > .site-header { border-color: transparent; }
+  body:has(> main > .writing-index) .lake-rule { display: none; }
+  body:has(> main > .writing-index)::before {
+    /* 横幅的湖岸在画面高度的 71%，下缘停在人物上方。 */
+    --width: clamp(850px, 112vw, 1920px);
+    --horizon: clamp(162px, 16vw, 204px);
+    left: max(26%, 100% - 1320px);
+    height: calc(var(--horizon) + var(--width) * .05);
+    background: var(--dawn) left bottom calc(var(--width) * -.068) / var(--width) auto no-repeat;
+    filter: none;
+    mask-image: linear-gradient(to right, transparent 4%, black 51%),
+      linear-gradient(transparent, black 55%, black 72%, transparent);
+    mask-composite: intersect;
+  }
+  html[data-theme='dusk'] body:has(> main > .writing-index)::before {
+    opacity: .54;
+    filter: brightness(.56) saturate(.77);
+  }
+  body :is(.portfolio, .about-page) .writing-head h1 .hand-swipe {
+    left: .08em;
+    bottom: .04em;
+    width: .85em;
+    height: .068em;
+    border-radius: 48% 35% 60% 50%;
+    background: var(--accent);
+  }
+  @media (max-width: 700px) {
+    body:has(> main > .writing-index)::before {
+      --width: 740px;
+      --horizon: 139px;
+      /* 让左侧遮罩从画幅边缘开始，即使太阳向右移动也不露出直边。 */
+      left: max(0px, 70vw - 262px);
+      background-position-x: min(0px, 70vw - 262px);
+      mask-image: linear-gradient(to right, transparent, #000b 76%),
+        linear-gradient(transparent, black 60%, transparent);
+    }
+  }
+
+  /* 从三脉近作到作品和页尾，底色与文字始终一致。 */
+  body[data-section='home'], .lakeside { background-color: var(--lake-paper); }
+  .lakeside::before, .lakeside::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    pointer-events: none;
+    bottom: 0;
+  }
+  .lakeside::before {
+    left: 0;
+    height: min(100%, 940px);
+    width: min(66%, 980px);
+    background: var(--dawn) left 12% / auto 206% no-repeat;
+    filter: grayscale(.72) contrast(1.04);
+    opacity: .52;
+    mix-blend-mode: var(--wash);
+    mask-image: linear-gradient(to right, black, transparent 74%), linear-gradient(transparent, black 33%, transparent 83%);
+    mask-composite: intersect;
+  }
+  .lakeside::after {
+    right: 0;
+    width: min(85%, 1420px);
+    height: clamp(250px, 24vw, 440px);
+    background: var(--dawn) left bottom clamp(-220px, -14vw, -96px) / clamp(1260px, 180vw, 2800px) auto no-repeat;
+    transform: scaleX(-1);
+    filter: grayscale(.48);
+    mix-blend-mode: multiply;
+    opacity: .7;
+    mask-image: linear-gradient(to top, transparent, black 29%, transparent 95%), linear-gradient(to right, black, transparent 68%);
+    mask-composite: intersect;
+  }
+  html[data-theme='dusk'] .lakeside::after { mix-blend-mode: luminosity; opacity: .16; }
+  @media (max-width: 740px) {
+    .lakeside::before { opacity: .33; }
+    .lakeside::after { opacity: .47; }
+  }
+  @media (max-aspect-ratio: 1/1) {
+    body[data-section='home'] {
+      --dawn: var(--dawn-portrait);
+      --shore: #f9ece2;
+    }
+    body[data-section='home'] .lakeside::before { background-position: left 49%; }
+    body[data-section='home'] .lakeside::after { background-position: left bottom -300px; background-size: 1120px auto; }
+  }
+}

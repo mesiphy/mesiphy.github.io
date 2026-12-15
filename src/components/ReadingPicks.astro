@@ -3,7 +3,8 @@ import Featured from './home/Featured.astro';
 import ColumnMark from './home/ColumnMark.astro';
 import { HOME } from '../home.config';
 import { enterpriseAI } from '../data/enterprise-ai';
-import { formatDate, groupByCategory, isoDate, postUrl, readingTime, type Post } from '../lib/posts';
+import { formatDate, groupByCategory, isoDate, postUrl, type Post } from '../lib/posts';
+import { readingStats } from '../lib/reading';
 
 interface Props {
   posts: Post[];
@@ -41,7 +42,7 @@ const streams = groupByCategory(posts.filter(post =>
             <h3>{(post.data.cardTitle ?? post.data.title).split(/(?<=，)|(?<=当编码速度)/u).map(phrase => <span>{phrase}</span>)}</h3>
             <p>{post.data.cardLead ?? post.data.description}</p>
             <div class="entry-foot">
-              <span><time datetime={isoDate(post.data.date)}>{formatDate(post.data.date)}</time>　·　约 {readingTime(post.body ?? '')} 分钟</span>
+              <span><time datetime={isoDate(post.data.date)}>{formatDate(post.data.date)}</time>　·　约 {readingStats(post).minutes} 分钟</span>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
             </div>
           </a>
@@ -81,31 +82,25 @@ const streams = groupByCategory(posts.filter(post =>
   .leaf-top, .entry-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
   a { text-decoration: none; }
   .category { display: inline-flex; align-items: center; min-height: 44px; gap: 12px; color: var(--lake); font: .94rem/1.4 var(--hand); }
-  .category b { position: relative; isolation: isolate; font: 1.53rem/1.32 var(--brush); letter-spacing: .035em; white-space: nowrap; }
-  .category b::before {
-    content: '';
-    position: absolute;
-    z-index: -1;
-    background: var(--mark);
-    opacity: .42;
-    inset: 61% -3px 9%;
-    transform: rotate(-2deg);
-    border-radius: 7% 25% 11% 15% / 49% 20% 40% 28%;
-  }
+  .category b { font: 1.53rem/1.32 var(--brush); letter-spacing: .035em; white-space: nowrap; }
   svg { width: 19px; height: 19px; flex: none; stroke: currentColor; stroke-width: 1.65; fill: none; }
-  .streams { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-top: 34px; }
+  .streams { --gap: 24px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); margin-top: 34px; }
   .leaf {
+    position: relative;
     line-height: 1.7;
     display: flex;
     flex-direction: column;
     padding: 17px 26px 22px;
-    border: 1px solid var(--sheet-line);
-    border-radius: 8px 5px 11px 9px / 9px 8px 6px 6px;
-    background: var(--sheet);
-    box-shadow: var(--shadow-card);
+    border: 1px solid transparent;
     overflow-wrap: anywhere;
   }
-  .leaf:focus-within { border-color: var(--stroke); }
+  .leaf + .leaf::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 calc(var(--gap) / -2);
+    width: 1px;
+    background: var(--sheet-line);
+  }
   .entry { display: flex; flex-direction: column; flex: 1; }
   .entry h3 { flex: 1; font-size: 2.06rem; line-height: 1.31; letter-spacing: 0; margin: 13px 0 9px; }
   .entry h3 span { display: inline-block; max-width: 100%; }
@@ -113,20 +108,21 @@ const streams = groupByCategory(posts.filter(post =>
   .entry-foot { padding-top: 13px; margin-top: 19px; border-top: 1px dashed var(--sheet-line); color: var(--sub); font-size: .825rem; font-variant-numeric: tabular-nums; }
   .entry-foot svg { color: var(--lake); }
   @media (max-width: 1200px) {
-    .streams { gap: 16px; }
+    .streams { --gap: 16px; }
     .leaf { padding-inline: 17px; }
     .entry h3 { font-size: 1.88rem; }
     .category { gap: 8px; font-size: .88rem; }
   }
   @media (max-width: 1000px) {
     .streams { grid-template-columns: 1fr; }
+    .leaf + .leaf::before { inset: calc(var(--gap) / -2) 0 auto; width: auto; height: 1px; }
     .leaf { display: grid; grid-template-columns: 168px minmax(0, 1fr); column-gap: 22px; align-items: center; }
     .leaf-top { flex-direction: column-reverse; justify-content: center; }
     .entry h3 { margin: 0 0 5px; }
     .entry-foot { margin-top: 12px; padding-top: 10px; }
   }
   @media (max-width: 700px) {
-    .streams { margin-top: 24px; gap: 18px; }
+    .streams { margin-top: 24px; --gap: 18px; }
     .leaf { display: block; padding: 13px 21px 18px; }
     .leaf-top { flex-direction: row; justify-content: space-between; }
     .category { font-size: .94rem; }

@@ -3,7 +3,7 @@ import { globSync, readFileSync, statSync } from 'node:fs';
 import sax from 'sax';
 import { parse } from 'parse5';
 import { parse as parseYaml } from 'yaml';
-import config from '../astro.config.mjs';
+import config, { redirects } from '../astro.config.mjs';
 import { CATEGORIES, SITE_URL } from '../src/consts.ts';
 import { PROJECTS } from '../src/data/projects.ts';
 import { enterpriseAI } from '../src/data/enterprise-ai.ts';
@@ -73,6 +73,15 @@ for (const file of files) {
 }
 
 check(config.site === origin && SITE_URL === origin, 'astro.config.mjs 或 SITE_URL 主域名错误');
+check(files.has('/favicon.ico'), '跳转页缺少默认站点图标');
+const indexedPages = [...pages.values()].filter(({ nodes }) =>
+  nodes.some(node => 'data-pagefind-body' in node.props)).length;
+const manifest = '/pagefind/pagefind-entry.json';
+check(files.has(manifest) && files.has('/pagefind/pagefind.js'), '未生成 Pagefind 索引，请运行 npm run build');
+if (files.has(manifest)) {
+  const { languages } = JSON.parse(read('dist' + manifest));
+  check(languages['zh-cn']?.page_count === indexedPages, 'Pagefind 中文索引页数与正文页面数量不符');
+}
 const robots = [...read('dist/robots.txt').matchAll(/^Sitemap:\s*(\S+)/gim)];
 check(robots.length === 1 && robots[0][1] === origin + '/sitemap-index.xml', 'robots.txt 的站点地图地址错误');
 const sitemap = new Set();
@@ -89,7 +98,6 @@ for (const map of maps) {
   }
 }
 
-const redirects = config.redirects;
 const linksFrom = (path) => hrefs(pages.get(path)?.nodes ?? []).map(decode);
 for (const [path, target] of Object.entries(redirects)) {
   check(pages.has(path) && sitemap.has(target), `旧地址或目标缺失 ${path} → ${target}`);
@@ -245,9 +253,12 @@ const rss = entries.map((url) => absolute(url, 'RSS'));
 check(same(rss.sort(), posts.map((post) => post.path).sort()), 'RSS 与公开文章集合不一致');
 
 // 推荐与脉络图也有文章链接，单独检查列表，避免详情入口掩盖漏项。
-const lists = [...pages].filter(([path]) => /^\/posts\/(page\/\d+\/)?$/.test(path))
-  .flatMap(([, page]) => page.nodes.filter((el) => hasClass(el, 'post-row')))
-  .flatMap((row) => hrefs([...elements(row)]).map(decode));
+const listRows = [...pages].filter(([path]) => /^\/posts\/(page\/\d+\/)?$/.test(path))
+  .flatMap(([, page]) => page.nodes.filter((el) => hasClass(el, 'post-row')));
+const lists = listRows.flatMap((row) => hrefs([...elements(row)]).map(decode));
+const bookmarks = new Map(listRows.flatMap(row => [...elements(row)])
+  .filter(el => el.props['data-resume-post'])
+  .map(el => [el.props['data-resume-post'], el.props['data-sections'].split(' ')]));
 const index = pages.get('/posts/')?.nodes ?? [];
 const mapLinks = index.filter((node) => node.props['data-origin']).map((node) => decode(node.props.href));
 check(same(mapLinks.sort(), posts.map(post => post.path).sort()), '文章脉络必须恰好包括每篇公开文章一次');
@@ -257,7 +268,7 @@ if (posts.length) {
 const archive = linksFrom('/archive/');
 const tagIndex = linksFrom('/tags/');
 let chapters = 0;
-for (const { path, data } of posts) {
+for (const { path, data, id } of posts) {
   check(lists.includes(path) && archive.includes(path), path + ' 未出现在文章分页或编年');
   const category = CATEGORIES.find((item) => item.name === data.category);
   check(category && linksFrom(category.href).includes(path), path + ' 缺失栏目入口');
@@ -272,6 +283,7 @@ for (const { path, data } of posts) {
     .filter((el) => el.tagName === 'h2' && el.props.id !== 'footnote-label')
     .map((el) => el.props.id) : [];
   chapters += sections.length;
+  check(same(bookmarks.get(id) ?? [], sections), path + ' 文章列表接读位置与正文 H2 不一致');
   const toc = nodes.filter((el) => el.props['data-chapter']);
   check(toc.length === sections.length && toc.every(({ props }, i) =>
     props['data-chapter'] === sections[i] && decode(props.href) === '#' + sections[i]), path + ' 目录未对应正文 H2');

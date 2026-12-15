@@ -81,10 +81,10 @@ const milestones = [
         <div class="letter-sheet">
           <span class="letter-seal" aria-hidden="true">手记 · 自述</span>
           <div class="self-portrait">
-            <p>你好，我是 <strong>{SITE_AUTHOR}</strong><span class="name-note">（爱迷与思的人）</span>。我学工科，也爱古典哲思。</p>
+            <p>你好，我是 <strong>{SITE_AUTHOR}</strong><span class="name-note">（爱迷与思的人）</span>。大学学的工科，得闲时喜欢翻翻古书。</p>
             <p>域名 tzujan.me 中的 tzujan 取「自然」之意。</p>
             <p>
-              这座小站取名「惚恍」，典出<cite>《道德经》</cite>第二十一章——在混沌未明的变化深处，辨认思想的端倪（<strong>有象</strong>），打磨可堪凭依的器物（<strong>有物</strong>）。
+              这座小站取名「惚恍」，典出<cite>《道德经》</cite>第二十一章——在混沌未明的变化深处，辨认「道」的端倪（<strong>有象</strong>），打磨可堪凭依的器物（<strong>有物</strong>）。
             </p>
             <nav class="contact-links" aria-label="联系与订阅" data-pagefind-ignore>
               {PUBLIC_EMAIL && <a href={`mailto:${PUBLIC_EMAIL}`}>邮件联系</a>}
@@ -258,7 +258,6 @@ const milestones = [
   .about-head { padding-block: 0; border: 0; }
   .about-head h1 { font: 3.06rem/1.25 var(--brush); }
   .about-head .about-motto { margin: .5rem 0 0; font: 1.24rem/1.6 var(--hand); }
-  .about-page .hand-swipe { background: var(--mark); }
   .about-section, .journey-spread { margin-top: clamp(2.7rem, 5.5vw, 3.9rem); }
   .letter-sheet, .dossier-card, .principle-card, .contact-board {
     background: var(--sheet);
@@ -267,7 +266,51 @@ const milestones = [
     box-shadow: 3px 4px 0 var(--sheet-shadow);
     padding: clamp(1.12rem, 2.4vw, 1.75rem);
   }
-  .letter-sheet { margin-top: 1.55rem; }
+  .letter-sheet {
+    margin-top: 1.55rem;
+    background: transparent;
+    box-shadow: none;
+    border-color: transparent;
+    border-top-color: var(--sheet-line);
+    border-radius: 0;
+  }
+  .dossier-card {
+    position: relative;
+    border-color: transparent;
+    border-radius: 0;
+    box-shadow: inset 0 2px var(--stroke), var(--shadow-card);
+  }
+  /* 横排时让湖岸落在名片下方的留白，单列时放在署名与名片之间。 */
+  @media screen and (forced-colors: none) {
+    :global(body:has(.about-page)) { overflow-x: clip; }
+    .dossier-card::before {
+      content: '';
+      position: absolute;
+      pointer-events: none;
+      z-index: -1;
+      inset: calc(100% - 3rem) min(-34px, 560px - 50vw) auto -25%;
+      height: clamp(275px, 26vw, 392px);
+      background: var(--dawn) left bottom / clamp(1620px, 148vw, 2170px) auto no-repeat;
+      mask-image: linear-gradient(transparent, black 52%, black 87%, transparent),
+        linear-gradient(to right, transparent, black 34%);
+      mask-composite: intersect;
+    }
+    :global(html[data-theme="dusk"]) .dossier-card::before {
+      filter: brightness(.6) saturate(.77);
+      opacity: .65;
+    }
+    @media (max-width: 56rem) {
+      .dossier-card { margin-top: 146px; }
+      .dossier-card::before {
+        inset: auto 50% 100% auto;
+        width: 100vw;
+        height: 180px;
+        transform: translateX(50%);
+        background-size: clamp(1080px, 225vw, 1320px) auto;
+        mask-image: linear-gradient(transparent, black 59%, black 88%, transparent);
+      }
+    }
+  }
   .letter-seal, .dossier-stamp {
     display: inline-block;
     padding: .12rem .52rem;

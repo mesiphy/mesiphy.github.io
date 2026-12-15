@@ -1,8 +1,8 @@
 ---
 import { render } from 'astro:content';
 import FeaturedSpread from './FeaturedSpread.astro';
-import { formatDate, isoDate, postUrl, readingTime, type Post } from '../../lib/posts';
-import { getChapters } from '../../lib/reading';
+import { formatDate, isoDate, postUrl, type Post } from '../../lib/posts';
+import { getChapters, readingStats } from '../../lib/reading';
 
 interface Props { post: Post; spread: boolean }
 const { post, spread } = Astro.props;
@@ -13,7 +13,7 @@ const chapters = getChapters(post.id, (await render(post)).headings);
 const count = new Intl.NumberFormat('zh-CN-u-nu-hanidec').format(chapters.length);
 const chapterTitle = chapters.length < 10 ? `全篇${count}折` : `全篇 ${chapters.length} 节`;
 const url = postUrl(post);
-const minutes = readingTime(post.body ?? '');
+const minutes = readingStats(post).minutes;
 ---
 
 {spread ? (
@@ -56,16 +56,17 @@ const minutes = readingTime(post.body ?? '');
 )}
 
 <script>
+  import { readChapter, saveChapter, showBookmarks } from '../../lib/bookmarks';
+
   function restoreBookmark() {
     const book = document.querySelector<HTMLElement>('[data-book]');
     if (!book) return;
-    const key = 'huhuang:chapter:' + book.dataset.book;
+    const id = book.dataset.book!;
     const chapterLinks = book.querySelectorAll<HTMLAnchorElement>('[data-section-id]');
     const resume = book.querySelector<HTMLAnchorElement>('.resume')!;
     const begin = book.querySelector<HTMLAnchorElement>('.begin')!;
     const clear = book.querySelector('button')!;
-    let saved: string | null = null;
-    try { saved = sessionStorage.getItem(key); } catch { /* 关闭存储也可以使用章节直链。 */ }
+    const saved = readChapter(id);
     const link = Array.from(chapterLinks).find(a => a.dataset.sectionId === saved);
     chapterLinks.forEach(a => a.classList.toggle('saved', a === link));
     begin.querySelector('span')!.textContent = link ? '从头读' : (book.dataset.beginLabel ?? '展卷通读全文');
@@ -77,8 +78,9 @@ const minutes = readingTime(post.body ?? '');
       resume.href = link.href;
       resume.textContent = '接着读 · ' + link.querySelector('span')!.textContent;
       clear.onclick = () => {
-        try { sessionStorage.removeItem(key); } catch { /* 本页仍可从头读。 */ }
+        saveChapter(id, null);
         restoreBookmark();
+        showBookmarks();
         begin.focus({ preventScroll: true });
       };
     }

@@ -5,6 +5,8 @@ import BaseHead from '../components/BaseHead.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import SearchModal from '../components/SearchModal.astro';
+import { HOME } from '../home.config';
+import '../styles/lake.css';
 import type { CategorySlug } from '../consts';
 
 interface Props {
@@ -16,6 +18,7 @@ interface Props {
   updatedDate?: Date;
   /** 文章页自己用网格排正文和目录，不需要外层再限宽 */
   fullWidth?: boolean;
+  lakeside?: boolean;
   currentCategory?: CategorySlug;
 }
 
@@ -27,6 +30,7 @@ const {
   publishedDate,
   updatedDate,
   fullWidth = false,
+  lakeside = false,
   currentCategory,
 } = Astro.props;
 const home = Astro.slots.has('cover');
@@ -42,8 +46,11 @@ const musicBackground = inMusic
     <BaseHead {title} {description} {image} {type} {publishedDate} {updatedDate} />
   </head>
   <body
+    class:list={{ lakeside }}
     data-section={home ? 'home' : inMusic ? 'music' : undefined}
-    style={musicBackground && { '--music-bg': `url("${musicBackground.src}")` }}
+    style={musicBackground
+      ? { '--music-bg': `url("${musicBackground.src}")` }
+      : { '--dawn-landscape': `url("${HOME.desktopImage}")`, '--dawn-portrait': `url("${HOME.mobileImage}")` }}
   >
     <a href="#main" class="skip-link">跳到正文</a>
     {home ? (

@@ -1,4 +1,17 @@
 /* 由 scripts/prepare-fonts.py 从站点已有字库提取。各字库和许可见 /fonts/OFL.txt。 */
+/* 按站内题字的字宽调整系统字体，避免长题在字体加载后少掉一行。 */
+@font-face {
+  font-family: 'Huhuang Fallback';
+  src: local('PingFangSC-Regular'), local('Microsoft YaHei'), local('Noto Sans CJK SC');
+  unicode-range: U+3400-9FFF;
+  size-adjust: 89.3%;
+}
+@font-face {
+  font-family: 'Huhuang Fallback';
+  src: local('PingFangSC-Regular'), local('Microsoft YaHei'), local('Noto Sans CJK SC');
+  unicode-range: U+2014, U+300A-300B;
+  size-adjust: 60%;
+}
 @font-face {
   font-family: 'Huhuang Brush';
   src: url('../assets/fonts/Brush.woff2') format('woff2');

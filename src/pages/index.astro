@@ -12,7 +12,7 @@ const posts = await getPosts();
 
 <BaseLayout title={SITE_TITLE} image={HOME.desktopImage} fullWidth>
   <Cover slot="cover" />
-  <div class="pages">
+  <div class="pages shore">
     <section id="thoughts" aria-labelledby="thoughts-title">
       <header>
         <div class="section-name">
@@ -23,6 +23,8 @@ const posts = await getPosts();
       </header>
       {posts.length > 0 && <ReadingPicks {posts} />}
     </section>
+  </div>
+  <div class="pages lakeside">
     <section id="works" aria-labelledby="works-title">
       <header>
         <div class="section-name">
@@ -56,37 +58,61 @@ const posts = await getPosts();
 
 <style>
   :global(body[data-section="home"] > main) {
-    position: relative;
-    isolation: isolate;
     overflow: clip;
-    padding: 0 0 56px;
-  }
-  :global(html[data-theme="dusk"] body[data-section="home"] > main) {
-    background:
-      linear-gradient(var(--paper), transparent 8rem, transparent 68%, var(--paper)),
-      radial-gradient(ellipse 90% 50% at 0 43%, #233d4e, transparent 95%),
-      radial-gradient(ellipse 70% 55% at 98% 51%, color-mix(in srgb, #493234 73%, var(--paper)), transparent 86%),
-      var(--paper);
+    padding: 0;
   }
   .pages {
-    width: min(1120px, 100% - 44px);
-    margin: auto;
     position: relative;
     isolation: isolate;
     line-height: 1.7;
   }
-  .pages::before {
-    content: '';
-    position: absolute;
-    inset: 0 calc((100% - 100vw) / 2);
-    pointer-events: none;
-    z-index: -1;
-    background: repeating-linear-gradient(transparent 0 31px, var(--rule-line) 31px 32px) 0 -18px / auto 32px;
-    mask-image: linear-gradient(black 92%, transparent);
+  .pages > section {
+    width: min(1120px, 100% - 44px);
+    margin-inline: auto;
+  }
+  .shore { padding-bottom: 30px; }
+  .lakeside { padding: 29px 0 56px; }
+  @media screen and (forced-colors: none) {
+    /* 只在卷首两侧叠印云彩，目录展开时保持画幅大小。 */
+    .shore {
+      background: linear-gradient(var(--shore), var(--shallow) min(34%, 320px), var(--lake-paper));
+    }
+    :global(html[data-theme='dusk']) .shore {
+      background: linear-gradient(var(--shore), var(--shallow) 90px, var(--lake-paper));
+    }
+    .shore::before, .shore::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      z-index: -1;
+      width: min(42%, 780px);
+      height: min(100%, 960px);
+      background: var(--dawn) left top / auto 167% no-repeat;
+      mix-blend-mode: var(--wash);
+      mask-image: linear-gradient(to right, black, transparent), linear-gradient(transparent, black 42%, transparent 90%);
+      mask-composite: intersect;
+      pointer-events: none;
+    }
+    .shore::before {
+      left: 0;
+      transform: scaleY(-1);
+      filter: grayscale(.57) contrast(1.03);
+      opacity: .7;
+    }
+    .shore::after {
+      right: 0;
+      background-position: 8% 25%;
+      background-size: auto 230%;
+      transform: scaleX(-1);
+      filter: grayscale(.72) hue-rotate(152deg) contrast(1.04);
+    }
+    @media (max-aspect-ratio: 1/1) {
+      .shore::before { background-position: left 34%; }
+      .shore::after { background-position: 30% 51%; }
+    }
   }
   /* 抵消全站锚点留白，避免跳转后露出上一屏的底边。 */
   #thoughts, #works { scroll-margin-top: -1rem; padding-top: 15px; }
-  #works { margin-top: 59px; }
   header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 19px; flex-wrap: wrap; }
   .section-name { display: flex; align-items: baseline; gap: 20px; font: 1.16rem/1.55 var(--hand); color: var(--mid); }
   .section-name h2 { position: relative; isolation: isolate; font-size: 2.85rem; line-height: 1.18; letter-spacing: .09em; color: var(--ink); }
@@ -94,39 +120,38 @@ const posts = await getPosts();
     content: '';
     position: absolute;
     z-index: -1;
-    inset: 54% -2% 5% -4%;
-    background: var(--mark);
-    transform: rotate(-2.5deg);
-    border-radius: 17% 20% 13% 20% / 37% 30% 31% 35%;
-    opacity: .85;
+    inset: auto auto 0 5%;
+    width: .85em;
+    height: .068em;
+    background: var(--accent);
+    transform: rotate(-2deg);
+    border-radius: 48% 35% 60% 50%;
   }
   a { text-decoration: none; }
   .more, #outro a { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font: 1.18rem/1.4 var(--hand); color: var(--lake); }
-  .more { position: relative; font-size: 1.16rem; }
-  :global(html[data-theme='dusk']) .more { color: #ffb182; }
-  .more::after { content: ''; position: absolute; bottom: 4px; left: 0; right: 0; height: 3px; border-top: 1.6px solid currentColor; border-radius: 55% 40%; transform: rotate(-1.4deg); }
+  .more { font-size: 1.16rem; }
+  .more:hover, #outro a:hover { color: var(--accent); text-decoration: underline; }
   svg { width: 19px; height: 19px; flex: none; stroke: currentColor; stroke-width: 1.65; fill: none; }
   #outro { text-align: center; padding-top: 86px; }
   #outro h2 { font-size: 2.12rem; line-height: 1.5; text-wrap: balance; }
   #outro nav { margin-top: 12px; display: flex; justify-content: center; flex-wrap: wrap; gap: 8px 28px; }
   #outro a { font-size: 1.06rem; }
-  a:hover, #outro a:hover { color: var(--accent); }
   @media (max-width: 740px) {
-    .pages { width: calc(100% - 36px); }
+    .pages > section { width: calc(100% - 36px); }
     #thoughts, #works { padding-top: 14px; }
-    #works { margin-top: 34px; }
+    .shore { padding-bottom: 17px; }
+    .lakeside { padding-top: 17px; }
     header { margin-bottom: 13px; }
     .section-name { gap: 12px; font-size: .86rem; }
     .section-name h2 { font-size: 2.15rem; letter-spacing: .04em; }
     .section-name span span { display: none; }
     .more { font-size: .95rem; gap: 4px; }
     .more svg { width: 1em; }
-    .more::after { bottom: 7px; }
     #outro { padding-top: 54px; }
     #outro h2 { font-size: 1.65rem; }
   }
   @media (max-width: 374px) {
-    .pages { width: calc(100% - 28px); }
+    .pages > section { width: calc(100% - 28px); }
     .section-name { gap: 9px; font-size: .8rem; }
     .section-name h2 { font-size: 1.9rem; }
     .more { font-size: .86rem; }

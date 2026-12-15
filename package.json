@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build && pagefind --site dist",
+    "build": "astro build && node scripts/build-search.mjs",
     "preview": "astro preview",
     "check": "astro check",
     "test": "node --test tests/*.test.ts",

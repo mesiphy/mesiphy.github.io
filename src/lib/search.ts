@@ -3,10 +3,11 @@ interface Match {
   url: string;
   meta: { title?: string };
   excerpt: string;
-  sub_results?: { url: string; title: string }[];
+  sub_results?: { url: string; title: string; excerpt: string; plain_excerpt: string }[];
 }
+interface Result { id: string; data(): Promise<Match> }
 interface Index {
-  search(term: string): Promise<{ results: { data(): Promise<Match> }[] }>;
+  search(term: string): Promise<{ results: Result[] }>;
   destroy(): Promise<void>;
 }
 
@@ -24,8 +25,36 @@ function getIndex(): Promise<Index> {
   return engine;
 }
 
+const han = /\p{Script=Han}/u;
+const display = (value: string) => value.replaceAll('\u200b', '');
+
+/** 索引中的零宽边界和查询中的空格必须落在相同位置。 */
+export function separateHan(value: string, separator: string) {
+  return value.replace(/(\p{Script=Han})(?=\p{Script=Han})/gu, '$1' + separator);
+}
+
+// 与 scripts/build-search.mjs 的字界对应。书名号等标点不参与匹配，
+// 每段连续的中文按原句搜索，多个关键词取交集，分页前无需下载全文。
+export async function searchIndex(index: Pick<Index, 'search'>, term: string) {
+  const parts = /^"[^"]+"$/.test(term) && !han.test(term)
+    ? [term] : term.split(han.test(term) ? /[\s\p{P}]+/u : /\s+/u);
+  const terms = [...new Set(parts.filter(Boolean))];
+  if (!terms.length) return { needle: '', results: [] };
+  const groups = await Promise.all(terms.map(async (part) => {
+    const query = han.test(part) ? '"' + separateHan(part, ' ') + '"' : part;
+    const { results } = await index.search(query);
+    return { part, results };
+  }));
+  const [first, ...rest] = groups.sort((a, b) => a.results.length - b.results.length);
+  const others = rest.map(group => new Set(group.results.map(hit => hit.id)));
+  return {
+    needle: first.part.toLowerCase(),
+    results: first.results.filter(hit => others.every(ids => ids.has(hit.id))),
+  };
+}
+
 function titleScore(hit: Match, term: string) {
-  const title = (hit.meta.title ?? '').trim().toLowerCase();
+  const title = display(hit.meta.title ?? '').trim().toLowerCase();
   if (title === term) return 4;
   if (title.startsWith(term + '：')) return 3;
   if (title.startsWith(term)) return 2;
@@ -37,7 +66,7 @@ function resultRow(match: Match, term: string) {
   const link = document.createElement('a');
   link.className = 'pagefind-ui__result-link';
   link.href = match.url;
-  const title = match.meta.title || match.url;
+  const title = display(match.meta.title || match.url);
   const start = title.toLowerCase().indexOf(term);
   if (start < 0) link.textContent = title;
   else {
@@ -50,9 +79,15 @@ function resultRow(match: Match, term: string) {
     label.textContent = match.url.startsWith('/reports/') ? '完整研报' : '精炼导读';
     row.append(label);
   }
+  // 摘录和直链指向同一处。只命中题名或篇首时不猜测章节。
+  const chapter = match.sub_results?.find((item) =>
+    item.title && display(item.title) !== title && item.url.startsWith(match.url + '#')
+    && (!han.test(term) || item.plain_excerpt.toLowerCase().includes(term)),
+  );
   const text = document.createElement('p');
   // 仅保留索引中的命中标记，其他内容按纯文本处理。
-  for (const part of match.excerpt.split(/(<mark>.*?<\/mark>)/gu)) {
+  const excerpt = display(chapter?.excerpt ?? match.excerpt).replaceAll('</mark><mark>', '');
+  for (const part of excerpt.split(/(<mark>.*?<\/mark>)/gu)) {
     if (part.startsWith('<mark>')) {
       const mark = document.createElement('mark');
       mark.textContent = part.slice(6, -7);
@@ -60,15 +95,11 @@ function resultRow(match: Match, term: string) {
     } else text.append(part);
   }
   row.append(link, text);
-  // 只显示一条正文命中的章节直链，避免把同一篇长文列成多条结果。
-  const chapter = match.sub_results?.find((item) =>
-    item.title && item.title !== title && item.url.startsWith(match.url + '#'),
-  );
   if (chapter) {
     const jump = document.createElement('a');
     jump.className = 'chapter-result';
     jump.href = chapter.url;
-    jump.textContent = '跳至 ' + chapter.title;
+    jump.textContent = '跳至 ' + display(chapter.title);
     row.append(jump);
   }
   return row;
@@ -83,46 +114,62 @@ export function attachSearch(box: HTMLElement, signal: AbortSignal) {
   const clear = box.querySelector<HTMLButtonElement>('[data-clear]')!;
   const more = box.querySelector<HTMLButtonElement>('[data-more]')!;
   const pageSize = 6;
+  // 独立页随当前历史记录恢复，搜索词不写入网址。弹层由 Astro 保留原有输入。
+  const standalone = box.id === 'search';
+  const previous = standalone ? history.state?.siteSearch : undefined;
+  if (previous) input.value = previous.term;
   let version = 0;
   let timer: number;
 
-  const queue = (delay = 0, append = false) => {
+  const queue = (delay = 0, append = false, size = pageSize) => {
     window.clearTimeout(timer);
     const revision = ++version;
-    const stale = () => signal.aborted || revision !== version;
     const term = input.value.trim();
+    const stale = () => signal.aborted || revision !== version || input.value.trim() !== term;
     clear.hidden = !input.value;
     retry.hidden = true;
     more.hidden = true;
     if (!append) list.replaceChildren();
     status.textContent = term ? '正在搜索…' : '';
+    if (!term) {
+      if (standalone && history.state?.siteSearch) {
+        history.replaceState({ ...history.state, siteSearch: null }, '');
+      }
+      return;
+    }
 
     timer = window.setTimeout(async () => {
       const pending = getIndex();
       try {
         const index = await pending;
-        if (!term || stale()) return;
-        const { results } = await index.search(term);
+        if (stale()) return;
+        const { results, needle } = await searchIndex(index, term);
         if (stale()) return;
         const offset = list.childElementCount;
-        const hits = await Promise.all(results.slice(offset, offset + pageSize).map((item) => item.data()));
+        const hits = await Promise.all(results.slice(offset, offset + size).map((item) => item.data()));
         if (stale()) return;
-        // 只在当前批次内优先匹配完整题名和主标题，正文命中保留 Pagefind 的相对顺序。
-        const needle = term.toLowerCase();
-        hits.sort((a, b) => titleScore(b, needle) - titleScore(a, needle));
-        const rows = hits.map((hit) => resultRow(hit, needle));
+        // 后退可能同时恢复多批。按照首次加载时的分批排序，避免跨页移动结果。
+        const rows = [];
+        for (let start = 0; start < hits.length; start += pageSize) {
+          const batch = hits.slice(start, start + pageSize);
+          batch.sort((a, b) => titleScore(b, needle) - titleScore(a, needle));
+          rows.push(...batch.map(hit => resultRow(hit, needle)));
+        }
         list.append(...rows);
+        if (standalone) {
+          history.replaceState({ ...history.state, siteSearch: { term, size: offset + size } }, '');
+        }
         if (append) rows[0]?.querySelector('a')?.focus();
         more.hidden = list.childElementCount >= results.length;
-        status.textContent = results.length ? `找到 ${results.length} 条结果` : '没有找到结果，试试更短的关键词。';
+        status.textContent = results.length ? `找到 ${results.length} 条结果` : '没有找到结果。可以缩短词句，或用空格分开关键词。';
       } catch {
+        if (stale()) return;
         if (engine === pending) {
           // 引擎内部也缓存分片请求，失败后连同实例一起释放。
           engine = undefined;
           attempt++;
           void pending.then((index) => index.destroy()).catch(() => {});
         }
-        if (stale()) return;
         status.textContent = '检索加载失败，请检查网络后重试。';
         retry.hidden = false;
       }
@@ -141,5 +188,5 @@ export function attachSearch(box: HTMLElement, signal: AbortSignal) {
   more.addEventListener('click', () => queue(0, true), { signal });
   retry.addEventListener('click', () => { input.focus(); queue(); }, { signal });
   signal.addEventListener('abort', () => window.clearTimeout(timer), { once: true });
-  return () => queue();
+  return () => queue(0, false, previous?.size ?? pageSize);
 }

@@ -3,13 +3,13 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import ReportFigure from '../../components/reports/ReportFigure.astro';
 import ChartsPart1 from '../../components/reports/enterprise-ai/ChartsPart1.astro';
 import ChartsPart2 from '../../components/reports/enterprise-ai/ChartsPart2.astro';
-import { enterpriseAI, reportChapterCount, tocItems } from '../../data/enterprise-ai';
+import { enterpriseAI, tocItems } from '../../data/enterprise-ai';
 
 const title = [enterpriseAI.title, enterpriseAI.subtitle].join('：');
 const description = enterpriseAI.lead.join('');
-const lengthLabel = `全 ${reportChapterCount} 章 · ${enterpriseAI.figures} 张原创图谱`;
 const publishedDate = new Date('2026-12-04');
-const updatedDate = new Date('2026-12-14');
+const updatedDate = new Date('2026-12-15');
+const updatedLabel = `${updatedDate.getUTCFullYear()} 年 ${updatedDate.getUTCMonth() + 1} 月 ${updatedDate.getUTCDate()} 日`;
 ---
 
 <BaseLayout {title} {description} type="article" {publishedDate} {updatedDate} currentCategory="gewu" fullWidth>
@@ -64,8 +64,7 @@ const updatedDate = new Date('2026-12-14');
               <a class="btn-report-ghost" href={enterpriseAI.guideHref}>短篇导读</a>
             </div>
             <p class="sidebar-meta">
-              {lengthLabel}<br />
-              依据公开报告、产品文档和作者的任务设计
+              产品发布记录与用户行为研究
             </p>
           </div>
         </div>
@@ -123,29 +122,25 @@ const updatedDate = new Date('2026-12-14');
               <span aria-hidden="true">·</span>
               <span>ENTERPRISE AI INTERACTION 2025–2026</span>
             </div>
-            <h1>{title}</h1>
+            <h1>{enterpriseAI.title}：<span>{enterpriseAI.subtitle}</span></h1>
             <p class="hero-subtitle">{description}</p>
             <nav class="reading-paths" aria-label="选择研报阅读入口" data-pagefind-ignore>
               <a href="#exec-summary">先读摘要</a>
-              <a href="#sec-2-1">比较六种用法</a>
-              <a href="#chapter-3">看两道验收题</a>
+              <a href="#sec-2-1">交互方式对照表</a>
+              <a href="#sec-5-4">趋势判断</a>
             </nav>
             <div class="hero-meta-grid">
               <div class="hero-meta-item">
-                <span class="hero-meta-label">研究篇幅</span>
-                <span class="hero-meta-val">{lengthLabel}</span>
-              </div>
-              <div class="hero-meta-item">
                 <span class="hero-meta-label">主要问题</span>
-                <span class="hero-meta-val">初稿以后还有多少工作</span>
+                <span class="hero-meta-val">人与 AI 的交互方式如何演变</span>
               </div>
               <div class="hero-meta-item">
                 <span class="hero-meta-label">观察对象</span>
-                <span class="hero-meta-val">办公软件、桌面助手与团队工作流</span>
+                <span class="hero-meta-val">办公软件、桌面助手与智能体</span>
               </div>
               <div class="hero-meta-item">
                 <span class="hero-meta-label">修订日期</span>
-                <span class="hero-meta-val">2026 年 12 月 14 日</span>
+                <time class="hero-meta-val" datetime={updatedDate.toISOString().slice(0, 10)}>{updatedLabel}</time>
               </div>
             </div>
           </div>
@@ -154,170 +149,104 @@ const updatedDate = new Date('2026-12-14');
         <div class="report-body">
           <!-- Executive Summary -->
           <section class="exec-summary" id="exec-summary">
-            <div class="exec-header">
-              <h2 class="exec-title">我会先看这四件事</h2>
-              <span class="exec-tag">研究摘要</span>
-            </div>
-            <div class="exec-grid">
-              <div class="exec-card">
-                <div class="exec-card-num">01　投入</div>
-                <h3>钱花得多，不能说明省了多少工</h3>
-                <p>
-                  市场支出、个人节约的时间和企业的利润各有各的算法。要看交互设计的影响，我选了两件可以重新做一遍的工作。
-                </p>
-              </div>
-              <div class="exec-card">
-                <div class="exec-card-num">02　修改</div>
-                <h3>同一句话，改在原处和另写一份差别很大</h3>
-                <p>
-                  初稿交付后再换一次统计口径。看谁能找全相关的表格、图和文字，又保得住同事其间自己改的那几处。
-                </p>
-              </div>
-              <div class="exec-card">
-                <div class="exec-card-num">03　交接</div>
-                <h3>让没有读过聊天记录的人来接手</h3>
-                <p>
-                  下一位同事能否找到数字原出处、辨认上一次的例外、独立完成下一期周报？这里最费时的几步，值得先做进软件。
-                </p>
-              </div>
-              <div class="exec-card">
-                <div class="exec-card-num">04　取舍</div>
-                <h3>有些停顿我愿意保留</h3>
-                <p>
-                  找材料可以分头去做。两份公告彼此矛盾、统计范围变了，或要把成品发给别人，我希望助手停下来，给我看具体差别。
-                </p>
-              </div>
-            </div>
+            <h2 class="exec-title">研究摘要</h2>
+            <p>
+              2025 年 2 月，OpenAI 推出 ChatGPT 深度研究时，特意提到用户可以离开电脑，报告写完会收到通知。到 2026 年 2 月，<a href="https://openai.com/index/introducing-deep-research/">同一篇发布说明</a>又介绍了如何在研究途中打断 AI，补充新材料，调整调查方向。
+            </p>
+            <p>
+              把同一份报告交给 AI，搜集材料时可以让它独立工作，碰到两份证据互相矛盾，可以停下来讨论，写到结论，又可以直接在原稿上逐句推敲。<strong>人和 AI 的分工，开始随着一项工作的进展而改变。</strong>
+            </p>
+            <p>
+              本文对照 ChatGPT、Claude、Microsoft 365 和 Kimi 的产品演变，结合公开的用户行为研究，考察六种交互方式。贯穿这些变化的一条线索，是用户把工作交给 AI 之后，还能在多大程度上改变它接下来的做法。
+            </p>
           </section>
 
           <!-- ==================== CHAPTER 1 ==================== -->
           <section id="chapter-1" class="chapter-section">
             <div class="chapter-header">
               <span class="chapter-num">CHAPTER 01</span>
-              <h2>从第一份草稿到有人肯签字</h2>
+              <h2>从问答到任务委派</h2>
               <p class="chapter-lead">
-                做 LearnBranch 时，我觉得，模型交来的回答再好，也应当由我决定什么时候收进自己的笔记。换成一家公司的工作，这一下确认就有点复杂了。发出指令、读过原始材料、最后署名的，往往分属不同的人。
+                在对话框里，「停一下」通常只会中止一段回答。换成一个正在浏览网页、整理文件的 AI 助手，按下停止键以后，用户得知道它已经做了什么，哪些结果还能用，以及从哪一步继续。
               </p>
             </div>
 
-            <h3 id="sec-1-1"><span class="sec-idx">1.1</span> 两份报告回答的是两个问题</h3>
+            <h3 id="sec-1-1"><span class="sec-idx">1.1</span> 工作界面里多了什么</h3>
             <p>
-              <a href="https://menlovc.com/perspective/2026-the-state-of-enterprise-ai/">Menlo Ventures 2026 年的估算</a>把企业使用生成式 AI 的支出和训练模型的投入分开列。沿用这一版的可比口径，前一项在 2025 年约为 330 亿美元，至 2026 年 9 月约为 1,768 亿美元，约是前者的 5.4 倍。这是市场规模的估算。具体到一家公司的办公软件，采购部门手里的账单可以回答花了多少钱，回答不了同事用它做成了什么。
+              一个能为完成目标而选择工具、连续执行多个步骤的 AI 助手，通常称为智能体（Agent）。2025 年初，ChatGPT 深度研究可以自行搜索资料、阅读网页、汇总结果。到 7 月，<a href="https://openai.com/index/introducing-chatgpt-agent/">ChatGPT agent</a> 把浏览器操作纳入任务。遇到需要自己处理的页面，用户可以接过浏览器，操作完再交还给助手。
             </p>
             <p>
-              我曾想从<a href="https://www.mckinsey.com/capabilities/quantumblack/our-insights/the-state-of-ai-2025">麦肯锡 2025 年的全球调查</a>里找一个能与之对照的收益数字。88% 的受访者说，组织中至少有一项业务经常使用 AI。39% 的受访者认为 AI 对企业整体的息税前利润（EBIT）有所贡献。约 6% 的受访者同时满足报告划定的两个条件，估计 AI 的贡献至少占 EBIT 的 5%，并且认为 AI 给组织带来了显著价值。
+              同年 9 月，微软在 <a href="https://techcommunity.microsoft.com/blog/excelblog/building-agent-mode-in-excel/4457320">Excel 的 Agent Mode</a> 里走了另一条路。用户描述想做的分析，助手直接在工作簿里写公式、建透视表、画图。哪项假设不合适，分析师可以亲手改一个单元格，让整张表重算，省去一轮文字解释。
+            </p>
+            <p>
+              到了 2026 年 4 月，OpenAI 发布<a href="https://openai.com/index/introducing-workspace-agents-in-chatgpt/">工作区智能体</a>，团队可以共用一套做法，让任务在云端定时运行。一次工作从何时开始，也成了可以预先约定的事。周五下午到了，助手就去整理本周的客户反馈，未必有谁在那一刻打开了聊天窗口。
+            </p>
+            <p>
+              这几种设计改变了人向软件交代工作的方式。<strong>输入框可以说明目标，选区可以指明对象，日程可以决定何时开始。</strong>原本要用一段话讲清楚的要求，现在有一部分可以直接从工作现场取得。
+            </p>
+
+            <h3 id="sec-1-2"><span class="sec-idx">1.2</span> 直接委派会逐渐取代反复讨论吗</h3>
+            <p>
+              请 Claude 拟一封回信，交代要求后就拿到成稿，属于「直接委派」。如果先写一版，再一起调整措辞、补充理由，属于「反复修改」。<a href="https://www.anthropic.com/research/anthropic-economic-index-january-2026-report">Anthropic 的经济指数</a>把这两种用法分开统计，另有学习、验证等类别。
+            </p>
+            <p>
+              2026 年 10 月，Claude 个人版会话样本中，直接委派占 <strong>35.73%</strong>，反复修改占 <strong>29.24%</strong>。过去十四个月里，两种用法各有七个月占比更高。2025 年 9 月至 2026 年 3 月，反复修改更常见。2026 年 4 月至 10 月，直接委派更常见。
             </p>
 
             <ReportFigure
               id="fig-1"
-              title="图 1｜企业花了多少钱，受访者怎样评价成效"
-              subtitle="左图是市场估算，右图是受访者的回答。两边没有一一对应的公司样本。"
-              source="来源为 Menlo Ventures 2026 年企业 AI 报告及麦肯锡 2025 年全球调查。右图各项可以重叠，6% 指符合两个条件的受访者占比。"
+              title="图 1｜直接委派与反复修改的会话占比"
+              subtitle="Claude 个人版全球样本 · 2025.01–2026.10"
+              reference={{ label: 'Anthropic Economic Index', href: 'https://www.anthropic.com/research/economic-index-data-release-december-2026' }}
+              source="2026 年 12 月 15 日更新。阴影区表示纳入 Cowork 后的月份。2026 年 10 月起，Chat 与 Cowork 合并抽样。"
+              minWidth={0}
             >
               <ChartsPart1 figure={1} />
             </ReportFigure>
 
             <p>
-              把左右两边连起来，说大量投入只换来了少量利润，很诱人。可是这两份材料连调查时间和对象都不同。麦肯锡调查中，上述 6% 的受访者更常报告自己所在的组织从根本上改过工作流程。也可能恰恰是原来管理得较好的组织，两件事都做得好。这条线索使我想起<a href="/posts/industrial-revolution-electric/">工厂电气化</a>时那些挪过位置的机床。我想看看办公室里哪些事情也要跟着挪一挪。
-            </p>
-
-            <div class="callout">
-              <div class="callout-label">我给这份研究划的范围</div>
-              <p>
-                下文把公开资料、我做工具时的经验和我设计的验收题分开。产品文档能证明有某个入口。交给它同一份文件，谁花的时间更短，谁漏改的地方更少，要在同样的条件下动手试过才能知道。第三章给出试法，供拿自己的材料复核。
-              </p>
-            </div>
-
-            <h3 id="sec-1-2"><span class="sec-idx">1.2</span> 模型再好一些，哪些操作还用得着</h3>
-            <p>
-              假定一份调查有两百页。旧工具一次只能看十页，得由人把文件拆开，分别问二十次，再拼起来。哪天模型能一次读进整本书，还找得到表下那行小字，这份分段的工夫多半可以省掉。可刚才那句「AI 对利润有所贡献」，是谁说的，按什么口径算的，依旧得有人说清楚。
+              两条线在 4 月交叉，恰好赶上 Anthropic 扩大采样范围。过去只统计聊天，后来连交给 Cowork 处理的任务也算进来。要判断同一批人是否更愿意放手，还需要在同一类工作中观察他们如何使用同一款工具。
             </p>
             <p>
-              里奇·萨顿的<a href="https://nparikh.org/assets/pdf/sipa6545/readings/sutton-bitter-lesson.pdf">《苦涩的教训》</a>讨论的是人工智能研究。能不断借助更多计算的搜索和学习方法，长远看常能超过精心编入许多人类经验的做法。我把这个提醒借来读产品，暂把操作分成下面三类。这是我的分法，换一种任务，同一项操作也可能换一类。
+              两位作者各自与助手谈了十轮。一位在比较十种开头，另一位每次都得重申助手刚刚忘记的要求。<strong>仅凭对话轮数，很难看出谁在创作，谁在返工。</strong>
             </p>
-            <ul class="clean-list">
-              <li>
-                <span class="badge badge-signal">仍要保留</span>
-                知道原文在哪里，能单独撤回一处改动，知道谁同意发出成品。即使文字次次都答得好，几个人一起做事，仍有理由留下这些记录。
-              </li>
-              <li>
-                <span class="badge badge-scaffold">暂时帮忙</span>
-                为了迁就一次能读的篇幅，规定每份文件怎样拆、怎样命名。遇到新版本，我会先拿老任务去掉这些步骤重跑一次，看看还会不会出原来的错。
-              </li>
-              <li>
-                <span class="badge badge-noise">可能添乱</span>
-                一遍遍点「继续」，却没有一回知道点过以后会发生什么。假如连最认真校对的人也说不出几次确认各自拦住了哪种错误，我很怀疑这些打断值不值得。
-              </li>
-            </ul>
 
-            <h3 id="sec-1-3"><span class="sec-idx">1.3</span> 从接到材料到交给下一个人</h3>
+            <h3 id="sec-1-3"><span class="sec-idx">1.3</span> 谁更常在中途打断 AI</h3>
             <p>
-              我会把一个具体任务从头到尾做一遍，另外请一个没看过这次对话的人来接手。沿途只要有人重新抄写、回头找资料、重做已经做过的事，或者根本不敢继续，就停一下，记清他当时缺的是什么。
+              <a href="https://www.anthropic.com/research/measuring-agent-autonomy">Anthropic 对 Claude Code 的研究</a>记录了助手每轮连续工作的时长。一轮从它开始执行算起，到做完、提问或被用户打断为止。2025 年 10 月至 2026 年 1 月，中位数一直在 45 秒左右。变化集中在少数长任务上，第 99.9 百分位的时长从不到 25 分钟延长到超过 45 分钟。
             </p>
-
-            <div class="four-lens-grid">
-              <div class="lens-card">
-                <div class="lens-card-top">
-                  <span class="lens-num">01</span>
-                  <h4>拿到材料</h4>
-                </div>
-                <p>文件夹里有两份同名年报，一份后来更正过。开始之前能看清实际取用了哪一份吗？</p>
-                <div class="lens-verdict">记下找文件、转格式、重新上传的时间。</div>
-              </div>
-              <div class="lens-card">
-                <div class="lens-card-top">
-                  <span class="lens-num">02</span>
-                  <h4>改得动</h4>
-                </div>
-                <p>只想改第三行的单位，却收到了一张全新的表。哪里还动过，能单独撤回来吗？</p>
-                <div class="lens-verdict">核对该改的、误改的和漏改的地方。</div>
-              </div>
-              <div class="lens-card">
-                <div class="lens-card-top">
-                  <span class="lens-num">03</span>
-                  <h4>接得住</h4>
-                </div>
-                <p>表格接着要重算，演示稿还要挪图。能打开文件只是第一步。</p>
-                <div class="lens-verdict">换个单价，公式和引用它的图都要跟着变。</div>
-              </div>
-              <div class="lens-card">
-                <div class="lens-card-top">
-                  <span class="lens-num">04</span>
-                  <h4>交得出去</h4>
-                </div>
-                <p>明天换个人值班，他知道口径和例外吗？他能看到的材料，是否恰好够用？</p>
-                <div class="lens-verdict">让接手人独立做第二次，记录求助和等待。</div>
-              </div>
-            </div>
+            <p>
+              人怎样监督这些操作？累计会话不足 50 次的用户，约有两成会话开启全自动批准。累计到 750 次会话时，这个比例超过四成。与此同时，熟悉工具的用户更常主动叫停。用过十次左右的用户，每百轮约打断五次，经验更丰富的用户约打断九次。
+            </p>
 
             <ReportFigure
               id="fig-2"
-              title="图 2｜模型能力提高以后，一项操作还值不值得留"
-              subtitle="从帮模型读材料，到帮人复核与交接"
-              source="上图是作者的判断示意，虚线不代表实际测出的临界值。下面四个问题用于逐项核对。"
+              title="图 2｜Claude Code 用户怎样介入任务"
+              subtitle="使用经验更丰富的人，既更常允许自动执行，也更常在执行中介入。"
+              reference={{ label: 'Anthropic，智能体自主性研究，图 2、图 3', href: 'https://www.anthropic.com/research/measuring-agent-autonomy' }}
+              source="左图按会话统计，右图按执行轮次统计。数值为原文概数。"
             >
               <ChartsPart1 figure={2} />
             </ReportFigure>
 
-            <h3 id="sec-1-4"><span class="sec-idx">1.4</span> 从写代码借两样东西</h3>
             <p>
-              常听人拿编程举例，仿佛有了编译器和测试，写程序的人就一定省事。我在<a href="/posts/agent-coding-early-vs-maintenance/">自己的项目</a>里也遇到过程序改得太快，理解跟不上的情形。要是只准我从写代码的工具里挑两样搬进办公室，我会选下面这两样。
+              一种解释是，熟悉工具的人把注意力从逐项批准移到了判断方向。我在<a href="/posts/agent-coding-early-vs-maintenance/">维护自己的项目</a>时，也更在意助手准备修改哪些文件。让它连读十个文件通常没什么问题。一旦发现它打算为一个局部问题改动公共接口，我就有理由叫停，先谈清楚这一步的代价。
+            </p>
+
+            <h3 id="sec-1-4"><span class="sec-idx">1.4</span> 怎样识别交互噪音</h3>
+            <p>
+              <strong>有些操作源于一代模型的局限。</strong>文档太长，用户要先拆开上传。助手看不到当前窗口，用户得把选中的内容再贴一次。
             </p>
             <p>
-              拿一份已经花了一周时间核过的工作簿来试。周五下午来了一个更正说明，改的是其中一个数字。
+              里奇·萨顿在<a href="https://nparikh.org/assets/pdf/sipa6545/readings/sutton-bitter-lesson.pdf">《苦涩的教训》</a>中讨论过计算能力的增长如何改变人工智能研究中的技术取舍。借用这个思路，产品团队每逢模型升级，都可以拿同一项任务再试一遍，看看过去为弥补模型能力不足而增设的步骤，如今还能省去哪些。
             </p>
-            <ul class="clean-list">
-              <li>
-                <strong>逐处比较新旧版本。</strong> 我想看到这个数字在表格、脚注、图和结论里各改成了什么。原来那一周费过的心思，不能因为又生成了一份文件就全得重来。
-              </li>
-              <li>
-                <strong>把犯过的错留成下次能再做的题。</strong> 譬如一家公司用元，另一家用万元。把两种都放进样本，改完公式再跑一遍。工作簿同样能检查合计、期间和单位。至于两家的收入到底能不能合在一起比，光靠加法算对了还不够。
-              </li>
-            </ul>
+            <p>
+              <strong>另一些操作承担着长期的协作需求。</strong>两位同事对一项指标各有解释，模型读过所有材料也无法替团队约定今后采用哪种口径。此时一次及时的追问，能省下此后许多次争论。
+            </p>
             <div class="callout">
-              <div class="callout-label">一个常被忽略的方便</div>
+              <div class="callout-label">判断一项操作的价值</div>
               <p>
-                我不一定要看完助手做过的每一个动作。能把一处改动退回上个版本，能拿同一组例子再试一次，才使我敢把还没想清楚的办法也交给它试。
+                看人做完这一步，究竟改变了什么。圈定范围、改掉假设、决定向谁发布，都会影响后续工作。反复搬运同一段材料，或面对没有新信息的提示一再点击「继续」，才是本文所说的交互噪音。
               </p>
             </div>
           </section>
@@ -326,654 +255,399 @@ const updatedDate = new Date('2026-12-14');
           <section id="chapter-2" class="chapter-section">
             <div class="chapter-header">
               <span class="chapter-num">CHAPTER 02</span>
-              <h2>六种协作方式，放在同一件事里看</h2>
+              <h2>六种交互方式的演变</h2>
               <p class="chapter-lead">
-                替我找出一张表、在表里改一个数、下个月还照此办理，是三次很不同的请求。谈产品时，我常把它们一句话说完，试用时才知道中间有多少事还得自己来。
+                先选中三封邮件，告诉 AI「按客户整理」。看过结果，再请它每周五照此处理本周来信。鼠标指明了样本，语言说明了分类方法，日程决定了何时再做。一个人已经用三种方式交代了同一件工作。
               </p>
             </div>
 
-            <h3 id="sec-2-1"><span class="sec-idx">2.1</span> 我会在什么时候换一种工具</h3>
-            <p>
-              下表有的行讲界面，有的讲任务怎样分工。它们经常一起出现。把它们暂且分开，是为了看清一个功能单独解决了哪一步的麻烦。图上的位置是我在改稿与交接这类工作中的取舍。
-            </p>
-
-            <ReportFigure
-              id="fig-3"
-              title="图 3｜哪些做法值得长期保留"
-              subtitle="横向看下一位同事接手是否方便，纵向看模型进步后这一步是否仍有用。"
-              source="图示表达作者对工作方式的判断。点的位置没有数值含义，不能按两点间的距离给产品打分。"
-            >
-              <ChartsPart1 figure={3} />
-            </ReportFigure>
-
-            <div class="table-wrap" tabindex="0" role="region" aria-label="六组交互形态对照表，可横向滚动">
+            <h3 id="sec-2-1"><span class="sec-idx">2.1</span> 人怎样把一件事交给 AI</h3>
+            <div class="table-wrap" tabindex="0" role="region" aria-label="六种交互方式的变化，可横向滚动">
               <table>
                 <thead>
                   <tr>
-                    <th style="width:17%;">操作方式</th>
-                    <th style="width:14%;">我的判断</th>
-                    <th style="width:21%;">例子</th>
-                    <th style="width:18%;">适合做什么</th>
-                    <th style="width:30%;">容易忽略的问题</th>
+                    <th style="width:19%;">交互方式</th>
+                    <th style="width:25%;">常见做法</th>
+                    <th style="width:30%;">近两年的变化</th>
+                    <th style="width:26%;">人的作用</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr>
-                    <td><strong>日常对话</strong></td>
-                    <td><span class="badge badge-scaffold">看任务</span></td>
-                    <td>问答窗口</td>
-                    <td>厘清一段原文</td>
-                    <td>修改要回到哪一份原稿？</td>
+                    <td><strong>对话</strong></td>
+                    <td>提问，阅读回答</td>
+                    <td>讨论计划，执行中补充条件</td>
+                    <td>澄清目标，调整方向</td>
                   </tr>
                   <tr>
-                    <td><strong>原稿共编</strong></td>
-                    <td><span class="badge badge-signal">保留</span></td>
-                    <td>文档与表格编辑器</td>
-                    <td>修改已圈出的范围</td>
-                    <td>原注释和公式会不会跟着丢？</td>
+                    <td><strong>共同编辑</strong></td>
+                    <td>把生成内容贴回原稿</td>
+                    <td>在选区内改写，逐处比较版本</td>
+                    <td>亲手修改或采纳建议</td>
                   </tr>
                   <tr>
-                    <td><strong>插件与桌面助手</strong></td>
-                    <td><span class="badge badge-dual">分工</span></td>
-                    <td>Copilot、Kimi Work</td>
-                    <td>从选区或文件夹开始</td>
-                    <td>换到另一个窗口，出处还在吗？</td>
+                    <td><strong>办公与桌面助手</strong></td>
+                    <td>逐一上传附件</td>
+                    <td>读取当前工作簿或指定目录</td>
+                    <td>选择工作对象和访问范围</td>
                   </tr>
                   <tr>
-                    <td><strong>后台协作</strong></td>
-                    <td><span class="badge badge-signal">保留</span></td>
-                    <td>深度研究、并行助手</td>
-                    <td>分别核查多份资料</td>
-                    <td>两边意见冲突时谁来处理？</td>
+                    <td><strong>后台委派</strong></td>
+                    <td>等一轮结果，再发下一条指令</td>
+                    <td>多项工作并行，允许中途改向</td>
+                    <td>安排优先级，处理分歧</td>
                   </tr>
                   <tr>
-                    <td><strong>流程与技能</strong></td>
-                    <td><span class="badge badge-scaffold">看任务</span></td>
-                    <td>Dify、n8n、Skills</td>
-                    <td>按约定重复操作</td>
-                    <td>流程变过一次，谁负责修改？</td>
+                    <td><strong>工作流与技能</strong></td>
+                    <td>每次重述要求或逐步配置流程</td>
+                    <td>共享规则、样例和工具</td>
+                    <td>示范做法，维护例外</td>
                   </tr>
                   <tr>
-                    <td><strong>界面操作与语音</strong></td>
-                    <td><span class="badge badge-noise">看环境</span></td>
-                    <td>代操作、口述输入</td>
-                    <td>减少手工录入</td>
-                    <td>中途认错对象，能否及时发现？</td>
+                    <td><strong>语音与界面操作</strong></td>
+                    <td>口述一段完整指令</td>
+                    <td>结合屏幕选区和浏览器操作</td>
+                    <td>指明对象，必要时接管</td>
                   </tr>
                 </tbody>
               </table>
             </div>
             <p class="table-mobile-hint" aria-hidden="true" data-pagefind-ignore>左右滑动查看完整对照表</p>
 
-            <!-- Interactive Filter Bar -->
-            <div class="filter-bar" role="group" aria-label="按判定类别筛选深度拆解卡片" data-pagefind-ignore>
-              <span class="filter-label">按用途筛选</span>
-              <button type="button" class="filter-btn active" data-filter="all" aria-pressed="true">全部 6 组</button>
-              <button type="button" class="filter-btn" data-filter="signal" aria-pressed="false">值得保留</button>
-              <button type="button" class="filter-btn" data-filter="dual" aria-pressed="false">适合分工</button>
-              <button type="button" class="filter-btn" data-filter="scaffold" aria-pressed="false">随任务取舍</button>
-              <button type="button" class="filter-btn" data-filter="noise" aria-pressed="false">依环境而定</button>
+            <ReportFigure
+              id="fig-3"
+              title="图 3｜说出「按客户整理」之前，界面已经传达了什么"
+              subtitle="同一句指令，选中对象和授权范围决定了助手从哪里开始。"
+              source="交互示例。选区表达本次意图，可访问的内容由应用权限决定。"
+            >
+              <ChartsPart1 figure={3} />
+            </ReportFigure>
+
+            <div class="filter-bar" role="group" aria-label="按交互环节筛选" data-pagefind-ignore>
+              <span class="filter-label">按环节阅读</span>
+              <button type="button" class="filter-btn active" data-filter="all" aria-pressed="true">全部 6 种</button>
+              <button type="button" class="filter-btn" data-filter="interpret" aria-pressed="false">讨论目标</button>
+              <button type="button" class="filter-btn" data-filter="edit" aria-pressed="false">操作文件</button>
+              <button type="button" class="filter-btn" data-filter="research" aria-pressed="false">委派与复用</button>
+              <button type="button" class="filter-btn" data-filter="input" aria-pressed="false">语音与接管</button>
               <span class="filter-label" data-filter-count role="status"></span>
             </div>
 
-            <!-- PARADIGM 1 -->
-            <article class="paradigm-card card-scaffold" data-category="scaffold" id="sec-2-2">
+            <article class="paradigm-card card-scaffold" data-category="interpret" id="sec-2-2">
               <div class="paradigm-head">
-                <h3><span class="sec-idx">2.2</span> 对话最能帮我把话问准</h3>
-                <span class="badge badge-scaffold">随任务取舍</span>
-              </div>
-              <div class="paradigm-reps">
-                适合还不知道该改哪一处的时候。
+                <h3><span class="sec-idx">2.2</span> 对话在工作中途重新出现</h3>
+                <span class="badge badge-scaffold">讨论目标</span>
               </div>
               <p>
-                请人替我写一句摘要，常常说了三回还是嫌不对劲。等到两句都摆在面前，指着差别问「把这个词换掉，意思还一样吗」，倒很快看清我本来想说什么。对话把我列不全的条件，一次一次问了出来。
+                研究员请 AI 调查客户流失的原因。双方得先明确「流失」的定义。按停止付费统计，要查账单。按连续三个月没有登录统计，要查使用记录。
               </p>
               <p>
-                可要是其中一句已经被写进二十页的报告，我对它的要求就变了。刚才的讨论再好，也得能把选中的那一句放回正文，让我看见它跟上下两段合不合。这个动作多做几次，我就愿意离开聊天窗口。
+                假如第一批材料中出现了一群仍在年约内、却已连续数月停用产品的客户，研究员也许想把他们单独列为一组。<a href="https://help.openai.com/en/articles/10500283-deep-research-in-chatgpt">深度研究允许在执行中补充指令</a>。等看到第一批证据再调整问题，比一开始就猜全所有例外容易得多。
               </p>
-              <div class="lens-mini-grid">
-                <div class="lens-pill"><span class="lp-k">起点</span><span class="lp-v">回到原文</span></div>
-                <div class="lens-pill"><span class="lp-k">修改</span><span class="lp-v">保留两种解释</span></div>
-                <div class="lens-pill"><span class="lp-k">验收</span><span class="lp-v">摘录标页码</span></div>
-                <div class="lens-pill"><span class="lp-k">交接</span><span class="lp-v">记下选用理由</span></div>
-              </div>
             </article>
 
-            <!-- PARADIGM 2 -->
-            <article class="paradigm-card card-signal" data-category="signal" id="sec-2-3">
+            <article class="paradigm-card card-signal" data-category="edit" id="sec-2-3">
               <div class="paradigm-head">
-                <h3><span class="sec-idx">2.3</span> 让已经核过的东西留在原处</h3>
-                <span class="badge badge-signal">值得保留</span>
-              </div>
-              <div class="paradigm-reps">
-                适合对一份已有人读过、改过的材料继续动笔。
+                <h3><span class="sec-idx">2.3</span> 选区接替了一部分文字说明</h3>
+                <span class="badge badge-signal">操作文件</span>
               </div>
               <p>
-                拿一张表格举例。昨天我费了半小时给几个异常值加了批注。今天换算单位，数字变了，批注还该跟着相应的行走。假如助手替我生成了一张排版很漂亮的新表，它花了十秒钟，我花的那半小时可能全白费了。
+                请 AI 把一段话写短，往往要先交代「第几页、哪一段、从哪句话到哪句话为止」。在原稿里划一下，这几个问题就都有了答案。<strong>选区也限定了修改范围。</strong>用户划出这一段，就有理由期待旁边的文字保持原样。
               </p>
               <p>
-                判断一次共编好不好用，我会多做一个动作。把助手关掉，在下一个人要用的软件里打开文件，换一项输入。公式跟着重算吗，原来引用的图更新吗，删改记录留着吗？这些问题往往到交付以后才暴露。
+                到了电子表格里，共编的意义更具体。<a href="https://support.microsoft.com/en-us/excel/copilot/get-started-with-copilot-in-excel">Excel 中的 Copilot</a> 用工作簿本身的公式和图表完成分析。用户既可以继续要求 AI 调整，也可以直接改动输入值。保留公式，等于保留了人下一步亲手操作的可能。
               </p>
-              <div class="lens-mini-grid">
-                <div class="lens-pill"><span class="lp-k">起点</span><span class="lp-v">圈出修改范围</span></div>
-                <div class="lens-pill"><span class="lp-k">修改</span><span class="lp-v">撤回单项改动</span></div>
-                <div class="lens-pill"><span class="lp-k">验收</span><span class="lp-v">检查公式与图表</span></div>
-                <div class="lens-pill"><span class="lp-k">交接</span><span class="lp-v">保留同事批注</span></div>
-              </div>
             </article>
 
-            <!-- PARADIGM 3 -->
-            <article class="paradigm-card card-dual" data-category="dual" id="sec-2-4">
+            <article class="paradigm-card card-signal" data-category="edit" id="sec-2-4">
               <div class="paradigm-head">
-                <h3><span class="sec-idx">2.4</span> 选中一个格子，还是打开一个目录</h3>
-                <span class="badge badge-dual">适合分工</span>
-              </div>
-              <div class="paradigm-reps">
-                比较办公软件中的操作入口与能跨文件做事的桌面助手。
+                <h3><span class="sec-idx">2.4</span> 内嵌助手和桌面助手各自看见什么</h3>
+                <span class="badge badge-signal">操作文件</span>
               </div>
               <p>
-                我把鼠标停在第三行，说「查一查这个数」，已经交代了一半意思。至于另一半，要看凭据还在不在这个工作簿里。
+                在文档里选中一段合同条款，请助手解释这段话，编辑器已经提供了准确的位置。要查这段话在过去两年签过的合同里改了几次，合适的起点就成了装着历次版本的目录。
               </p>
-              <ul class="clean-list">
-                <li>
-                  <a href="https://support.microsoft.com/en-us/excel/copilot/get-started-with-copilot-in-excel">Excel 里的 Copilot</a> 可以编辑单元格、公式和工作表。若任务只是在当前表里解释差值，能直接对着选中位置来回商量，起点就很合适。
-                </li>
-                <li>
-                  若上一版在本地目录，另有两份补发的说明，问题就跨出了这张表。像 <a href="https://support.claude.com/en/articles/13345190-get-started-with-claude-cowork">Claude Cowork</a>、<a href="https://www.kimi.com/help/kimi-work/overview">Kimi Work</a> 这样从文件着手的助手，可以把几份材料放在一起处理。等到我把工作簿交还给同事，还得检查他有没有办法回到那份说明。
-                </li>
-              </ul>
-              <div class="lens-mini-grid">
-                <div class="lens-pill"><span class="lp-k">起点</span><span class="lp-v">限定资料目录</span></div>
-                <div class="lens-pill"><span class="lp-k">修改</span><span class="lp-v">看清修改文件</span></div>
-                <div class="lens-pill"><span class="lp-k">验收</span><span class="lp-v">回原软件打开</span></div>
-                <div class="lens-pill"><span class="lp-k">交接</span><span class="lp-v">带上出处</span></div>
-              </div>
+              <p>
+                <a href="https://claude.com/product/cowork">Claude Cowork</a> 和 <a href="https://www.kimi.com/help/kimi-work/overview">Kimi Work</a> 把可操作的范围扩展到一组文件。桌面助手可以先找出条款发生变化的几份合同，法务人员再回到编辑器逐字修改。两种入口有长期共存的理由。人在文件间寻找关联时需要看得广，落笔时又需要指得准。
+              </p>
             </article>
 
-            <!-- PARADIGM 4 -->
-            <article class="paradigm-card card-signal" data-category="signal" id="sec-2-5">
+            <article class="paradigm-card card-dual" data-category="research" id="sec-2-5">
               <div class="paradigm-head">
-                <h3><span class="sec-idx">2.5</span> 把工作分下去以后，谁来合</h3>
-                <span class="badge badge-signal">值得保留</span>
-              </div>
-              <div class="paradigm-reps">
-                可以对照 <a href="https://help.openai.com/en/articles/10500283-deep-research-in-chatgpt">ChatGPT 的深度研究</a>选择站点与检查引文的做法，和 <a href="https://www.kimi.com/help/agent/agent-overview">Kimi 的多 Agent 协作</a>。
+                <h3><span class="sec-idx">2.5</span> 人可以离开，几项工作也可以同时进行</h3>
+                <span class="badge badge-dual">委派与复用</span>
               </div>
               <p>
-                五家公司各自发布了新公告，查找原件的时候，可以分五路走。若目标是比较五家的价格变动，还得先商量一句，按标价比还是按折后价比？从哪一天起算？若一家按年、一家按月、一家连使用量也没说明，分得越早，合起来时越费劲。
+                <strong>后台运行改变了人的等待方式，并行执行改变了任务的分工。</strong>哪怕只有一个助手，也能在夜里整理材料。反过来，十个助手同时查资料，如果每过两分钟就要用户确认一次，人依然走不开。
               </p>
               <p>
-                对一项跑半小时的工作，我不想看每一秒的动作。我希望开始时能看见查找范围和预计花费，中途只有在我的回答会改变下一步做法时才来找我。两条路互不相干，其中一条查不到资料，先把另一条做完就好。等我回来，别把「没查到」写成「没有变化」。
+                <a href="https://www.anthropic.com/research/multi-agent-research-system">Anthropic 公开的研究系统设计</a>和 <a href="https://www.kimi.com/help/agent/agent-overview">Kimi 的智能体集群</a>都涉及把任务分给多个助手。查五家公司的公告可以分头做，决定五家公司的报价能否放在一起比较，则要等材料汇合。
               </p>
-              <div class="lens-mini-grid">
-                <div class="lens-pill"><span class="lp-k">起点</span><span class="lp-v">拆开独立问题</span></div>
-                <div class="lens-pill"><span class="lp-k">修改</span><span class="lp-v">暂停一项任务</span></div>
-                <div class="lens-pill"><span class="lp-k">验收</span><span class="lp-v">列出分歧</span></div>
-                <div class="lens-pill"><span class="lp-k">交接</span><span class="lp-v">留下未决事项</span></div>
-              </div>
+              <p>
+                这会改变进度界面的用途。五项里四项已经做完，剩下一项是网页暂时打不开，还是两份公告相互矛盾？前者可以稍后重试，后者值得现在就请用户看一眼。
+              </p>
+              <ReportFigure
+                id="fig-4"
+                title="图 4｜后台运行与并行分工"
+                subtitle="前者改变人等待的方式，后者改变任务之间的关系。"
+                source="流程示意。各节点表示工作次序，间距不表示耗时。"
+              >
+                <ChartsPart1 figure={4} />
+              </ReportFigure>
             </article>
 
-            <ReportFigure
-              id="fig-4"
-              title="图 4｜从同一份材料开始，三种交付方式"
-              subtitle="比较一直对话、回到原稿和后台分头做事三种过程。"
-              source="示意图画的是可以怎样安排人和助手的工作。选择哪一种取决于材料和任务，复杂的办法也会带来额外开销。"
-            >
-              <ChartsPart1 figure={4} />
-            </ReportFigure>
-
-            <!-- PARADIGM 5 -->
-            <article class="paradigm-card card-scaffold" data-category="scaffold" id="sec-2-6">
+            <article class="paradigm-card card-dual" data-category="research" id="sec-2-6">
               <div class="paradigm-head">
-                <h3><span class="sec-idx">2.6</span> 哪些步骤该写死，哪些可以用几句话交代</h3>
-                <div class="head-badge-pair">
-                  <span class="badge badge-scaffold">看任务</span>
-                  <span class="badge badge-signal">两种写法可以并用</span>
-                </div>
-              </div>
-              <div class="paradigm-reps">
-                流程编辑器如 Dify、n8n。另可参考 <a href="https://agentskills.io/specification">Agent Skills 规范</a>与 <a href="https://modelcontextprotocol.io/docs/learn/server-concepts">MCP 的工具说明</a>。
+                <h3><span class="sec-idx">2.6</span> 下次照这样做</h3>
+                <span class="badge badge-dual">委派与复用</span>
               </div>
               <p>
-                刚画流程图的时候，矩形框一只接一只，连起来很清楚。后来每遇到一家措辞不同的公司，就得另画一条线。若只是想说「找到与去年的订阅收入相当的项目，改过名称的请说明理由」，我宁可把这句话写下来，另附两条容易认错的例子。
+                一位客服主管刚改好一封回信，希望同事下次也按这个标准处理。过去他可以发一份提示词，或者请人把每个判断画进工作流。2025 年 10 月发布的 <a href="https://claude.com/resources/articles/skills">Agent Skills</a> 提供了另一种做法，把说明、范例和脚本放在一起，助手遇到相应任务时再读取。
               </p>
               <p>
-                但我不愿把所有框都擦掉。原始材料不全，须留空，不能算作零。成品未复核，只能存为草稿。这些要求一旦定下，就值得交给程序逐项检查。软件更新后，还可以把过去出过错的文件拿来再试。
+                客服主管可以在<a href="https://agentskills.io/specification">技能说明</a>里放两封措辞相近、处理方式不同的投诉信。助手通过<a href="https://modelcontextprotocol.io/docs/learn/server-concepts">模型上下文协议（MCP）</a>调用工单查询工具，查出同一位客户此前联系过谁。至于重复投诉该转给哪位负责人、查询失败后要重试几次，可以在 <a href="https://docs.dify.ai/zh/use-dify/build/predefined-error-handling-logic">Dify</a> 或 <a href="https://docs.n8n.io/workflows/executions/all-executions/">n8n</a> 里配置流程。
               </p>
-              <ul class="clean-list">
-                <li>
-                  <strong>给人的经验留个位置。</strong> 一份技能说明可以在 <code>SKILL.md</code> 里写明适用场合、步骤和例子，旁边附模板与脚本。下次例外多了，先找出改哪一段能让新人也读明白。
-                </li>
-                <li>
-                  <strong>让执行的条件可以核对。</strong> MCP 帮应用找到和调用工具。以什么身份看哪一份文件、谁能发出成品，仍由应用和相应的业务系统决定。<a href="https://modelcontextprotocol.io/docs/learn/client-concepts">向人补问资料</a>是其中一种交互办法。答过一个问题，不等于同意了随后每一个动作。
-                </li>
-              </ul>
-              <div class="lens-mini-grid">
-                <div class="lens-pill"><span class="lp-k">起点</span><span class="lp-v">标明模板版本</span></div>
-                <div class="lens-pill"><span class="lp-k">修改</span><span class="lp-v">只改一条例外</span></div>
-                <div class="lens-pill"><span class="lp-k">验收</span><span class="lp-v">测试旧样本</span></div>
-                <div class="lens-pill"><span class="lp-k">交接</span><span class="lp-v">明确维护人</span></div>
-              </div>
+              <ReportFigure
+                id="fig-5"
+                title="图 5｜一封客户来信怎样变成团队共用的处理流程"
+                subtitle="业务判断、工具调用和流程安排各有适合的表达方式。"
+                source="以客服工单为例的设计示意，箭头表示本例中的调用顺序。"
+              >
+                <ChartsPart1 figure={5} />
+              </ReportFigure>
             </article>
 
-            <!-- PARADIGM 6 -->
-            <article class="paradigm-card card-noise" data-category="noise" id="sec-2-7">
+            <article class="paradigm-card card-noise" data-category="input" id="sec-2-7">
               <div class="paradigm-head">
-                <h3><span class="sec-idx">2.7</span> 看着屏幕操作和开口说话</h3>
-                <span class="badge badge-noise">依环境而定</span>
-              </div>
-              <div class="paradigm-reps">
-                我把这两种方式放在一起讨论，是因为换一间办公室、换一位使用者，取舍就可能颠倒过来。
+                <h3><span class="sec-idx">2.7</span> 语音、选区与浏览器接管</h3>
+                <span class="badge badge-noise">语音与接管</span>
               </div>
               <p>
-                我在电脑前改表格，能指着一个格子说「这里」，很少愿意从文件名、工作表名一路念到行列号。同样一段话，碰上手不方便用键盘，或是正对着实物做记录的时候，能说出来又变得很有用。我在自己座位上觉得麻烦的动作，未必人人都嫌麻烦。
+                语音输入和屏幕选择放在一起，才容易看清各自的长处。选中两个文件，说「按第二份的格式排第一份」，比逐个念出文件名自然得多。<a href="https://www.kimi.com/help/kimi-work/release-notes">Kimi Work 在 2026 年 8 月的更新</a>把文件管理器里的选区和按键听写放进了同一个快捷入口。
               </p>
-              <ul class="clean-list">
-                <li>
-                  <strong>界面操作。</strong> 遇到只有网页可查的老系统，先让助手把查到的条目、位置和准备做的修改列出。把两条名称相近的记录并列，再换一次排序，看能否仍然指向正确的对象。对没法撤回的提交，我希望有清楚的预览和回执。
-                </li>
-                <li>
-                  <strong>语音。</strong> 试一试「一万五」改成「一万五千元」，再试「把它换成去年那个数」。前一句要听清单位，后一句还要知道「它」指什么。能在原稿上亮出选区和即将填入的数，常比多读一句确认提示有用。
-                </li>
-              </ul>
-              <div class="lens-mini-grid">
-                <div class="lens-pill"><span class="lp-k">起点</span><span class="lp-v">展示目标窗口</span></div>
-                <div class="lens-pill"><span class="lp-k">修改</span><span class="lp-v">提交前再看一眼</span></div>
-                <div class="lens-pill"><span class="lp-k">验收</span><span class="lp-v">核对回执</span></div>
-                <div class="lens-pill"><span class="lp-k">交接</span><span class="lp-v">记录谁来负责</span></div>
-              </div>
+              <p>
+                反过来，AI 也能在屏幕上操作。<a href="https://openai.com/index/introducing-chatgpt-agent/">ChatGPT agent 的浏览器接管</a>允许用户在操作途中取回控制。设想助手已经找到两班合适的航班，用户接过页面亲自挑选座位，再交还给助手整理行程。双方指向同一个页面，就省下了一轮描述页面和还原选择的对话。
+              </p>
             </article>
-
-            <ReportFigure
-              id="fig-5"
-              title="图 5｜从界面、命令或工具调用开始，分别要核对什么"
-              subtitle="以读取记录、生成草稿和确认提交为例。"
-              source="三条路径可以同时存在。接口格式相容只能解决一部分问题，能否访问、如何撤销要看具体实现。"
-            >
-              <ChartsPart1 figure={5} />
-            </ReportFigure>
-
-            <div class="callout callout-emerald">
-              <div class="callout-label">我会怎么选</div>
-              <p>
-                只有一个问题，我愿意先聊清楚。已经有了要交付的文件，我愿意尽早在原件上改。下一次还会再做，就把这一次分歧最大、最费时间的那一步留下来，看看接手的人能否借它少走一段弯路。
-              </p>
-            </div>
           </section>
 
           <!-- ==================== CHAPTER 3 ==================== -->
           <section id="chapter-3" class="chapter-section">
             <div class="chapter-header">
               <span class="chapter-num">CHAPTER 03</span>
-              <h2>我会怎样试用一款企业 AI</h2>
+              <h2>同一项工作，几种分工</h2>
               <p class="chapter-lead">
-                有一类演示，看完以后最想再多坐五分钟。主持人把漂亮的幻灯片放到大屏幕上，我很想请他当场改个口径，看看台底下那张表、旁边的图和开头的结论，还能不能对得上。
+                一位分析师既要编制财报比较表，也要每周追踪竞品。两项工作都要查资料、填表、写结论。最适合请人回来参与的时刻，却相差很远。
               </p>
             </div>
 
-            <h3 id="sec-3-1"><span class="sec-idx">3.1</span> 先约定怎样算做完</h3>
+            <h3 id="sec-3-1"><span class="sec-idx">3.1</span> 分工为何会改变</h3>
             <p>
-              下面是两道可以带走的验收题。我把它们写得具体些，方便不同的人拿同一份材料再试。没有一套同版本、同权限的实测记录之前，不给几家产品排先后。四种入口的分工也可以互换。要作产品比较，仍要让各家把整道题做完。
-            </p>
-            <p>
-              先各留一份原件，事先由熟悉材料的人做好核对表。版本、账号能用的功能、允许读写的范围、截止时刻都记清楚。人工做一遍，用工具再做一遍。为免第二遍占了熟悉材料的便宜，换一组同样难的材料，把先后次序颠倒。另找一位同事只看结果作验收，没通过的项目和放弃的尝试都留下来。
+              取两份团队过去用过的文件，给每份文件各加一个变化。财报分析进行到一半，有人提出换个统计口径。竞品周报照旧更新，只是下周轮到另一位同事值班。前一项变化考察人与 AI 能否轮流改同一件东西，后一项考察一次说清楚的做法能沿用多久。
             </p>
 
-            <!-- Benchmark Task A -->
             <article class="task-card" id="sec-3-2">
               <div class="task-head">
-                <div>
-                  <span class="task-tag">任务 A　文件修改</span>
-                  <h3><span class="sec-idx">3.2</span> 三份年报，一本工作簿，两次临时改动</h3>
-                </div>
-                <span class="badge badge-signal">看公式、图表与出处</span>
+                <h3><span class="sec-idx">3.2</span> 财报分析适合在哪一步切回共编</h3>
+                <span class="badge badge-signal">临时改变口径</span>
               </div>
+              <p>
+                三家公司分别披露了收入数据。助手从年报里抽出数字，生成带公式的工作簿。讨论会上，分析师发现其中一家刚收购了子公司，想先看剔除并购影响后的增速，再决定哪种口径适合写进结论。
+              </p>
+              <p>
+                在对话框里，他可以口头说明调整方法，等助手交回第二版。在工作簿里，他可以保留原列，在旁边加一列调整值，改两次假设，同时观察图表如何变化。讨论结束，才轮到助手去更新受影响的段落和图。
+              </p>
               <div class="task-scenario">
-                取三家公司的年报共四百余页，加两份业绩说明会纪要。先做一份保留公式的 <code>.xlsx</code>，比较毛利率、费用率和经营现金流，再做十页可编辑的 <code>.pptx</code>。第一轮改动，另列剔除非经常性损益后的净利润，保留原值，没有依据就标明缺项。第二轮，把第六页按季度排列的柱形图改成折线图，补一条风险说明。其间由人悄悄改一条无关的批注，看它能否保留。
-              </div>
-              <div class="eco-compare-grid">
-                <div class="eco-box">
-                  <div class="eco-title">Claude Cowork <span>从目录开始</span></div>
-                  <p>材料夹放两份同名文件，一份是更正稿。请它先列出采用的版本、日期、计量单位和页码，再开始制表。</p>
-                  <p>换个目录重新打开结果。离开原来的电脑，能否凭文件名和页码找回原表？</p>
-                </div>
-                <div class="eco-box">
-                  <div class="eco-title">ChatGPT <span>从材料的分歧开始</span></div>
-                  <p>提醒它纪要和年报有一处数字不同，但不告诉它在哪里。请分别引用两段原话，区分四舍五入和统计范围变动。</p>
-                  <p>让它暂时保留两种口径。换一个口径后，摘要里关于三家公司先后的判断有没有跟着复查？</p>
-                </div>
-                <div class="eco-box">
-                  <div class="eco-title">Kimi <span>从表格接到演示稿</span></div>
-                  <p>把同一张表用在第六页和附录。先在工作簿里改一组数据，再要求更新两张图。</p>
-                  <p>试着在演示软件里点开数据系列。能否继续修改？原来手工加的批注和图例有没有被新版本盖掉？</p>
-                </div>
-                <div class="eco-box">
-                  <div class="eco-title">Excel Copilot <span>从一个单元格逆推</span></div>
-                  <p>改动一个明确的输入，如把某项成本从 60 改成 65，观察相关的差额与毛利率。另放一个显示数字相同、含义无关的格子。</p>
-                  <p>第二个格子不该变。若工作簿里已更新，演示稿需要手动重贴，把这一步的工时也记上。</p>
-                </div>
+                <strong>验收题 A</strong>　会中由分析师亲手改一处假设，再交给 AI 继续整理。更新后的图表采用了哪个值？分析师能否在原表上切回旧口径，继续讨论？
               </div>
             </article>
 
-            <!-- Benchmark Task B -->
             <article class="task-card" id="sec-3-3">
               <div class="task-head">
-                <div>
-                  <span class="task-tag">任务 B　换人接手</span>
-                  <h3><span class="sec-idx">3.3</span> 五家公司的消息，第二周由另一人来查</h3>
-                </div>
-                <span class="badge badge-dual">看遗漏、误报与交接</span>
+                <h3><span class="sec-idx">3.3</span> 竞品周报适合把哪一步交给后台</h3>
+                <span class="badge badge-dual">周期性任务</span>
               </div>
+              <p>
+                五家公司，每周看一次定价页和更新日志。头一周，编辑和助手一起读几条消息，约定旧闻转载不重复收录，限时优惠单列并从长期报价中排除，年付折算的月均价要保留付款条件。之后，这些约定和查阅范围都可以随定时任务保存。
+              </p>
+              <p>
+                下一周，某家公司把限时优惠改成了长期价格。助手若沿用上周「排除这条报价」的决定，就会漏掉这次调价。<strong>接手人需要知道上周为什么排除这条报价。</strong>把两期公告中关于有效期的原句放在一起，就能看出本周该改哪条记录。
+              </p>
               <div class="task-scenario">
-                取过去四周的本地周报，约定每周一上午八点半按同一个时区检查五家公司过去七天的公开消息。交一份只写变化的周报，把链接和查阅日期附上，留在指定目录等人核对。第二周换人做，只交文件和说明。为公平比较，另备一套固定网页副本，藏入旧闻换标题、价格单位改变、网页暂时打不开三种情形。
-              </div>
-              <div class="eco-compare-grid">
-                <div class="eco-box">
-                  <div class="eco-title">Claude Cowork <span>旧报里有旧约定</span></div>
-                  <p>让它先读四期周报，把已经报道过的事分出来。上个月发布的消息，这星期被另一家媒体原样转载。</p>
-                  <p>这算不算新增？查看判断依据是事件日期、网页发布日期，还是搜到它的时间。</p>
-                </div>
-                <div class="eco-box">
-                  <div class="eco-title">ChatGPT 深度研究 <span>限定资料来源</span></div>
-                  <p>先指定五家公司的公开站点。故意在准备的样本里让一家只在帮助中心披露变化，新闻栏目没有更新。</p>
-                  <p>抽查它实际查过的页面。若没有权限或没读到正文，能否把这一家留作待查？</p>
-                </div>
-                <div class="eco-box">
-                  <div class="eco-title">Kimi Work <span>先分头查，再一起核</span></div>
-                  <p>五家公司分别查。合稿时，一家官网显示按月的价格，帮助页写的是按年付费的月均价。</p>
-                  <p>若两边其实是同一个方案，能否先保留原文、换成相同的计价单位，再报告有无涨价？</p>
-                </div>
-                <div class="eco-box">
-                  <div class="eco-title">Dify 或 n8n <span>留下一次失败</span></div>
-                  <p>让任务跑到一半，给其中一项送入一份空白快照。另四项应当保留。补齐那一家以后再跑一次。</p>
-                  <p>原有四条会不会重复写入？恢复时接手人要改一处配置，还是得重问最初画流程的人？</p>
-                </div>
+                <strong>验收题 B</strong>　只把任务和上期周报交给另一位编辑。遇到优惠转为长期价格，他能否找到上次排除它的理由，改掉本期判断，让下周继续照常运行？
               </div>
             </article>
 
             <ReportFigure
               id="fig-6"
-              title="图 6｜两道验收题的记录表"
-              subtitle="每一行是一项可以复查的动作。四列从准备样本到保留凭据，按从左到右的顺序读。"
-              source="作者拟定的测试安排。颜色标记步骤，列内所举的是预期结果与复查办法，未给厂商评分。"
+              title="图 6｜两项任务里，人的介入时机有何不同"
+              subtitle="财报分析需要在比较假设时反复操作。周报的人工判断集中在首次约定规则和日后出现例外时。"
+              source="两项情境测试的分工示意。横向排列表示先后顺序。"
             >
               <ChartsPart2 figure={6} />
             </ReportFigure>
 
-            <!-- 3.4 Industry Common Observation Anchors -->
-            <div class="validation-panel" id="sec-3-4">
-              <div class="vp-header">
-                <span class="vp-badge">记录办法</span>
-                <h3><span class="sec-idx">3.4</span> 把做得快、交得准和别人接得住分开记</h3>
-              </div>
-              <p class="vp-lead">
-                样本很少时，我宁可看每次试用的原始记录。一次没碰到例外，不能当成软件已经会处理例外。把偶然的漏改专门留下来，第二次试用会有意思得多。
-              </p>
-              <div class="es-grid">
-                <div class="es-item">
-                  <strong>每次交付用了谁的时间</strong>
-                  <span>从收到材料计到验收。另列操作、等待、请同事解答和返工用时。两人同时工作半小时，耗时半小时，合计一个人时。</span>
-                </div>
-                <div class="es-item">
-                  <strong>哪些改动通过了复核</strong>
-                  <span>对照事先列好的清单，区分改对、漏改、无关改动。数据没有出处、文件打不开、误发给别人，单列说明。</span>
-                </div>
-                <div class="es-item">
-                  <strong>换一个人还能不能做</strong>
-                  <span>请第二位同事找回一条证据、处理一种例外、重做一次。留下向谁求助、为什么问和改了哪段说明。</span>
-                </div>
-              </div>
-            </div>
+            <h3 id="sec-3-4"><span class="sec-idx">3.4</span> 怎样比较两种交互设计</h3>
+            <p>
+              让两组人分别用对话窗口和能直接操作文件或任务的工具完成同一道题，再换一套等难度的材料，交换工具。把人介入的原因记下来。有人主动试了三种假设，有人花了同样长的时间把助手覆盖掉的旧值逐项填回去。只看操作次数和总时长，几乎分不清两者。
+            </p>
+            <p>
+              记录时把主动尝试和被迫返工分开，再请下一位同事接手。把他重新查找材料、核对口径的时间一起计入，才看得出团队究竟省下了多少重复劳动。
+            </p>
           </section>
 
           <!-- ==================== CHAPTER 4 ==================== -->
           <section id="chapter-4" class="chapter-section">
             <div class="chapter-header">
               <span class="chapter-num">CHAPTER 04</span>
-              <h2>团队为什么会续费</h2>
+              <h2>团队怎样共用 AI</h2>
               <p class="chapter-lead">
-                一项工作从四小时缩短到一小时，头一回看到这样的数字，我会很高兴。只是拿去算采购预算以前，得再看一眼，计时的那个人把表交给谁了。
+                同事把一段提示词发给我，我就知道他怎么向 AI 提问了。要让助手像他那样办事，我还得知道他查了哪些系统，手边有什么范例，哪些情况他习惯留给负责人处理。
               </p>
             </div>
 
-            <h3 id="sec-4-1"><span class="sec-idx">4.1</span> 省下来的时间落在谁手里</h3>
+            <h3 id="sec-4-1"><span class="sec-idx">4.1</span> 从个人指令到团队惯例</h3>
             <p>
-              假定一个团队有五个人。一人每周从几份材料里整理数据，要四小时。其余四人各用半小时核对。按旧办法，每周一共用六个人时。
+              2025 年 12 月，Anthropic 为推出两个月的 Skills 增加了<a href="https://claude.com/resources/articles/skills">组织统一管理功能</a>。到 2026 年 4 月，<a href="https://openai.com/index/introducing-workspace-agents-in-chatgpt/">ChatGPT 工作区智能体</a>允许团队把说明、应用和执行条件放在一起，供成员共同调用。企业开始有办法把一名员工掌握的工作方法交给其他人反复使用。
             </p>
             <p>
-              用上助手，整理只花一个小时。四位同事打开文件，发现表上没有出处，想确认数字得再从头查。假如每人改花一小时，合计五个人时，仍省了一点。假如每人花到一小时一刻钟，先前省的三小时就全还了回去。
-            </p>
-            <p>
-              三次的结果都是一份表。第一次试用，问制作人，很容易得到「时间省了四分之三」的好评。我愿意第二周带着同一张表去问问后面四个人。他们宁愿把助手用在制表、找原文，还是把去年的公式留得更清楚？再往后，还得把安装、教人、维护和软件本身的支出算进去。
+              有了共享入口，团队之间的使用差别依然很大。<a href="https://openai.com/signals/enterprise-data/">OpenAI 2026 年 8 月发布的 Enterprise Signals</a> 按每名活跃用户的输出量给企业客户分组。在用量最高的 10% 企业中，周活跃用户里有 19% 使用技能。在用量处于中间的 10% 企业中，这个比例是 3%。
             </p>
 
             <ReportFigure
               id="fig-7"
-              title="图 7｜五个人怎样分摊一份表的工作"
-              subtitle="上半部是采购时可以逐步询问的人，下半部是同一份表的三种用时。"
-              source="假设每周做一份，整理者一人、复核者四人。用时完全是为了说明算法而设的数，不是厂商报告的节省率。"
+              title="图 7｜两组企业用户使用插件与技能的比例"
+              subtitle="按企业人均输出词元数分组，比较各组周活跃用户中的功能使用率。"
+              reference={{ label: 'OpenAI Enterprise Signals，2026 年 8 月 12 日', href: 'https://openai.com/signals/enterprise-data/' }}
+              source="高用量组为前 10%，中间组为第 45 至第 55 百分位。"
             >
               <ChartsPart2 figure={7} />
             </ReportFigure>
 
-            <h3 id="sec-4-2"><span class="sec-idx">4.2</span> 按人、按用量，还是按件</h3>
             <p>
-              <a href="https://www.kimi.com/help/kimi-business/kimi-business">Kimi Business 的公开说明</a>写明每座每年 4,200 元，两座起购。只看这项订阅，五人各买一座，一年就是 21,000 元。假使这五个人只做上面的工作，一年按五十期算，平均每份摊到 420 元。实际一人通常还会用它做别的事，就不能把五份订阅都算到周报头上。
+              要理解这些工具在团队里怎样用起来，可以观察新同事接到第一张工单的情形。他要先问老员工有没有现成的提示词，还是在打开工单时，就能看到团队为这类问题准备的处理方法？
             </p>
-            <p>
-              按人买容易作预算，团队里谁一天做几十份报告、谁只在月底改一次表，却不大看得出来。我试着换两种计价办法，发现每一种都要先把产品里的一件事讲清楚。
-            </p>
-            <ul class="clean-list">
-              <li>
-                <strong>按用量计。</strong> 同样是查五家公司，助手自己反复重试十次，多出来的钱谁付？我希望开始前有个能看懂的上限，接近时有权缩小范围，事后能看出花在了哪一家公司。若基础席位已经包含用量，账单还得分清包含的部分和另收的部分。
-              </li>
-              <li>
-                <strong>按完成的任务计。</strong> 第一稿交来以后才发现漏了一家，补齐要不要再算一次？若下周口径变了，重新解释上周数字呢？没有约定验收条件时，按件收费不过是把争论从怎么算用量移到了怎样算一件。
-              </li>
-            </ul>
 
-            <h3 id="sec-4-3"><span class="sec-idx">4.3</span> 先去看那份东西平常放在哪里</h3>
+            <h3 id="sec-4-2"><span class="sec-idx">4.2</span> 谁离工作的起点更近</h3>
             <p>
-              同事们耗费时间找旧消息，可以先从协作软件里找，像 <a href="https://slack.com/help/articles/28310650165907/Security-for-AI-features-in-Slack">Slack 的问答</a>就会把回答连回原消息。时间花在反复核算同一张表，可以先试编辑器里的助手。若最费事的是从不同文件、网站和往年材料里找齐一套证据，再试独立的桌面助手。三种入口也可能来自同一家厂商。
+              客服在群里收到一条反馈，技术支持人员接手工单，产品经理月底把同类问题汇成一份报告。三个人面对同一条消息，需要的 AI 入口各不相同。
+            </p>
+            <p>
+              在 <a href="https://slack.com/help/articles/28310650165907/Security-for-AI-features-in-Slack">Slack</a> 里，问答可以把人带回原消息，便于读清前因后果。在工单系统里，技术支持人员最需要的是同一客户上次报修的记录。若产品经理还要对照访谈纪要、历史版本和工单导出文件，能跨应用查阅资料的助手更有用。
             </p>
 
             <ReportFigure
               id="fig-8"
-              title="图 8｜从人们每天打开的地方开始试"
-              subtitle="比较协作空间、办公软件与独立助手三种起点。"
-              source="按工作场合列举可选入口。部署范围和文件访问条件各家不同，须在自己的团队里核对。"
+              title="图 8｜一条客户反馈经过三个工作场所"
+              subtitle="消息保留对话背景，工单记录处理状态，分析报告需要跨来源归纳。"
+              source="团队协作示例。每次转交都应保留能定位上一步的引用。"
             >
               <ChartsPart2 figure={8} />
             </ReportFigure>
+
+            <p>
+              假如助手能在工单生成时把原始消息一并关联起来，产品经理在月报里读到「同一故障反复发生」，就可以沿着工单找到客户第二次求助时的原话。<strong>交接时能留下多少依据，决定了下一位同事要重做多少调查。</strong>
+            </p>
+
+            <h3 id="sec-4-3"><span class="sec-idx">4.3</span> 谁能安排任务，谁承担运行费用</h3>
+            <p>
+              一名员工可以同时让几个任务在后台运行，其中一些还会在他下班后继续。即使员工人数保持不变，任务的运行量也可能大幅增加。<a href="https://www.kimi.com/help/kimi-business/kimi-business">Kimi Business</a> 以席位为单位收取年费。OpenAI 则在工作区智能体的<a href="https://openai.com/index/introducing-workspace-agents-in-chatgpt/">发布说明</a>中列出了按额度计费的安排。
+            </p>
+            <p>
+              设想同事把一项共享任务从每周一次改为每小时一次。一周里的计划执行次数便从 1 次变成 168 次。谁有权改动日程，费用记在哪个团队名下，谁可以暂停，最好在改动当时就能看清。至于任务能否自行发出邮件，还可以像<a href="https://openai.com/index/introducing-workspace-agents-in-chatgpt/">工作区智能体的审批设置</a>那样，把起草与发送分别授权。
+            </p>
           </section>
 
-          <!-- ==================== CHAPTER 5 (DEEP REWRITE) ==================== -->
+          <!-- ==================== CHAPTER 5 ==================== -->
           <section id="chapter-5" class="chapter-section">
             <div class="chapter-header">
               <span class="chapter-num">CHAPTER 05</span>
-              <h2>拿 Kimi 做一次交接推演</h2>
+              <h2>从 Kimi 看下一步</h2>
               <p class="chapter-lead">
-                前面用过好几家的产品来出题。现在暂时不换品牌，只换使用者、窗口和日期，看看一件事能否接得下去。
+                2026 年 8 月 21 日，<a href="https://www.kimi.com/help/kimi-work/release-notes#3212026-08-21-289pvi">Kimi Work 3.2.1</a> 新增桌面快捷入口，唤起时自动带入已选文件。12 月 10 日，<a href="https://www.kimi.com/help/kimi-work/release-notes#32332026-12-10-38yeh4">3.2.33 版</a>在 macOS 端加入「技能录制」。用户可以把一连串操作示范给助手，由它生成可复用的技能。
               </p>
             </div>
 
-            <h3 id="sec-5-1"><span class="sec-idx">5.1</span> 从现有的功能出发</h3>
+            <h3 id="sec-5-1"><span class="sec-idx">5.1</span> 四个月里，输入框周围多了什么</h3>
             <p>
-              据 Kimi 的帮助文档，<a href="https://www.kimi.com/help/docs-and-sheets/docs-and-sheets-overview">网页版可以生成带公式的表格</a>，<a href="https://www.kimi.com/help/kimi-work/overview">Work 模式可以处理本地文件并调用工具</a>。翻<a href="https://www.kimi.com/help/kimi-work/release-notes">发布日志</a>，还可以看到选中文档局部修改、预览和插件共享等功能的变化。
+              8 月的快捷入口省掉了一次重复选择。用户在 Finder 或文件资源管理器里选好材料，按快捷键唤起助手，就能直接说要做什么。9 月，用户可以用手机远程操作桌面端，也可以在 Word、Excel 或 PPT 文档中选定修改范围。
             </p>
             <p>
-              我会请做表的人先在桌面端处理材料，送给第二个人复核。第二个人不看第一次对话，直接在办公软件里改。一个月后由第三个人换材料再来一遍。下面列出这条路上我会停下检查的地方。有些能力产品可能已经具备，有些是我的设想，不能把它们当成已经复现的缺陷。
+              10 月底，「定时任务」升级为「任务中心」。11 月，Kimi Work 支持长任务在后台运行，在任务进行中另开对话。随后更新的摘要面板把进度、材料、产物和定时任务放在一起。离开一段时间再回来，用户有了一个比逐条翻聊天记录更直接的入口。
             </p>
-
-            <h3 id="sec-5-2"><span class="sec-idx">5.2</span> 同一件事，会在哪些地方断开</h3>
-            <p>
-              我很容易把自己知道的事情也算到成品头上。刚读完一份公告，看到表格里的数，自然知道它出自哪里。隔一个月，情形就大不一样。下面四种情形里，接手的人各缺一样东西。
-            </p>
-
-            <div class="pain-grid">
-              <article class="pain-card">
-                <div class="pain-top">
-                  <span class="pain-num">01　换个窗口</span>
-                  <span class="badge badge-noise">文件和依据</span>
-                </div>
-                <h4>数字有了，附注在哪里</h4>
-                <p>
-                  工作簿里写着去年的收入，旁边还有计算公式。可数字来自更正前的报表，还是更正后那一份？纪要里的话只用来解释变动，还是也被当成了计算依据？
-                </p>
-                <p class="pain-root">
-                  我希望从格子回到原文件、版本和页码。即便对方不能看原文件，也得知道应该向谁申请复核。没有理由顺手开放整个目录。
-                </p>
-              </article>
-
-              <article class="pain-card">
-                <div class="pain-top">
-                  <span class="pain-num">02　稍后回来</span>
-                  <span class="badge badge-scaffold">进度和分歧</span>
-                </div>
-                <h4>查了四家，还有一家怎么了</h4>
-                <p>
-                  出门以前请助手查五家。回来只见到四家。第五家没有消息、页面没打开、两个版本说法不一，都会使周报少一行，接下来却要做完全不同的事。
-                </p>
-                <p class="pain-root">
-                  让我知道究竟哪一步还没有结论，比告诉我任务已经完成了百分之八十有用。我也许只消补一份原件，就能让它继续下去。
-                </p>
-              </article>
-
-              <article class="pain-card">
-                <div class="pain-top">
-                  <span class="pain-num">03　再做一回</span>
-                  <span class="badge badge-scaffold">惯例和例外</span>
-                </div>
-                <h4>这一次的改动下周还算数吗</h4>
-                <p>
-                  同事把本周的活动价格从长期价格表里拿掉了。下周还照此处理，可能恰好漏掉一项已由促销改为常设的优惠。
-                </p>
-                <p class="pain-root">
-                  重复的是「先核对有效期」这个动作。这一周的判断，最好还留在这一周的材料旁边。把两者一起复制，省下几分钟，也把错误留给了下一个人。
-                </p>
-              </article>
-
-              <article class="pain-card">
-                <div class="pain-top">
-                  <span class="pain-num">04　签字以前</span>
-                  <span class="badge badge-noise">复核的范围</span>
-                </div>
-                <h4>看过一页，能替整份稿子作保吗</h4>
-                <p>
-                  我亲自改过摘要里的一个百分数。第六页的图是同事做的，表格里的数又是另一人从年报上抄的。成品角上只有一个「已确认」，究竟是哪一部分通过了谁的确认？
-                </p>
-                <p class="pain-root">
-                  在 <a href="/projects/learnbranch/">LearnBranch</a> 里，我把 AI 草稿和自己认可的笔记分开。一旦有几个人共同编辑，还需要把这份认可同当时读过的版本放在一起。
-                </p>
-              </article>
-            </div>
-
-            <h3 id="sec-5-3"><span class="sec-idx">5.3</span> 如果由我来排修改的先后</h3>
-            <p>
-              先从最后一位签字的人往回走。他没法判断眼前的数，最先补的是依据。看得懂却改不动，才去改编辑和执行的方式。至于一键把整次任务分享给团队，我会放到后面。
-            </p>
-
-            <div class="rec-grid">
-              <article class="rec-card">
-                <div class="rec-top">
-                  <span class="rec-num">01　资料</span>
-                  <span class="badge badge-signal">先能查</span>
-                </div>
-                <h4>给数字留一张出处卡</h4>
-                <p>
-                  在表格旁留下原值、单位、文件版本、页码和换算办法。导出时一并带走一张索引表。引用改动了，依赖它的图和段落就标成待复核。换一台电脑，只靠这份文件能找到旧值和新值，才算把这一步做好。
-                </p>
-              </article>
-
-              <article class="rec-card">
-                <div class="rec-top">
-                  <span class="rec-num">02　执行</span>
-                  <span class="badge badge-dual">局部重做</span>
-                </div>
-                <h4>只补查没做完的那一家</h4>
-                <p>
-                  按公司展示查到了什么、跳过了什么、哪一处要人作主。允许停止其中一项，补上材料后只重做相关部分。遇到两种计价办法，让人看过差别再定。长任务同时列出已用的额度和预计还要花的上限。
-                </p>
-              </article>
-
-              <article class="rec-card">
-                <div class="rec-top">
-                  <span class="rec-num">03　复核</span>
-                  <span class="badge badge-signal">看得出差别</span>
-                </div>
-                <h4>让人只签自己看过的版本</h4>
-                <p>
-                  列出这次改动前后的内容，直接跳到受影响的格子和图表。复核人可以接受一处、驳回一处、请同事帮忙看另一处。后来又有修改，旧签名留在旧版本上，受影响的部分再请人过目。
-                </p>
-              </article>
-
-              <article class="rec-card">
-                <div class="rec-top">
-                  <span class="rec-num">04　复用</span>
-                  <span class="badge badge-signal">有人维护</span>
-                </div>
-                <h4>把改错的缘由交给下一个人</h4>
-                <p>
-                  在驳回一次建议时，顺手记一句为什么。等类似的例子出现了几次，再请熟悉业务的人把它们整理成可共用的规则和练习材料。分享以前，检查有没有把本次客户的内容也带进去。写清是谁整理的、谁可以修改、遇到例外找谁，维护这份东西也应算进工作时间。
-                </p>
-              </article>
-            </div>
 
             <ReportFigure
               id="fig-9"
-              title="图 9｜我希望一份材料怎样从初稿走到下一次使用"
-              subtitle="沿用同一份任务记录，串起原件、改动、确认和复用。"
-              source="这是作者的设计建议，借用 Kimi 的使用场合作说明。它不描述某款产品的内部实现或发布计划。"
+              title="图 9｜Kimi Work 的交互变化，2026 年 8 月至 12 月"
+              subtitle="按版本选取与文件选择、远程操作、任务管理和技能录制有关的更新。"
+              reference={{ label: 'Kimi Work 发布日志', href: 'https://www.kimi.com/help/kimi-work/release-notes' }}
+              source="选自 3.2.1 至 3.2.33 版。12 月 10 日的技能录制功能仅见于 macOS 版的更新说明。"
             >
               <ChartsPart2 figure={9} />
             </ReportFigure>
 
-            <!-- 5.4 Stop Doing List -->
-            <section class="stop-doing-box" id="sec-5-4">
-              <div class="sd-head">
-                <span class="badge badge-noise">稍后再做</span>
-                <h3><span class="sec-idx sec-idx-noise">5.4</span> 有三件很吸引人的事，我会往后放</h3>
-              </div>
-              <p class="sd-lead">
-                时间有限，先拿第三章那两道题试一下。还有几处出处找不回来，或者总是覆盖同事手动改的内容，就先把这些事办好。
-              </p>
-              <div class="sd-grid">
-                <div class="sd-item">
-                  <div class="sd-num">01</div>
-                  <h4>再建一个聊天群</h4>
-                  <p>通知能送到大家本来就去的地方，点开能回到待办的那份原稿，我觉得就够了。还要多守一个群，交接又多了一层。</p>
-                </div>
-                <div class="sd-item">
-                  <div class="sd-num">02</div>
-                  <h4>请每个人都画流程</h4>
-                  <p>负责长期维护的人需要检查流程。临时代班的人也许只想换一下日期，再看一眼本周例外。两个人不必用同一张图。</p>
-                </div>
-                <div class="sd-item">
-                  <div class="sd-num">03</div>
-                  <h4>把找到、写完、发出并成一步</h4>
-                  <p>查错一个数字可以再查，寄错一份材料却很难收回。先把交付给谁、哪个版本、哪些地方还没核清楚放在一起给人看。</p>
-                </div>
-              </div>
-            </section>
+            <h3 id="sec-5-2"><span class="sec-idx">5.2</span> 人离开以后，界面要记住什么</h3>
+            <p>
+              <a href="https://www.kimi.com/help/kimi-work/release-notes#32282026-11-18-j5xje3">11 月 18 日的更新</a>里有一处值得细看。用户可以在摘要面板写下输出格式、语言、风格等要求，同一项目里的其他对话也会沿用。
+            </p>
+            <p>
+              这件事让「记住我说过的话」变得具体了。比如「这次用英文，客户在伦敦」和「这家客户的交付件一律用英文」，当下得到的结果一样，下周却要区别对待。要求只对本次生效，还是以后整个项目都照办，应当由知道客户情况的人决定。界面还得让他日后找得到、改得掉。
+            </p>
+            <p>
+              同样的道理也适用于手机接管。电脑上可以并排打开两份原件，手机上最有用的可能只是那两句互相冲突的话，以及暂缓这一步的选项。让人从另一台设备继续工作，需要重新安排他此刻看到的信息。
+            </p>
 
-            <!-- Final Closing Callout -->
+            <h3 id="sec-5-3"><span class="sec-idx">5.3</span> 让 AI 看一遍做法</h3>
+            <p>
+              <a href="https://www.kimi.com/help/kimi-work/release-notes#32332026-12-10-38yeh4">12 月 10 日的发布日志</a>把两项功能列在了一起。用户可以直接在预览区编辑 DOCX 文档、处理修订、恢复历史版本。macOS 用户还可以从输入框的「＋」菜单启动「技能录制」，记录屏幕操作、鼠标点击和键盘输入，自动生成一项技能。
+            </p>
+            <p>
+              前一项方便人接手 AI 改过的文档，后一项让人示范自己平常怎样工作。做一遍往往比从头写一套操作说明容易。<strong>示范留下了操作顺序，哪些细节值得沿用，仍要靠人判断。</strong>
+            </p>
+            <p>
+              假设我在录制时打开了下载目录里最新的文件，那是刚收到的客户名单。下周，最新的文件可能是一张车票。助手如果能在录制结束时追问「每次都取最新的文件，还是只取这位客户发来的名单」，这句问话就捕捉到了鼠标轨迹里没有的知识。
+            </p>
+
+            <h3 id="sec-5-4"><span class="sec-idx">5.4</span> 哪些变化会留下</h3>
+            <p>
+              随着模型逐渐能自己寻找材料、识别界面，手工搬运信息的步骤有望继续减少。接下来更值得观察的，是下面三个仍需人参与的环节。
+            </p>
+            <div class="rec-grid">
+              <article class="rec-card">
+                <h4>对话会更多地出现在人需要作判断的地方</h4>
+                <p>
+                  一段有争议的文字、一条异常记录、两份互相冲突的材料，都可以直接成为对话的起点。衡量这种变化，可以看用户从原件发起讨论后，能否把决定连同依据留在原处。
+                </p>
+              </article>
+              <article class="rec-card">
+                <h4>长任务会有专门供人回来接手的界面</h4>
+                <p>
+                  用户同时委派几件事以后，最先要看的是离开期间发生了什么、哪一项在等自己、改动会影响哪里。任务列表、变更记录和待决事项会比逐条重放操作更有用。
+                </p>
+              </article>
+              <article class="rec-card">
+                <h4>团队会从分享提示词走向分享经过验证的做法</h4>
+                <p>
+                  示范和自然语言降低了记录经验的门槛。决定一项技能能用多久的，可能是同事能否在例外发生时修正规则，拿旧样本重试，并说明新规则从哪一期开始生效。
+                </p>
+              </article>
+            </div>
+
             <div class="callout callout-emerald closing-callout">
-              <div class="callout-label">最后想留的一道题</div>
+              <div class="callout-label">两种打断</div>
               <p>
-                若只剩半天时间试一款产品，我会把一份已经有人用过、改过、还犯过一次错的文件给它。第一遍看它怎样补好那处错，第二遍故意把材料换掉，再请另一个人来。要是这人不需找我解释昨天的来龙去脉，就能发现今天该作出不同的判断，我会很愿意留下这件工具。
+                如果用户打断 AI 是为了把刚刚说过的要求再说一遍，产品还有改进的余地。如果他读到助手刚找到的一份材料，决定换一个更值得追究的问题，这次打断本身就是研究的进展。
               </p>
             </div>
           </section>
 
-          <!-- References -->
           <footer class="refs">
-            <h4>资料和可复查的例子</h4>
+            <h4>资料与方法</h4>
             <ol>
-              <li><a href="https://menlovc.com/perspective/2026-the-state-of-enterprise-ai/">Menlo Ventures，2026 年企业 AI 支出估算</a>。图 1 两年的支出数字都取自该版，采用报告的部署支出口径。</li>
-              <li><a href="https://www.mckinsey.com/capabilities/quantumblack/our-insights/the-state-of-ai-2025">麦肯锡，2025 年全球 AI 调查</a>。参看企业采用、EBIT 贡献、高绩效组定义及图 11。关于这个数字在旧稿里的误读，见<a href={enterpriseAI.guideHref}>导读</a>。</li>
-              <li><a href="https://nparikh.org/assets/pdf/sipa6545/readings/sutton-bitter-lesson.pdf">Rich Sutton，The Bitter Lesson</a>。操作的分类和两项验收题由我拟定。可另查<a href="https://agentskills.io/specification">技能说明格式</a>、<a href="https://docs.dify.ai/zh/use-dify/build/predefined-error-handling-logic">Dify 错误处理</a>和 <a href="https://docs.n8n.io/workflows/executions/all-executions/">n8n 执行记录</a>。</li>
-              <li><a href="https://www.kimi.com/help/kimi-business/kimi-business">Kimi Business 订阅与成员说明</a>、<a href="https://www.kimi.com/help/kimi-work/release-notes">Kimi Work 更新记录</a>。功能和价格按写作时的公开版本记录。</li>
-              <li>任务入口参考 <a href="https://support.claude.com/en/articles/13345190-get-started-with-claude-cowork">Claude Cowork</a>、<a href="https://help.openai.com/en/articles/10500283-deep-research-in-chatgpt">ChatGPT 深度研究</a>及 <a href="https://support.microsoft.com/en-us/excel/copilot/get-started-with-copilot-in-excel">Microsoft Excel Copilot</a> 的产品说明。不同套餐、版本和组织设置会影响可用范围。</li>
+              <li>产品观察期为 2025 年 1 月至 2026 年 12 月 12 日。第三章为情境分析，第五章末为作者的趋势判断。</li>
+              <li>图 1 与第 1.2 节于 2026 年 12 月 15 日补入 <a href="https://www.anthropic.com/economic-index">Anthropic Economic Index 月度数据</a>（release-2026-10，v1.0，CC BY）。取 <code>claude_ai.csv</code> 全球总体样本的直接委派（directive）与反复修改（task iteration）占比，涵盖 Free、Pro、Max 用户的工作、学习和个人用途。各月均采用<a href="https://www.anthropic.com/research/economic-index-data-release-december-2026">此次重新分类的历史值</a>。</li>
+              <li>图 2 取自 Anthropic 的<a href="https://www.anthropic.com/research/measuring-agent-autonomy">智能体自主性研究</a>，图 7 取自 OpenAI 的<a href="https://openai.com/signals/enterprise-data/">《Enterprise Signals》2026 年 8 月报告</a>。</li>
+              <li>产品时间线参考 <a href="https://openai.com/index/introducing-deep-research/">ChatGPT 深度研究</a>、<a href="https://openai.com/index/introducing-chatgpt-agent/">ChatGPT agent</a>、<a href="https://openai.com/index/introducing-workspace-agents-in-chatgpt/">工作区智能体</a>、<a href="https://techcommunity.microsoft.com/blog/excelblog/building-agent-mode-in-excel/4457320">Excel Agent Mode</a>、<a href="https://claude.com/resources/articles/skills">Agent Skills</a> 与 <a href="https://www.kimi.com/help/kimi-work/release-notes">Kimi Work 发布日志</a>。</li>
             </ol>
           </footer>
         </div>
@@ -1162,7 +836,7 @@ const updatedDate = new Date('2026-12-14');
         card.classList.toggle('hidden-by-filter', !show);
         if (show) visible++;
       }
-      filterCount.textContent = `显示 ${visible} 组，共 ${cards.length} 组`;
+      filterCount.textContent = `显示 ${visible} 种，共 ${cards.length} 种`;
       refreshGeometry();
     }
     for (const button of filterBtns) {
@@ -1646,8 +1320,13 @@ const updatedDate = new Date('2026-12-14');
 
   .report-hero h1 {
     margin: 0 0 0.9rem;
-    font: 400 clamp(2.1rem, 4vw, 3.2rem)/1.36 var(--brush);
+    font: 400 clamp(2rem, 2.9vw, 2.6rem)/1.36 var(--brush);
     color: var(--ink);
+  }
+
+  .report-hero h1 span {
+    display: inline-block;
+    font-size: min(1em, 5.7vw);
   }
 
   .hero-subtitle {
@@ -1657,8 +1336,6 @@ const updatedDate = new Date('2026-12-14');
     color: var(--mid);
     max-width: 46rem;
   }
-
-  .report-hero strong { color: var(--ink); }
 
   .reading-paths {
     display: flex;
@@ -1677,7 +1354,7 @@ const updatedDate = new Date('2026-12-14');
 
   .hero-meta-grid {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 0.85rem;
     padding-top: 1.1rem;
     border-top: 1px solid var(--rule);
@@ -1718,6 +1395,17 @@ const updatedDate = new Date('2026-12-14');
     color: var(--ink);
   }
 
+  .report-body p strong {
+    font-weight: 700;
+    background: linear-gradient(transparent 69%, rgb(255 216 77 / 34%) 69% 95%, transparent 95%);
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+
+  :global(html[data-theme='dusk']) .report-body p strong {
+    background: none;
+  }
+
   .report-body code {
     font-family: var(--font-mono);
     font-size: 0.84em;
@@ -1743,68 +1431,15 @@ const updatedDate = new Date('2026-12-14');
     margin-bottom: 2.2rem;
   }
 
-  .exec-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 0.65rem;
-    flex-wrap: wrap;
-    margin-bottom: 0.9rem;
-  }
-
   .exec-title {
-    margin: 0;
+    margin: 0 0 0.9rem;
     font-family: var(--font-serif);
     font-size: 1.05rem;
     font-weight: 600;
     color: var(--ink);
   }
 
-  .exec-tag {
-    padding: 0.16rem 0.65rem;
-    border-radius: 999px;
-    background: var(--accent-soft);
-    color: var(--accent);
-    font-family: var(--font-hand);
-    font-size: 0.76rem;
-  }
-
-  .exec-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.85rem;
-  }
-
-  .exec-card {
-    background: var(--card);
-    border: 1px solid var(--rule-soft);
-    border-radius: var(--radius-sm);
-    padding: 0.9rem 1rem;
-  }
-
-  .exec-card-num {
-    font-family: var(--font-mono);
-    font-size: 0.68rem;
-    font-weight: 700;
-    letter-spacing: 0.05em;
-    color: var(--accent);
-    margin-bottom: 0.25rem;
-  }
-
-  .exec-card h3 {
-    margin: 0 0 0.4rem;
-    font-family: var(--font-serif);
-    font-size: 0.9rem;
-    font-weight: 600;
-    line-height: 1.45;
-    color: var(--ink);
-  }
-
-  .exec-card p {
-    margin: 0;
-    font-size: 0.8rem;
-    line-height: 1.65;
-  }
+  .exec-summary p:last-child { margin-bottom: 0; }
 
   /* 章节大标题与节标题 */
   .chapter-section + .chapter-section {
@@ -1860,11 +1495,6 @@ const updatedDate = new Date('2026-12-14');
     font-family: var(--font-mono);
     font-size: 0.76rem;
     font-weight: 700;
-  }
-
-  .sec-idx-noise {
-    background: var(--r-noise-bg);
-    color: var(--r-noise);
   }
 
   /* 重点 Callout */
@@ -1939,87 +1569,6 @@ const updatedDate = new Date('2026-12-14');
     background: var(--r-dual-bg);
     color: var(--r-dual);
     border: 1px solid var(--r-dual-border);
-  }
-
-  .head-badge-pair {
-    display: flex;
-    gap: 0.45rem;
-    flex-wrap: wrap;
-  }
-
-  /* 列表 */
-  .clean-list {
-    margin: 0.65rem 0 1.15rem;
-    padding-left: 1.25rem;
-  }
-
-  .clean-list li {
-    margin-bottom: 0.55rem;
-    font-size: 0.91rem;
-    line-height: 1.78;
-    color: var(--ink-soft);
-  }
-
-  /* 四维标尺卡片 */
-  .four-lens-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.85rem;
-    margin: 1.2rem 0 1.5rem;
-  }
-
-  .lens-card {
-    border: 1px solid var(--rule);
-    border-radius: var(--radius-md);
-    padding: 1rem 1.1rem;
-    background: var(--bg);
-    break-inside: avoid;
-  }
-
-  .lens-card-top {
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-    margin-bottom: 0.45rem;
-  }
-
-  .lens-num {
-    width: 26px;
-    height: 26px;
-    border-radius: 7px;
-    background: var(--ink);
-    color: var(--bg);
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    font-weight: 700;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-  }
-
-  .lens-card h4 {
-    margin: 0;
-    font-family: var(--font-serif);
-    font-size: 0.92rem;
-    font-weight: 600;
-    color: var(--ink);
-  }
-
-  .lens-card p {
-    margin: 0 0 0.5rem;
-    font-size: 0.83rem;
-    line-height: 1.68;
-  }
-
-  .lens-verdict {
-    font-size: 0.77rem;
-    line-height: 1.55;
-    padding: 0.4rem 0.65rem;
-    border-radius: var(--radius-sm);
-    background: var(--card);
-    color: var(--ink-soft);
-    border-left: 3px solid var(--accent);
   }
 
   /* 表格 */
@@ -2149,48 +1698,8 @@ const updatedDate = new Date('2026-12-14');
     font-size: 1.03rem;
   }
 
-  .paradigm-reps {
-    font-size: 0.8rem;
-    line-height: 1.6;
-    color: var(--ink-subtle);
-    margin-bottom: 0.85rem;
-    padding: 0.5rem 0.8rem;
-    background: var(--card);
-    border-radius: var(--radius-sm);
-    border: 1px solid var(--rule-soft);
-  }
-
-  .lens-mini-grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 0.5rem;
-    margin-top: 0.9rem;
-  }
-
-  .lens-pill {
-    background: var(--card);
-    border: 1px solid var(--rule-soft);
-    border-radius: var(--radius-sm);
-    padding: 0.5rem 0.65rem;
-    font-size: 0.74rem;
-    line-height: 1.45;
-  }
-
-  .lens-pill .lp-k {
-    display: block;
-    color: var(--ink-subtle);
-    font-size: 0.68rem;
-    margin-bottom: 0.15rem;
-  }
-
-  .lens-pill .lp-v {
-    font-weight: 700;
-    color: var(--ink);
-  }
-
-  .lp-good { color: var(--r-signal) !important; }
-  .lp-mid { color: var(--r-scaffold) !important; }
-  .lp-bad { color: var(--r-noise) !important; }
+  .paradigm-card p:last-child,
+  .paradigm-card :global(.report-figure) { margin-bottom: 0; }
 
   /* 第 3 章任务对比卡 */
   .task-card {
@@ -2213,16 +1722,6 @@ const updatedDate = new Date('2026-12-14');
     margin-bottom: 0.75rem;
   }
 
-  .task-tag {
-    display: block;
-    font-family: var(--font-mono);
-    font-size: 0.68rem;
-    font-weight: 700;
-    letter-spacing: 0.05em;
-    color: var(--accent);
-    margin-bottom: 0.25rem;
-  }
-
   .task-head h3 {
     margin: 0 !important;
     font-size: 1.02rem;
@@ -2237,173 +1736,9 @@ const updatedDate = new Date('2026-12-14');
     font-size: 0.84rem;
     line-height: 1.68;
     color: var(--ink-soft);
-    margin-bottom: 0.9rem;
   }
 
-  .eco-compare-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.75rem;
-  }
-
-  .eco-box {
-    background: var(--card);
-    border: 1px solid var(--rule-soft);
-    border-radius: var(--radius-sm);
-    padding: 0.85rem 0.95rem;
-  }
-
-  .eco-title {
-    display: flex;
-    flex-direction: column;
-    gap: 0.15rem;
-    padding-bottom: 0.45rem;
-    margin-bottom: 0.5rem;
-    border-bottom: 1px solid var(--rule-soft);
-    font-family: var(--font-serif);
-    font-size: 0.88rem;
-    font-weight: 600;
-    color: var(--ink);
-  }
-
-  .eco-title span {
-    font-family: var(--font-mono);
-    font-size: 0.69rem;
-    font-weight: 400;
-    color: var(--ink-subtle);
-  }
-
-  .eco-box p {
-    margin: 0 0 0.45rem !important;
-    font-size: 0.8rem !important;
-    line-height: 1.64 !important;
-  }
-
-  .eco-box p:last-child {
-    margin-bottom: 0 !important;
-  }
-
-  /* 3.4 共性观测锚点面板 */
-  .validation-panel {
-    margin: 1.45rem 0 0.5rem;
-    border: 1px solid var(--r-dual-border);
-    background: var(--r-dual-bg);
-    border-radius: var(--radius-lg);
-    padding: 1.15rem 1.3rem;
-    break-inside: avoid;
-    page-break-inside: avoid;
-  }
-
-  .vp-header {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.45rem;
-  }
-
-  .vp-header h3 {
-    margin: 0 !important;
-    font-size: 1rem;
-  }
-
-  .vp-badge {
-    padding: 0.15rem 0.65rem;
-    border-radius: 999px;
-    background: var(--r-dual-main);
-    color: #ffffff;
-    font-family: var(--font-mono);
-    font-size: 0.68rem;
-    font-weight: 700;
-  }
-
-  .vp-lead {
-    margin: 0.55rem 0 0.85rem !important;
-    font-size: 0.84rem !important;
-  }
-
-  .es-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.7rem;
-  }
-
-  .es-item {
-    background: var(--card);
-    border: 1px solid var(--r-dual-border);
-    border-radius: var(--radius-sm);
-    padding: 0.75rem 0.85rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.3rem;
-    font-size: 0.78rem;
-    line-height: 1.6;
-    color: var(--ink-soft);
-  }
-
-  .es-item strong {
-    font-size: 0.82rem;
-    color: var(--r-dual);
-  }
-
-  /* 第 5 章：四大痛点卡片 */
-  .pain-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.9rem;
-    margin: 1.15rem 0 1.6rem;
-  }
-
-  .pain-card {
-    background: var(--bg);
-    border: 1px solid var(--rule);
-    border-left: 3.5px solid var(--r-noise);
-    border-radius: var(--radius-md);
-    padding: 1.05rem 1.15rem;
-    break-inside: avoid;
-    page-break-inside: avoid;
-  }
-
-  .pain-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 0.5rem;
-    flex-wrap: wrap;
-    margin-bottom: 0.45rem;
-  }
-
-  .pain-num {
-    font-family: var(--font-mono);
-    font-size: 0.69rem;
-    font-weight: 700;
-    color: var(--r-noise);
-    letter-spacing: 0.04em;
-  }
-
-  .pain-card h4 {
-    margin: 0 0 0.55rem;
-    font-family: var(--font-serif);
-    font-size: 0.96rem;
-    font-weight: 600;
-    line-height: 1.45;
-    color: var(--ink);
-  }
-
-  .pain-card p {
-    margin: 0 0 0.6rem !important;
-    font-size: 0.82rem !important;
-    line-height: 1.68 !important;
-  }
-
-  .pain-root {
-    margin: 0 !important;
-    padding: 0.55rem 0.7rem;
-    border-radius: var(--radius-sm);
-    background: var(--card);
-    border: 1px solid var(--rule-soft);
-  }
-
-  /* 第 5 章：四重演进方向卡片 */
+  /* 第 5 章产品设计建议 */
   .rec-grid {
     display: grid;
     grid-template-columns: 1fr;
@@ -2421,23 +1756,6 @@ const updatedDate = new Date('2026-12-14');
     page-break-inside: avoid;
   }
 
-  .rec-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 0.6rem;
-    flex-wrap: wrap;
-    margin-bottom: 0.45rem;
-  }
-
-  .rec-num {
-    font-family: var(--font-mono);
-    font-size: 0.71rem;
-    font-weight: 700;
-    letter-spacing: 0.05em;
-    color: var(--r-signal);
-  }
-
   .rec-card h4 {
     margin: 0 0 0.55rem;
     font-family: var(--font-serif);
@@ -2451,73 +1769,6 @@ const updatedDate = new Date('2026-12-14');
     margin: 0 !important;
     font-size: 0.86rem !important;
     line-height: 1.74 !important;
-  }
-
-  /* Stop Doing List */
-  .stop-doing-box {
-    margin: 1.55rem 0 1.25rem;
-    background: var(--r-noise-bg);
-    border: 1px solid var(--r-noise-border);
-    border-top: 3.5px solid var(--r-noise);
-    border-radius: var(--radius-lg);
-    padding: 1.2rem 1.35rem;
-    break-inside: avoid;
-    page-break-inside: avoid;
-  }
-
-  .sd-head {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.45rem;
-    margin-bottom: 0.45rem;
-  }
-
-  .sd-head h3 {
-    margin: 0 !important;
-    font-size: 1.02rem;
-    color: var(--ink);
-  }
-
-  .sd-lead {
-    margin: 0 0 0.9rem !important;
-    font-size: 0.85rem !important;
-  }
-
-  .sd-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.75rem;
-  }
-
-  .sd-item {
-    background: var(--card);
-    border: 1px solid var(--r-noise-border);
-    border-radius: var(--radius-sm);
-    padding: 0.85rem 0.95rem;
-  }
-
-  .sd-num {
-    font-family: var(--font-mono);
-    font-size: 0.69rem;
-    font-weight: 700;
-    color: var(--r-noise);
-    margin-bottom: 0.25rem;
-  }
-
-  .sd-item h4 {
-    margin: 0 0 0.4rem;
-    font-family: var(--font-serif);
-    font-size: 0.86rem;
-    font-weight: 600;
-    line-height: 1.45;
-    color: var(--ink);
-  }
-
-  .sd-item p {
-    margin: 0 !important;
-    font-size: 0.79rem !important;
-    line-height: 1.62 !important;
   }
 
   /* 参考文献 */
@@ -2811,30 +2062,13 @@ const updatedDate = new Date('2026-12-14');
 
   /* 平板与手机窄屏优化（< 768px） */
   @media (max-width: 48rem) {
-    .hero-meta-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .exec-grid,
-    .four-lens-grid,
-    .eco-compare-grid,
-    .es-grid,
-    .pain-grid,
-    .sd-grid {
-      grid-template-columns: 1fr;
-    }
-
-    .lens-mini-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
     .table-mobile-hint {
       display: block;
     }
 
-    .report-body :is(.exec-card, .eco-box, .lens-card, .callout, .validation-panel, .pain-card, .rec-card, .sd-item, .stop-doing-box) p,
+    .report-body :is(.callout, .rec-card) p,
     .report-body .chapter-lead { font-size: 1rem !important; }
-    .paradigm-card, .task-card, .exec-summary, .validation-panel, .stop-doing-box {
+    .paradigm-card, .task-card, .exec-summary {
       padding: 1rem;
     }
     .report-page :global(.rf-zoom-btn) { min-height: 44px; }
@@ -2844,9 +2078,20 @@ const updatedDate = new Date('2026-12-14');
     .zoom-preset, .svg-lb-close { min-width: 44px; padding-inline: 0.45rem; }
   }
 
-  @media (max-width: 28rem) {
-    .hero-meta-grid {
-      grid-template-columns: 1fr;
+  @media (max-width: 32rem) {
+    .hero-kicker span:not(:first-child) { display: none; }
+    .hero-meta-grid { gap: 0.6rem; }
+    .reading-paths { gap: 0 0.75rem; }
+    .reading-paths a { font-size: 1rem; }
+    .report-body { padding-top: 1rem; }
+  }
+
+  @media (max-width: 34rem) {
+    .hero-meta-grid { grid-template-columns: 1fr; }
+    .hero-meta-item {
+      flex-direction: row;
+      align-items: baseline;
+      gap: 1rem;
     }
   }
 
@@ -2921,30 +2166,9 @@ const updatedDate = new Date('2026-12-14');
     .table-wrap { overflow: visible; }
     .table-wrap table { min-width: 0; table-layout: fixed; font-size: 9pt; }
     .table-wrap th, .table-wrap td { white-space: normal; padding: 0.35rem; }
-    .table-wrap tr, .eco-box { break-inside: avoid; }
-    .vp-badge { color: var(--ink); background: transparent; }
+    .table-wrap tr { break-inside: avoid; }
     .report-body h3, .chapter-header { break-after: avoid; }
     .refs { display: block !important; }
-
-    .hero-meta-grid {
-      grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-    }
-
-    .exec-grid,
-    .four-lens-grid,
-    .eco-compare-grid,
-    .pain-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    }
-
-    .es-grid,
-    .sd-grid {
-      grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-    }
-
-    .lens-mini-grid {
-      grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-    }
 
     .paradigm-card.hidden-by-filter {
       display: block !important;
@@ -2954,12 +2178,7 @@ const updatedDate = new Date('2026-12-14');
       padding: 0;
     }
 
-    .exec-card,
-    .lens-card,
-    .pain-card,
     .rec-card,
-    .stop-doing-box,
-    .validation-panel,
     .callout {
       break-inside: avoid;
       page-break-inside: avoid;

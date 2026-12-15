@@ -65,6 +65,34 @@ html[data-theme='dusk'] .post-reader {
   font: 1.06rem/1.4 var(--hand);
 }
 
+.chapter-bookmark:not([hidden]) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 18px;
+  margin: -18px 0 16px;
+}
+
+.chapter-bookmark :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font: 1rem/1.5 var(--hand);
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.chapter-bookmark button {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  font: .83rem/1.5 var(--body);
+  color: var(--sub);
+  cursor: pointer;
+}
+
+.chapter-bookmark :is(a, button):hover { text-decoration: underline; }
+
 .post-meta a,
 .post-end a,
 .post-reader .adjacent a {
@@ -196,7 +224,7 @@ html[data-theme='dusk'] .post-reader {
 }
 
 .post-reader .prose :is(th, td) {
-  min-width: 6em;
+  min-width: min(6em, 27vw);
   border-color: var(--sheet-line);
 }
 
@@ -327,6 +355,7 @@ html[data-theme='dusk'] .post-reader {
 }
 
 @media (max-width: 410px) {
+  .post-reader .prose :is(th, td) { padding-inline: .44em; }
   .post-reader .prose blockquote [data-quote-credit] { font-size: 0.824rem; }
 }
 

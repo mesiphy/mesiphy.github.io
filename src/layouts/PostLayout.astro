@@ -4,18 +4,17 @@ import type { MarkdownHeading } from 'astro';
 import BaseLayout from './BaseLayout.astro';
 import ImageLightbox from '../components/ImageLightbox.astro';
 import TableOfContents from '../components/TableOfContents.astro';
+import VoltageDivider from '../components/VoltageDivider.astro';
 import { SITE_AUTHOR, SITE_TITLE, categoryByName } from '../consts';
 import {
   firstPostImage,
   formatDate,
   isoDate,
   postUrl,
-  readingTime,
-  wordCount,
   type Post,
 } from '../lib/posts';
 import SeriesGuide from '../components/SeriesGuide.astro';
-import { getChapters } from '../lib/reading';
+import { getChapters, readingStats } from '../lib/reading';
 import { HOME } from '../home.config';
 
 interface Props {
@@ -29,12 +28,13 @@ interface Props {
 const { post, headings, prev, next, seriesPosts = [] } = Astro.props;
 const { title, description, date, updated, series, tags, draft, image } = post.data;
 const category = categoryByName(post.data.category)!;
-const minutes = readingTime(post.body!);
-const words = wordCount(post.body!);
+const { minutes, words } = readingStats(post);
 const wordsLabel = words >= 1000 ? `约 ${(words / 1000).toFixed(1)} 千字` : `约 ${words} 字`;
 const chapters = getChapters(post.id, headings);
 const ogImage = image ?? firstPostImage(post.body ?? '');
 const hasSeriesNav = Boolean(series && seriesPosts.length > 1);
+// 在构建时把示意图放到 Markdown 标记处，避免加载脚本后挤走章节锚点。
+const sections = (await Astro.slots.render('default')).split('<!--voltage-divider-->');
 
 // 只输出当前文章用到的标题和引文字库。新文章未生成缓存时沿用全站回退字形。
 const fontFiles = import.meta.glob<string>('../assets/fonts/*/*.woff2', {
@@ -88,8 +88,8 @@ const blogPostingJsonLd = {
   fullWidth
 >
   {readingFonts && <style is:inline set:html={readingFonts} />}
-  <script is:inline type="application/ld+json" set:html={JSON.stringify(blogPostingJsonLd)} />
-  <div class="post-reader" data-reader={post.id} data-read-key={post.id === HOME.featured ? `huhuang:chapter:${post.id}` : undefined}>
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(blogPostingJsonLd).replaceAll('<', '\\u003c')} />
+  <div class="post-reader" data-reader={post.id}>
     <article class="article" data-pagefind-body>
       <header class="post-heading">
         <h1 id="article-title" data-pagefind-weight="8" tabindex="-1">
@@ -102,10 +102,21 @@ const blogPostingJsonLd = {
           {hasSeriesNav && <a href="#series-guide">连载目录</a>}
           {draft && <span class="stamp stamp-draft">草稿</span>}
         </p>
+        {chapters.length > 0 && (
+          <div class="chapter-bookmark" data-pagefind-ignore hidden>
+            <a></a>
+            <button type="button" aria-label="清除本文的阅读记录">清除记录</button>
+          </div>
+        )}
       </header>
 
       <div class="prose">
-        <slot />
+        {sections.map((html, index) => (
+          <>
+            {index > 0 && <VoltageDivider />}
+            <Fragment set:html={html} />
+          </>
+        ))}
       </div>
 
       {hasSeriesNav && (
@@ -116,16 +127,16 @@ const blogPostingJsonLd = {
 
       <aside class="post-end" aria-label="文末信息" data-pagefind-ignore>
         <svg class="page-end" aria-hidden="true" focusable="false" viewBox="0 0 74 24">
-         <g fill="var(--water)">
-          <path opacity=".48" d="M14 7.8Q24 6 41 7.3L53 7.9Q34 8.9 14 7.8Z"/>
-          <path opacity=".79" d="M0 12.4Q23 10.8 42 11.2L55 11.9L74 11.7L48 13L28 12.6Z"/>
-          <path opacity=".6" d="M26 16.3Q42 14.8 60 16L41 16.8Z"/>
-         </g>
-         <path d="M27 11.7L43 11L49 12L32 12.9ZM17 15.6L25 15.1L28 16L19 16.7ZM33 19L40 18.4L44 19.3Z" fill="var(--reflection)"/>
+          <g fill="var(--water)">
+            <path opacity=".48" d="M14 7.8Q24 6 41 7.3L53 7.9Q34 8.9 14 7.8Z" />
+            <path opacity=".79" d="M0 12.4Q23 10.8 42 11.2L55 11.9L74 11.7L48 13L28 12.6Z" />
+            <path opacity=".6" d="M26 16.3Q42 14.8 60 16L41 16.8Z" />
+          </g>
+          <path d="M27 11.7L43 11L49 12L32 12.9ZM17 15.6L25 15.1L28 16L19 16.7ZM33 19L40 18.4L44 19.3Z" fill="var(--reflection)" />
         </svg>
         <div class="post-actions">
           <a href="/posts/">← 全部文章</a>
-          <button type="button" data-copy-link aria-live="polite" hidden>复制链接</button>
+          <button type="button" data-copy-link aria-live="polite" hidden>复制本文链接</button>
           <a href="/graph/">思想星图 →</a>
         </div>
         <div class="post-details">
@@ -165,12 +176,12 @@ const blogPostingJsonLd = {
     copyLink.hidden = false;
     copyLink.onclick = async () => {
       try {
-        await navigator.clipboard.writeText(window.location.href);
+        await navigator.clipboard.writeText(location.origin + location.pathname);
         copyLink.textContent = '已复制 ✓';
       } catch {
         copyLink.textContent = '复制失败';
       }
-      setTimeout(() => (copyLink.textContent = '复制链接'), 1800);
+      setTimeout(() => (copyLink.textContent = '复制本文链接'), 1800);
     };
 
     for (const pre of document.querySelectorAll<HTMLPreElement>('.article .prose pre')) {

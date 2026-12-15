@@ -1,0 +1,72 @@
+<fieldset data-voltage-divider data-pagefind-ignore>
+  <legend>试试把电压表接上，再拿开</legend>
+  <div class="choices">
+    <label><input type="checkbox" class="left" checked /> 接左表</label>
+    <label><input type="checkbox" class="right" /> 接右表</label>
+  </div>
+  <svg aria-hidden="true" viewBox="0 0 332 144" fill="none" stroke="currentColor" stroke-width="1.65">
+    <path d="M14 68 V125 H157 M175 125 H318 V68 M157 112 V138 M175 118 V132" />
+    <text x="166" y="105">6 V</text>
+    {[0, 152].map(offset => (
+      <g transform={`translate(${offset} 0)`}>
+        <path d="M14 68 H57 M123 68 H166" />
+        <rect x="57" y="58" width="66" height="20" rx="1.5" />
+        <text x="90" y="73">10 MΩ</text>
+        <g class:list={['meter', offset ? 'right' : 'left']}>
+          <path d="M29 68 V26 H73 M107 26 H151 V68" />
+          <circle cx="29" cy="68" r="2.3" /><circle cx="151" cy="68" r="2.3" />
+          <circle cx="90" cy="26" r="17"/>
+          <text x="90" y="31">V</text>
+        </g>
+      </g>
+    ))}
+  </svg>
+  <output aria-live="polite" aria-atomic="true">
+    <span class="left-only">左边 2 伏 ＋ 右边 4 伏</span>
+    <span class="right-only">左边 4 伏 ＋ 右边 2 伏</span>
+    <span class="equal">左边 3 伏 ＋ 右边 3 伏</span>
+    ＝ 6 伏
+  </output>
+</fieldset>
+
+<style>
+  fieldset {
+    margin: 2em 0 1em;
+    padding: 8px 8px 16px;
+    min-inline-size: 0;
+    border: 1px solid var(--sheet-line);
+    border-radius: 7px;
+    background: var(--sheet);
+    text-align: center;
+    color: var(--note-ink);
+  }
+  legend { padding: 0 .7em; font: 1.08rem/1.6 var(--note-hand); }
+  .choices, svg { width: min(100%, 430px); margin: 0 auto; }
+  .choices { display: flex; justify-content: space-around; }
+  label {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    gap: .55em;
+    color: var(--sub);
+    font-size: .92rem;
+    cursor: pointer;
+  }
+  input { margin: 0; width: 1.08em; height: 1.08em; accent-color: var(--note-blue); cursor: pointer; }
+  label:has(:checked), .meter { color: var(--note-blue); }
+  svg { display: block; stroke-linecap: round; }
+  text { fill: currentColor; text-anchor: middle; stroke: none; font: 14px var(--font-mono); }
+  circle { fill: currentColor; }
+  circle:last-of-type { fill: var(--sheet); }
+  output { display: block; color: var(--note-red); font: 1.12rem/1.6 var(--note-hand); margin-top: .4rem; }
+  fieldset:not(:has(input.left:checked)) .meter.left,
+  fieldset:not(:has(input.right:checked)) .meter.right,
+  .left-only, .right-only { display: none; }
+  fieldset:has(.left:checked):not(:has(.right:checked)) .left-only,
+  fieldset:has(.right:checked):not(:has(.left:checked)) .right-only { display: inline; }
+  fieldset:has(.left:checked):not(:has(.right:checked)) .equal,
+  fieldset:has(.right:checked):not(:has(.left:checked)) .equal { display: none; }
+  :global(.post-reader .prose) fieldset + :global(table) { display: table; }
+  @media (max-width: 420px) { output { font-size: 1rem; letter-spacing: 0; } }
+  @media print { fieldset { display: none; } }
+</style>

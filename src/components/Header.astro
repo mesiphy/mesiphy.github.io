@@ -100,12 +100,13 @@ const activeLink = NAV_LINKS.find(({ href }) =>
     content: '';
     position: absolute;
     z-index: -1;
-    bottom: .17em;
+    bottom: .08em;
     left: 4%;
     width: 88%;
-    height: clamp(6px, .24em, 8px);
+    height: 2px;
     border-radius: 56% 24%;
-    background: color-mix(in srgb, var(--reflection) 55%, transparent);
+    background: currentColor;
+    opacity: .76;
     transform: rotate(-2deg);
   }
   a:hover, button:hover { color: var(--accent); }

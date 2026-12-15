@@ -1,4 +1,22 @@
 import type { MarkdownHeading } from 'astro';
+import { parseFragment, type DefaultTreeAdapterMap } from 'parse5';
+import type { Post } from './posts';
+
+// 只在构建时统计渲染后的正文。链接文字照计，网址、图片路径和图表控件不计。
+function visibleText(node: DefaultTreeAdapterMap['childNode']): string {
+  if ('value' in node) return node.value;
+  if (!('tagName' in node) || ['script', 'style', 'svg'].includes(node.tagName)
+    || node.attrs.some(({ name }) => name === 'hidden' || name === 'data-pagefind-ignore')) return '';
+  return node.childNodes.map(visibleText).join(['ul', 'ol', 'tr', 'tbody', 'table'].includes(node.tagName) ? ' ' : '');
+}
+
+export function readingStats(post: Pick<Post, 'id' | 'rendered'>) {
+  if (!post.rendered) throw new Error(`缺少文章正文：${post.id}`);
+  const text = parseFragment(post.rendered.html).childNodes.map(visibleText).join(' ');
+  const han = text.match(/\p{Script=Han}/gu)?.length ?? 0;
+  const latin = text.match(/[A-Za-z0-9]+/g)?.length ?? 0;
+  return { words: han + latin, minutes: Math.max(1, Math.round(han / 400 + latin / 200)) };
+}
 
 // 按原题绑定短章名。换序不串章，修订或新增标题自动沿用正文原题。
 const chapterLabels: Record<string, Record<string, string>> = {

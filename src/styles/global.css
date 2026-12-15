@@ -1,35 +1,28 @@
-/* 湖景封面单独保留原来的深墨色与按钮纸色。 */
-:root,
-html:not([data-theme='dusk']) .landing {
-  --ink: #242f33;
-  --mid: #414f52;
-  --sheet: #fdf8ef;
-}
-
 :root {
   color-scheme: light;
-  --paper: #fafaf6;
-  --sheet-line: #abb1ab;
-  --sheet-shadow: #39434620;
-  --paper-shade: #edf1ef;
-  --glass-bg: rgb(250 250 246 / 94%);
-  --sub: #526266;
-  --lake: #355768;
+  --paper: #f7f8f3;
+  --sheet: #fffef9;
+  --sheet-line: rgb(29 50 53 / 24%);
+  --sheet-shadow: rgb(29 50 53 / 12%);
+  --paper-shade: #e3edeb;
+  --glass-bg: rgb(247 248 243 / 94%);
+  --ink: #1d3235;
+  --mid: #374b4e;
+  --sub: #536365;
+  --lake: #315963;
   --mark: #b4c9cc;
   --water: #527d8a;
-  --stroke: #486d79;
+  --stroke: #4b7886;
   --ember: #d26a45;
   --rim: #ea8964;
   --core: #ffdda2;
   --reflection: #e79e64;
-  --accent: #a1372d;
+  --accent: #a43d2a;
   --accent-hover: #882c1d;
-  --accent-soft: rgb(161 55 45 / 10%);
+  --accent-soft: rgb(164 61 42 / 10%);
   --on-accent: #fff;
-  --rule: #c9d4d5;
-  --rule-soft: rgb(82 102 108 / 18%);
-  --rule-line: rgb(90 130 148 / 10%);
-  --rule-gap: 36px;
+  --rule: rgb(29 50 53 / 18%);
+  --rule-soft: rgb(29 50 53 / 10%);
   --tape: rgb(180 201 204 / 48%);
   --gutter: clamp(21px, 6vw, 96px);
 
@@ -46,7 +39,7 @@ html:not([data-theme='dusk']) .landing {
   --hl-water: var(--mark);
   --hl-air: var(--mark);
   --hl-sugar: var(--mark);
-  --shadow-card: 3px 4px 0 var(--sheet-shadow);
+  --shadow-card: 0 4px 14px var(--sheet-shadow);
   --shadow-ink: 4px 4px 0 var(--ink);
   --shadow-ink-lg: 6px 6px 0 var(--ink);
 
@@ -61,7 +54,7 @@ html:not([data-theme='dusk']) .landing {
   --dur-mid: 380ms;
   --dur-reveal: 650ms;
 
-  --brush: 'Huhuang Latin', 'Huhuang Brush', 'Huhuang Heading', 'Huhuang Titles', 'Huhuang Interface', 'slideyouran', 'Kaiti SC', serif;
+  --brush: 'Huhuang Latin', 'Huhuang Brush', 'Huhuang Heading', 'Huhuang Titles', 'Huhuang Interface', 'slideyouran', 'Huhuang Fallback', 'Kaiti SC', serif;
   --hand: 'Huhuang Hand', 'LXGW WenKai', 'Kaiti SC', STKaiti, 'Songti SC', serif;
   --body: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
   --font-display: var(--brush);
@@ -77,38 +70,20 @@ html:not([data-theme='dusk']) .landing {
   --shell: min(74rem, 100%);
 }
 
-/* 首页下滑区与文字页共享纸墨，根元素上的 --bg 和 --shadow-card 同步派生。 */
-@media screen {
-  html:not([data-theme='dusk']):has(body[data-section='home'], .writing-index, .post-reader, .about-page, .search-page) {
-    --paper: #faf6ed;
-    --sheet: #fffdf6;
-    --paper-shade: #ece3cf;
-    --sheet-line: #bfaf97;
-    --sheet-shadow: rgb(89 66 37 / 12%);
-    --ink: #1e1b18;
-    --mid: #5a534a;
-    --sub: #685f55;
-    --lake: #784832;
-    --mark: #efc47f;
-    --stroke: #946549;
-    --rule: rgb(49 36 22 / 18%);
-    --rule-soft: rgb(49 36 22 / 10%);
-    --rule-line: rgb(49 36 22 / 7%);
-  }
-}
-
 html[data-theme='dusk'] {
   color-scheme: dark;
-  --paper: #19242c;
-  --sheet: #282e32;
-  --sheet-line: #637179;
-  --sheet-shadow: #12191f80;
-  --paper-shade: #202f38;
-  --glass-bg: rgb(25 36 44 / 94%);
-  --ink: #f4f0e8;
-  --mid: #d5dede;
-  --sub: #bdcbd0;
-  --lake: #aed7f4;
+  --shadow-ink: 4px 4px 0 rgb(0 0 0 / 0.55);
+  --shadow-ink-lg: 6px 6px 0 rgb(0 0 0 / 0.65);
+  --paper: #192628;
+  --sheet: #243436;
+  --sheet-line: rgb(208 217 214 / 25%);
+  --sheet-shadow: #0f1f2159;
+  --paper-shade: #203237;
+  --glass-bg: rgb(25 38 40 / 94%);
+  --ink: #efefe6;
+  --mid: #d0d9d6;
+  --sub: #bccac5;
+  --lake: #bad7db;
   --mark: #49606b;
   --water: #9bb9c8;
   --stroke: #a2c6d2;
@@ -116,14 +91,26 @@ html[data-theme='dusk'] {
   --rim: #f1b18c;
   --core: #ffe5b9;
   --reflection: #efb98e;
-  --accent: #ffad96;
+  --accent: #ffab8b;
   --accent-hover: #ffc9b7;
   --accent-soft: rgb(255 173 150 / 14%);
   --on-accent: #14232d;
-  --rule: #465760;
+  --rule: rgb(208 217 214 / 18%);
   --rule-soft: rgb(211 221 223 / 15%);
-  --shadow-ink: 4px 4px 0 rgb(0 0 0 / 0.55);
-  --shadow-ink-lg: 6px 6px 0 rgb(0 0 0 / 0.65);
+}
+
+/* 封面题字、印章和按钮保留原画的配色。 */
+html:not([data-theme='dusk']) .landing {
+  --ink: #242f33;
+  --mid: #414f52;
+  --sheet: #fdf8ef;
+  --accent: #a1372d;
+}
+html[data-theme='dusk'] .landing {
+  --ink: #f4f0e8;
+  --mid: #d5dede;
+  --sheet: #282e32;
+  --accent: #ffad96;
 }
 
 *,

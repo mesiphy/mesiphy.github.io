@@ -4,8 +4,8 @@ interface Props {
   title: string;
   subtitle?: string;
   source: string;
-  credit?: string;
-  minWidth?: string;
+  reference?: { label: string; href: string };
+  minWidth?: number;
 }
 
 const {
@@ -13,8 +13,8 @@ const {
   title,
   subtitle,
   source,
-  credit = '作者原创分析',
-  minWidth = '640px',
+  reference,
+  minWidth = 640,
 } = Astro.props;
 ---
 
@@ -29,7 +29,7 @@ const {
       class="rf-zoom-btn"
       data-svg-zoom
       data-figure-title={title}
-      data-figure-note={source}
+      data-figure-note={reference ? `${reference.label} · ${source}` : source}
       aria-label={`放大查看${title}`}
       data-pagefind-ignore
     >
@@ -53,7 +53,7 @@ const {
 
   <div
     class="rf-viewport"
-    style={`--rf-min-w: ${minWidth}`}
+    style={`--rf-min-w: ${minWidth}px`}
     data-svg-surface
     tabindex="0"
     role="group"
@@ -62,13 +62,14 @@ const {
     <slot />
   </div>
 
-  <p class="rf-mobile-hint" aria-hidden="true" data-pagefind-ignore>
-    ← 左右滑动查看完整图谱 · 点击「放大看图」可无损缩放 →
-  </p>
+  {minWidth > 0 && (
+    <p class="rf-mobile-hint" aria-hidden="true" data-pagefind-ignore>
+      ← 左右滑动查看完整图谱 · 点击「放大看图」可无损缩放 →
+    </p>
+  )}
 
   <figcaption class="rf-caption">
-    <span>{source}</span>
-    <span>制图：{credit}</span>
+    {reference && <><a href={reference.href}>{reference.label}</a> · </>}{source}
   </figcaption>
 </figure>
 
@@ -181,10 +182,6 @@ const {
     margin-top: 0.7rem;
     padding-top: 0.6rem;
     border-top: 1px dashed var(--rule);
-    display: flex;
-    justify-content: space-between;
-    gap: 0.4rem 1rem;
-    flex-wrap: wrap;
     font-size: 0.76rem;
     line-height: 1.55;
     color: var(--ink-subtle);

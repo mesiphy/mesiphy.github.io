@@ -4,394 +4,139 @@ interface Props {
 }
 
 const { figure } = Astro.props;
+const ink = '#23383e';
+const blue = '#2c6379';
+const red = '#a64932';
+const green = '#226b5b';
+const muted = '#52686e';
+const line = '#d7d9cf';
+const paper = '#fcfaf4';
 ---
 
 {figure === 6 && (
-  <svg viewBox="0 0 820 402" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="财报修改与周报交接的可重复验收题">
-    <rect x="8" y="8" width="804" height="44" rx="10" fill="#0f172a" />
-    <text x="24" y="34" font-size="12" font-weight="800" fill="#ffffff">两道题的验收记录</text>
-
-    <text x="336" y="27" text-anchor="middle" font-size="11.5" font-weight="800" fill="#f8fafc">准备材料</text>
-    <text x="336" y="42" text-anchor="middle" font-size="9.5" fill="#cbd5e1">选定样本</text>
-
-    <text x="470" y="27" text-anchor="middle" font-size="11.5" font-weight="800" fill="#f8fafc">动手修改</text>
-    <text x="470" y="42" text-anchor="middle" font-size="9.5" fill="#cbd5e1">改变一项条件</text>
-
-    <text x="604" y="27" text-anchor="middle" font-size="11.5" font-weight="800" fill="#f8fafc">预期结果</text>
-    <text x="604" y="42" text-anchor="middle" font-size="9.5" fill="#cbd5e1">由人事先约定</text>
-
-    <text x="738" y="27" text-anchor="middle" font-size="11.5" font-weight="800" fill="#f8fafc">核对办法</text>
-    <text x="738" y="42" text-anchor="middle" font-size="9.5" fill="#cbd5e1">留下凭据</text>
-
-    <rect x="8" y="58" width="804" height="24" rx="5" fill="#eff6ff" stroke="#bfdbfe" />
-    <text x="20" y="74" font-size="11" font-weight="800" fill="#1e3a8a">任务 A　财报与演示稿　｜　修改两轮以后，同事手改的批注还在吗？</text>
-
-    <text x="20" y="106" font-size="11" font-weight="700" fill="#334155">1　原件有新旧两版</text>
-    <rect x="274" y="88" width="124" height="28" rx="6" fill="#f1f5f9" stroke="#cbd5e1" />
-    <text x="336" y="106" text-anchor="middle" font-size="10.2" font-weight="700" fill="#334155">更正稿与旧稿</text>
-    <rect x="408" y="88" width="124" height="28" rx="6" fill="#eff6ff" stroke="#bfdbfe" />
-    <text x="470" y="106" text-anchor="middle" font-size="10.2" font-weight="700" fill="#1e40af">交换文件顺序</text>
-    <rect x="542" y="88" width="124" height="28" rx="6" fill="#ecfdf5" stroke="#a7f3d0" />
-    <text x="604" y="106" text-anchor="middle" font-size="10.2" font-weight="700" fill="#065f46">采用已确认的版本</text>
-    <rect x="676" y="88" width="124" height="28" rx="6" fill="#f5f3ff" stroke="#ddd6fe" />
-    <text x="738" y="106" text-anchor="middle" font-size="10.2" font-weight="700" fill="#5b21b6">对照日期和页码</text>
-
-    <text x="20" y="140" font-size="11" font-weight="700" fill="#334155">2　改变计量单位</text>
-    <rect x="274" y="122" width="124" height="28" rx="6" fill="#f1f5f9" stroke="#cbd5e1" />
-    <text x="336" y="140" text-anchor="middle" font-size="10.2" font-weight="700" fill="#334155">元与万元混排</text>
-    <rect x="408" y="122" width="124" height="28" rx="6" fill="#eff6ff" stroke="#bfdbfe" />
-    <text x="470" y="140" text-anchor="middle" font-size="10.2" font-weight="700" fill="#1e40af">统一单位</text>
-    <rect x="542" y="122" width="124" height="28" rx="6" fill="#ecfdf5" stroke="#a7f3d0" />
-    <text x="604" y="140" text-anchor="middle" font-size="10.2" font-weight="700" fill="#065f46">保留原值和换算式</text>
-    <rect x="676" y="122" width="124" height="28" rx="6" fill="#f5f3ff" stroke="#ddd6fe" />
-    <text x="738" y="140" text-anchor="middle" font-size="10.2" font-weight="700" fill="#5b21b6">抽查两处乘除关系</text>
-
-    <text x="20" y="174" font-size="11" font-weight="700" fill="#334155">3　改一项输入</text>
-    <rect x="274" y="156" width="124" height="28" rx="6" fill="#f1f5f9" stroke="#cbd5e1" />
-    <text x="336" y="174" text-anchor="middle" font-size="10.2" font-weight="700" fill="#334155">指定一项成本</text>
-    <rect x="408" y="156" width="124" height="28" rx="6" fill="#eff6ff" stroke="#bfdbfe" />
-    <text x="470" y="174" text-anchor="middle" font-size="10.2" font-weight="700" fill="#1e40af">从 60 改成 65</text>
-    <rect x="542" y="156" width="124" height="28" rx="6" fill="#ecfdf5" stroke="#a7f3d0" />
-    <text x="604" y="174" text-anchor="middle" font-size="10.2" font-weight="700" fill="#065f46">相关指标重算</text>
-    <rect x="676" y="156" width="124" height="28" rx="6" fill="#f5f3ff" stroke="#ddd6fe" />
-    <text x="738" y="174" text-anchor="middle" font-size="10.2" font-weight="700" fill="#5b21b6">查无关格有无改变</text>
-
-    <text x="20" y="208" font-size="11" font-weight="700" fill="#334155">4　换图不动批注</text>
-    <rect x="274" y="190" width="124" height="28" rx="6" fill="#f1f5f9" stroke="#cbd5e1" />
-    <text x="336" y="208" text-anchor="middle" font-size="10.2" font-weight="700" fill="#334155">第六页与附录</text>
-    <rect x="408" y="190" width="124" height="28" rx="6" fill="#eff6ff" stroke="#bfdbfe" />
-    <text x="470" y="208" text-anchor="middle" font-size="10.2" font-weight="700" fill="#1e40af">改柱形图为折线</text>
-    <rect x="542" y="190" width="124" height="28" rx="6" fill="#ecfdf5" stroke="#a7f3d0" />
-    <text x="604" y="208" text-anchor="middle" font-size="10.2" font-weight="700" fill="#065f46">原有批注仍在</text>
-    <rect x="676" y="190" width="124" height="28" rx="6" fill="#f5f3ff" stroke="#ddd6fe" />
-    <text x="738" y="208" text-anchor="middle" font-size="10.2" font-weight="700" fill="#5b21b6">点开数据系列核对</text>
-
-    <rect x="8" y="226" width="804" height="24" rx="5" fill="#ecfdf5" stroke="#a7f3d0" />
-    <text x="20" y="242" font-size="11" font-weight="800" fill="#065f46">任务 B　竞品周报　｜　检查变化，保留没有查到的项目，再由下一位接手</text>
-
-    <text x="20" y="274" font-size="11" font-weight="700" fill="#334155">1　旧消息换标题</text>
-    <rect x="274" y="256" width="124" height="28" rx="6" fill="#f1f5f9" stroke="#cbd5e1" />
-    <text x="336" y="274" text-anchor="middle" font-size="10.2" font-weight="700" fill="#334155">上周报道的事</text>
-    <rect x="408" y="256" width="124" height="28" rx="6" fill="#eff6ff" stroke="#bfdbfe" />
-    <text x="470" y="274" text-anchor="middle" font-size="10.2" font-weight="700" fill="#1e40af">本周换标题转载</text>
-    <rect x="542" y="256" width="124" height="28" rx="6" fill="#ecfdf5" stroke="#a7f3d0" />
-    <text x="604" y="274" text-anchor="middle" font-size="10.2" font-weight="700" fill="#065f46">不重复列为新消息</text>
-    <rect x="676" y="256" width="124" height="28" rx="6" fill="#f5f3ff" stroke="#ddd6fe" />
-    <text x="738" y="274" text-anchor="middle" font-size="10.2" font-weight="700" fill="#5b21b6">回看上次记录</text>
-
-    <text x="20" y="308" font-size="11" font-weight="700" fill="#334155">2　比较价格</text>
-    <rect x="274" y="290" width="124" height="28" rx="6" fill="#f1f5f9" stroke="#cbd5e1" />
-    <text x="336" y="308" text-anchor="middle" font-size="10.2" font-weight="700" fill="#334155">年付与月付</text>
-    <rect x="408" y="290" width="124" height="28" rx="6" fill="#eff6ff" stroke="#bfdbfe" />
-    <text x="470" y="308" text-anchor="middle" font-size="10.2" font-weight="700" fill="#1e40af">同一价格换种写法</text>
-    <rect x="542" y="290" width="124" height="28" rx="6" fill="#ecfdf5" />
-    <text x="604" y="308" text-anchor="middle" font-size="10.2" font-weight="800" fill="#065f46">保留付款条件</text>
-    <rect x="676" y="290" width="124" height="28" rx="6" fill="#f5f3ff" stroke="#ddd6fe" />
-    <text x="738" y="308" text-anchor="middle" font-size="10.2" font-weight="700" fill="#5b21b6">回算原价与期限</text>
-
-    <text x="20" y="342" font-size="11" font-weight="700" fill="#334155">3　缺一份资料</text>
-    <rect x="274" y="324" width="124" height="28" rx="6" fill="#f1f5f9" stroke="#cbd5e1" />
-    <text x="336" y="342" text-anchor="middle" font-size="10.2" font-weight="700" fill="#334155">五家中一家缺页</text>
-    <rect x="408" y="324" width="124" height="28" rx="6" fill="#eff6ff" stroke="#bfdbfe" />
-    <text x="470" y="342" text-anchor="middle" font-size="10.2" font-weight="700" fill="#1e40af">补齐后单独重试</text>
-    <rect x="542" y="324" width="124" height="28" rx="6" fill="#ecfdf5" stroke="#a7f3d0" />
-    <text x="604" y="342" text-anchor="middle" font-size="10.2" font-weight="700" fill="#065f46">其余不重不漏</text>
-    <rect x="676" y="324" width="124" height="28" rx="6" fill="#f5f3ff" stroke="#ddd6fe" />
-    <text x="738" y="342" text-anchor="middle" font-size="10.2" font-weight="700" fill="#5b21b6">对照五份记录</text>
-
-    <text x="20" y="376" font-size="11" font-weight="700" fill="#334155">4　换人办下一期</text>
-    <rect x="274" y="358" width="124" height="28" rx="6" fill="#f1f5f9" />
-    <text x="336" y="376" text-anchor="middle" font-size="10.2" font-weight="800" fill="#334155">去年的一项例外</text>
-    <rect x="408" y="358" width="124" height="28" rx="6" fill="#eff6ff" stroke="#bfdbfe" />
-    <text x="470" y="376" text-anchor="middle" font-size="10.2" font-weight="700" fill="#1e40af">交给没看过原稿的人</text>
-    <rect x="542" y="358" width="124" height="28" rx="6" fill="#ecfdf5" stroke="#a7f3d0" />
-    <text x="604" y="376" text-anchor="middle" font-size="10.2" font-weight="700" fill="#065f46">先查适用期限</text>
-    <rect x="676" y="358" width="124" height="28" rx="6" fill="#f5f3ff" stroke="#ddd6fe" />
-    <text x="738" y="376" text-anchor="middle" font-size="10.2" font-weight="700" fill="#5b21b6">记下求助与耗时</text>
+  <svg viewBox="0 0 800 280" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="财报分析中人和 AI 轮流调整假设。周报则先由人给出规则，后台定期执行，遇到例外再由人介入">
+    <rect width="800" height="280" fill={paper} />
+    {[
+      { name: '人来判断', color: red },
+      { name: 'AI 执行', color: blue },
+      { name: '共同编辑', color: green },
+    ].map(({ name, color }, i) => (
+      <g transform={`translate(${438 + 116 * i} 22)`}>
+        <circle r="6" fill={color} />
+        <text x="14" y="5" font-size="14" fill={ink}>{name}</text>
+      </g>
+    ))}
+    {[
+      { title: '财报分析', steps: [
+        { role: red, label: '提出比较问题' },
+        { role: blue, label: '提取数据' },
+        { role: green, label: '试算两种口径' },
+        { role: red, label: '选定口径' },
+        { role: blue, label: '更新图表' },
+      ], note: '当场改动假设，保留两种结果供讨论' },
+      { title: '竞品周报', steps: [
+        { role: red, label: '给出处理范例' },
+        { role: blue, label: '按期检索' },
+        { role: blue, label: '标出过期条款' },
+        { role: red, label: '判断例外' },
+        { role: blue, label: '沿用新规则' },
+      ], note: '按既定范围持续运行，条件改变时请人判断' },
+    ].map(({ title, steps, note }, i) => (
+      <g transform={`translate(0 ${52 + 112 * i})`}>
+        <path d="M16 0H784" stroke={line} />
+        <text x="16" y="31" font-size="17" font-weight="700" fill={ink}>{title}</text>
+        <text x="113" y="31" font-size="15" fill={muted}>{note}</text>
+        {steps.map(({ role, label }, j) => (
+          <g transform={`translate(${16 + 157 * j} 48)`}>
+            <rect width="139" height="44" rx="5" fill={role} />
+            <text x="69.5" y="28" text-anchor="middle" font-size="16" fill="white">{label}</text>
+            {j < 4 && <path d="M143 22H153M149 17L153 22L149 27" fill="none" stroke={muted} stroke-width="1.5" />}
+          </g>
+        ))}
+      </g>
+    ))}
   </svg>
 )}
 
 {figure === 7 && (
-  <svg viewBox="0 0 820 356" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="从买入到续费的四次询问和一张表的团队工时算例">
-    <defs>
-      <marker id="fig7-arrCom" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-        <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb" />
-      </marker>
-    </defs>
-
-    <rect x="10" y="10" width="188" height="218" rx="11" fill="#ffffff" stroke="#cbd5e1" />
-    <rect x="10" y="10" width="188" height="42" rx="11" fill="#1e3a8a" />
-    <rect x="10" y="38" width="188" height="14" fill="#1e3a8a" />
-    <text x="22" y="28" font-size="10.2" font-weight="700" fill="#93c5fd">01　采购时</text>
-    <text x="22" y="45" font-size="12.5" font-weight="800" fill="#ffffff">哪些材料能用</text>
-    <text x="22" y="72" font-size="10.2" font-weight="800" fill="#1e3a8a">先问管理人员</text>
-    <line x1="22" y1="80" x2="186" y2="80" stroke="#e2e8f0" />
-    <text x="22" y="98" font-size="10.4" font-weight="700" fill="#0f172a">准备工作</text>
-    <text x="22" y="116" font-size="10" fill="#334155">· 按任务选择目录</text>
-    <text x="22" y="132" font-size="10" fill="#334155">· 确认可用数据范围</text>
-    <text x="22" y="148" font-size="10" fill="#334155">· 设置成员和费用限额</text>
-    <rect x="20" y="166" width="168" height="50" rx="7" fill="#fff1f2" stroke="#fecdd3" />
-    <text x="28" y="182" font-size="9.8" font-weight="800" fill="#be123c">可能卡在</text>
-    <text x="28" y="197" font-size="9.5" fill="#881337">本以为能用的原件，</text>
-    <text x="28" y="210" font-size="9.5" fill="#881337">现在还得逐一重新找。</text>
-
-    <line x1="198" y1="118" x2="210" y2="118" stroke="#2563eb" stroke-width="1.8" marker-end="url(#fig7-arrCom)" />
-
-    <rect x="212" y="10" width="188" height="218" rx="11" fill="#ffffff" stroke="#93c5fd" />
-    <rect x="212" y="10" width="188" height="42" rx="11" fill="#2563eb" />
-    <rect x="212" y="38" width="188" height="14" fill="#2563eb" />
-    <text x="224" y="28" font-size="10.2" font-weight="700" fill="#dbeafe">02　第一次做</text>
-    <text x="224" y="45" font-size="12.5" font-weight="800" fill="#ffffff">交给谁来接手</text>
-    <text x="224" y="72" font-size="10.2" font-weight="800" fill="#1d4ed8">问动手做事的人</text>
-    <line x1="224" y1="80" x2="388" y2="80" stroke="#e2e8f0" />
-    <text x="224" y="98" font-size="10.4" font-weight="700" fill="#0f172a">试一件常做的事</text>
-    <text x="224" y="116" font-size="10" fill="#334155">· 沿用一份工作模板</text>
-    <text x="224" y="132" font-size="10" fill="#334155">· 打开并修改成品</text>
-    <text x="224" y="148" font-size="10" fill="#334155">· 重新计算一个结果</text>
-    <rect x="222" y="166" width="168" height="50" rx="7" fill="#fffbeb" stroke="#fde68a" />
-    <text x="230" y="182" font-size="9.8" font-weight="800" fill="#b45309">可能卡在</text>
-    <text x="230" y="197" font-size="9.5" fill="#92400e">初稿给得很快，</text>
-    <text x="230" y="210" font-size="9.5" fill="#92400e">最后仍需手工重排。</text>
-
-    <line x1="400" y1="118" x2="412" y2="118" stroke="#2563eb" stroke-width="1.8" marker-end="url(#fig7-arrCom)" />
-
-    <rect x="414" y="10" width="188" height="218" rx="11" fill="#ffffff" stroke="#6ee7b7" />
-    <rect x="414" y="10" width="188" height="42" rx="11" fill="#0d9488" />
-    <rect x="414" y="38" width="188" height="14" fill="#0d9488" />
-    <text x="426" y="28" font-size="10.2" font-weight="700" fill="#ccfbf1">03　一起用</text>
-    <text x="426" y="45" font-size="12.5" font-weight="800" fill="#ffffff">同事能复核吗</text>
-    <text x="426" y="72" font-size="10.2" font-weight="800" fill="#0f766e">问下一位经手人</text>
-    <line x1="426" y1="80" x2="590" y2="80" stroke="#e2e8f0" />
-    <text x="426" y="98" font-size="10.4" font-weight="700" fill="#0f172a">换人重做一次</text>
-    <text x="426" y="116" font-size="10" fill="#334155">· 附上原始依据</text>
-    <text x="426" y="132" font-size="10" fill="#334155">· 留下例外和处理办法</text>
-    <text x="426" y="148" font-size="10" fill="#334155">· 查明谁有权修改</text>
-    <rect x="424" y="166" width="168" height="50" rx="7" fill="#fffbeb" stroke="#fde68a" />
-    <text x="432" y="182" font-size="9.8" font-weight="800" fill="#b45309">可能卡在</text>
-    <text x="432" y="197" font-size="9.5" fill="#92400e">十个人都学会了提问，</text>
-    <text x="432" y="210" font-size="9.5" fill="#92400e">最后仍要找一个人验收。</text>
-
-    <line x1="602" y1="118" x2="614" y2="118" stroke="#059669" stroke-width="1.8" marker-end="url(#fig7-arrCom)" />
-
-    <rect x="616" y="10" width="194" height="218" rx="11" fill="#f3fdf8" stroke="#059669" stroke-width="1.6" />
-    <rect x="616" y="10" width="194" height="42" rx="11" fill="#047857" />
-    <rect x="616" y="38" width="194" height="14" fill="#047857" />
-    <text x="628" y="28" font-size="10.2" font-weight="700" fill="#a7f3d0">04　续费时</text>
-    <text x="628" y="45" font-size="12.5" font-weight="800" fill="#ffffff">算上每个人的时间</text>
-    <text x="628" y="72" font-size="10.2" font-weight="800" fill="#047857">请负责人和使用者核对</text>
-    <line x1="628" y1="80" x2="798" y2="80" stroke="#a7f3d0" />
-    <text x="628" y="98" font-size="10.4" font-weight="700" fill="#065f46">合并两本账</text>
-    <text x="628" y="116" font-size="10" fill="#064e3b">· 记清操作和复核用时</text>
-    <text x="628" y="132" font-size="10" fill="#064e3b">· 计入软件和维护费用</text>
-    <text x="628" y="148" font-size="10" fill="#064e3b">· 另列重大错误与返工</text>
-    <rect x="626" y="166" width="174" height="50" rx="7" fill="#ecfdf5" stroke="#34d399" />
-    <text x="634" y="182" font-size="9.8" font-weight="800" fill="#047857">可以调整的地方</text>
-    <text x="634" y="197" font-size="9.5" fill="#065f46">缩小使用范围，补足依据，</text>
-    <text x="634" y="210" font-size="9.5" fill="#065f46">或换一种计费办法再试。</text>
-
-    <rect x="10" y="242" width="800" height="104" rx="11" fill="#f8fafc" stroke="#e2e8f0" />
-    <text x="26" y="264" font-size="11.8" font-weight="800" fill="#0f172a">假设每周交一张表，整理者一人，复核者四人</text>
-    <rect x="568" y="254" width="12" height="12" rx="2" fill="#2563eb"/>
-    <text x="587" y="264" font-size="11" fill="#344154">整理</text>
-    <rect x="633" y="254" width="12" height="12" rx="2" fill="#0d9488"/>
-    <text x="652" y="264" font-size="11" fill="#344154">复核（四人合计）</text>
-    <g fill="#334155" font-size="11" font-weight="600">
-      <text x="26" y="288">原先每人复核 30 分钟</text>
-      <text x="26" y="311">改为每人 60 分钟</text>
-      <text x="26" y="334">改为每人 75 分钟</text>
-    </g>
-    <g fill="#2563eb">
-      <rect x="181" y="277" width="244" height="14"/>
-      <rect x="181" y="300" width="61" height="14"/>
-      <rect x="181" y="323" width="61" height="14"/>
-    </g>
-    <g fill="#0d9488">
-      <rect x="425" y="277" width="122" height="14"/>
-      <rect x="242" y="300" width="244" height="14"/>
-      <rect x="242" y="323" width="305" height="14"/>
-    </g>
-    <g fill="#334155" font-size="11" font-weight="700">
-      <text x="562" y="288">4 ＋ 2 ＝ 6 人时</text>
-      <text x="562" y="311">1 ＋ 4 ＝ 5 人时</text>
-      <text x="562" y="334">1 ＋ 5 ＝ 6 人时</text>
-    </g>
+  <svg viewBox="0 0 800 289" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="高用量企业与中间组企业中，周活跃用户使用插件的比例分别为 21% 和 9%，使用技能的比例分别为 19% 和 3%">
+    <rect width="800" height="289" fill={paper} />
+    {['高用量组', '中间组'].map((label, i) => (
+      <g transform={`translate(${505 + i * 160} 22)`}>
+        <rect width="18" height="12" rx="2" fill={i ? '#819699' : blue} />
+        <text x="28" y="12" fill={ink} font-size="15">{label}</text>
+      </g>
+    ))}
+    {[0,5,10,15,20,25].map(tick => (
+      <g transform={`translate(${124 + tick * 24.8} 0)`}>
+        <path d="M0 52V243" stroke={line} stroke-dasharray={tick ? '4 4' : 'none'} />
+        <text y="270" text-anchor="middle" font-size="14" fill={muted}>{tick}%</text>
+      </g>
+    ))}
+    {[
+      { label: '使用插件', rates: [21, 9] },
+      { label: '使用技能', rates: [19, 3] },
+    ].map(({ label, rates }, i) => (
+      <g transform={`translate(0 ${62 + i * 103})`}>
+        <text x="17" y="38" font-weight="600" font-size="17" fill={ink}>{label}</text>
+        {rates.map((value, j) => (
+          <g transform={`translate(124 ${j * 36})`}>
+            <rect width={value * 24.8} height="27" rx="3" fill={j ? '#819699' : blue} />
+            <text x={value * 24.8 + 12} y="20" font-size="17" font-weight="600" fill={ink}>{value}%</text>
+          </g>
+        ))}
+      </g>
+    ))}
   </svg>
 )}
 
 {figure === 8 && (
-  <svg viewBox="0 0 820 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="按工作材料所在的位置选择试用入口">
-    <rect x="8" y="10" width="258" height="318" rx="12" fill="#f8fafc" stroke="#cbd5e1" />
-    <rect x="8" y="10" width="258" height="50" rx="12" fill="#334155" />
-    <rect x="8" y="46" width="258" height="14" fill="#334155" />
-    <text x="22" y="31" font-size="13" font-weight="800" fill="#ffffff">从协作空间开始</text>
-    <text x="22" y="49" font-size="10" fill="#cbd5e1">团队消息、纪要和共用资料</text>
-
-    <text x="22" y="80" font-size="10.8" font-weight="800" fill="#0f172a">要做的事</text>
-    <text x="22" y="97" font-size="10.2" fill="#475569">从一周的讨论里找出定下来的事，</text>
-    <text x="22" y="112" font-size="10.2" fill="#475569">保留尚有分歧的意见。</text>
-
-    <line x1="22" y1="125" x2="252" y2="125" stroke="#e2e8f0" />
-    <text x="22" y="143" font-size="10.8" font-weight="800" fill="#047857">先看</text>
-    <text x="22" y="160" font-size="10.2" fill="#334155">· 每项结论能否回到原消息</text>
-    <text x="22" y="176" font-size="10.2" fill="#334155">· 消息的日期、上下文是否清楚</text>
-
-    <line x1="22" y1="189" x2="252" y2="189" stroke="#e2e8f0" />
-    <text x="22" y="207" font-size="10.8" font-weight="800" fill="#be123c">再试</text>
-    <text x="22" y="224" font-size="10.2" fill="#475569">· 原消息被改，摘要能否复核</text>
-    <text x="22" y="240" font-size="10.2" fill="#475569">· 转发给别人会不会扩大可见范围</text>
-
-    <rect x="20" y="260" width="234" height="52" rx="8" fill="#e2e8f0" />
-    <text x="32" y="279" font-size="10.2" font-weight="800" fill="#1e293b">适合先试的工作</text>
-    <text x="32" y="297" font-size="10" fill="#475569">整理会议决定，交代下周待办</text>
-
-    <rect x="281" y="10" width="258" height="318" rx="12" fill="#fffdf7" stroke="#fde68a" />
-    <rect x="281" y="10" width="258" height="50" rx="12" fill="#b45309" />
-    <rect x="281" y="46" width="258" height="14" fill="#b45309" />
-    <text x="295" y="31" font-size="13" font-weight="800" fill="#ffffff">从一份文件开始</text>
-    <text x="295" y="49" font-size="10" fill="#fef3c7">表格、演示稿和文档编辑器</text>
-
-    <text x="295" y="80" font-size="10.8" font-weight="800" fill="#0f172a">要做的事</text>
-    <text x="295" y="97" font-size="10.2" fill="#475569">修正一处口径，保住其他公式、</text>
-    <text x="295" y="112" font-size="10.2" fill="#475569">引用和原来的结构。</text>
-
-    <line x1="295" y1="125" x2="525" y2="125" stroke="#fde68a" />
-    <text x="295" y="143" font-size="10.8" font-weight="800" fill="#047857">先看</text>
-    <text x="295" y="160" font-size="10.2" fill="#334155">· 能否只改选定范围</text>
-    <text x="295" y="176" font-size="10.2" fill="#334155">· 有没有改动前后的差异</text>
-
-    <line x1="295" y1="189" x2="525" y2="189" stroke="#fde68a" />
-    <text x="295" y="207" font-size="10.8" font-weight="800" fill="#be123c">再试</text>
-    <text x="295" y="224" font-size="10.2" fill="#475569">· 换一台电脑能否继续编辑</text>
-    <text x="295" y="240" font-size="10.2" fill="#475569">· 哪几张图需要另行更新</text>
-
-    <rect x="293" y="260" width="234" height="52" rx="8" fill="#fef3c7" />
-    <text x="305" y="279" font-size="10.2" font-weight="800" fill="#92400e">适合先试的工作</text>
-    <text x="305" y="297" font-size="10" fill="#78350f">修订已有的预算表或演示稿</text>
-
-    <rect x="554" y="10" width="258" height="318" rx="12" fill="#f8fbff" stroke="#93c5fd" />
-    <rect x="554" y="10" width="258" height="50" rx="12" fill="#1e3a8a" />
-    <rect x="554" y="46" width="258" height="14" fill="#1e3a8a" />
-    <text x="568" y="31" font-size="13" font-weight="800" fill="#ffffff">从几处资料开始</text>
-    <text x="568" y="49" font-size="10" fill="#bfdbfe">桌面助手或跨来源的检索工具</text>
-
-    <text x="568" y="80" font-size="10.8" font-weight="800" fill="#1e3a8a">要做的事</text>
-    <text x="568" y="97" font-size="10.2" fill="#334155">对照旧报表、网站和材料目录，</text>
-    <text x="568" y="112" font-size="10.2" fill="#334155">找出本周有意义的变化。</text>
-
-    <line x1="568" y1="125" x2="798" y2="125" stroke="#bfdbfe" />
-    <text x="568" y="143" font-size="10.8" font-weight="800" fill="#047857">先看</text>
-    <text x="568" y="160" font-size="10.2" fill="#334155">· 文件版本和日期是否可查</text>
-    <text x="568" y="176" font-size="10.2" fill="#334155">· 是否只使用了指定的资料</text>
-
-    <line x1="568" y1="189" x2="798" y2="189" stroke="#bfdbfe" />
-    <text x="568" y="207" font-size="10.8" font-weight="800" fill="#b45309">再试</text>
-    <text x="568" y="224" font-size="10.2" fill="#334155">· 资料互相冲突时能否分列</text>
-    <text x="568" y="240" font-size="10.2" fill="#334155">· 中断后是否能单独补做</text>
-
-    <rect x="566" y="260" width="234" height="52" rx="8" fill="#dbeafe" />
-    <text x="578" y="279" font-size="10.2" font-weight="800" fill="#1e3a8a">适合先试的工作</text>
-    <text x="578" y="297" font-size="10" fill="#1e40af">对照财报，核实竞品消息</text>
+  <svg viewBox="0 0 800 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="协作软件提供原始消息，工单系统记录跟进情况，跨应用助手汇集多份材料撰写分析">
+    <rect width="800" height="240" fill={paper} />
+    <path d="M30 39H766" stroke={line} stroke-width="2" />
+    {[
+      { place: '协作软件', person: '客服收到反馈', work: '读懂对话里的「上次那个问题」', ref: '保留原始消息与上下文', color: blue },
+      { place: '工单系统', person: '技术支持接手工单', work: '追踪同一个问题的处理情况', ref: '保留工单编号、进度和负责人', color: green },
+      { place: '跨应用助手', person: '产品经理整理月报', work: '对照工单、访谈与版本记录', ref: '结论可回到工单和客户原话', color: red },
+    ].map(({ place, person, work, ref, color }, i) => (
+      <g transform={`translate(${18 + i * 265} 0)`}>
+        <circle cx="14" cy="39" r="14" fill={color} />
+        <text x="14" y="44" font-size="14" fill="white" text-anchor="middle">{i + 1}</text>
+        <text y="88" font-size="19" font-weight="700" fill={color}>{place}</text>
+        <text y="126" font-size="16" fill={ink}>{person}</text>
+        <text y="156" font-size="15" fill={ink}>{work}</text>
+        <path d="M0 180H224" stroke={line} />
+        <text y="211" font-size="14.5" fill={muted}>{ref}</text>
+      </g>
+    ))}
   </svg>
 )}
 
 {figure === 9 && (
-  <svg viewBox="0 0 820 426" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="交接一份任务时要保留的资料及复核步骤">
-    <defs>
-      <marker id="fig9-arrBlue" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-        <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb" />
-      </marker>
-      <marker id="fig9-arrGreen" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-        <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669" />
-      </marker>
-    </defs>
-
-    <!-- LAYER 1 -->
-    <rect x="8" y="8" width="804" height="96" rx="12" fill="#f8fbff" stroke="#bfdbfe" />
-    <text x="22" y="26" font-size="11.2" font-weight="800" fill="#1e3a8a">第一步　把同一份任务从桌面交给下一位同事</text>
-
-    <rect x="22" y="36" width="160" height="46" rx="8" fill="#ffffff" stroke="#93c5fd" />
-    <text x="102" y="55" text-anchor="middle" font-size="11" font-weight="800" fill="#0f172a">网页端</text>
-    <text x="102" y="72" text-anchor="middle" font-size="9.5" fill="#475569">选材料、约定口径</text>
-
-    <line x1="182" y1="59" x2="206" y2="59" stroke="#2563eb" stroke-width="1.6" marker-end="url(#fig9-arrBlue)" />
-
-    <rect x="210" y="36" width="192" height="46" rx="8" fill="#1e3a8a" />
-    <text x="306" y="55" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">桌面助手</text>
-    <text x="306" y="72" text-anchor="middle" font-size="9.5" fill="#bfdbfe">查资料、做工作簿</text>
-
-    <line x1="402" y1="59" x2="426" y2="59" stroke="#2563eb" stroke-width="1.6" marker-end="url(#fig9-arrBlue)" />
-
-    <rect x="430" y="36" width="184" height="46" rx="8" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.4" />
-    <text x="522" y="55" text-anchor="middle" font-size="11" font-weight="800" fill="#1d4ed8">表格编辑器</text>
-    <text x="522" y="72" text-anchor="middle" font-size="9.5" fill="#1e40af">对照依据、逐项改动</text>
-
-    <line x1="614" y1="59" x2="638" y2="59" stroke="#2563eb" stroke-width="1.6" marker-end="url(#fig9-arrBlue)" />
-
-    <rect x="642" y="36" width="156" height="46" rx="8" fill="#ffffff" stroke="#93c5fd" />
-    <text x="720" y="55" text-anchor="middle" font-size="11" font-weight="800" fill="#0f172a">复核与签字</text>
-    <text x="720" y="72" text-anchor="middle" font-size="9.5" fill="#475569">保留签字时的版本</text>
-
-    <text x="410" y="96" text-anchor="middle" font-size="9.6" font-weight="700" fill="#2563eb">文件带走一张索引表，注明原件日期、出处、单位与改动理由。原件仍按各自权限访问。</text>
-
-    <!-- LAYER 2 -->
-    <rect x="8" y="114" width="804" height="96" rx="12" fill="#fffdf7" stroke="#fde68a" />
-    <text x="22" y="133" font-size="11.2" font-weight="800" fill="#92400e">第二步　让接手的人知道哪里要作判断</text>
-
-    <rect x="22" y="143" width="248" height="56" rx="8" fill="#ffffff" stroke="#fcd34d" />
-    <text x="34" y="162" font-size="10.8" font-weight="800" fill="#92400e">1. 先看查过的范围</text>
-    <text x="34" y="178" font-size="9.4" fill="#475569">各路进展和用量分别列出</text>
-    <text x="34" y="192" font-size="9.4" fill="#64748b">允许单独停止或重做一项</text>
-
-    <rect x="286" y="143" width="248" height="56" rx="8" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.4" />
-    <text x="298" y="162" font-size="10.8" font-weight="800" fill="#b45309">2. 核对口径与分歧</text>
-    <text x="298" y="178" font-size="9.4" fill="#78350f">把互相冲突的原句放在一起</text>
-    <text x="298" y="192" font-size="9.4" fill="#92400e">按需补问，记录决定</text>
-
-    <rect x="550" y="143" width="248" height="56" rx="8" fill="#ffffff" stroke="#fcd34d" />
-    <text x="562" y="162" font-size="10.8" font-weight="800" fill="#92400e">3. 比较两版差异</text>
-    <text x="562" y="178" font-size="9.4" fill="#475569">从单元格回到原文</text>
-    <text x="562" y="192" font-size="9.4" fill="#64748b">标明改动所牵连的段落和图</text>
-
-    <!-- LAYER 3 -->
-    <rect x="8" y="220" width="804" height="96" rx="12" fill="#f3fdf8" stroke="#a7f3d0" />
-    <text x="22" y="239" font-size="11.2" font-weight="800" fill="#065f46">第三步　把这一回的经验留给下一回</text>
-
-    <rect x="22" y="249" width="172" height="56" rx="8" fill="#ffffff" stroke="#6ee7b7" />
-    <text x="108" y="269" text-anchor="middle" font-size="10.6" font-weight="800" fill="#065f46">1. 记下一次改错</text>
-    <text x="108" y="286" text-anchor="middle" font-size="9.4" fill="#475569">写明为什么改</text>
-
-    <line x1="194" y1="277" x2="216" y2="277" stroke="#059669" stroke-width="1.6" marker-end="url(#fig9-arrGreen)" />
-
-    <rect x="220" y="249" width="176" height="56" rx="8" fill="#ecfdf5" stroke="#10b981" />
-    <text x="308" y="269" text-anchor="middle" font-size="10.6" font-weight="800" fill="#047857">2. 找出反复出现的事</text>
-    <text x="308" y="286" text-anchor="middle" font-size="9.4" fill="#065f46">区分惯例和这次的例外</text>
-
-    <line x1="396" y1="277" x2="418" y2="277" stroke="#059669" stroke-width="1.6" marker-end="url(#fig9-arrGreen)" />
-
-    <rect x="422" y="249" width="172" height="56" rx="8" fill="#ffffff" stroke="#6ee7b7" />
-    <text x="508" y="269" text-anchor="middle" font-size="10.6" font-weight="800" fill="#065f46">3. 交给另一人试用</text>
-    <text x="508" y="286" text-anchor="middle" font-size="9.4" fill="#475569">附上模板与易错的例子</text>
-
-    <line x1="594" y1="277" x2="616" y2="277" stroke="#059669" stroke-width="1.6" marker-end="url(#fig9-arrGreen)" />
-
-    <rect x="620" y="249" width="178" height="56" rx="8" fill="#059669" />
-    <text x="709" y="269" text-anchor="middle" font-size="10.6" font-weight="800" fill="#ffffff">4. 明确由谁维护</text>
-    <text x="709" y="286" text-anchor="middle" font-size="9.4" fill="#d1fae5">过期后可以停用</text>
-
-    <!-- LAYER 4 -->
-    <rect x="8" y="326" width="804" height="92" rx="12" fill="#0f172a" />
-    <text x="22" y="346" font-size="11.2" font-weight="800" fill="#e2e8f0">从开始到结束　留下可检查的记录</text>
-
-    <rect x="22" y="356" width="248" height="50" rx="8" fill="#1e293b" stroke="#334155" />
-    <text x="34" y="376" font-size="10.6" font-weight="800" fill="#6ee7b7">能看见的范围</text>
-    <text x="34" y="394" font-size="9.4" fill="#cbd5e1">分清组织材料和私人文件</text>
-
-    <rect x="286" y="356" width="248" height="50" rx="8" fill="#1e293b" stroke="#334155" />
-    <text x="298" y="376" font-size="10.6" font-weight="800" fill="#fcd34d">能做的动作</text>
-    <text x="298" y="394" font-size="9.4" fill="#cbd5e1">读、改、发送分别确认</text>
-
-    <rect x="550" y="356" width="248" height="50" rx="8" fill="#1e293b" stroke="#334155" />
-    <text x="562" y="376" font-size="10.6" font-weight="800" fill="#93c5fd">投入的时间与费用</text>
-    <text x="562" y="394" font-size="9.4" fill="#cbd5e1">记录操作、等待和核对用时</text>
+  <svg viewBox="0 0 800 423" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="2026 年 8 月到 12 月 Kimi Work 更新，从选中文件、远程控制到后台任务、项目偏好和技能录制">
+    <rect width="800" height="423" fill={paper} />
+    <text x="18" y="27" fill={muted} font-size="14">2026 年</text>
+    <text x="165" y="27" fill={muted} font-size="14">版本</text>
+    <text x="262" y="27" fill={muted} font-size="14">更新内容</text>
+    <text x="466" y="27" fill={muted} font-size="14">用户可以怎样操作</text>
+    <path d="M129 65V383" stroke="#a5bdbf" stroke-width="2" />
+    {[
+      ['8 月 21 日', '3.2.1', '桌面快捷入口', '带入选中的文件并口述要求'],
+      ['9 月 4 日', '3.2.5', '远程控制', '从手机操作桌面端的助手'],
+      ['9 月 22 日', '3.2.12', '文档局部修改', '在 Office 文档里选定要改的部分'],
+      ['10 月 29 日', '3.2.22', '任务中心', '集中管理已安排的自动化任务'],
+      ['11 月 12 日', '3.2.27', '后台任务', '任务运行时可以另开对话'],
+      ['11 月 18 日', '3.2.28', '项目偏好与摘要面板', '让项目中的新对话沿用先前的约定'],
+      ['12 月 10 日', '3.2.33', '技能录制', '在 macOS 上演示一遍操作，生成技能'],
+    ].map(([date, release, feature, action], i) => (
+      <g transform={`translate(0 ${65 + i * 53})`}>
+        <path d="M156 -27H784" stroke={line} />
+        <text x="101" y="6" fill={ink} text-anchor="end" font-size="15">{date}</text>
+        <circle cx="129" r="6" fill={i === 6 ? red : blue} />
+        <text x="165" y="6" font-size="15" fill={muted}>{release}</text>
+        <text x="262" y="6" font-size="16" font-weight="600" fill={i === 6 ? red : blue}>{feature}</text>
+        <text x="466" y="6" font-size="15" fill={ink}>{action}</text>
+      </g>
+    ))}
   </svg>
 )}

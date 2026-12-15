@@ -12,10 +12,11 @@ npm run dev     # http://localhost:4321
 npm run build   # 构建 + 生成搜索索引到 dist/
 npm run preview # 预览 dist/ 的构建产物
 npm run check   # TypeScript / Astro 类型检查
-npm test        # 草稿过滤、专辑引用、排序与播放器地址的回归测试
+npm test        # 文章目录、阅读时间、搜索、星图、草稿过滤与音乐目录的回归测试
+npm run check:site # 构建后检查站内链接、索引、订阅、章节与草稿隔离
 ```
 
-在首页或内页按 `⌘K` / `Ctrl+K`，或点击顶栏放大镜，可打开站内检索。弹层首次打开才加载 Pagefind，可搜索项目、文章和音乐感想。按 Esc 或点击遮罩即可返回阅读。顶栏链接也保留独立入口 `/search/`。
+在首页或内页按 `⌘K` / `Ctrl+K`，或点击顶栏放大镜，可打开站内检索。输入关键词后才加载 Pagefind，可搜索项目、文章和音乐感想。中文按连续词句匹配，多个关键词用空格隔开，例如「中庸 朱熹」。有章节命中时，可沿摘录下的链接跳至对应章节。按 Esc 或点击遮罩即可返回阅读。独立入口 `/search/` 随当前浏览器历史记录保留关键词和已展开的结果数，后退可继续查阅。
 
 `npm run dev` 显示检索预览提示。要试查「LearnBranch」或「情绪」，先运行 `npm run build` 生成索引，再运行 `npm run preview`。
 
@@ -55,12 +56,16 @@ src/
   consts.ts             站点标题、分类登记表、导航、每页条数、脉络图配置
   content.config.ts     frontmatter 的 schema 校验
   home.config.ts        首页湖畔插画路径及有象卷首文章 ID
-  lib/posts.ts          文章读取、排序、分组、日期与阅读时间格式化
+  lib/posts.ts          文章读取、排序、分组与日期格式化
+  lib/reading.ts        章节短题、正文可见字数与阅读时间
+  lib/bookmarks.ts      当前标签页内按文章保存的章节书签
+  lib/search.ts         搜索弹层和独立检索页共用的查询逻辑
   lib/graph.ts          构建期星图布局及外部脉络图检测
   components/           Header / Footer / PostCard / KnowledgeGraph / TableOfContents 等
   layouts/              BaseLayout（通用外壳）、PostLayout（阅读进度与目录）、ProjectLayout（项目案例）
   pages/                路由。文件路径即 URL
   styles/global.css     设计系统：色板、字体栈、排版、代码块
+scripts/build-search.mjs 从构建后的公开正文生成中文 Pagefind 索引
 .github/workflows/      GitHub Actions 自动部署
 wrangler.jsonc          Cloudflare Workers 静态托管配置
 ```
@@ -80,15 +85,16 @@ wrangler.jsonc          Cloudflare Workers 静态托管配置
 
 主导航与页脚链接在 `src/consts.ts`。有象入口打开文章列表，编年、标签与星图移至页脚，`/gewu/#projects` 保留通往有物的入口。
 
-初次访问默认使用暖色的「晨雾」主题，顶栏日月按钮可保存选择并跨页沿用。双主题 Token 在 `src/styles/global.css` 的 `:root` 与 `html[data-theme='dusk']` 中，包括背景、文字、强调色、分隔线与暖白卡片。圆角、字体和动效时长也在此处维护。
+初次访问默认使用「晨雾」主题，顶栏日月按钮可保存选择并跨页沿用。两套主题的纸色、文字、强调色、分隔线，以及封面的独立配色在 `src/styles/global.css` 中维护。页眉水彩、列表远山和从有象延续到有物、页尾的湖色在 `src/styles/lake.css` 中维护。
 
-首页插画使用 `src/home.config.ts` 中的 `desktopImage` 和 `mobileImage`，在 `src/components/home/Cover.astro` 中调整裁切位置。竖屏和方形窗口用竖幅，横屏用横幅。按屏幕比例裁切边缘，一次只加载对应的背景。留声页共用 `src/assets/backgrounds/music-scene.png`，两套主题下的遮罩由 `src/styles/music.css` 控制。
+首页插画使用 `src/home.config.ts` 中的 `desktopImage` 和 `mobileImage`，在 `src/components/home/Cover.astro` 中调整首屏裁切位置。竖屏和方形窗口用竖幅，横屏用横幅。首页下滑区复用首屏已加载的画幅，内页取横幅的局部。更换原画时，可在 `src/pages/index.astro` 调整卷首云彩，在 `src/pages/about.astro` 调整名片旁的湖岸人物。留声页共用 `src/assets/backgrounds/music-scene.png`，两套主题下的遮罩由 `src/styles/music.css` 控制。
 
 ### 卷首与书签
 
 - 修改 `src/home.config.ts` 中的 `featured` 选择已发布文章。卷首失效时取最新一篇，并在构建时给出提示。三脉近作各取一篇，排除当前卷首。可在 Markdown 开头填写 `cardTitle` 与 `cardLead`。首页双篇卷首并列展示长文和完整研报，下面的三脉近作会略过研报导读。有象第一页保留原来的折叠卷首和近作。短题与导读只用于这些卡片，题名、正文、订阅和搜索仍保留原文。
 - 修改首页长文的两段导读，在 `src/home.config.ts` 的 `FEATURED_LEADS` 按文章 ID 配置。未填写时沿用 `cardLead` 或 `description`。研报标题、导读、章节与图数保存在 `src/data/enterprise-ai.ts`，首页和研报共用。两份目录默认收起，桌面只开一份时横跨双页，同时展开时各占一页。
-- 目录基于真实二级标题生成。过长的章名可在 `src/lib/reading.ts` 里按文章 ID 和完整标题指定简写。接读只为卷首保存当前标签页的章节锚点，回到首页时可从书签接读，进入有象第一页时若书签有效则自动展开卷首，用户可手动清除。章节不存在、读完或不能访问会话存储时，原文和章节链接照常可用。
+- 目录基于真实二级标题生成。过长的章名可在 `src/lib/reading.ts` 里按文章 ID 和完整标题指定简写。阅读时间取自渲染后的正文，按每分钟约 400 个汉字或 200 个英文词估算。
+- 有目录的文章会在当前标签页的 `sessionStorage` 中分别记录章节。中途离开后，可从有象、栏目、标签列表或文章篇首「接着读」。打开篇名仍从头读，章节直链优先。读完自动清除，也可在篇首手动清除。卷首另在首页显示接读位置，有象第一页会在卷首书签有效时展开推荐。过期锚点不显示，禁用存储不影响目录。
 - 项目平台、状态、截图和场景放在 `src/data/projects.ts`，首页和有物页共用 `WorkCards.astro`。修改公开邮箱请编辑 `src/consts.ts` 中的 `PUBLIC_EMAIL`。
 
 ### 文章脉络与手绘目录
@@ -207,11 +213,13 @@ frontmatter 字段说明：
 
 栏目登记在 `src/consts.ts` 的 `CATEGORIES`。其中 `name` 为二字正名（用于 frontmatter 校验、卡片角标与尾签），`subtitle` 为分流副注，`slug` 与 `href` 决定栏目地址。
 
-`draft: true` 的文章不会出现在构建后的站点，包括列表、归档、标签、RSS 和搜索索引；公开 Git 仓库中的源文件仍然可见，草稿标记不是隐私保护。
+`draft: true` 的正文不进入正式站点、RSS 和搜索索引。公开 Git 仓库中的源文件仍然可见，草稿标记不能保护隐私。旧稿《情绪模型》在开发预览可从原地址阅读，正式站的原地址跳转到《秉性如何形成》。如恢复公开，需同时移除 `astro.config.mjs` 中该地址的跳转。
 
 正文里引用图片：把图放进 `public/`，然后写 `![说明](/图片名.png)`，路径以 `/` 开头。
 
 ### 文本图表
+
+《把电压表拿开以后》在正文中用独占一行的 `<!--voltage-divider-->` 标记六伏分压示意图的位置。`PostLayout.astro` 在构建时插入 `VoltageDivider.astro`。这张图用原生复选框和 CSS 切换四种接法，不请求外部服务。正文里的四行表格供对照、打印和直接阅读 Markdown 使用。
 
 站点会把带语言标记的图表代码块渲染成 SVG，并在图下保留可折叠、可复制的源码。例如：
 
@@ -279,7 +287,7 @@ App --> User: 登录成功
 
 根目录不是本地外层的 `my-websites`，也不需要再填写 `mesiphy.github.io`。`SKIP_DEPENDENCY_INSTALL` 关闭自动安装，由构建命令中的 `npm ci` 严格按锁文件安装依赖。Wrangler 已作为开发依赖纳入锁文件。使用 Workers Builds 的默认部署凭据即可，无需在仓库中保存 API token。
 
-**构建必须运行 `npm run build`**，不能只运行 `astro build`，否则会遗漏 `dist/pagefind/` 搜索索引。部署地址形如 `https://mesiphy-blog.<账户子域名>.workers.dev`，具体子域名以 Cloudflare 控制台为准。
+**构建必须运行 `npm run build`**，不能只运行 `astro build`，否则会遗漏 `dist/pagefind/` 搜索索引。构建脚本调用 Pagefind 的 Node 接口，只给索引副本的文字加上中文字界，网页和 Markdown 均不改动。勿用默认 CLI 覆盖索引，以免浏览器与构建端分词不一致。部署地址形如 `https://mesiphy-blog.<账户子域名>.workers.dev`，具体子域名以 Cloudflare 控制台为准。
 
 接入后，每次更新 `main`，GitHub Actions 和 Cloudflare 各自构建并发布；非生产分支的预览部署不替换生产版本。若构建失败，查看对应平台的构建日志，修复后重试；如需回退 Cloudflare，使用控制台的部署回滚功能选择已验证的版本。
 
