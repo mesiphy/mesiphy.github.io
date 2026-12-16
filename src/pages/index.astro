@@ -1,9 +1,10 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import EmailContact from '../components/EmailContact.astro';
 import Cover from '../components/home/Cover.astro';
 import ReadingPicks from '../components/ReadingPicks.astro';
 import WorkCards from '../components/WorkCards.astro';
-import { PUBLIC_EMAIL, SITE_TITLE } from '../consts';
+import { SITE_TITLE } from '../consts';
 import { HOME } from '../home.config';
 import { getPosts } from '../lib/posts';
 
@@ -39,22 +40,11 @@ const posts = await getPosts();
       <h2 id="outro-title">这里的文字与器物，都在持续生长。</h2>
       <nav aria-label="关于与联系">
         <a href="/about/">行迹与关于 ↗</a>
-        {PUBLIC_EMAIL && <a href={`mailto:${PUBLIC_EMAIL}`}>邮件联系 ↗</a>}
-        <a href="/rss.xml" data-astro-reload>订阅文章摘要 ↗</a>
+        <EmailContact centered />
       </nav>
     </section>
   </div>
 </BaseLayout>
-
-<script>
-  // 在地址栏手动切换首页锚点时，浏览器可能新建没有路由状态的历史项。
-  // 此时跨页阅读交给浏览器处理，后退才能同时恢复首页和原来的分区。
-  document.addEventListener('astro:before-preparation', (event) => {
-    if (location.pathname === '/' && location.hash && history.state === null) {
-      event.preventDefault();
-    }
-  });
-</script>
 
 <style>
   :global(body[data-section="home"] > main) {
@@ -128,14 +118,14 @@ const posts = await getPosts();
     border-radius: 48% 35% 60% 50%;
   }
   a { text-decoration: none; }
-  .more, #outro a { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font: 1.18rem/1.4 var(--hand); color: var(--lake); }
+  .more, #outro a { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font: 1.06rem/1.4 var(--hand); color: var(--lake); }
   .more { font-size: 1.16rem; }
   .more:hover, #outro a:hover { color: var(--accent); text-decoration: underline; }
   svg { width: 19px; height: 19px; flex: none; stroke: currentColor; stroke-width: 1.65; fill: none; }
   #outro { text-align: center; padding-top: 86px; }
   #outro h2 { font-size: 2.12rem; line-height: 1.5; text-wrap: balance; }
-  #outro nav { margin-top: 12px; display: flex; justify-content: center; flex-wrap: wrap; gap: 8px 28px; }
-  #outro a { font-size: 1.06rem; }
+  #outro nav { position: relative; margin-top: 12px; --action-offset: calc(50% + 14px); }
+  #outro a:not(:only-child) { position: absolute; inset-inline-end: var(--action-offset); }
   @media (max-width: 740px) {
     .pages > section { width: calc(100% - 36px); }
     #thoughts, #works { padding-top: 14px; }

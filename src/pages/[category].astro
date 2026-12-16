@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import WritingIndex from '../components/WritingIndex.astro';
 import PostList from '../components/PostList.astro';
 import CategoryPills from '../components/CategoryPills.astro';
+import { enterpriseAI } from '../data/enterprise-ai';
 import { getPosts, groupByCategory, type Post } from '../lib/posts';
 import type { CATEGORIES } from '../consts';
 
@@ -25,12 +26,35 @@ const { category, posts } = Astro.props;
 <BaseLayout title={`${category.name} · ${category.subtitle}`} description={category.description} currentCategory={category.slug} fullWidth>
   <WritingIndex title={category.name} subtitle={category.subtitle} detail={category.glossLead} count={`${posts.length} 篇文章`}>
     <CategoryPills active={category.slug} />
+    {category.slug === 'gewu' && (
+      <aside class="report-link">
+        <span>专题研报</span>
+        <a href={enterpriseAI.href}>{enterpriseAI.title} ↗</a>
+      </aside>
+    )}
     <PostList {posts} />
     {category.slug === 'gewu' && <p id="projects">想看具体器物实践？<a href="/projects/">前往「有物」→</a></p>}
   </WritingIndex>
 </BaseLayout>
 
 <style>
+  .report-link {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 1.2rem;
+    padding: .35rem 5px;
+    border-bottom: 1px solid var(--rule);
+    color: var(--sub);
+    font: 1rem/1.55 var(--hand);
+  }
+  .report-link a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--lake);
+    text-underline-offset: .25em;
+  }
   #projects { margin-top: 2rem; color: var(--mid); }
   #projects a { display: inline-flex; min-height: 44px; align-items: center; color: var(--lake); }
 </style>

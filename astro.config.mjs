@@ -16,6 +16,7 @@ const commonRedirects = {
   '/categories/tech/': '/posts/',
   '/categories/ai-product/': '/gewu/',
   '/categories/huxi-huangxi/': '/guanxin/',
+  '/posts/enterprise-ai-interaction-report/': '/reports/enterprise-ai-interaction/',
   '/music/albums/douyin-rebo/': '/music/albums/dusk-notes/',
 };
 

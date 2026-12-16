@@ -1,0 +1,47 @@
+---
+import { PUBLIC_EMAIL } from '../consts';
+
+interface Props { id?: string }
+const { id = 'copy-email' } = Astro.props;
+---
+
+<button type="button" {id} data-copy-email value={PUBLIC_EMAIL} aria-live="polite" hidden>复制邮箱</button>
+
+<script>
+  function enableCopy(button: HTMLButtonElement) {
+    button.hidden = false;
+    let reset: number;
+    button.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(button.value);
+        button.textContent = '已复制';
+      } catch {
+        button.textContent = '请手动复制邮箱';
+      }
+      window.clearTimeout(reset);
+      reset = window.setTimeout(() => { button.textContent = '复制邮箱'; }, 2500);
+    };
+  }
+  document.addEventListener('astro:page-load', () => {
+    document.querySelectorAll<HTMLButtonElement>('[data-copy-email]').forEach(enableCopy);
+  });
+</script>
+
+<style>
+  button {
+    padding: 0;
+    min-height: 44px;
+    color: var(--lake);
+    text-decoration: underline;
+    text-underline-offset: .24em;
+    border: none;
+    background: transparent;
+    font: .94rem/1.5 var(--hand);
+    cursor: pointer;
+  }
+  /* 后退时浏览器先恢复滚动位置，再启用复制，提前留出按钮所在的一行。 */
+  @media (scripting: enabled) {
+    button[hidden] { display: inline-block; visibility: hidden; }
+  }
+  button:hover { color: var(--accent); }
+</style>

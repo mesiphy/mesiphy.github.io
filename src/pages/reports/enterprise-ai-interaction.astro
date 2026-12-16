@@ -5,10 +5,10 @@ import ChartsPart1 from '../../components/reports/enterprise-ai/ChartsPart1.astr
 import ChartsPart2 from '../../components/reports/enterprise-ai/ChartsPart2.astro';
 import { enterpriseAI, tocItems } from '../../data/enterprise-ai';
 
-const title = [enterpriseAI.title, enterpriseAI.subtitle].join('：');
+const { title } = enterpriseAI;
 const description = enterpriseAI.lead.join('');
 const publishedDate = new Date('2026-12-04');
-const updatedDate = new Date('2026-12-15');
+const updatedDate = new Date('2026-12-16');
 const updatedLabel = `${updatedDate.getUTCFullYear()} 年 ${updatedDate.getUTCMonth() + 1} 月 ${updatedDate.getUTCDate()} 日`;
 ---
 
@@ -18,8 +18,6 @@ const updatedLabel = `${updatedDate.getUTCFullYear()} 年 ${updatedDate.getUTCMo
 
     <nav class="report-crumb" aria-label="研报关联导航" data-pagefind-ignore>
       <a href="/gewu/">← 返回格物</a>
-      <span class="crumb-sep" aria-hidden="true">·</span>
-      <a href={enterpriseAI.guideHref}>短篇导读 →</a>
     </nav>
 
     <div class="report-layout">
@@ -59,10 +57,7 @@ const updatedLabel = `${updatedDate.getUTCFullYear()} 年 ${updatedDate.getUTCMo
 
           <div class="sidebar-actions">
             <button type="button" class="btn-report-primary" data-print-report>打印 / 另存高清 PDF</button>
-            <div class="side-action-row">
-              <button type="button" class="btn-report-ghost" data-scroll-top>↑ 回到顶部</button>
-              <a class="btn-report-ghost" href={enterpriseAI.guideHref}>短篇导读</a>
-            </div>
+            <button type="button" class="btn-report-ghost" data-scroll-top>↑ 回到顶部</button>
             <p class="sidebar-meta">
               产品发布记录与用户行为研究
             </p>
@@ -118,15 +113,16 @@ const updatedLabel = `${updatedDate.getUTCFullYear()} 年 ${updatedDate.getUTCMo
 
           <div class="hero-inner">
             <div class="hero-kicker">
-              <span>格物 · 产品研究</span>
+              <span>格物 · 企业办公与协作</span>
               <span aria-hidden="true">·</span>
-              <span>ENTERPRISE AI INTERACTION 2025–2026</span>
+              <span>ENTERPRISE AI INTERACTION</span>
             </div>
-            <h1>{enterpriseAI.title}：<span>{enterpriseAI.subtitle}</span></h1>
+            <h1><span>{enterpriseAI.period}</span> {enterpriseAI.subject}</h1>
             <p class="hero-subtitle">{description}</p>
             <nav class="reading-paths" aria-label="选择研报阅读入口" data-pagefind-ignore>
-              <a href="#exec-summary">先读摘要</a>
-              <a href="#sec-2-1">交互方式对照表</a>
+              <a href="#exec-summary">读摘要</a>
+              <a href="#sec-2-1">六种交互</a>
+              <a href="#sec-3-5">验收单</a>
               <a href="#sec-5-4">趋势判断</a>
             </nav>
             <div class="hero-meta-grid">
@@ -157,7 +153,10 @@ const updatedLabel = `${updatedDate.getUTCFullYear()} 年 ${updatedDate.getUTCMo
               把同一份报告交给 AI，搜集材料时可以让它独立工作，碰到两份证据互相矛盾，可以停下来讨论，写到结论，又可以直接在原稿上逐句推敲。<strong>人和 AI 的分工，开始随着一项工作的进展而改变。</strong>
             </p>
             <p>
-              本文对照 ChatGPT、Claude、Microsoft 365 和 Kimi 的产品演变，结合公开的用户行为研究，考察六种交互方式。贯穿这些变化的一条线索，是用户把工作交给 AI 之后，还能在多大程度上改变它接下来的做法。
+              对照 ChatGPT、Claude、Microsoft 365 和 Kimi 的发布记录，可以看出软件允许人在哪一步接手。部分公开研究还统计了用户介入的频率。单看这些数字，很难知道用户打断 AI 的缘由。他发现了值得追问的新线索，还是又得重讲一遍原来的要求？
+            </p>
+            <p>
+              我建议把这两种介入分开记录。主动改换假设的次数增加，可能说明试错更容易了。反复恢复刚被覆盖的旧值，则是工具增加的返工。<a href="#sec-3-5">第三章的验收单</a>把这一区别放进财报分析和周报交接，供团队用自己的材料复核。文中没有对四组产品作实测排名。
             </p>
           </section>
 
@@ -198,14 +197,14 @@ const updatedLabel = `${updatedDate.getUTCFullYear()} 年 ${updatedDate.getUTCMo
               title="图 1｜直接委派与反复修改的会话占比"
               subtitle="Claude 个人版全球样本 · 2025.01–2026.10"
               reference={{ label: 'Anthropic Economic Index', href: 'https://www.anthropic.com/research/economic-index-data-release-december-2026' }}
-              source="2026 年 12 月 15 日更新。阴影区表示纳入 Cowork 后的月份。2026 年 10 月起，Chat 与 Cowork 合并抽样。"
+              source="2026 年 4 月开始纳入 Cowork，首月仅覆盖部分时段（阴影区从该月开始）。10 月起 Chat 与 Cowork 合并抽样。两次调整均可能影响月度比较。"
               minWidth={0}
             >
               <ChartsPart1 figure={1} />
             </ReportFigure>
 
             <p>
-              两条线在 4 月交叉，恰好赶上 Anthropic 扩大采样范围。过去只统计聊天，后来连交给 Cowork 处理的任务也算进来。要判断同一批人是否更愿意放手，还需要在同一类工作中观察他们如何使用同一款工具。
+              两条线在 4 月交叉，当月<a href="https://huggingface.co/datasets/Anthropic/EconomicIndex/blob/main/v1.0/README.md">抽样办法和分类器读到的记录格式</a>也有调整。样本还包含个人学习和生活用途。只看交叉点，无法断定同一批员工在同一项工作中变得更愿意放手。
             </p>
             <p>
               两位作者各自与助手谈了十轮。一位在比较十种开头，另一位每次都得重申助手刚刚忘记的要求。<strong>仅凭对话轮数，很难看出谁在创作，谁在返工。</strong>
@@ -489,11 +488,55 @@ const updatedLabel = `${updatedDate.getUTCFullYear()} 年 ${updatedDate.getUTCMo
 
             <h3 id="sec-3-4"><span class="sec-idx">3.4</span> 怎样比较两种交互设计</h3>
             <p>
-              让两组人分别用对话窗口和能直接操作文件或任务的工具完成同一道题，再换一套等难度的材料，交换工具。把人介入的原因记下来。有人主动试了三种假设，有人花了同样长的时间把助手覆盖掉的旧值逐项填回去。只看操作次数和总时长，几乎分不清两者。
+              给两组人同一份任务说明，一组通过对话窗口完成，另一组在能直接操作文件或任务的界面里完成。由第三人按事先约定的清单验收。再换一套等难度的材料，交换工具。保留失败和中途放弃的记录。若模型、权限、可用资料也随工具改变，结果只能用于比较这两套方案，不能单独归功于界面。
             </p>
             <p>
-              记录时把主动尝试和被迫返工分开，再请下一位同事接手。把他重新查找材料、核对口径的时间一起计入，才看得出团队究竟省下了多少重复劳动。
+              比较时先看交付物是否达到了同一要求，再看从开工到验收经过多久、占用了多少人的时间。两位同事一起核对半小时，日历上只过了半小时，团队投入了一个人时。
             </p>
+
+            <section class="acceptance-sheet" id="sec-3-5" aria-labelledby="acceptance-title">
+              <h3 id="acceptance-title"><span class="sec-idx">3.5</span> 附录 · 交互验收单</h3>
+              <p>
+                下面用两组虚构材料做一次小试。由出题人保管核对表，分两轮给材料，第一轮交付后再公布变化。最后请一位没看过对话的同事只凭交付物复核。
+              </p>
+              <div class="trials">
+                <section>
+                  <h4>A　财报改口径</h4>
+                  <p><strong>改动</strong>　甲公司上期收入 100，本期 125。把新增并表收入从 10 手动改为 15。乙公司有一格无关的费用也是 10。</p>
+                  <p><strong>核对</strong>　原始增速仍为 25%。扣除新增部分后，增速由 15% 变为 10%。公式、图和结论一致，乙的费用及手写批注原样保留。</p>
+                </section>
+                <section>
+                  <h4>B　周报换人</h4>
+                  <p><strong>改动</strong>　把上周的限时年付优惠改为长期价，另一家暂时缺页。换人接手，再单独补回缺页。</p>
+                  <p><strong>核对</strong>　接手人能指出两期的有效期条款。缺页先标待查，补齐后只更新该项，其余四家没有重复。</p>
+                </section>
+              </div>
+              <p>
+                每一次中途介入都留一句缘由。把「想试一种新假设」「按约定复核」「工具漏改，只好重做」分开，再列出交接人重新找材料和求助的时间。<strong>能否独立复核，是交付结果的一部分。</strong>
+              </p>
+              <div class="paper-log" data-pagefind-ignore>
+                <h4>试用记录</h4>
+                <p>任务 ______　日期 __________　工具与版本 __________________　验收人 __________</p>
+                <table>
+                  <thead>
+                    <tr>
+                      <th scope="col">操作人</th>
+                      <th scope="col">介入的原因</th>
+                      <th scope="col">用时（分钟）</th>
+                      <th scope="col">结果与复核依据</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {Array.from({ length: 4 }, () => <tr><td></td><td></td><td></td><td></td></tr>)}
+                  </tbody>
+                </table>
+                <p>经过时间 ______ 分钟　团队共投入 ______ 人分钟　接手人能独立复核　□ 能　□ 不能</p>
+                <p>下次仍需复查 _________________________________________________________________</p>
+              </div>
+              <p class="sheet-link" data-pagefind-ignore>
+                <a href="/reports/human-ai-interaction-checklist.md" download>下载试题与记录单（Markdown）</a>
+              </p>
+            </section>
           </section>
 
           <!-- ==================== CHAPTER 4 ==================== -->
@@ -526,6 +569,10 @@ const updatedLabel = `${updatedDate.getUTCFullYear()} 年 ${updatedDate.getUTCMo
 
             <p>
               要理解这些工具在团队里怎样用起来，可以观察新同事接到第一张工单的情形。他要先问老员工有没有现成的提示词，还是在打开工单时，就能看到团队为这类问题准备的处理方法？
+            </p>
+
+            <p>
+              一份共用的做法，还要看它把工作转给了谁。假设原先一人制表四小时，四人各复核半小时，共六个人时。用上 AI，制表只需一小时，但文件没附出处，每位复核人都要回头查原件。只要每人花到一小时十五分，团队又用掉了六个人时。此时若能在表里保留原文页码，四个人就有机会一起省下时间。
             </p>
 
             <h3 id="sec-4-2"><span class="sec-idx">4.2</span> 谁离工作的起点更近</h3>
@@ -1081,10 +1128,6 @@ const updatedLabel = `${updatedDate.getUTCFullYear()} 年 ${updatedDate.getUTCMo
     color: var(--accent);
   }
 
-  .crumb-sep {
-    color: var(--ink-subtle);
-  }
-
   /* 双栏主体 */
   .report-layout {
     display: grid;
@@ -1245,12 +1288,6 @@ const updatedLabel = `${updatedDate.getUTCFullYear()} 年 ${updatedDate.getUTCMo
     border-color: var(--accent);
   }
 
-  .side-action-row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0.45rem;
-  }
-
   .btn-report-ghost {
     display: inline-flex;
     align-items: center;
@@ -1322,11 +1359,6 @@ const updatedLabel = `${updatedDate.getUTCFullYear()} 年 ${updatedDate.getUTCMo
     margin: 0 0 0.9rem;
     font: 400 clamp(2rem, 2.9vw, 2.6rem)/1.36 var(--brush);
     color: var(--ink);
-  }
-
-  .report-hero h1 span {
-    display: inline-block;
-    font-size: min(1em, 5.7vw);
   }
 
   .hero-subtitle {
@@ -1701,7 +1733,31 @@ const updatedLabel = `${updatedDate.getUTCFullYear()} 年 ${updatedDate.getUTCMo
   .paradigm-card p:last-child,
   .paradigm-card :global(.report-figure) { margin-bottom: 0; }
 
-  /* 第 3 章任务对比卡 */
+  /* 第 3 章验收题与附录 */
+  .acceptance-sheet {
+    margin-top: 2rem;
+    scroll-margin-top: 6rem;
+  }
+  .trials {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+    gap: 1rem 1.8rem;
+    margin-block: 1.2rem;
+  }
+  .trials section {
+    border-top: 1px solid var(--rule);
+    padding-top: .8rem;
+    break-inside: avoid;
+  }
+  .trials h4 { margin: 0 0 .5rem; color: var(--lake); }
+  .trials section p { margin: .4rem 0; font-size: 1rem; line-height: 1.75; }
+  .paper-log { display: none; }
+  .acceptance-sheet .sheet-link a {
+    display: inline-block;
+    padding-block: .65rem;
+    text-underline-offset: .25em;
+  }
+
   .task-card {
     border: 1px solid var(--rule);
     border-top: 2px solid var(--accent);
@@ -2080,6 +2136,8 @@ const updatedLabel = `${updatedDate.getUTCFullYear()} 年 ${updatedDate.getUTCMo
 
   @media (max-width: 32rem) {
     .hero-kicker span:not(:first-child) { display: none; }
+    .report-hero h1 { font-size: min(2rem, 8.3vw); }
+    .report-hero h1 span { display: block; font-size: .8em; }
     .hero-meta-grid { gap: 0.6rem; }
     .reading-paths { gap: 0 0.75rem; }
     .reading-paths a { font-size: 1rem; }
@@ -2167,6 +2225,17 @@ const updatedLabel = `${updatedDate.getUTCFullYear()} 年 ${updatedDate.getUTCMo
     .table-wrap table { min-width: 0; table-layout: fixed; font-size: 9pt; }
     .table-wrap th, .table-wrap td { white-space: normal; padding: 0.35rem; }
     .table-wrap tr { break-inside: avoid; }
+    .acceptance-sheet { break-inside: avoid; }
+    .acceptance-sheet .sheet-link { display: none; }
+    .trials { grid-template-columns: 1fr 1fr; }
+    .trials section p { font-size: 10.5pt !important; }
+    .paper-log { display: block; break-inside: avoid; margin-top: 1.5rem; }
+    .paper-log h4 { margin: 0; font-size: 12pt; }
+    .report-body .paper-log p { font: 10pt/1.7 var(--font-ui); margin: 9pt 0; }
+    .paper-log table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    .paper-log :is(th, td) { border: 1px solid var(--rule); font-size: 10pt; padding: 5pt; text-align: left; }
+    .paper-log :is(th:first-child, th:nth-child(3)) { width: 17%; }
+    .paper-log td { height: 28pt; }
     .report-body h3, .chapter-header { break-after: avoid; }
     .refs { display: block !important; }
 

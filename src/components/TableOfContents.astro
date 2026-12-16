@@ -324,8 +324,12 @@ const stem = ['M6 0Q4.6 20 6 48', 'M6 0C7 20 5.4 32 6 48'];
       font-size: 1.25rem;
       min-width: 44px;
     }
-    :global(body:has([data-reader-ready])) {
+    /* 先为底部目录栏预留空间，避免后退时在初始化前截短页尾的滚动位置。 */
+    :global(body:has([data-mobile-toc-dialog])) {
       padding-bottom: calc(66px + env(safe-area-inset-bottom));
+    }
+    @media (scripting: none) {
+      :global(body:has([data-mobile-toc-dialog])) { padding-bottom: 0; }
     }
   }
   @media print {

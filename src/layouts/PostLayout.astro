@@ -93,7 +93,7 @@ const blogPostingJsonLd = {
     <article class="article" data-pagefind-body>
       <header class="post-heading">
         <h1 id="article-title" data-pagefind-weight="8" tabindex="-1">
-          {title.split(/(?<=[，：])/u).map((part) => <span>{part}</span>)}
+          {title.split(title.includes('：') ? /(?<=：)/u : /(?<=——)|(?<=，)/u).map((part) => <span>{part}</span>)}
         </h1>
         <p class="post-meta" data-pagefind-ignore>
           <a href={category.href}>{category.name}</a>

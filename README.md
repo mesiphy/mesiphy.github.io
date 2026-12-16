@@ -91,8 +91,8 @@ wrangler.jsonc          Cloudflare Workers 静态托管配置
 
 ### 卷首与书签
 
-- 修改 `src/home.config.ts` 中的 `featured` 选择已发布文章。卷首失效时取最新一篇，并在构建时给出提示。首页先展示卷首长文，下方是专题研报。三脉近作各取一篇，略过当前卷首和研报的短篇导读。可在 Markdown 开头填写 `cardTitle` 与 `cardLead`。有象第一页保留折叠卷首、章节目录和近作。
-- 两篇首页导读均在 `src/home.config.ts` 中维护。长文按文章 ID 配置 `FEATURED_LEADS`，未填写时沿用 `cardLead` 或 `description`。研报使用 `REPORT_LEAD`，研报页自身的简介与目录仍由 `src/data/enterprise-ai.ts` 提供。修改首页导读不会改变正文、订阅或搜索摘要。
+- 修改 `src/home.config.ts` 中的 `featured` 选择已发布文章。卷首失效时取最新一篇，并在构建时给出提示。首页先展示卷首长文，下方是专题研报。三脉近作各取一篇，略过当前卷首。可在 Markdown 开头填写 `cardTitle` 与 `cardLead`。有象第一页保留折叠卷首、章节目录和近作。
+- 首页两张卡片的文案均在 `src/home.config.ts` 中维护。长文按文章 ID 配置 `FEATURED_LEADS`，未填写时沿用 `cardLead` 或 `description`。研报使用 `REPORT_LEAD`，题名、简介与目录由 `src/data/enterprise-ai.ts` 提供。首页、格物与行迹直接链接独立研报，研报不计入文章总数和 RSS。
 - 目录基于真实二级标题生成。过长的章名可在 `src/lib/reading.ts` 里按文章 ID 和完整标题指定简写。阅读时间取自渲染后的正文，按每分钟约 400 个汉字或 200 个英文词估算。
 - 有目录的文章会在当前标签页的 `sessionStorage` 中分别记录章节。中途离开后，可从有象、栏目、标签列表或文章篇首「接着读」。打开篇名仍从头读，章节直链优先。读完自动清除，也可在篇首手动清除。卷首另在首页显示接读位置，有象第一页会在卷首书签有效时展开推荐。过期锚点不显示，禁用存储不影响目录。
 - 项目平台、状态、截图和场景放在 `src/data/projects.ts`，首页和有物页共用 `WorkCards.astro`。修改公开邮箱请编辑 `src/consts.ts` 中的 `PUBLIC_EMAIL`。
@@ -121,6 +121,7 @@ wrangler.jsonc          Cloudflare Workers 静态托管配置
 | `/categories/tech/` | `/posts/` |
 | `/categories/ai-product/` | `/gewu/` |
 | `/categories/huxi-huangxi/` | `/guanxin/` |
+| `/posts/enterprise-ai-interaction-report/` | `/reports/enterprise-ai-interaction/` |
 
 文章地址仍为 `/posts/<id>/`。归档、标签、搜索、脉络与 RSS 地址不变；旧入口不加入站点地图。
 

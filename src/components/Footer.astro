@@ -6,7 +6,10 @@ const links = [...CONTENT_NAV_LINKS.slice(1), ...FOOTER_LINKS.filter(({ href }) 
 <footer data-pagefind-ignore>
   <small>© {new Date().getFullYear()} {SITE_AUTHOR}</small>
   <nav aria-label="更多内容">
-    {links.map(link => <a href={link.href} rel={'external' in link ? 'me external' : undefined}>{link.label}</a>)}
+    {links.map(link => (
+      <a href={link.href} data-astro-reload={link.href === '/rss.xml' || undefined}
+        rel={'external' in link ? 'me external' : undefined}>{link.label}</a>
+    ))}
   </nav>
 </footer>
 

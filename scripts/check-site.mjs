@@ -4,7 +4,7 @@ import sax from 'sax';
 import { parse } from 'parse5';
 import { parse as parseYaml } from 'yaml';
 import config, { redirects } from '../astro.config.mjs';
-import { CATEGORIES, SITE_URL } from '../src/consts.ts';
+import { CATEGORIES, PUBLIC_EMAIL, SITE_URL } from '../src/consts.ts';
 import { PROJECTS } from '../src/data/projects.ts';
 import { enterpriseAI, tocItems } from '../src/data/enterprise-ai.ts';
 
@@ -132,6 +132,17 @@ for (const [path, { nodes }] of pages) {
   const is404 = path === '/404.html';
   const redirect = redirects[path];
   const prototype = path === '/projects/learnbranch/prototype/';
+  if (!redirect && !prototype) {
+    const footer = nodes.find((el) => el.tagName === 'footer' && el.parentNode.tagName === 'body');
+    const links = hrefs(nodes);
+    check(!links.some((url) => url.toLowerCase() === 'mailto:' + PUBLIC_EMAIL.toLowerCase()),
+      `${path} 站主邮箱应可直接复制，避免唤起邮件应用`);
+    check(footer && hrefs([...elements(footer)]).includes('/rss.xml')
+      && links.filter((url) => url === '/rss.xml').length === 1,
+      `${path} 仅在公共页脚保留一个 RSS 入口`);
+    check(nodes.some(({ tagName, props }) => tagName === 'link' && props.rel === 'alternate'
+      && props.type === 'application/rss+xml' && props.href === '/rss.xml'), `${path} 缺少 RSS 自动发现链接`);
+  }
   check(sitemap.has(path) === !(is404 || redirect || prototype), `${path} 站点地图收录错误`);
   if (!prototype && !is404) {
     check(canonical.length === 1, `${path} 需唯一 canonical`);
@@ -195,6 +206,20 @@ for (const [label, href] of [['读有象', '#thoughts'], ['观有物', '#works']
 const workLinks = works ? hrefs([...elements(works)]) : [];
 check(workLinks.includes('/projects/') && PROJECTS.every(({ href }) => workLinks.includes(href)),
   '首页有物缺少作品入口');
+const outroNodes = outro ? [...elements(outro)] : [];
+check(hrefs(outroNodes).includes('/about/'), '首页联系区缺少关于入口');
+if (PUBLIC_EMAIL) {
+  const about = pages.get('/about/')?.nodes ?? [];
+  const hasEmailCopy = (el) => el && text(el).includes(PUBLIC_EMAIL) && [...elements(el)].some(
+    (node) => node.tagName === 'button' && 'data-copy-email' in node.props && node.props.value === PUBLIC_EMAIL);
+  for (const [label, nodes] of [['首页', outroNodes], ['行迹页', about]]) {
+    const contact = nodes.find((el) => el.tagName === 'details'
+      && el.childNodes.some((child) => child.tagName === 'summary' && text(child).trim() === '邮件联系'));
+    check(contact && !('open' in contact.props) && hasEmailCopy(contact),
+      `${label}邮件联系应默认收起，展开后可查看并复制邮箱`);
+  }
+  check(hasEmailCopy(about.find((el) => hasClass(el, 'contact-email'))), '行迹页联系卡应可查看并复制邮箱');
+}
 
 function collection(name, prefix) {
   return globSync(`content/${name}/*.md`).map((file) => {
@@ -221,15 +246,26 @@ if (posts.length) {
   check(cards.length === 2 && cards[0] === book && cards.every(card => {
     const nodes = [...elements(card)];
     return nodes.some(el => hasClass(el, 'lead') && text(el).trim()) && !nodes.some(el => el.tagName === 'details');
-  }), '首页应依次显示长文与研报导读，不再展示折叠目录');
-  check(!hrefs(homePosts.filter(el => hasClass(el, 'entry'))).includes(enterpriseAI.guideHref),
-    '首页三脉近作重复推荐研报导读');
+  }), '首页应依次显示长文与研报卡片，不再展示折叠目录');
+  const featuredReport = homePosts.find(el => el.props.id === 'report-title');
+  check(featuredReport && text(featuredReport).trim() === enterpriseAI.subject
+    && hrefs([...elements(featuredReport)]).includes(reportPath)
+    && text(cards[1]).includes(enterpriseAI.period), '首页研报题名、年份或链接有误');
   const headings = pages.get(bookPath).nodes.filter(el => el.props['data-chapter']);
   const savedChapters = JSON.parse(book.props['data-chapters'] ?? '[]');
   check(same(savedChapters.map(([slug]) => slug), headings.map(el => el.props['data-chapter']))
     && savedChapters.every(([, label]) => label.trim()), '首页接读章节与长文正文不符');
   const report = pages.get(reportPath).nodes;
-  check(hrefs(report).includes(enterpriseAI.guideHref), '研报缺少短篇导读入口');
+  const oldGuide = '/posts/enterprise-ai-interaction-report/';
+  check(redirects[oldGuide] === reportPath && !allPosts.some(post => post.path === oldGuide),
+    '旧导读地址应仅跳转至完整研报');
+  check(linksFrom('/gewu/').includes(reportPath) && linksFrom('/about/').includes(reportPath),
+    '格物和行迹应直达完整研报');
+  check(text(report.find(el => el.tagName === 'h1')).trim() === enterpriseAI.title,
+    '研报正文与配置的题名不一致');
+  for (const [path, { nodes }] of pages) {
+    check(!hrefs(nodes).includes(oldGuide), `${path} 仍链接到已撤下的研报导读`);
+  }
   const sections = report.filter(el => el.tagName === 'section' && /^(exec-summary|chapter-\d+)$/.test(el.props.id));
   check(same(tocItems.filter(item => item.level === 1).map(item => item.href), sections.map(el => '#' + el.props.id)),
     '研报目录与专题正文不符');

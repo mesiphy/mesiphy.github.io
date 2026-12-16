@@ -43,6 +43,8 @@ html[data-theme='dusk'] .post-reader {
   text-wrap: balance;
 }
 
+.post-heading h1 > span { display: inline-block; max-width: 100%; }
+
 .post-meta {
   display: flex;
   align-items: center;
@@ -320,7 +322,6 @@ html[data-theme='dusk'] .post-reader {
 @media (max-width: 700px) {
   #main:has(.post-reader) { padding-top: 24px; }
   .post-heading h1 { font-size: clamp(1.70rem, 7.9vw, 2.15rem); letter-spacing: 0; }
-  .post-heading h1 > span { display: inline-block; max-width: 100%; }
   .post-meta { margin: 9px 0 23px; font-size: 0.824rem; column-gap: 10px; }
   .post-meta > * + *::before { margin-right: 10px; }
   .post-meta > a:first-child { font-size: 1rem; }
@@ -351,6 +352,7 @@ html[data-theme='dusk'] .post-reader {
 }
 
 @media (max-width: 360px) {
+  .post-heading h1:has(> span + span) { font-size: 7.35vw; }
   .post-reader .prose h2 { font-size: 1.5rem; }
 }
 

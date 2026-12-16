@@ -74,9 +74,9 @@ function resultRow(match: Match, term: string) {
     highlight.textContent = title.slice(start, start + term.length);
     link.append(title.slice(0, start), highlight, title.slice(start + term.length));
   }
-  if (match.url.startsWith('/reports/') || match.url === '/posts/enterprise-ai-interaction-report/') {
+  if (match.url.startsWith('/reports/')) {
     const label = document.createElement('small');
-    label.textContent = match.url.startsWith('/reports/') ? '完整研报' : '精炼导读';
+    label.textContent = '专题研报';
     row.append(label);
   }
   // 摘录和直链指向同一处。只命中题名或篇首时不猜测章节。

@@ -1,7 +1,10 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import CopyEmail from '../components/CopyEmail.astro';
+import EmailContact from '../components/EmailContact.astro';
 import { CATEGORIES, PUBLIC_EMAIL, SITE_AUTHOR } from '../consts';
 import { PROJECTS } from '../data/projects';
+import { enterpriseAI } from '../data/enterprise-ai';
 import { getPosts } from '../lib/posts';
 
 const posts = await getPosts();
@@ -30,9 +33,9 @@ const principles = [
 const milestones = [
   {
     period: '2026.12',
-    title: '发布企业级 AI 交互形态全景研报与编码主权反思',
-    detail: '梳理企业落地 AI 时常见的交互错位，也记下自己用 AI 写代码做小工具后的一点困惑：当代码生成得比人想明白它还快，写程序的人该把心思留在哪里。',
-    href: '/reports/enterprise-ai-interaction/',
+    title: `发布《${enterpriseAI.title}》`,
+    detail: '考察企业里的人怎样委派、打断和接手 AI 的工作。做自己的小工具时，也记下了几次写得快、看不明白的经历。',
+    href: enterpriseAI.href,
     linkLabel: '阅读完整研报',
   },
   {
@@ -86,10 +89,9 @@ const milestones = [
             <p>
               这座小站取名「惚恍」，典出<cite>《道德经》</cite>第二十一章——在混沌未明的变化深处，辨认「道」的端倪（<strong>有象</strong>），打磨可堪凭依的器物（<strong>有物</strong>）。
             </p>
-            <nav class="contact-links" aria-label="联系与订阅" data-pagefind-ignore>
-              {PUBLIC_EMAIL && <a href={`mailto:${PUBLIC_EMAIL}`}>邮件联系</a>}
+            <nav class="contact-links" aria-label="联系方式" data-pagefind-ignore>
+              <EmailContact buttonId="copy-email-intro" />
               <a href={`https://github.com/${SITE_AUTHOR}`} rel="me external">GitHub ↗</a>
-              <a href="/rss.xml">订阅文章摘要</a>
             </nav>
             <p>AI 给我们带来了什么？</p>
             <p>眼下，我最先想到的是焦虑。</p>
@@ -208,16 +210,14 @@ const milestones = [
           <ul class="contact">
             {PUBLIC_EMAIL && (
               <li class="contact-email">
-                <a href={`mailto:${PUBLIC_EMAIL}`}>
+                <span class="email-address">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <rect width="20" height="16" x="2" y="4" rx="2" />
                     <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
                   </svg>
                   <span>{PUBLIC_EMAIL}</span>
-                </a>
-                <button type="button" id="copy-email" value={PUBLIC_EMAIL} aria-live="polite" hidden>
-                  复制邮箱
-                </button>
+                </span>
+                <CopyEmail />
               </li>
             )}
             <li>
@@ -227,17 +227,6 @@ const milestones = [
                 </svg>
                 <span>GitHub (@{SITE_AUTHOR})</span>
                 <span class="contact-arrow" aria-hidden="true">↗</span>
-              </a>
-            </li>
-            <li>
-              <a href="/rss.xml">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M4 11a9 9 0 0 1 9 9" />
-                  <path d="M4 4a16 16 0 0 1 16 16" />
-                  <circle cx="5" cy="19" r="1.5" fill="currentColor" />
-                </svg>
-                <span>RSS 文章摘要订阅</span>
-                <span class="contact-arrow" aria-hidden="true">→</span>
               </a>
             </li>
           </ul>
@@ -327,14 +316,12 @@ const milestones = [
   .self-portrait strong { font-weight: 600; }
   .letter-sign { margin: 1rem 0 0; text-align: right; font: 1.17rem/1.5 var(--hand); color: var(--mid); }
   .contact-links {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: .1rem 1.35rem;
+    position: relative;
     margin: .8rem 0 1.2rem;
     padding-block: .25rem;
     border-block: 1px dashed var(--sheet-line);
   }
+  .contact-links a:not(:only-child) { position: absolute; inset-block-start: .25rem; inset-inline-end: 0; }
   .contact-links a, .contact a, .milestone-link {
     display: inline-flex;
     align-items: center;
@@ -397,38 +384,11 @@ const milestones = [
   .contact svg { flex: none; }
   .contact-arrow { margin-left: auto; }
   .contact-email { display: flex; align-items: center; flex-wrap: wrap; gap: .1rem .75rem; }
-  .contact-email a { min-width: 0; }
-  .contact button {
-    padding: 0;
-    min-height: 44px;
-    color: var(--lake);
-    text-decoration: underline;
-    text-underline-offset: .24em;
-    border: none;
-    background: transparent;
-    font: .94rem/1.5 var(--hand);
-    cursor: pointer;
-  }
+  .email-address { display: flex; align-items: center; gap: .6rem; min-width: 0; }
+  .email-address span { user-select: all; }
   @media (max-width: 56rem) {
     .about-spread, .journey-spread, .principles { grid-template-columns: minmax(0, 1fr); }
     .about-head h1 { font-size: 2.24rem; }
-    .contact-links { column-gap: 1rem; }
     .section-head h2 { font-size: 1.88rem; }
   }
 </style>
-
-<script>
-  document.addEventListener('astro:page-load', () => {
-    const button = document.querySelector<HTMLButtonElement>('#copy-email');
-    if (!button) return;
-    button.hidden = false;
-    button.onclick = async () => {
-      try {
-        await navigator.clipboard.writeText(button.value);
-        button.textContent = '已复制';
-      } catch {
-        button.textContent = '请手动复制邮箱';
-      }
-    };
-  });
-</script>

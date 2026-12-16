@@ -64,6 +64,17 @@ const musicBackground = inMusic
     </main>
     <Footer />
     <SearchModal />
+    <script>
+      // 手动切换锚点会产生没有 Astro 状态、却继承了手动滚动恢复的历史项。
+      // 仅将这类历史项的滚动恢复和跨页跳转交还浏览器。
+      const isNativeAnchor = () => location.hash && history.state === null;
+      window.addEventListener('hashchange', () => {
+        if (isNativeAnchor()) history.scrollRestoration = 'auto';
+      });
+      document.addEventListener('astro:before-preparation', (event) => {
+        if (isNativeAnchor()) event.preventDefault();
+      });
+    </script>
   </body>
 </html>
 

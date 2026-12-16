@@ -25,7 +25,7 @@ const pages = [
   },
   {
     id: 'report-title',
-    title: enterpriseAI.title,
+    title: enterpriseAI.subject,
     seal: '专题研报',
     href: enterpriseAI.href,
     lead: REPORT_LEAD,
@@ -43,9 +43,9 @@ const pages = [
           <span class="seal">{page.seal}</span>
           {page.book
             ? <span><time datetime={isoDate(date)}>{formatDate(date)}</time>　·　约 {minutes} 分钟</span>
-            : <span>{enterpriseAI.subtitle}</span>}
+            : <span>{enterpriseAI.period}</span>}
         </div>
-        <h3 id={page.id}><a href={page.href}>{page.title}</a></h3>
+        <h3 id={page.id}><a href={page.href} aria-label={page.book ? undefined : enterpriseAI.title}>{page.title}</a></h3>
       </header>
       <div class="lead">
         {page.lead.map(paragraph => <p>{paragraph}</p>)}
@@ -130,6 +130,8 @@ const pages = [
   }
   h3 { font: 400 2.86rem/1.22 var(--brush); margin: 10px 0 12px; letter-spacing: .038em; }
   h3 a { display: inline-block; max-width: 100%; }
+  #report-title { container-type: inline-size; }
+  #report-title a { font-size: min(1em, 10.6cqi); letter-spacing: .03em; }
   .lead {
     grid-area: 1 / 2 / 3 / 3;
     align-self: center;

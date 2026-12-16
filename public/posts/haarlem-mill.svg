@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="434" viewBox="0 0 760 434" role="img" aria-labelledby="diagram-title diagram-desc">
+  <title id="diagram-title">哈勒姆纺纱厂的回水与传动</title>
+  <desc id="diagram-desc">水从蓄水池流过水轮，进入尾水渠。枯水时蒸汽泵把水抽回池中。水轮通过传动装置带动纺纱机。图中不表示实际厂房布局。</desc>
+  <defs>
+    <marker id="water" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse">
+      <path fill="#237486" d="M0 0 10 5 0 10Z"/>
+    </marker>
+    <marker id="drive" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto">
+      <path fill="#a05a33" d="M0 0 10 5 0 10Z"/>
+    </marker>
+    <g id="paddle" fill="#efdcb8" stroke="#765136" stroke-linecap="round" stroke-width="3">
+      <path d="M0 0V-73"/>
+      <path d="M-11-87H11V-71H-11Z"/>
+    </g>
+    <g id="spindle" stroke="#614e3a" stroke-width="2.5" stroke-linejoin="round">
+      <path d="M0 0V-82M-10-9H10" fill="none"/>
+      <path d="M-7-22-5-62H5L7-22Z" fill="#fffdf4"/>
+      <path d="M-6-50 6-53M-6-42 6-45M-6-34 6-37"/>
+    </g>
+  </defs>
+  <rect width="760" height="434" rx="12" fill="#faf6eb"/>
+  <g font-family="Songti SC, Noto Serif CJK SC, SimSun, serif" fill="#243f43">
+    <text x="31" y="48" font-size="26" font-weight="600">哈勒姆纺纱厂</text>
+    <g font-size="21">
+      <path d="M432 40H477" stroke="#237486" stroke-width="4" marker-end="url(#water)"/>
+      <text x="490" y="47">水流</text>
+      <path d="M575 40H620" stroke="#a05a33" stroke-width="4" marker-end="url(#drive)"/>
+      <text x="633" y="47">传动</text>
+    </g>
+    <path d="M31 68H729" stroke="#c9c1aa" stroke-width="1.5"/>
+    <g fill="#c5e1df">
+      <path d="M51 160H202V176H253L263 193H207V239H51Z"/>
+      <path d="M143 314H453V352H143Z"/>
+    </g>
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M51 141V239H207V193H250M202 145V176H249M143 352H453" stroke="#6b675b" stroke-width="4"/>
+      <path d="M65 185H122M139 185H171M96 211H183M159 327H211M387 337H430" stroke="#86b6b9" stroke-width="3"/>
+      <path d="M200 326H104V167" stroke="#8bbabc" stroke-width="16"/>
+      <g stroke="#237486" stroke-width="5" marker-end="url(#water)">
+        <path d="M400 332H221"/>
+        <path d="M181 326H104V176"/>
+        <path d="M155 172H218Q244 172 254 190"/>
+      </g>
+    </g>
+    <g transform="translate(104 306)" stroke="#30545b" stroke-width="3" stroke-linejoin="round">
+      <path d="M-19-37H19V23H-19ZM-28 23H28V31H-28Z" fill="#f4f0df"/>
+      <path d="M-25-37H25M-9-49H9M0-49V-11M-16-11H16" fill="none"/>
+      <path d="M-16-8H16V20H-16Z" fill="#98c7cb" stroke="none"/>
+    </g>
+    <g transform="translate(342 228)">
+      <circle r="80" fill="#f1e4cb" stroke="#765136" stroke-width="3"/>
+      <circle r="65" fill="#faf6eb" stroke="#765136" stroke-width="3"/>
+      <use href="#paddle"/><use href="#paddle" transform="rotate(30)"/>
+      <use href="#paddle" transform="rotate(60)"/><use href="#paddle" transform="rotate(90)"/>
+      <use href="#paddle" transform="rotate(120)"/><use href="#paddle" transform="rotate(150)"/>
+      <use href="#paddle" transform="rotate(180)"/><use href="#paddle" transform="rotate(210)"/>
+      <use href="#paddle" transform="rotate(240)"/><use href="#paddle" transform="rotate(270)"/>
+      <use href="#paddle" transform="rotate(300)"/><use href="#paddle" transform="rotate(330)"/>
+      <circle r="14" stroke="#765136" stroke-width="3" fill="#cf9568"/>
+    </g>
+    <path d="M238 221Q232 273 282 310" fill="none" stroke="#237486" stroke-width="5" marker-end="url(#water)"/>
+    <path d="M350 228H534" stroke="#faf6eb" stroke-width="14"/>
+    <path d="M350 228H534" stroke="#a05a33" stroke-width="5" marker-end="url(#drive)"/>
+    <g stroke="#614e3a" fill="#edd2a3" stroke-width="3" stroke-linejoin="round">
+      <path d="M554 196H698V308H687V211H565V308H554Z"/>
+      <path d="M550 265H702V278H550Z"/>
+      <circle cx="560" cy="228" r="13" fill="#ce925e"/>
+      <path fill="none" d="M548 233 574 261M568 218 597 249"/>
+    </g>
+    <use href="#spindle" transform="translate(590 265)"/>
+    <use href="#spindle" transform="translate(625 265)"/>
+    <use href="#spindle" transform="translate(660 265)"/>
+    <g font-size="24" text-anchor="middle">
+      <text x="125" y="127">蓄水池</text>
+      <text x="342" y="119">水轮</text>
+      <text x="488" y="202" fill="#884823">传动轴</text>
+      <text x="626" y="152">纺纱机</text>
+      <text x="104" y="386">蒸汽泵</text>
+      <text x="341" y="386">尾水渠</text>
+    </g>
+    <text font-size="18" fill="#55655e" text-anchor="end" x="727" y="407">约 1780 年 · 水路与传动关系示意</text>
+  </g>
+</svg>

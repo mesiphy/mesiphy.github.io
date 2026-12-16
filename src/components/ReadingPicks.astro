@@ -2,7 +2,6 @@
 import Featured from './home/Featured.astro';
 import ColumnMark from './home/ColumnMark.astro';
 import { HOME } from '../home.config';
-import { enterpriseAI } from '../data/enterprise-ai';
 import { formatDate, groupByCategory, isoDate, postUrl, type Post } from '../lib/posts';
 import { readingStats } from '../lib/reading';
 
@@ -15,10 +14,7 @@ const { posts, collapsible = false } = Astro.props;
 const Container = collapsible ? 'details' : 'div';
 const featured = posts.find(post => post.id === HOME.featured) ?? posts[0];
 if (featured?.id !== HOME.featured) console.warn('卷首文章未发布，改用最新文章。');
-// 研报与短篇导读在首页共用一个推荐位置。
-const streams = groupByCategory(posts.filter(post =>
-  post !== featured && (collapsible || postUrl(post) !== enterpriseAI.guideHref)
-));
+const streams = groupByCategory(posts.filter(post => post !== featured));
 ---
 
 <Container class="picks" data-pagefind-ignore>
