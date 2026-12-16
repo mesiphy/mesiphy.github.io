@@ -1,6 +1,6 @@
 ---
-import { enterpriseAI, reportChapterCount, reportSections } from '../../data/enterprise-ai';
-import { FEATURED_LEADS } from '../../home.config';
+import { enterpriseAI } from '../../data/enterprise-ai';
+import { FEATURED_LEADS, REPORT_LEAD } from '../../home.config';
 import { formatDate, isoDate, postUrl, type Post } from '../../lib/posts';
 import type { Chapter } from '../../lib/reading';
 
@@ -8,12 +8,10 @@ interface Props {
   post: Post;
   minutes: number;
   chapters: Chapter[];
-  chapterTitle: string;
 }
 
-const { post, minutes, chapters, chapterTitle } = Astro.props;
+const { post, minutes, chapters } = Astro.props;
 const { title, date, cardLead, description } = post.data;
-const digits = new Intl.NumberFormat('zh-CN-u-nu-hanidec');
 const pages = [
   {
     id: 'flagship-title',
@@ -22,77 +20,43 @@ const pages = [
     href: postUrl(post),
     lead: FEATURED_LEADS[post.id] ?? (cardLead ?? description).split(/\n\s*\n/),
     action: '展卷读全文',
-    summary: chapterTitle,
-    sections: chapters.map(({ slug, label, text }, i) => ({
-      number: String(i + 1).padStart(2, '0'), label, text, slug,
-    })),
+    book: post.id,
+    chapters: JSON.stringify(chapters.map(({ slug, label }) => [slug, label])),
   },
   {
     id: 'report-title',
     title: enterpriseAI.title,
     seal: '专题研报',
     href: enterpriseAI.href,
-    lead: enterpriseAI.lead,
+    lead: REPORT_LEAD,
     action: '读完整研报',
-    summary: `${digits.format(reportChapterCount)}章${digits.format(enterpriseAI.figures)}图`,
-    sections: reportSections.map(({ href, label }) => ({
-      number: href === '#exec-summary' ? '序' : href.slice('#chapter-'.length).padStart(2, '0'),
-      label: label.replace(/^[一二三四五六七八九十]+、/u, ''), text: label, slug: href.slice(1),
-    })),
   },
 ];
 ---
 
 <div class="spread">
-  {pages.map((page, i) => (
-    <article aria-labelledby={page.id} data-book={i === 0 ? post.id : undefined}
-      data-begin-label={i === 0 ? page.action : undefined}>
-      <div>
+  {pages.map(page => (
+    <article aria-labelledby={page.id} data-book={page.book} data-chapters={page.chapters}
+      data-begin-label={page.book && page.action}>
+      <header>
         <div class="metadata">
           <span class="seal">{page.seal}</span>
-          {i === 0
+          {page.book
             ? <span><time datetime={isoDate(date)}>{formatDate(date)}</time>　·　约 {minutes} 分钟</span>
             : <span>{enterpriseAI.subtitle}</span>}
         </div>
         <h3 id={page.id}><a href={page.href}>{page.title}</a></h3>
-        <div class="lead">
-          {page.lead.map(paragraph => <p>{paragraph}</p>)}
-          {i === 0 && (
-            <div class="bookmark">
-              <a class="resume" hidden></a>
-              <button type="button" hidden aria-label="清除卷首阅读记录">清除记录</button>
-            </div>
-          )}
-        </div>
+      </header>
+      <div class="lead">
+        {page.lead.map(paragraph => <p>{paragraph}</p>)}
       </div>
       <div class="actions">
+        {page.book && <a class="resume" hidden></a>}
         <a class="begin" href={page.href}>
           <span>{page.action}</span>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12h18M14 5l7 7-7 7"/></svg>
         </a>
-        {page.sections.length > 0 && (
-          <details>
-            <summary aria-label={`${page.summary}，${page.title}章节目录`}>
-              {page.summary}
-              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5l6 6 6-6"/></svg>
-            </summary>
-            <nav aria-label={page.title + '目录'}>
-              {page.sections.map(({ slug, number, label, text }) => (
-                <a href={page.href + '#' + encodeURIComponent(slug)} title={text}
-                  data-section-id={i === 0 ? slug : undefined} data-report-section={i === 1 ? slug : undefined}>
-                  <i>{number}</i><span>{label}</span>
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12h18M14 5l7 7-7 7"/></svg>
-                </a>
-              ))}
-              {i === 1 && (
-                <a class="guide" href={enterpriseAI.guideHref}>
-                  读短篇导读
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12h18M14 5l7 7-7 7"/></svg>
-                </a>
-              )}
-            </nav>
-          </details>
-        )}
+        {page.book && <button type="button" hidden aria-label="清除卷首阅读记录">清除记录</button>}
       </div>
     </article>
   ))}
@@ -100,19 +64,11 @@ const pages = [
 
 <style>
   .spread {
-    --inset: 39px;
-    --finish: 18px;
-    --essay: var(--accent);
     --report: #285b70;
     --red-ribbon: #b84d37;
     --blue-ribbon: #4b7886;
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    background: var(--sheet);
-    border: 1.35px solid var(--rule-soft);
-    border-radius: 2px 3px 1px 3px;
-    box-shadow: 0 1px var(--sheet), 0 2px var(--rule), 0 4px var(--sheet),
-      0 5px var(--rule), 0 10px 20px -9px #1e343945;
+    gap: 26px;
   }
   :global(html[data-theme='dusk']) .spread {
     --report: #a9d1e1;
@@ -120,57 +76,25 @@ const pages = [
     --blue-ribbon: #84a6ae;
   }
   article {
-    --action: var(--essay);
-    --seal: var(--accent);
+    --action: var(--accent);
     --ribbon: var(--red-ribbon);
     position: relative;
-    grid-row: span 2;
     display: grid;
-    grid-template-rows: subgrid;
+    grid-template-columns: min(20rem, 42%) minmax(0, 1fr);
+    column-gap: 28px;
     min-width: 0;
-    padding: 34px var(--inset) var(--finish);
+    padding: 32px 74px 32px 39px;
     overflow-wrap: anywhere;
+    background: var(--sheet);
+    border: 1.35px solid var(--rule-soft);
+    border-radius: 2px 3px 1px 3px;
+    box-shadow: 0 1px var(--sheet), 0 2px var(--rule), 0 4px var(--sheet),
+      0 5px var(--rule), 0 10px 20px -9px #1e343945;
   }
   article + article {
     --action: var(--report);
-    --seal: var(--report);
     --ribbon: var(--blue-ribbon);
-    border-inline-start: 1px solid transparent;
   }
-  a { color: inherit; text-decoration: none; }
-  a:focus-visible, summary:focus-visible { outline-color: var(--action); }
-  svg {
-    width: 1em;
-    height: 1em;
-    stroke: currentColor;
-    stroke-width: 1.55;
-    stroke-linejoin: round;
-    stroke-linecap: round;
-    fill: none;
-    flex: none;
-  }
-  .metadata, .begin, summary, nav a { display: flex; align-items: center; }
-  .bookmark:has(.resume:not([hidden])) {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 0 16px;
-    margin-top: 8px;
-  }
-  .resume:not([hidden]) { display: inline-flex; align-items: center; min-height: 44px; color: var(--seal); }
-  .bookmark button {
-    padding: 0;
-    border: 0;
-    background: none;
-    min-height: 44px;
-    color: var(--sub);
-    font: .88rem var(--body);
-    cursor: pointer;
-    text-decoration: underline;
-  }
-  nav a.saved { color: var(--seal); }
-  nav .saved svg { display: none; }
-  nav .saved::after { content: '上次'; font: .83rem var(--body); margin-left: auto; white-space: nowrap; }
   article::before, article::after { content: ""; position: absolute; pointer-events: none; }
   article::before {
     top: -1.6px;
@@ -181,10 +105,14 @@ const pages = [
     clip-path: polygon(0 0,100% 0,100% 100%,50% 82%,0 100%);
   }
   article::after { top: 3px; right: 35px; width: 10px; height: 29px; border-inline: 1px dashed #fff5d697; }
-  .metadata {
-    padding-right: 31px;
-    gap: 6px 18px;
+  header { align-self: end; }
+  .metadata, .actions {
+    display: flex;
     flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 16px;
+  }
+  .metadata {
     font-size: .88rem;
     letter-spacing: .016em;
     color: var(--sub);
@@ -197,150 +125,104 @@ const pages = [
     border-radius: 3px 6px 4px 6px/5px 3px 5px 3px;
     padding: 3px 10px 4px;
     transform: rotate(-1.4deg);
-    color: var(--seal);
+    color: var(--action);
     white-space: nowrap;
   }
-  h3 { font: 400 2.86rem/1.22 var(--brush); margin: 5px 0 20px; letter-spacing: .038em; }
+  h3 { font: 400 2.86rem/1.22 var(--brush); margin: 10px 0 12px; letter-spacing: .038em; }
   h3 a { display: inline-block; max-width: 100%; }
   .lead {
+    grid-area: 1 / 2 / 3 / 3;
+    align-self: center;
+    border-left: 1px solid var(--sheet-line);
+    padding-left: 36px;
     color: var(--mid);
     font-size: 1.02rem;
-    line-height: 1.68;
+    line-height: 1.72;
     letter-spacing: .021em;
-    padding-bottom: 27px;
-    text-wrap: pretty;
+    text-wrap: balance;
   }
   p { margin: 0; }
-  p + p { margin-top: .97em; }
-  .actions {
-    position: relative;
-    min-height: 51px;
-    align-self: start;
-    border-top: 1px solid var(--sheet-line);
-    padding-top: 6px;
-  }
-  .begin {
-    position: absolute;
-    top: 6px;
-    left: 0;
-    z-index: 1;
+  p:first-child { color: var(--ink); font-weight: 500; }
+  p + p { margin-top: .65em; }
+  .actions { align-self: start; row-gap: 0; }
+  a { color: inherit; text-decoration: none; }
+  a:focus-visible, button:focus-visible { outline-color: var(--action); }
+  .begin, .resume:not([hidden]) {
+    display: inline-flex;
+    align-items: center;
     min-height: 44px;
-    gap: 11px;
-    font: 1.23rem/1.5 var(--hand);
     color: var(--action);
   }
-  summary {
+  .begin { gap: 11px; font: 1.23rem/1.5 var(--hand); }
+  .resume { flex-basis: 100%; }
+  button {
+    padding: 0;
+    border: 0;
+    background: none;
     min-height: 44px;
-    width: fit-content;
-    gap: 6px;
-    margin-left: auto;
-    cursor: pointer;
-    list-style: none;
     color: var(--sub);
-    font: 1.08rem/1.5 var(--hand);
+    font: .88rem var(--body);
+    cursor: pointer;
+    text-decoration: underline;
   }
-  summary::-webkit-details-marker { display: none; }
-  summary svg { stroke-width: 1.9; width: 15px; }
-  details[open] summary { color: var(--action); }
-  details[open] summary svg { transform: rotate(180deg); }
-  nav { margin: 4px 0 0; padding: 8px 0 0; border-top: 1px dashed var(--sheet-line); }
-  nav a { min-height: 44px; gap: 13px; font: 1rem/1.55 var(--hand); color: var(--ink); }
-  nav i { font: italic 1.05rem/1.5 Georgia, serif; min-width: 1.9ch; color: var(--action); }
-  nav a svg { margin-left: auto; color: var(--action); opacity: .78; }
-  nav .guide {
-    color: var(--report);
-    font-size: .93rem;
-    border-top: 1px dashed var(--sheet-line);
-    margin-top: 8px;
-    padding-top: 7px;
+  svg {
+    width: 1em;
+    height: 1em;
+    stroke: currentColor;
+    stroke-width: 1.55;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    fill: none;
+    flex: none;
   }
 
   @media (hover: hover) {
-    a:hover, summary:hover { color: var(--seal); }
+    a:hover, button:hover { color: var(--action); }
+    .resume:hover { text-decoration: underline; }
     a:hover svg { transform: translateX(3px); }
   }
-
   @media (prefers-reduced-motion: no-preference) {
-    a, summary, svg { transition: color var(--dur-fast), transform var(--dur-fast); }
+    a, svg { transition: color var(--dur-fast), transform var(--dur-fast); }
   }
 
-  @supports not (grid-template-rows: subgrid) {
-    article { display: block; }
-  }
-
-  @media (max-width: 1070px) {
-    article { --finish: 15px; --inset: 26px; padding-top: 29px; }
+  @media (max-width: 1120px) {
+    article { grid-template-columns: min(18rem, 42%) minmax(0, 1fr); column-gap: 18px; padding: 28px 58px 28px 26px; }
     article::before { right: 21px; }
     article::after { right: 25px; }
     h3 { font-size: 2.48rem; }
-    .metadata { font-size: .83rem; gap: 6px 13px; }
+    .metadata { font-size: .83rem; gap: 6px 12px; }
     .seal { font-size: 1.03rem; padding-inline: 8px; }
-    .lead { font-size: 1rem; padding-bottom: 21px; }
+    .lead { font-size: 1rem; padding-left: 24px; }
   }
 
   @media (max-width: 890px) {
-    article { --finish: 12px; --inset: 20px; padding-top: 24px; }
-    article::before { width: 16px; height: 39px; right: 18px; }
-    article::after { width: 8px; height: 23px; right: 21px; }
-    .metadata { font-size: .75rem; gap: 7px 10px; padding-right: 22px; }
-    .seal { font-size: .96rem; padding-inline: 7px; }
-    .begin { font-size: 1.1rem; }
-    summary { font-size: .98rem; }
-    h3 { font-size: 2.18rem; }
+    .spread { gap: 21px; }
+    article { display: block; padding: 24px 28px 12px; }
+    .metadata { padding-right: 28px; }
+    .lead { padding-left: 0; border: none; }
+    .actions { border-top: 1px solid var(--sheet-line); margin-top: 16px; padding-top: 4px; }
+    .resume { flex-basis: auto; }
   }
 
   @media (max-width: 740px) {
-    .spread, article { display: block; }
     article { padding: 21px 20px 10px; }
-    article + article { border: 0; border-top: 1px dashed var(--sheet-line); }
+    article::before { width: 16px; height: 39px; right: 18px; }
+    article::after { width: 8px; height: 23px; right: 21px; }
+    .metadata { padding-right: 26px; font-size: .76rem; gap: 7px 10px; }
+    .seal { font-size: .95rem; padding-inline: 7px; }
     h3 { font-size: clamp(1.88rem, 8.9vw, 2.46rem); margin: 11px 0 8px; }
-    .lead { font-size: .96rem; line-height: 1.72; padding-bottom: 14px; }
-    p + p { margin-top: .65em; }
-    .actions { min-height: 48px; padding-top: 3px; }
-    .begin { top: 3px; }
-    .metadata { padding-right: 26px; font-size: .76rem; }
-    .seal { font-size: .95rem; }
+    .lead, .resume { font-size: .96rem; }
+    .begin { font-size: 1.1rem; }
+    .resume { flex-basis: 100%; }
   }
 
   @media (max-width: 374px) {
-    .seal { font-size: .84rem; padding-inline: 4px; letter-spacing: .015em; }
-    .metadata { gap: 5px; font-size: .71rem; letter-spacing: 0; padding-right: 15px; }
-    .begin { font-size: 1.03rem; gap: 6px; }
-    summary { font-size: .92rem; gap: 4px; }
     article { padding: 19px 16px 9px; }
     article::before { right: 13px; }
     article::after { right: 16px; }
+    .seal { font-size: .84rem; padding-inline: 4px; letter-spacing: .015em; }
+    .metadata { gap: 5px; font-size: .71rem; letter-spacing: 0; padding-right: 15px; }
+    .begin { font-size: 1.03rem; gap: 6px; }
     .lead { font-size: .94rem; }
-  }
-
-  @media (min-width: 741px) {
-    /* 中缝只画在双页底纸上，展开的跨页目录自然盖住它。 */
-    .spread {
-      background-image: linear-gradient(90deg, transparent 46%, #162e3212 49.9%,
-        var(--sheet-line) 50%, transparent 50.12%, #162e321a 50.32%, transparent 52.3%);
-    }
-    /* 只展开一边时目录跨过中缝，同时展开时各占一页。 */
-    .spread:not(:has(article + article details[open])) article:first-child nav,
-    .spread:not(:has(article:first-child details[open])) article + article nav {
-      position: relative;
-      z-index: 2;
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      column-gap: calc(2 * var(--inset));
-      background: var(--sheet);
-      box-shadow: 0 var(--finish) var(--sheet);
-    }
-    .spread:not(:has(article + article details[open])) article:first-child nav {
-      margin-inline-end: calc(-100% - 2 * var(--inset));
-    }
-    .spread:not(:has(article:first-child details[open])) article + article nav {
-      margin-inline-start: calc(-100% - 2 * var(--inset));
-    }
-    .spread:not(:has(article:first-child details[open])) nav .guide {
-      grid-column: 1/-1;
-      justify-content: flex-end;
-      gap: 9px;
-    }
-    .spread:not(:has(article:first-child details[open])) nav .guide svg { margin-left: 0; }
   }
 </style>

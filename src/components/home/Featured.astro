@@ -17,7 +17,7 @@ const minutes = readingStats(post).minutes;
 ---
 
 {spread ? (
-  <FeaturedSpread {post} {minutes} {chapters} {chapterTitle} />
+  <FeaturedSpread {post} {minutes} {chapters} />
 ) : (
   <section class:list={['featured', { divided: chapters.length }]} data-book={post.id} aria-label="卷首长文">
     <div class="feature-copy">
@@ -69,14 +69,18 @@ const minutes = readingStats(post).minutes;
     const saved = readChapter(id);
     const link = Array.from(chapterLinks).find(a => a.dataset.sectionId === saved);
     chapterLinks.forEach(a => a.classList.toggle('saved', a === link));
-    begin.querySelector('span')!.textContent = link ? '从头读' : (book.dataset.beginLabel ?? '展卷通读全文');
-    resume.hidden = clear.hidden = !link;
-    if (link) {
+    // 首页只带接读所需的章名，有象列表页直接读取目录。
+    const label = saved && (book.dataset.chapters
+      ? new Map<string, string>(JSON.parse(book.dataset.chapters)).get(saved)
+      : link?.querySelector('span')?.textContent);
+    begin.querySelector('span')!.textContent = label ? '从头读' : (book.dataset.beginLabel ?? '展卷通读全文');
+    resume.hidden = clear.hidden = !label;
+    if (saved && label) {
       // 只在有有效书签时展开推荐，通常直接露出按时间排列的文章。
       const picks = book.closest('details');
       if (picks) picks.open = true;
-      resume.href = link.href;
-      resume.textContent = '接着读 · ' + link.querySelector('span')!.textContent;
+      resume.href = begin.href + '#' + encodeURIComponent(saved);
+      resume.textContent = '接着读 · ' + label;
       clear.onclick = () => {
         saveChapter(id, null);
         restoreBookmark();

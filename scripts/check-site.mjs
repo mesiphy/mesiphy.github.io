@@ -6,7 +6,7 @@ import { parse as parseYaml } from 'yaml';
 import config, { redirects } from '../astro.config.mjs';
 import { CATEGORIES, SITE_URL } from '../src/consts.ts';
 import { PROJECTS } from '../src/data/projects.ts';
-import { enterpriseAI } from '../src/data/enterprise-ai.ts';
+import { enterpriseAI, tocItems } from '../src/data/enterprise-ai.ts';
 
 const origin = 'https://tzujan.me';
 const problems = new Set();
@@ -217,20 +217,24 @@ if (posts.length) {
   const reportPath = enterpriseAI.href;
   const primary = homePosts.filter(el => hasClass(el, 'begin'));
   check(same(hrefs(primary), [bookPath, reportPath]), '双篇卷首应分别直达长文与完整研报');
-  check(same(hrefs(homePosts.filter(el => hasClass(el, 'guide'))), [enterpriseAI.guideHref]),
-    '研报目录缺少短篇导读');
+  const cards = homePosts.filter(el => el.tagName === 'article' && el.props['aria-labelledby']);
+  check(cards.length === 2 && cards[0] === book && cards.every(card => {
+    const nodes = [...elements(card)];
+    return nodes.some(el => hasClass(el, 'lead') && text(el).trim()) && !nodes.some(el => el.tagName === 'details');
+  }), '首页应依次显示长文与研报导读，不再展示折叠目录');
   check(!hrefs(homePosts.filter(el => hasClass(el, 'entry'))).includes(enterpriseAI.guideHref),
     '首页三脉近作重复推荐研报导读');
-  const targets = (attribute) => homePosts.filter(el => el.props[attribute]).map(el => decode(el.props.href));
   const headings = pages.get(bookPath).nodes.filter(el => el.props['data-chapter']);
-  check(same(targets('data-section-id'), headings.map(el => bookPath + '#' + el.props['data-chapter'])),
-    '首页长文目录与正文不符');
+  const savedChapters = JSON.parse(book.props['data-chapters'] ?? '[]');
+  check(same(savedChapters.map(([slug]) => slug), headings.map(el => el.props['data-chapter']))
+    && savedChapters.every(([, label]) => label.trim()), '首页接读章节与长文正文不符');
   const report = pages.get(reportPath).nodes;
+  check(hrefs(report).includes(enterpriseAI.guideHref), '研报缺少短篇导读入口');
   const sections = report.filter(el => el.tagName === 'section' && /^(exec-summary|chapter-\d+)$/.test(el.props.id));
-  check(same(targets('data-report-section'), sections.map(el => reportPath + '#' + el.props.id)),
-    '首页研报目录与专题正文不符');
+  check(same(tocItems.filter(item => item.level === 1).map(item => item.href), sections.map(el => '#' + el.props.id)),
+    '研报目录与专题正文不符');
   check(report.filter(el => 'data-report-figure' in el.props).length === enterpriseAI.figures,
-    '首页研报图数与专题正文不符');
+    '研报图数与专题正文不符');
   const picks = pages.get('/posts/')?.nodes.find((el) => hasClass(el, 'picks'));
   check(picks && [...elements(picks)].some((el) => el.props['data-book']), '有象第一页缺少卷首');
 }

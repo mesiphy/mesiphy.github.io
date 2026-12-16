@@ -130,10 +130,10 @@ def main():
     latin = MODULES / '@fontsource/caveat-brush/files/caveat-brush-latin-400-normal.woff2'
     collect([latin], ascii_letters + digits + ' ./&+-:#()', 'Latin')
     wenkai = list((MODULES / 'lxgw-wenkai-webfont/files').glob('*regular*.woff2'))
-    # 首页双篇卷首共用的手写体包含两篇的目录短题。
-    home = (ROOT / 'dist/index.html').read_text(encoding='utf8')
-    chapters = re.findall(r'<a [^>]*data-(?:section-id|report-section)=[^>]*>(.*?)</a>', home, re.S)
-    collect(wenkai, hand | chinese('专题研报读完整研报五章九图读短篇导读' + ''.join(chapters)), 'Hand')
+    # 卷首目录只在有象列表页展示，首页只保留阅读入口。
+    index = (ROOT / 'dist/posts/index.html').read_text(encoding='utf8')
+    chapters = re.findall(r'<a [^>]*data-section-id=[^>]*>(.*?)</a>', index, re.S)
+    collect(wenkai, hand | chinese('专题研报读完整研报从头读' + ''.join(chapters)), 'Hand')
     for slug, text in posts.items():
         headings = chinese(''.join(re.findall(r'^(?:title: |## )(.+)', text, re.M)))
         quotes = chinese(''.join(re.findall(r'^> (.+)', text, re.M)))

@@ -1,4 +1,4 @@
-/** 首页与报告共用题名、导读、目录和篇幅。 */
+/** 首页与研报共用题名和链接。lead 用于研报题下的简介与页面摘要。 */
 export const enterpriseAI = {
   href: '/reports/enterprise-ai-interaction/',
   guideHref: '/posts/enterprise-ai-interaction-report/',
@@ -41,6 +41,3 @@ export const tocItems = [
   { href: '#sec-5-3', label: '5.3 让 AI 看一遍做法', level: 2 },
   { href: '#sec-5-4', label: '5.4 哪些变化会留下', level: 2 },
 ] as const;
-
-export const reportSections = tocItems.filter(item => item.level === 1);
-export const reportChapterCount = reportSections.filter(item => item.href.startsWith('#chapter-')).length;
