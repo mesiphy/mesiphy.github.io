@@ -79,15 +79,15 @@ const musicBackground = inMusic
 </html>
 
 <style>
-  /* 只让湖景和导航占满第一屏，后面的栏目参与普通页面滚动。 */
+  /* 湖景和导航占满第一屏并留一丝浅岸余边，自然暗示下方可继续下滑浏览。 */
   .landing {
     position: relative;
     isolation: isolate;
     color: var(--ink);
     display: grid;
     grid-template-rows: auto 1fr;
-    min-height: 100vh;
-    min-height: 100dvh;
+    min-height: 96vh;
+    min-height: 96dvh;
   }
 
   /* 内容收在与文章正文等宽的列里，右侧留白正好是文章页目录栏的位置 */

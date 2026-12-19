@@ -56,6 +56,13 @@ const activeLink = NAV_LINKS.find(({ href }) =>
     border-bottom: 1px solid color-mix(in srgb, var(--water) 31%, transparent);
   }
   .immersive { border: 0; }
+  .immersive .wordmark { opacity: .88; }
+  .immersive nav a, .immersive .tools { opacity: .8; transition: opacity var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out); }
+  .immersive :is(.wordmark, nav a, .tools button, .tools a):is(:hover, :focus-visible) { opacity: 1; }
+  @media (min-width: 901px) {
+    .immersive .header-row { --wordmark-size: 2rem; min-height: 76px; }
+    .immersive .wordmark small { font-size: 1.12rem; }
+  }
   .header-row {
     --wordmark-size: 2.41rem;
     width: min(1480px, 100% - 2 * var(--gutter));
