@@ -2,8 +2,8 @@
 export const HOME = {
   desktopImage: '/home/dawn-desktop.webp?v=2',
   mobileImage: '/home/dawn-mobile.webp',
-  coverDesktopImage: '/home/dawn-cover-desktop.webp',
-  coverMobileImage: '/home/dawn-cover-mobile.webp',
+  coverDesktopImage: '/home/dawn-cover-desktop.webp?v=4',
+  coverMobileImage: '/home/dawn-cover-mobile.webp?v=2',
   featured: 'dissolving-the-intelligence-filter',
 } as const;
 

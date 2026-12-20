@@ -8,9 +8,9 @@ import { SITE_MOTTO } from '../../consts';
     <source media="(max-aspect-ratio: 1/1)" srcset={HOME.coverMobileImage} width="1024" height="1536" />
     <img
       src={HOME.coverDesktopImage}
-      alt="朝阳刚从远山后露出，湖上泛起碎金，一个人独坐岸边，右上天光题有毛笔行草「道之为物，惟恍惟惚」。"
-      width="1344"
-      height="756"
+      alt="朝阳刚从远山后露出，湖上泛起碎金，一个人独坐岸边，右上天光题有草书「道之为物，惟恍惟惚」。"
+      width="1920"
+      height="1080"
       fetchpriority="high"
       decoding="async"
     />
@@ -50,7 +50,6 @@ import { SITE_MOTTO } from '../../consts';
 <style>
   /* 背景仅覆盖 .landing，保持与导航共用的完整首屏构图；文字与题跋已融入原画。 */
   .scene {
-    position: relative;
     display: flex;
     align-items: flex-end;
     justify-content: center;
@@ -58,8 +57,8 @@ import { SITE_MOTTO } from '../../consts';
   }
   picture, img { position: absolute; inset: 0; width: 100%; height: 100%; }
   picture { z-index: -1; background: #fbe9d8; }
-  /* 兼顾左下独坐人物、湖面日出与右上靠右的毛体行草题跋，避免在常见比例下裁字。 */
-  img { object-fit: cover; object-position: 54% bottom; }
+  /* 原画严格等比并向上延展天空成 16:9（1920×1080）；题跋位于右上角，靠右焦距兼顾左下人物与右上草书不裁字。 */
+  img { object-fit: cover; object-position: 82% bottom; }
   :global(html[data-theme='dusk']) picture { background: #142d42; }
   :global(html[data-theme='dusk']) img { filter: brightness(.72) saturate(1.15); opacity: .56; }
 
@@ -144,13 +143,17 @@ import { SITE_MOTTO } from '../../consts';
     50% { transform: translateY(2.5px); opacity: 1; }
   }
 
-  /* 21:9 等超宽横屏：略微上提垂直焦距，同时保住顶部毛体题跋与底部岸边人物。 */
+  /* 常规宽屏浏览器窗口（>16:9）：优先裁切上方留白天空，题跋自然落于顶栏右侧下方且保住底部人物。 */
   @media (min-aspect-ratio: 16/9) {
-    img { object-position: 50% 68%; }
+    img { object-position: 50% 92%; }
   }
-  /* 偏方横屏（16:10、4:3）：居中偏右平衡左下人物与右上毛体题跋。 */
+  /* 偏扁宽屏与超宽带鱼屏（>=2:1）：略微上提垂直焦距，平衡右上题跋与底部岸边人物。 */
+  @media (min-aspect-ratio: 2/1) {
+    img { object-position: 50% 84%; }
+  }
+  /* 偏方横屏（3:2、4:3）：靠右聚焦保住右上草书题跋与左下独坐人物。 */
   @media (orientation: landscape) and (max-aspect-ratio: 3/2) {
-    img { object-position: 56% bottom; }
+    img { object-position: 86% bottom; }
   }
   @media (max-aspect-ratio: 1/1) {
     .scene {
