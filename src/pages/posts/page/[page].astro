@@ -37,7 +37,7 @@ const { posts, current, total, totalPosts } = Astro.props;
 ---
 
 <BaseLayout title={`有象 · 第 ${current} 页`} description="形之端倪——道中初显的脉络与形态。全部思考与文章列表。" fullWidth>
-  <WritingIndex title="有象" subtitle="形之端倪" detail="思考与文章" count={`${totalPosts} 篇文章 · 第 ${current} 页`}>
+  <WritingIndex title="有象" subtitle="惚兮恍兮，其中有象" detail="思考与文章" count={`${totalPosts} 篇文章 · 第 ${current} 页`}>
     <MapSwitch slot="actions" />
     <CategoryPills active="all" />
     <PostList {posts} {current} {total} />

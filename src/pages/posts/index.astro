@@ -14,7 +14,7 @@ const total = Math.max(1, Math.ceil(posts.length / PAGE_SIZE));
 ---
 
 <BaseLayout title="有象" description="形之端倪——道中初显的脉络与形态。格物、论世与观心，按时间倒序收录的文章与思考。" fullWidth>
-  <WritingIndex title="有象" subtitle="形之端倪" detail="思考与文章" count={`${posts.length} 篇文章`}>
+  <WritingIndex title="有象" subtitle="惚兮恍兮，其中有象" detail="思考与文章" count={`${posts.length} 篇文章`}>
     {posts.length > 0 && <MapSwitch slot="actions" onIndex />}
     <div id="list">
       {posts.length > 0 && <ReadingPicks {posts} collapsible />}
