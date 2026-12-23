@@ -4,6 +4,8 @@ export const HOME = {
   mobileImage: '/home/dawn-mobile.webp',
   coverDesktopImage: '/home/dawn-cover-desktop.webp?v=4',
   coverMobileImage: '/home/dawn-cover-mobile.webp?v=2',
+  coverSceneDesktopImage: '/home/dawn-scene-desktop.webp?v=1',
+  inscriptionImage: '/home/dawn-inscription.webp?v=1',
   featured: 'dissolving-the-intelligence-filter',
 } as const;
 
