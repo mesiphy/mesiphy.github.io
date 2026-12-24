@@ -6,6 +6,10 @@ export const HOME = {
   coverMobileImage: '/home/dawn-cover-mobile.webp?v=2',
   coverSceneDesktopImage: '/home/dawn-scene-desktop.webp?v=1',
   inscriptionImage: '/home/dawn-inscription.webp?v=1',
+  nightDesktopImage: '/home/night-desktop.webp?v=2',
+  nightMobileImage: '/home/night-mobile.webp?v=2',
+  nightCoverSceneDesktopImage: '/home/night-scene-desktop.webp?v=2',
+  nightInscriptionImage: '/home/night-inscription.webp?v=1',
   featured: 'dissolving-the-intelligence-filter',
 } as const;
 

@@ -68,7 +68,7 @@ const posts = await getPosts();
       background: linear-gradient(var(--shore), var(--shallow) min(34%, 320px), var(--lake-paper));
     }
     :global(html[data-theme='dusk']) .shore {
-      background: linear-gradient(var(--shore), var(--shallow) 90px, var(--lake-paper));
+      background: linear-gradient(var(--shore), var(--shallow) 120px, var(--lake-paper));
     }
     .shore::before, .shore::after {
       content: '';
@@ -95,6 +95,14 @@ const posts = await getPosts();
       background-size: auto 230%;
       transform: scaleX(-1);
       filter: grayscale(.72) hue-rotate(152deg) contrast(1.04);
+    }
+    :global(html[data-theme='dusk']) .shore::before {
+      filter: none;
+      opacity: .24;
+    }
+    :global(html[data-theme='dusk']) .shore::after {
+      filter: none;
+      opacity: .22;
     }
     @media (max-aspect-ratio: 1/1) {
       .shore::before { background-position: left 34%; }

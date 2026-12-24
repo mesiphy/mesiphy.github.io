@@ -4,7 +4,7 @@ import { SITE_MOTTO } from '../../consts';
 ---
 
 <section class="scene" aria-label="湖畔卷首">
-  <picture class="backdrop">
+  <picture class="backdrop backdrop-mist">
     <source media="(max-aspect-ratio: 1/1)" srcset={HOME.mobileImage} width="1024" height="1536" />
     <img
       src={HOME.coverSceneDesktopImage}
@@ -15,14 +15,33 @@ import { SITE_MOTTO } from '../../consts';
       decoding="async"
     />
   </picture>
+  <picture class="backdrop backdrop-dusk">
+    <source media="(max-aspect-ratio: 1/1)" srcset={HOME.nightMobileImage} width="1024" height="1536" />
+    <img
+      src={HOME.nightCoverSceneDesktopImage}
+      alt="深邃玄黑夜空里浓墨云海拨开一缕微尘星渊，平湖泛起细碎冷银波纹，一个人身着长风衣迎风立于岸边微微仰首望星，右上题有草书「窈兮冥兮，其中有精」。"
+      width="1920"
+      height="1080"
+      decoding="async"
+    />
+  </picture>
   <img
-    class="inscription"
+    class="inscription inscription-mist"
     src={HOME.inscriptionImage}
     alt=""
     aria-hidden="true"
     width="184"
     height="307"
     fetchpriority="high"
+    decoding="async"
+  />
+  <img
+    class="inscription inscription-dusk"
+    src={HOME.nightInscriptionImage}
+    alt=""
+    aria-hidden="true"
+    width="386"
+    height="614"
     decoding="async"
   />
   <h1 id="hero-title" class="sr-only">{SITE_MOTTO}</h1>
@@ -66,10 +85,19 @@ import { SITE_MOTTO } from '../../consts';
   }
   .backdrop, .backdrop img { position: absolute; inset: 0; width: 100%; height: 100%; }
   .backdrop { z-index: -1; background: #fbe9d8; }
-  /* 无字原画等比向上延展天空成 16:9（1920×1080）；横屏兼顾左下独坐人物与朝阳，宽屏优先裁切顶部留白天空以保住底部岸线与人物。 */
+  .backdrop-dusk { display: none; background: #04090f; }
+  .backdrop-dusk::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 32px;
+    background: linear-gradient(to bottom, transparent, var(--shore, #0e1c25));
+    pointer-events: none;
+  }
+  /* 无字原画等比向上延展天空成 16:9（1920×1080）；横屏兼顾左下独坐人物与朝阳/星渊，宽屏优先裁切顶部留白天空以保住底部岸线与人物。 */
   .backdrop img { object-fit: cover; object-position: 32% bottom; }
-  :global(html[data-theme='dusk']) .backdrop { background: #142d42; }
-  :global(html[data-theme='dusk']) .backdrop img { filter: brightness(.72) saturate(1.15); opacity: .56; }
+  :global(html[data-theme='dusk']) .backdrop-mist { display: none; }
+  :global(html[data-theme='dusk']) .backdrop-dusk { display: block; }
 
   .inscription {
     justify-self: end;
@@ -83,11 +111,12 @@ import { SITE_MOTTO } from '../../consts';
     mix-blend-mode: multiply;
     opacity: .94;
   }
-  :global(html[data-theme='dusk']) .inscription {
+  .inscription-dusk {
+    display: none;
     mix-blend-mode: normal;
-    filter: invert(1) hue-rotate(180deg) brightness(.94) contrast(.92);
-    opacity: .82;
   }
+  :global(html[data-theme='dusk']) .inscription-mist { display: none; }
+  :global(html[data-theme='dusk']) .inscription-dusk { display: block; opacity: .94; }
 
   .choices {
     position: relative;

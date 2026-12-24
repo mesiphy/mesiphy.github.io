@@ -50,7 +50,12 @@ const musicBackground = inMusic
     data-section={home ? 'home' : inMusic ? 'music' : undefined}
     style={musicBackground
       ? { '--music-bg': `url("${musicBackground.src}")` }
-      : { '--dawn-landscape': `url("${HOME.desktopImage}")`, '--dawn-portrait': `url("${HOME.mobileImage}")` }}
+      : {
+          '--dawn-landscape': `url("${HOME.desktopImage}")`,
+          '--dawn-portrait': `url("${HOME.mobileImage}")`,
+          '--night-landscape': `url("${HOME.nightDesktopImage}")`,
+          '--night-portrait': `url("${HOME.nightMobileImage}")`,
+        }}
   >
     <a href="#main" class="skip-link">跳到正文</a>
     {home ? (

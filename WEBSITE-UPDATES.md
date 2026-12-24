@@ -37,7 +37,7 @@ Markdown 正文。
 | 行迹 | 在 `src/pages/about.astro` 的 `milestones` 数组中按模板补入真实的 `period`、`title`、`detail`。在 `PUBLIC_EMAIL` 填入可公开的真实邮箱后，联系区会显示邮箱链接与复制按钮。 |
 | 思想星图 | `/graph/` 默认使用构建期 SVG，更新文章日期、栏目或标签即可改变节点或连线。需要手绘图时，以 `knowledge-graph-<栏目slug>.<扩展名>` 放进 `src/assets/graph/`，下次构建会优先展示已有图片。 |
 | 双主题 | 晨雾 Token 在 `src/styles/global.css` 的 `:root`，暮色覆盖值在 `html[data-theme='dusk']`。可用顶栏按钮切换检查。 |
-| 首页湖畔 | 将图片放入 `public/home/`，在 `src/home.config.ts` 更新 `coverSceneDesktopImage` / `mobileImage`（首屏无字原画）、`inscriptionImage`（右上独立草书题跋图层）、`coverDesktopImage`（社交分享卡片用合图）与 `desktopImage`（全站页眉与云雾叠印）。横竖屏构图与题跋留白在 `src/components/home/Cover.astro` 中调整。 |
+| 首页湖畔 | 将图片放入 `public/home/`，在 `src/home.config.ts` 更新晨雾组（`coverSceneDesktopImage` / `mobileImage`、`inscriptionImage`、`coverDesktopImage`、`desktopImage`）与暮色星夜组（`nightCoverSceneDesktopImage` / `nightMobileImage`、`nightInscriptionImage`、`nightDesktopImage`）。横竖屏构图与题跋留白在 `src/components/home/Cover.astro` 中调整。 |
 | 留声插画 | 覆盖 `src/assets/backgrounds/music-scene.png`。音乐首页、专辑与单曲共用这张插画，晨雾与暮色的蒙层在 `src/styles/music.css`。 |
 
 ## 3. 曲目、专辑介绍与封面

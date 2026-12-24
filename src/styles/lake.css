@@ -9,11 +9,12 @@
     --wash: multiply;
   }
   html[data-theme='dusk'] body {
-    --mist: #1a2e32;
-    --shore: #5d6367;
-    --shallow: #203237;
+    --dawn: var(--night-landscape);
+    --mist: #142627;
+    --shore: #0e1c25;
+    --shallow: #122229;
     --lake-paper: #142627;
-    --wash: soft-light;
+    --wash: screen;
   }
 
   /* 通常只取天空。目录页的远山代替导航下方的小日出。 */
@@ -43,9 +44,13 @@
       linear-gradient(transparent, black 55%, black 72%, transparent);
     mask-composite: intersect;
   }
+  html[data-theme='dusk'] body:not([data-section], .lakeside)::before {
+    filter: none;
+    opacity: .68;
+  }
   html[data-theme='dusk'] body:has(> main > .writing-index)::before {
-    opacity: .54;
-    filter: brightness(.56) saturate(.77);
+    opacity: .82;
+    filter: none;
   }
   body :is(.portfolio, .about-page) .writing-head h1 .hand-swipe {
     left: .08em;
@@ -99,15 +104,22 @@
     mask-image: linear-gradient(to top, transparent, black 29%, transparent 95%), linear-gradient(to right, black, transparent 68%);
     mask-composite: intersect;
   }
-  html[data-theme='dusk'] .lakeside::after { mix-blend-mode: luminosity; opacity: .16; }
+  html[data-theme='dusk'] .lakeside::before { opacity: .22; filter: none; }
+  html[data-theme='dusk'] .lakeside::after { mix-blend-mode: screen; opacity: .24; filter: none; }
   @media (max-width: 740px) {
     .lakeside::before { opacity: .33; }
     .lakeside::after { opacity: .47; }
+    html[data-theme='dusk'] .lakeside::before { opacity: .18; }
+    html[data-theme='dusk'] .lakeside::after { opacity: .2; }
   }
   @media (max-aspect-ratio: 1/1) {
     body[data-section='home'] {
       --dawn: var(--dawn-portrait);
       --shore: #f9ece2;
+    }
+    html[data-theme='dusk'] body[data-section='home'] {
+      --dawn: var(--night-portrait);
+      --shore: #0e1c25;
     }
     body[data-section='home'] .lakeside::before { background-position: left 49%; }
     body[data-section='home'] .lakeside::after { background-position: left bottom -300px; background-size: 1120px auto; }
