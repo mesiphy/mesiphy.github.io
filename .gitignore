@@ -4,6 +4,9 @@ dist/
 .wrangler/
 .env
 .env.production
+.dev.vars
+.dev.vars.*
+.eval-latest.json
 *.log
 .DS_Store
 Thumbs.db
