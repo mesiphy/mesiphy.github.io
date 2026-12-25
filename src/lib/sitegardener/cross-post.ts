@@ -10,8 +10,20 @@ import type {
   SiteArticle,
   TokenUsagePayload,
 } from './types.ts';
-import { extractH2Headings, verifyProposalWithGuardrails } from './guardrails.ts';
+import { extractH2Headings, getTodayIsoDate, verifyProposalWithGuardrails } from './guardrails.ts';
+import { splitMarkdownIntoReviewChunks } from './patcher.ts';
 import { recordAiUsageEvent } from './usage.ts';
+
+interface RawCrossPostInsight {
+  relation?: string;
+  draftQuote?: string;
+  pastSlug?: string;
+  pastAnchor?: string;
+  pastQuote?: string;
+  analysis?: string;
+  forwardNote?: string;
+  backwardNote?: string;
+}
 
 interface CrossPostApiResponse {
   ok: boolean;
@@ -20,17 +32,65 @@ interface CrossPostApiResponse {
   usage?: TokenUsagePayload;
   elapsedMs?: number;
   summary?: string;
-  insights?: Array<{
-    relation?: string;
-    draftQuote?: string;
-    pastSlug?: string;
-    pastAnchor?: string;
-    pastQuote?: string;
-    analysis?: string;
-    forwardNote?: string;
-    backwardNote?: string;
-  }>;
+  insights?: RawCrossPostInsight[];
   error?: string;
+}
+
+function mergeTokenUsages(
+  usages: ReadonlyArray<TokenUsagePayload | undefined>,
+): TokenUsagePayload | undefined {
+  const valid = usages.filter((u): u is TokenUsagePayload => Boolean(u));
+  if (valid.length === 0) return undefined;
+
+  let promptTokens = 0;
+  let completionTokens = 0;
+  let totalTokens = 0;
+  let reasoningTokens = 0;
+  let cachedTokens = 0;
+  let reported = false;
+
+  for (const u of valid) {
+    const p = Math.max(0, Math.round(Number(u.promptTokens ?? 0) || 0));
+    const c = Math.max(0, Math.round(Number(u.completionTokens ?? 0) || 0));
+    const t = Math.max(0, Math.round(Number(u.totalTokens ?? 0) || 0)) || p + c;
+    promptTokens += p;
+    completionTokens += c;
+    totalTokens += t;
+    if (u.reasoningTokens && u.reasoningTokens > 0) {
+      reasoningTokens += Math.round(u.reasoningTokens);
+    }
+    if (u.cachedTokens && u.cachedTokens > 0) {
+      cachedTokens += Math.round(u.cachedTokens);
+    }
+    if (u.reported || t > 0) reported = true;
+  }
+
+  return {
+    promptTokens,
+    completionTokens,
+    totalTokens,
+    ...(reasoningTokens > 0 ? { reasoningTokens } : {}),
+    ...(cachedTokens > 0 ? { cachedTokens } : {}),
+    reported,
+  };
+}
+
+function dedupeRawCrossPostInsights(
+  rawInsights: readonly RawCrossPostInsight[],
+): RawCrossPostInsight[] {
+  const deduped: RawCrossPostInsight[] = [];
+  const seenKeys = new Set<string>();
+  for (const item of rawInsights) {
+    const draftQuote = (item.draftQuote ?? '').replace(/\r\n/g, '\n').trim();
+    const pastSlug = (item.pastSlug ?? '').trim();
+    if (draftQuote && pastSlug) {
+      const key = `${draftQuote}::${pastSlug}`;
+      if (seenKeys.has(key)) continue;
+      seenKeys.add(key);
+    }
+    deduped.push(item);
+  }
+  return deduped;
 }
 
 const STOP_WORDS = new Set([
@@ -66,7 +126,7 @@ function extractConceptTokens(text: string): Map<string, number> {
   return counts;
 }
 
-/** 将一篇文章按 H2 切分为章节片段（保留真实锚点与章节正文） */
+/** 将一篇文章按 H2 切分为章节片段（保留真实锚点与章节正文，跳过围栏代码块内的 ## 注释行） */
 function splitArticleByH2(article: SiteArticle): Array<{ heading: string; anchor: string; text: string }> {
   const headings = extractH2Headings(article.body);
   const lines = article.body.replace(/\r\n/g, '\n').split('\n');
@@ -77,8 +137,33 @@ function splitArticleByH2(article: SiteArticle): Array<{ heading: string; anchor
   const sections: Array<{ heading: string; anchor: string; text: string }> = [];
   let currentIdx = -1;
   let buffer: string[] = [];
+  let fenceChar: '`' | '~' | null = null;
+  let fenceLen = 0;
 
   for (const line of lines) {
+    const trimmed = line.trimStart();
+    if (fenceChar) {
+      const closeMatch = trimmed.match(/^(`{3,}|~{3,})\s*$/);
+      if (closeMatch && closeMatch[1][0] === fenceChar && closeMatch[1].length >= fenceLen) {
+        fenceChar = null;
+        fenceLen = 0;
+      }
+      if (currentIdx >= 0) buffer.push(line);
+      continue;
+    }
+
+    const openMatch = trimmed.match(/^(`{3,}|~{3,})/);
+    if (openMatch) {
+      const ch = openMatch[1][0] as '`' | '~';
+      const info = trimmed.slice(openMatch[1].length);
+      if (ch === '~' || !info.includes('`')) {
+        fenceChar = ch;
+        fenceLen = openMatch[1].length;
+        if (currentIdx >= 0) buffer.push(line);
+        continue;
+      }
+    }
+
     if (/^##\s+/.test(line)) {
       if (currentIdx >= 0) {
         sections.push({
@@ -264,15 +349,16 @@ export function verifyCrossPostInsights(params: {
   memoryLog: readonly MemoryRecord[];
 }): { verified: CrossPostInsight[]; hallucinatedDropCount: number } {
   const { article, allArticles, rawInsights, memoryLog } = params;
-  const draftFull = `${article.frontmatter.description}\n${article.body}`;
+  const normalizeEol = (text: string) => text.replace(/\r\n/g, '\n');
+  const draftFull = normalizeEol(`${article.frontmatter.description}\n${article.body}`);
   const published = allArticles.filter((a) => a.location === 'published');
   const verified: CrossPostInsight[] = [];
   const seen = new Set<string>();
   let hallucinatedDropCount = 0;
 
   rawInsights.forEach((item, idx) => {
-    const draftQuote = (item.draftQuote ?? '').trim();
-    const pastQuote = (item.pastQuote ?? '').trim();
+    const draftQuote = normalizeEol(item.draftQuote ?? '').trim();
+    const pastQuote = normalizeEol(item.pastQuote ?? '').trim();
     const pastSlug = (item.pastSlug ?? '').trim();
     if (draftQuote.length < 6 || pastQuote.length < 6 || !pastSlug) {
       hallucinatedDropCount++;
@@ -283,7 +369,7 @@ export function verifyCrossPostInsights(params: {
       hallucinatedDropCount++;
       return;
     }
-    const pastFull = `${past.frontmatter.description}\n${past.body}`;
+    const pastFull = normalizeEol(`${past.frontmatter.description}\n${past.body}`);
     if (!draftFull.includes(draftQuote) || !pastFull.includes(pastQuote)) {
       hallucinatedDropCount++;
       return;
@@ -429,55 +515,163 @@ export async function runCrossPostCheck(params: {
     }
   }
 
-  try {
-    const res = await fetch('/api/sitegardener', {
-      method: 'POST',
-      headers,
-      body: JSON.stringify({
-        action: 'cross-post-check',
-        article: {
-          slug: article.slug,
-          title: article.frontmatter.title,
-          date: article.frontmatter.date,
-          category: article.frontmatter.category,
-          tags: article.frontmatter.tags,
-          description: article.frontmatter.description,
-          body: article.body.slice(0, 12_000),
-        },
-        candidates: candidates.map((c) => ({
-          slug: c.slug,
-          title: c.title,
-          date: c.date,
-          category: c.category,
-          anchor: c.anchor,
-          sectionHeading: c.sectionHeading,
-          excerpt: c.excerpt,
-          sharedTags: c.sharedTags,
-        })),
-      }),
-    });
+  const serializedCandidates = candidates.map((c) => ({
+    slug: c.slug,
+    title: c.title,
+    date: c.date,
+    category: c.category,
+    anchor: c.anchor,
+    sectionHeading: c.sectionHeading,
+    excerpt: c.excerpt,
+    sharedTags: c.sharedTags,
+  }));
 
-    const data = (await res.json()) as CrossPostApiResponse;
-    if (data.usage || (res.ok && data.ok)) {
+  const requestChunk = async (
+    bodyText: string,
+    includeDescription: boolean,
+  ): Promise<{ resOk: boolean; data: CrossPostApiResponse | null }> => {
+    try {
+      const res = await fetch('/api/sitegardener', {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({
+          action: 'cross-post-check',
+          article: {
+            slug: article.slug,
+            title: article.frontmatter.title,
+            date: article.frontmatter.date,
+            category: article.frontmatter.category,
+            tags: article.frontmatter.tags,
+            description: includeDescription ? article.frontmatter.description : '',
+            body: bodyText,
+          },
+          candidates: serializedCandidates,
+        }),
+      });
+      const data = (await res.json()) as CrossPostApiResponse;
+      return { resOk: res.ok, data };
+    } catch {
+      return { resOk: false, data: null };
+    }
+  };
+
+  try {
+    const chunks =
+      article.body.length > 12_000
+        ? splitMarkdownIntoReviewChunks(article.body, 10_000, 3)
+        : [
+            {
+              index: 0,
+              heading: '全文',
+              startOffset: 0,
+              endOffset: article.body.length,
+              text: article.body,
+            },
+          ];
+
+    // 单片路径：<= 12,000 字保持原有行为
+    if (chunks.length <= 1) {
+      const { resOk, data } = await requestChunk(chunks[0]?.text ?? article.body, true);
+      if (data && (data.usage || (resOk && data.ok))) {
+        recordAiUsageEvent({
+          action: 'cross-post-check',
+          providerLabel: data.providerLabel ?? llmConfig.serverProviderLabel,
+          model: data.model ?? llmConfig.serverModel,
+          targetLabel: article.frontmatter.title,
+          usage: data.usage,
+          elapsedMs: data.elapsedMs,
+        });
+      }
+      if (!resOk || !data?.ok || !Array.isArray(data.insights)) {
+        return buildDeterministicCrossPostReport({ article, revisionId, allArticles, memoryLog });
+      }
+
+      const { verified, hallucinatedDropCount } = verifyCrossPostInsights({
+        article,
+        allArticles,
+        rawInsights: data.insights,
+        memoryLog,
+      });
+
+      return {
+        articleId: article.id,
+        revisionId,
+        checkedPastTitles: candidates.map((c) => c.title),
+        insights: verified,
+        hallucinatedDropCount,
+        summary:
+          data.summary?.trim() ||
+          (verified.length === 0
+            ? '对照相关历史文章未发现明显的观点冲突或遗漏关联。'
+            : `对照 ${candidates.length} 篇相关旧文识别出 ${verified.length} 处真实跨篇演进与关联线索（双端原句已核验）。`),
+        modelName: data.model ?? llmConfig.serverModel,
+        usedLiveLlm: true,
+        timestamp: nowStamp(),
+      };
+    }
+
+    // 多片并发路径（最多 3 片）：长文按 H2 自然边界分片并发对照，不截断后半段
+    const startedAt = Date.now();
+    const settled = await Promise.all(
+      chunks.map((chunk, idx) => requestChunk(chunk.text, idx === 0)),
+    );
+
+    const mergedUsage = mergeTokenUsages(settled.map((r) => r.data?.usage));
+    const succeeded: CrossPostApiResponse[] = [];
+    let resolvedProviderLabel: string | undefined;
+    let resolvedModel: string | undefined;
+    let maxElapsedMs = 0;
+
+    for (const item of settled) {
+      if (item.data?.providerLabel && !resolvedProviderLabel) {
+        resolvedProviderLabel = item.data.providerLabel;
+      }
+      if (item.data?.model && !resolvedModel) {
+        resolvedModel = item.data.model;
+      }
+      if (typeof item.data?.elapsedMs === 'number' && item.data.elapsedMs > maxElapsedMs) {
+        maxElapsedMs = item.data.elapsedMs;
+      }
+      if (item.resOk && item.data?.ok && Array.isArray(item.data.insights)) {
+        succeeded.push(item.data);
+      }
+    }
+
+    if (mergedUsage || succeeded.length > 0) {
       recordAiUsageEvent({
         action: 'cross-post-check',
-        providerLabel: data.providerLabel ?? llmConfig.serverProviderLabel,
-        model: data.model ?? llmConfig.serverModel,
+        providerLabel: resolvedProviderLabel ?? llmConfig.serverProviderLabel,
+        model: resolvedModel ?? llmConfig.serverModel,
         targetLabel: article.frontmatter.title,
-        usage: data.usage,
-        elapsedMs: data.elapsedMs,
+        usage: mergedUsage,
+        elapsedMs: maxElapsedMs > 0 ? maxElapsedMs : Date.now() - startedAt,
       });
     }
-    if (!res.ok || !data.ok || !Array.isArray(data.insights)) {
+
+    if (succeeded.length === 0) {
       return buildDeterministicCrossPostReport({ article, revisionId, allArticles, memoryLog });
     }
+
+    const mergedRawInsights = dedupeRawCrossPostInsights(
+      succeeded.flatMap((res) => res.insights ?? []),
+    );
 
     const { verified, hallucinatedDropCount } = verifyCrossPostInsights({
       article,
       allArticles,
-      rawInsights: data.insights,
+      rawInsights: mergedRawInsights,
       memoryLog,
     });
+
+    const coverageTag =
+      succeeded.length === chunks.length
+        ? `已分段全覆盖对照（共 ${chunks.length} 段）`
+        : `已分段对照（完成 ${succeeded.length}/${chunks.length} 段）`;
+
+    const summary =
+      verified.length === 0
+        ? `${coverageTag}，对照 ${candidates.length} 篇相关旧文未发现明显的观点冲突或遗漏关联。`
+        : `${coverageTag}，对照 ${candidates.length} 篇相关旧文识别出 ${verified.length} 处真实跨篇演进与关联线索（双端原句已核验）。`;
 
     return {
       articleId: article.id,
@@ -485,12 +679,8 @@ export async function runCrossPostCheck(params: {
       checkedPastTitles: candidates.map((c) => c.title),
       insights: verified,
       hallucinatedDropCount,
-      summary:
-        data.summary?.trim() ||
-        (verified.length === 0
-          ? '对照相关历史文章未发现明显的观点冲突或遗漏关联。'
-          : `对照 ${candidates.length} 篇相关旧文识别出 ${verified.length} 处真实跨篇演进与关联线索（双端原句已核验）。`),
-      modelName: data.model ?? llmConfig.serverModel,
+      summary,
+      modelName: resolvedModel ?? llmConfig.serverModel,
       usedLiveLlm: true,
       timestamp: nowStamp(),
     };
@@ -534,8 +724,9 @@ export function buildCrossPostLinkPatches(params: {
   const draftHref = `/posts/${draftArticle.slug}/`;
 
   const appendNoteAfterQuote = (body: string, quote: string, note: string): string => {
+    const normQuote = quote.replace(/\r\n/g, '\n');
     const paras = body.replace(/\r\n/g, '\n').split(/\n\s*\n/);
-    const idx = paras.findIndex((p) => p.includes(quote));
+    const idx = paras.findIndex((p) => p.includes(normQuote));
     if (idx === -1) return `${body.trimEnd()}\n\n${note}`;
     if (paras[idx].includes(note)) return body;
     paras[idx] = `${paras[idx].trimEnd()}\n\n> ${note}`;
@@ -581,7 +772,7 @@ export function buildCrossPostLinkPatches(params: {
   const nextPastFm = {
     ...pastArticle.frontmatter,
     tags: [...pastArticle.frontmatter.tags],
-    updated: '2026-12-24',
+    updated: getTodayIsoDate(),
   };
   // 允许指向即将发布的新稿 slug（将新稿视为已规划路径参与校验）
   const virtualPublishedAll = allArticles.map((a) =>

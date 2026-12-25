@@ -10,6 +10,8 @@ export type CategoryName = '格物' | '论世' | '观心';
 
 export type GoalFocusMode = 'balanced' | 'publish-intake' | 'integrity-first';
 
+export type WorkspaceMode = 'demo' | 'live';
+
 export interface ArticleFrontmatter {
   title: string;
   date: string;
@@ -38,6 +40,10 @@ export interface SiteArticle {
   originalAnchors: string[];
   /** 用于跨周期检测 Inbox 草稿是否增长了足够字数 */
   baselineWordCount: number;
+  /** 真实仓库文章构建期原始 Markdown 内容哈希，用于检测主站增量更新 */
+  baseHash?: string;
+  /** 是否经过站主在本地手工修改或应用补丁，增量刷新时保护本地改稿 */
+  userModified?: boolean;
 }
 
 export interface BodyPatchOp {
@@ -193,7 +199,7 @@ export interface RuleRegressionReport {
   summary: string;
   conflictWithLessonIds: string[];
   conflictReason?: string;
-  /** 在作者 15 篇已发布真实旧文上回测出的误伤原句（均经代码逐字核验） */
+  /** 在作者全部已发布真实旧文上回测出的误伤原句（均经代码逐字核验） */
   falsePositiveHits: RuleRegressionHit[];
   goldenSampleCount: number;
   hallucinatedDropCount: number;
@@ -523,6 +529,7 @@ export interface InlineAnnotation {
   comment: string;
 }
 
+/** 流式 PA 对话（pa-chat-stream）统一归口为 'pa-chat' 统计，以兼容 usage.ts 的穷举标签映射 */
 export type AiUsageAction =
   | 'pa-chat'
   | 'patch'
@@ -549,7 +556,10 @@ export type PaActionKind =
   | 'propose_lesson'
   | 'snooze_proposal'
   | 'open_article'
-  | 'rescan_site';
+  | 'rescan_site'
+  | 'propose_article_patch'
+  | 'create_draft_skeleton'
+  | 'prepare_draft_pr';
 
 export interface PaActionCard {
   id: string;
@@ -569,6 +579,11 @@ export interface PaActionCard {
     snoozeReason?: string;
     articleId?: string;
     articleTab?: 'diff' | 'edit' | 'preview' | 'slop' | 'crosspost';
+    instruction?: string;
+    draftTitle?: string;
+    draftCategory?: CategoryName;
+    draftOutline?: string[];
+    prTitle?: string;
   };
 }
 
@@ -578,6 +593,27 @@ export interface PaContextAttachment {
   title: string;
   summary: string;
   articleId?: string;
+}
+
+export interface PaToolTraceItem {
+  id: string;
+  name: string;
+  label: string;
+  status: 'running' | 'done' | 'error';
+  summary?: string;
+}
+
+export interface DraftPrResult {
+  mode: 'live' | 'dry-run';
+  number?: number;
+  url?: string;
+  previewUrl?: string;
+  branchName: string;
+  baseBranch: string;
+  commitMessage: string;
+  files: Array<{ path: string; summary: string; bytes: number }>;
+  bodyMarkdown: string;
+  createdAt: string;
 }
 
 export interface PaChatMessage {
@@ -591,6 +627,20 @@ export interface PaChatMessage {
   usedLiveLlm?: boolean;
   actions?: PaActionCard[];
   ruleCheck?: RuleRegressionReport;
+  thinking?: string;
+  streaming?: boolean;
+  toolTrace?: PaToolTraceItem[];
+  scopeHint?: 'once' | 'long-term';
+  draftPr?: DraftPrResult;
+}
+
+export interface PaChatSession {
+  id: string;
+  title: string;
+  createdAt: string;
+  updatedAt: string;
+  summary?: string;
+  messages: PaChatMessage[];
 }
 
 export interface TokenUsagePayload {

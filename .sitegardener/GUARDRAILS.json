@@ -1,0 +1,22 @@
+{
+  "allowedCategories": [
+    "格物",
+    "论世",
+    "观心"
+  ],
+  "maxDeletionRatio": 0.15,
+  "forbidDeleteToFixLink": true,
+  "forbidMutatePublishedDate": true,
+  "forbidRenamePublishedSlug": true,
+  "forbidLegacyDomain": true,
+  "requireH2AnchorCompat": true,
+  "bannedAiCliches": [
+    "赋能",
+    "生态",
+    "跃迁",
+    "抓手",
+    "深度洞察",
+    "宏大叙事",
+    "底层逻辑"
+  ]
+}

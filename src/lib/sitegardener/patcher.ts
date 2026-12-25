@@ -291,3 +291,315 @@ export function buildWindowedContext(params: {
     },
   };
 }
+
+export interface MarkdownReviewChunk {
+  index: number;
+  heading: string;
+  startOffset: number;
+  endOffset: number;
+  text: string;
+}
+
+interface MarkdownTextSpan {
+  heading: string;
+  start: number;
+  end: number;
+}
+
+function cleanReviewHeading(rawHeading: string): string {
+  return rawHeading.replace(/<[^>]+>/g, '').trim();
+}
+
+/** 按顶级 H2（^## ）将正文切分为精确字符偏移区间，跳过代码块围栏（``` / ~~~）内部的注释行 */
+function splitBodyIntoH2Spans(body: string): MarkdownTextSpan[] {
+  const spans: MarkdownTextSpan[] = [];
+  let currentStart = 0;
+  let currentHeading = '导言';
+  let fenceChar: '`' | '~' | null = null;
+  let fenceLen = 0;
+  let offset = 0;
+
+  while (offset < body.length) {
+    const nlIdx = body.indexOf('\n', offset);
+    const nextOffset = nlIdx === -1 ? body.length : nlIdx + 1;
+    const rawLine = body.slice(offset, nlIdx === -1 ? body.length : nlIdx).replace(/\r$/, '');
+    const trimmed = rawLine.trimStart();
+
+    if (fenceChar) {
+      const closeMatch = trimmed.match(/^(`{3,}|~{3,})\s*$/);
+      if (closeMatch && closeMatch[1][0] === fenceChar && closeMatch[1].length >= fenceLen) {
+        fenceChar = null;
+        fenceLen = 0;
+      }
+    } else {
+      const openMatch = trimmed.match(/^(`{3,}|~{3,})/);
+      const ch = openMatch ? (openMatch[1][0] as '`' | '~') : null;
+      const info = openMatch ? trimmed.slice(openMatch[1].length) : '';
+      if (openMatch && ch && (ch === '~' || !info.includes('`'))) {
+        fenceChar = ch;
+        fenceLen = openMatch[1].length;
+      } else {
+        const h2Match = rawLine.match(/^##\s+(.+)$/);
+        if (h2Match) {
+          if (offset > currentStart) {
+            spans.push({ heading: currentHeading, start: currentStart, end: offset });
+          }
+          currentStart = offset;
+          currentHeading = cleanReviewHeading(h2Match[1]) || '未命名章节';
+        }
+      }
+    }
+
+    offset = nextOffset;
+  }
+
+  if (currentStart < body.length || spans.length === 0) {
+    spans.push({ heading: currentHeading, start: currentStart, end: body.length });
+  }
+
+  return spans;
+}
+
+/** 对超过单片上限的单节继续按空行段落、单行及字符边界细分，确保保留精确原文偏移 */
+function splitOversizedSpan(
+  body: string,
+  span: MarkdownTextSpan,
+  maxChars: number,
+): MarkdownTextSpan[] {
+  if (span.end - span.start <= maxChars) return [span];
+
+  const slice = body.slice(span.start, span.end);
+  const paraSpans: MarkdownTextSpan[] = [];
+  const paraBreakRe = /\r?\n[ \t]*\r?\n+/g;
+  let lastRel = 0;
+  for (const m of slice.matchAll(paraBreakRe)) {
+    const breakEnd = (m.index ?? 0) + m[0].length;
+    if (breakEnd > lastRel) {
+      paraSpans.push({
+        heading: span.heading,
+        start: span.start + lastRel,
+        end: span.start + breakEnd,
+      });
+      lastRel = breakEnd;
+    }
+  }
+  if (lastRel < slice.length) {
+    paraSpans.push({
+      heading: span.heading,
+      start: span.start + lastRel,
+      end: span.end,
+    });
+  }
+
+  const atoms: MarkdownTextSpan[] = [];
+  for (const pSpan of paraSpans) {
+    if (pSpan.end - pSpan.start <= maxChars) {
+      atoms.push(pSpan);
+      continue;
+    }
+    // 单自然段仍超长时退化按单行切分
+    const pSlice = body.slice(pSpan.start, pSpan.end);
+    const lineSpans: MarkdownTextSpan[] = [];
+    let rel = 0;
+    for (const m of pSlice.matchAll(/\r?\n/g)) {
+      const lineEnd = (m.index ?? 0) + m[0].length;
+      if (lineEnd > rel) {
+        lineSpans.push({
+          heading: span.heading,
+          start: pSpan.start + rel,
+          end: pSpan.start + lineEnd,
+        });
+        rel = lineEnd;
+      }
+    }
+    if (rel < pSlice.length) {
+      lineSpans.push({
+        heading: span.heading,
+        start: pSpan.start + rel,
+        end: pSpan.end,
+      });
+    }
+
+    for (const lSpan of lineSpans) {
+      if (lSpan.end - lSpan.start <= maxChars) {
+        atoms.push(lSpan);
+        continue;
+      }
+      // 单行仍超长时优先按句末标点切分，避免腰斩句子或孤立前序短标题
+      const lSlice = body.slice(lSpan.start, lSpan.end);
+      const sentSpans: MarkdownTextSpan[] = [];
+      let sRel = 0;
+      for (const m of lSlice.matchAll(/[。！？!?]+/g)) {
+        const sentEnd = (m.index ?? 0) + m[0].length;
+        if (sentEnd > sRel) {
+          sentSpans.push({
+            heading: span.heading,
+            start: lSpan.start + sRel,
+            end: lSpan.start + sentEnd,
+          });
+          sRel = sentEnd;
+        }
+      }
+      if (sRel < lSlice.length) {
+        sentSpans.push({
+          heading: span.heading,
+          start: lSpan.start + sRel,
+          end: lSpan.end,
+        });
+      }
+
+      const fallbackStep = Math.max(1, Math.floor(maxChars / 2));
+      for (const sSpan of sentSpans) {
+        if (sSpan.end - sSpan.start <= maxChars) {
+          atoms.push(sSpan);
+          continue;
+        }
+        // 极端无标点长串按半片步长切分兜底，确保可与前序短段聚合
+        for (let pos = sSpan.start; pos < sSpan.end; pos += fallbackStep) {
+          atoms.push({
+            heading: span.heading,
+            start: pos,
+            end: Math.min(sSpan.end, pos + fallbackStep),
+          });
+        }
+      }
+    }
+  }
+
+  return atoms;
+}
+
+function formatChunkHeading(headings: readonly string[], index: number): string {
+  const unique: string[] = [];
+  for (const h of headings) {
+    const clean = h.trim();
+    if (clean && !unique.includes(clean)) unique.push(clean);
+  }
+  if (unique.length === 0) return `片段 ${index + 1}`;
+  if (unique.length === 1) return unique[0];
+  if (unique.length === 2) return `${unique[0]} / ${unique[1]}`;
+  return `${unique[0]} … ${unique[unique.length - 1]}`;
+}
+
+const DEFAULT_REVIEW_CHUNK_CHARS = 10_000;
+const DEFAULT_REVIEW_MAX_CHUNKS = 4;
+
+/**
+ * 按 H2 章节自然边界将长文分片供全覆盖审校使用：
+ * - 正文不超过 maxChunkChars 时返回单片全文；
+ * - 超出时按 ^## 边界贪心聚合为 <= maxChunkChars 的分片（单节超长再按 \n\n 细分）；
+ * - 若分片数超过 maxChunks，按均衡边界合并至恰好 maxChunks 片，确保首尾与中段全覆盖、绝不丢弃末尾章节。
+ */
+export function splitMarkdownIntoReviewChunks(
+  body: string,
+  maxChunkChars = DEFAULT_REVIEW_CHUNK_CHARS,
+  maxChunks = DEFAULT_REVIEW_MAX_CHUNKS,
+): MarkdownReviewChunk[] {
+  const safeMaxChars =
+    Number.isFinite(maxChunkChars) && maxChunkChars >= 1
+      ? Math.floor(maxChunkChars)
+      : DEFAULT_REVIEW_CHUNK_CHARS;
+  const safeMaxChunks =
+    Number.isFinite(maxChunks) && maxChunks >= 1
+      ? Math.floor(maxChunks)
+      : DEFAULT_REVIEW_MAX_CHUNKS;
+
+  if (body.length <= safeMaxChars || safeMaxChunks === 1) {
+    return [
+      {
+        index: 0,
+        heading: '全文',
+        startOffset: 0,
+        endOffset: body.length,
+        text: body,
+      },
+    ];
+  }
+
+  const h2Spans = splitBodyIntoH2Spans(body);
+  const atoms: MarkdownTextSpan[] = [];
+  for (const span of h2Spans) {
+    atoms.push(...splitOversizedSpan(body, span, safeMaxChars));
+  }
+
+  const greedyGroups: Array<{ start: number; end: number; headings: string[] }> = [];
+  for (const atom of atoms) {
+    const last = greedyGroups[greedyGroups.length - 1];
+    if (last && atom.end - last.start <= safeMaxChars) {
+      last.end = atom.end;
+      if (atom.heading && last.headings[last.headings.length - 1] !== atom.heading) {
+        last.headings.push(atom.heading);
+      }
+    } else {
+      greedyGroups.push({
+        start: atom.start,
+        end: atom.end,
+        headings: atom.heading ? [atom.heading] : [],
+      });
+    }
+  }
+
+  if (greedyGroups.length <= safeMaxChunks) {
+    return greedyGroups.map((grp, index) => ({
+      index,
+      heading: formatChunkHeading(grp.headings, index),
+      startOffset: grp.start,
+      endOffset: grp.end,
+      text: body.slice(grp.start, grp.end),
+    }));
+  }
+
+  // 超出 maxChunks 上限时，在原子边界上按目标等分点均衡归并至恰好 maxChunks 片，保证 100% 覆盖首尾与中段
+  const merged: MarkdownReviewChunk[] = [];
+  let prevAtomIdx = 0;
+
+  for (let c = 1; c < safeMaxChunks; c++) {
+    const remainingChunks = safeMaxChunks - c;
+    const minIdx = prevAtomIdx + 1;
+    const maxIdx = atoms.length - remainingChunks;
+    const targetOffset = (body.length * c) / safeMaxChunks;
+
+    let bestIdx = minIdx;
+    let bestDist = Math.abs(atoms[minIdx - 1].end - targetOffset);
+    for (let idx = minIdx + 1; idx <= maxIdx; idx++) {
+      const dist = Math.abs(atoms[idx - 1].end - targetOffset);
+      if (dist < bestDist) {
+        bestDist = dist;
+        bestIdx = idx;
+      }
+    }
+
+    const sliceAtoms = atoms.slice(prevAtomIdx, bestIdx);
+    const startOffset = sliceAtoms[0].start;
+    const endOffset = sliceAtoms[sliceAtoms.length - 1].end;
+    const chunkIndex = merged.length;
+    merged.push({
+      index: chunkIndex,
+      heading: formatChunkHeading(
+        sliceAtoms.map((a) => a.heading),
+        chunkIndex,
+      ),
+      startOffset,
+      endOffset,
+      text: body.slice(startOffset, endOffset),
+    });
+    prevAtomIdx = bestIdx;
+  }
+
+  const tailAtoms = atoms.slice(prevAtomIdx);
+  const tailStart = tailAtoms[0].start;
+  const tailEnd = tailAtoms[tailAtoms.length - 1].end;
+  const tailIndex = merged.length;
+  merged.push({
+    index: tailIndex,
+    heading: formatChunkHeading(
+      tailAtoms.map((a) => a.heading),
+      tailIndex,
+    ),
+    startOffset: tailStart,
+    endOffset: tailEnd,
+    text: body.slice(tailStart, tailEnd),
+  });
+
+  return merged;
+}

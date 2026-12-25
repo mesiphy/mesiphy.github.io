@@ -1,0 +1,345 @@
+name: SiteGardener Weekly Patrol
+
+on:
+  schedule:
+    # 每周日 UTC 01:00 = 北京时间周日 09:00
+    - cron: '0 1 * * 0'
+  workflow_dispatch:
+    inputs:
+      force_report:
+        description: '即使全站无异常也强制向 Worker 上报本次巡检摘要'
+        required: false
+        default: false
+        type: boolean
+
+# 全程只读巡检，不申请仓库写权限
+permissions:
+  contents: read
+
+concurrency:
+  group: sitegardener-patrol
+  cancel-in-progress: false
+
+jobs:
+  patrol:
+    runs-on: ubuntu-latest
+    env:
+      ASTRO_TELEMETRY_DISABLED: '1'
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type and frontmatter check
+        run: npm run check
+
+      - name: Run unit tests
+        run: npm test
+
+      - name: Build static site and search index
+        run: npm run build
+
+      - name: Verify built site integrity
+        run: npm run check:site
+
+      - name: Run SiteGardener eight-dimension asset audit
+        run: node scripts/sitegardener-audit.mjs --json > patrol-audit.json
+
+      - name: Scan external links with Lychee
+        id: lychee
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: >-
+            --no-progress
+            --scheme https --scheme http
+            --accept 200..=299,403,429
+            --exclude '^https://tzujan\.me(?:/|$)'
+            --exclude '^https://mesiphy\.github\.io(?:/|$)'
+            --exclude '^https://kroki\.io(?:/|$)'
+            --exclude '^https://music\.163\.com/outchain/'
+            --max-retries 2
+            --retry-wait-time 2
+            --timeout 20
+            './dist/**/*.html'
+          format: json
+          output: patrol-lychee.json
+          fail: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Summarize patrol report and conditionally notify Worker
+        env:
+          FORCE_REPORT: ${{ inputs.force_report == true && 'true' || 'false' }}
+          TRIGGER_EVENT: ${{ github.event_name }}
+          GITHUB_REPO: ${{ github.repository }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+          GITHUB_SHA: ${{ github.sha }}
+          GITHUB_REF_NAME: ${{ github.ref_name }}
+          SITEGARDENER_PATROL_URL: ${{ secrets.SITEGARDENER_PATROL_URL }}
+          SITEGARDENER_PATROL_SECRET: ${{ secrets.SITEGARDENER_PATROL_SECRET }}
+        run: |
+          node --input-type=module <<'EOF'
+          import { createHmac } from 'node:crypto';
+          import { appendFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
+
+          const audit = JSON.parse(readFileSync('patrol-audit.json', 'utf8'));
+
+          let lycheeRaw = null;
+          if (existsSync('patrol-lychee.json')) {
+            const text = readFileSync('patrol-lychee.json', 'utf8').trim();
+            if (text) {
+              try {
+                lycheeRaw = JSON.parse(text);
+              } catch (err) {
+                console.warn(
+                  `警告：解析 patrol-lychee.json 失败，已跳过本次外链汇总：${
+                    err instanceof Error ? err.message : String(err)
+                  }`,
+                );
+              }
+            }
+          }
+
+          const errorMap = lycheeRaw?.error_map ?? lycheeRaw?.fail_map ?? {};
+          const brokenExternalLinks = [];
+          const seenBrokenKey = new Set();
+
+          for (const [sourceFile, entries] of Object.entries(errorMap)) {
+            if (!Array.isArray(entries)) continue;
+            for (const entry of entries) {
+              const url = String(entry?.url ?? '').trim();
+              if (!url) continue;
+              const statusCode =
+                typeof entry?.status?.code === 'number' ? entry.status.code : null;
+              const statusText = String(entry?.status?.text ?? 'Unknown error');
+              const key = `${sourceFile}|${url}`;
+              if (seenBrokenKey.has(key)) continue;
+              seenBrokenKey.add(key);
+              brokenExternalLinks.push({
+                url,
+                statusCode,
+                statusText,
+                sourceFile: sourceFile.replace(/^\.?\/?dist/, ''),
+              });
+            }
+          }
+
+          const errors = Number(audit?.summary?.errors ?? 0);
+          const warnings = Number(audit?.summary?.warnings ?? 0);
+          const infos = Number(audit?.summary?.infos ?? 0);
+          const brokenCount = brokenExternalLinks.length;
+          const hasActionableChanges = errors > 0 || warnings > 0 || brokenCount > 0;
+          const forceReport = process.env.FORCE_REPORT === 'true';
+          const status = hasActionableChanges ? 'ACTION_REQUIRED' : 'HEARTBEAT_OK';
+          const healthScore = Number(audit?.summary?.healthScore ?? 0);
+          const createdAt = audit.generatedAt ?? new Date().toISOString();
+          const runId = process.env.GITHUB_RUN_ID
+            ? `gh-${process.env.GITHUB_RUN_ID}`
+            : `patrol-${Date.now()}`;
+
+          const runUrl =
+            process.env.GITHUB_REPO && process.env.GITHUB_RUN_ID
+              ? `https://github.com/${process.env.GITHUB_REPO}/actions/runs/${process.env.GITHUB_RUN_ID}`
+              : '';
+
+          const assetFindings = [
+            ...(audit.assets?.music?.findings ?? []),
+            ...(audit.assets?.media?.findings ?? []),
+            ...(audit.assets?.curation?.findings ?? []),
+            ...(audit.assets?.fonts?.findings ?? []),
+            ...(audit.assets?.docs?.findings ?? []),
+          ];
+          const postIssues = audit.posts?.issues ?? [];
+
+          // 组装对齐 Worker /api/sitegardener/patrol (D1 inbox_items) 契约的可行动条目列表
+          const patrolItems = [];
+          for (const issue of postIssues) {
+            if (issue.severity !== 'error' && issue.severity !== 'warn') continue;
+            patrolItems.push({
+              proposalKey: `post:${issue.articleId}:${issue.code}`,
+              articleId: String(issue.articleId),
+              articleTitle: String(issue.articleId),
+              category: String(issue.category || 'link-integrity'),
+              priority: issue.severity === 'error' ? 'P0' : 'P1',
+              status: 'open',
+              title: `[${issue.code}] ${String(issue.message).slice(0, 140)}`,
+              evidence: String(issue.message),
+              whyNow: 'GitHub Actions 定时全站确定性体检检出文章异常',
+            });
+          }
+          for (const finding of assetFindings) {
+            if (finding.severity !== 'error' && finding.severity !== 'warn') continue;
+            patrolItems.push({
+              proposalKey: `asset:${finding.dimension}:${finding.code}:${finding.target}`,
+              articleId: `asset:${finding.dimension}`,
+              articleTitle: String(finding.target),
+              category: finding.dimension === 'media' ? 'link-integrity' : 'metadata-schema',
+              priority: finding.severity === 'error' ? 'P0' : 'P1',
+              status: 'open',
+              title: `[${finding.dimension}/${finding.code}] ${String(finding.message).slice(0, 140)}`,
+              evidence: finding.suggestion
+                ? `${finding.message}（建议：${finding.suggestion}）`
+                : String(finding.message),
+              whyNow: 'GitHub Actions 全站八大资产体检检出待处理项',
+            });
+          }
+          for (const link of brokenExternalLinks.slice(0, 30)) {
+            const codeLabel = link.statusCode ? `HTTP ${link.statusCode}` : link.statusText;
+            patrolItems.push({
+              proposalKey: `extlink:${link.sourceFile}:${link.url}`,
+              articleId: link.sourceFile || 'site-external-links',
+              articleTitle: link.sourceFile || '全站构建页面',
+              category: 'link-integrity',
+              priority: link.statusCode === 404 || link.statusCode === 410 ? 'P0' : 'P1',
+              status: 'open',
+              title: `外部死链 (${codeLabel})：${link.url.slice(0, 130)}`,
+              evidence: `来源页面 ${link.sourceFile}，检测状态：${codeLabel} (${link.statusText})`,
+              whyNow: 'Lychee 外部链接巡检捕获失效外链',
+            });
+          }
+
+          const summaryText = hasActionableChanges
+            ? `巡检完成（评分 ${healthScore}/100）：检出 ${errors} 项阻断异常、${warnings} 项警示、${brokenCount} 条外部死链。`
+            : `HEARTBEAT_OK（评分 ${healthScore}/100）：全站 ${audit.posts?.published ?? 0} 篇公开文章与八大资产、外部链接均正常。`;
+
+          const payload = {
+            runId,
+            source: 'github-actions-patrol',
+            site: audit.site ?? 'https://tzujan.me',
+            createdAt,
+            generatedAt: createdAt,
+            trigger: process.env.TRIGGER_EVENT || 'unknown',
+            runUrl,
+            commitSha: process.env.GITHUB_SHA || '',
+            branch: process.env.GITHUB_REF_NAME || 'main',
+            status,
+            healthScore,
+            articleCount: Number(audit?.posts?.published ?? 0),
+            summary: summaryText,
+            items: patrolItems.slice(0, 100),
+            metrics: {
+              healthScore,
+              errors,
+              warnings,
+              infos,
+              brokenExternalLinks: brokenCount,
+              hasActionableChanges,
+            },
+            externalLinks: {
+              total: Number(lycheeRaw?.total ?? 0),
+              successful: Number(lycheeRaw?.successful ?? 0),
+              excluded: Number(lycheeRaw?.excludes ?? 0),
+              brokenCount,
+              broken: brokenExternalLinks.slice(0, 50),
+            },
+          };
+
+          writeFileSync('patrol-payload.json', JSON.stringify(payload, null, 2), 'utf8');
+
+          let notifyNote = 'HEARTBEAT_OK：全站无新增异常，静默结束，未向 Worker 发送上报。';
+          const shouldNotify = hasActionableChanges || forceReport;
+
+          if (shouldNotify) {
+            const rawUrl = (process.env.SITEGARDENER_PATROL_URL ?? '').trim();
+            const secret = (process.env.SITEGARDENER_PATROL_SECRET ?? '').trim();
+
+            if (!rawUrl || !secret) {
+              notifyNote =
+                '检测到需关注事项（或已开启强制上报），但仓库未配置 SITEGARDENER_PATROL_URL / SITEGARDENER_PATROL_SECRET，已在 Actions Summary 留档并跳过远端上报。';
+              console.log(notifyNote);
+            } else {
+              const parsedUrl = new URL(rawUrl);
+              if (!parsedUrl.pathname.endsWith('/api/sitegardener/patrol')) {
+                parsedUrl.pathname = `${parsedUrl.pathname.replace(/\/+$/, '')}/api/sitegardener/patrol`;
+              }
+              const bodyText = JSON.stringify(payload);
+              const timestamp = new Date().toISOString();
+              const signatureHex = createHmac('sha256', secret)
+                .update(`${timestamp}.${bodyText}`)
+                .digest('hex');
+
+              const res = await fetch(parsedUrl.toString(), {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json; charset=utf-8',
+                  'x-patrol-signature': `sha256=${signatureHex}`,
+                  'x-patrol-timestamp': timestamp,
+                },
+                body: bodyText,
+                signal: AbortSignal.timeout(15_000),
+              });
+
+              const resText = await res.text();
+              if (!res.ok) {
+                throw new Error(
+                  `Worker 巡检上报失败（HTTP ${res.status}）：${resText.slice(0, 240)}`,
+                );
+              }
+              notifyNote = `已通过 HMAC-SHA256 签名向 Worker 上报本次巡检摘要（HTTP ${res.status}，入库条目 ${payload.items.length} 项）。`;
+              console.log(notifyNote);
+            }
+          } else {
+            console.log('HEARTBEAT_OK');
+          }
+
+          const summaryLines = [
+            `## SiteGardener 全站巡检简报（${status}）`,
+            '',
+            '| 指标 | 数值 |',
+            '| --- | --- |',
+            `| 巡检状态 | \`${status}\` |`,
+            `| 全站健康评分 | **${healthScore} / 100** |`,
+            `| 阻断异常 (ERROR) | ${errors} |`,
+            `| 退化警示 (WARN) | ${warnings} |`,
+            `| 参考提示 (INFO) | ${infos} |`,
+            `| 外部链接扫描 | 共检 ${payload.externalLinks.total} 条，失败 ${brokenCount} 条（已放行 403/429 防爬状态） |`,
+            `| 触发来源 | \`${payload.trigger}\` · \`${payload.branch}\` · \`${payload.commitSha.slice(0, 7) || 'local'}\` |`,
+            '',
+            `> **上报状态**：${notifyNote}`,
+            '',
+            '### 资产维度概览',
+            '',
+            `- **公开文章**：共 ${audit.posts?.total ?? 0} 篇（已发布 ${audit.posts?.published ?? 0} / 草稿 ${audit.posts?.drafts ?? 0}），累计 ${Number(audit.posts?.totalVisibleChars ?? 0).toLocaleString()} 字，离线 AI 味命中 ${audit.posts?.slopFlagsOnPublished ?? 0} 处`,
+            `- **留声目录**：专辑 ${audit.assets?.music?.checkedAlbums ?? 0} 张（公开 ${audit.assets?.music?.publishedAlbums ?? 0}），单曲 ${audit.assets?.music?.checkedTracks ?? 0} 首（公开 ${audit.assets?.music?.publishedTracks ?? 0}），发现 ${(audit.assets?.music?.findings ?? []).length} 项`,
+            `- **本地媒体**：核验 ${audit.assets?.media?.checkedReferences ?? 0} 处引用（唯一文件 ${audit.assets?.media?.uniqueAssets ?? 0} 个），缺失 ${audit.assets?.media?.missingCount ?? 0} 个`,
+            `- **首页与项目**：卷首 \`${audit.assets?.curation?.featuredSlug ?? ''}\`，项目 ${audit.assets?.curation?.projectsCount ?? 0} 件，发现 ${(audit.assets?.curation?.findings ?? []).length} 项`,
+            `- **离线字体缓存**：标题子集 ${audit.assets?.fonts?.articleFontFiles ?? 0}/${audit.assets?.fonts?.publishedPosts ?? 0}，引文字集 ${audit.assets?.fonts?.quoteFontFiles ?? 0}/${audit.assets?.fonts?.publishedPosts ?? 0}，孤儿缓存 ${audit.assets?.fonts?.orphanFontFiles ?? 0} 个`,
+            '',
+          ];
+
+          if (brokenExternalLinks.length > 0) {
+            summaryLines.push('### 真实外部死链列表', '');
+            for (const item of brokenExternalLinks.slice(0, 30)) {
+              const codeLabel = item.statusCode ? `HTTP ${item.statusCode}` : item.statusText;
+              summaryLines.push(`- \`${codeLabel}\` ${item.url}（来源：\`${item.sourceFile}\`）`);
+            }
+            summaryLines.push('');
+          }
+
+          if (postIssues.length > 0 || assetFindings.length > 0) {
+            summaryLines.push('### 确定性体检明细', '');
+            for (const issue of postIssues) {
+              summaryLines.push(
+                `- \`[${String(issue.severity).toUpperCase()}]\` (${issue.articleId}) \`${issue.code}\`: ${issue.message}`,
+              );
+            }
+            for (const finding of assetFindings) {
+              summaryLines.push(
+                `- \`[${String(finding.severity).toUpperCase()}]\` [${finding.dimension}] (${finding.target}) \`${finding.code}\`: ${finding.message}`,
+              );
+            }
+            summaryLines.push('');
+          }
+
+          if (process.env.GITHUB_STEP_SUMMARY) {
+            appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${summaryLines.join('\n')}\n`, 'utf8');
+          }
+          EOF

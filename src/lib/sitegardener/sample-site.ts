@@ -1,10 +1,16 @@
 import type { GoalSpec, GuardrailConfig, SiteArticle } from './types.ts';
-import { countVisibleChars, extractH2Headings, parseMarkdownDocument } from './guardrails.ts';
+import {
+  computeTextHash,
+  countVisibleChars,
+  extractH2Headings,
+  getTodayIsoDate,
+  parseMarkdownDocument,
+} from './guardrails.ts';
 
 export const DEFAULT_GOAL_SPEC: GoalSpec = {
   title: '惚恍 (tzujan.me) 个人站持续维护契约',
   outcome:
-    '以真实 15 篇线上文章为基线，持续把 Obsidian 新草稿合规接入站点（查真实站内关联、不破 Schema 与历史锚点）、通过独立审稿高亮提醒 AI 味而不越权代写，并按客观条件管理暂缓草稿。',
+    '以全部已发布线上文章为基线，持续把 Obsidian 新草稿合规接入站点（查真实站内关联、不破 Schema 与历史锚点）、通过独立审稿高亮提醒 AI 味而不越权代写，并按客观条件管理暂缓草稿。',
   cadence: '每周日定时巡检，或在草稿新增 ≥ 300 字时按需触发；无新证据不重复打扰。',
   focusMode: 'balanced',
   weeklyAttentionBudget: 4,
@@ -74,17 +80,23 @@ export interface RawRepoPostInput {
 }
 
 /**
- * 将构建期从仓库 content/posts/*.md 读取的真实 16 篇文章转为 SiteArticle[]，
- * 并附带 2 篇典型入站待审草稿（含 Obsidian 双链、旧站主域名与混入 AI 腔的句子），
- * 让工具直接运行在真实个人站底座上，同时保证首次打开即可体验全套客观护栏 + AI 味审校提醒。
+ * 将构建期从仓库 content/posts/*.md 读取的真实文章转为 SiteArticle[]；
+ * 默认（includeDemoDrafts !== false）附带 2 篇典型入站待审示范草稿，
+ * 传入 { includeDemoDrafts: false } 时仅返回真实仓库文章（实站纯净模式）。
  */
-export function buildArticlesFromRealCorpus(rawPosts: readonly RawRepoPostInput[]): SiteArticle[] {
+export function buildArticlesFromRealCorpus(
+  rawPosts: ReadonlyArray<{ fileName: string; rawMarkdown: string }>,
+  options?: { includeDemoDrafts?: boolean },
+): SiteArticle[] {
+  const includeDemoDrafts = options?.includeDemoDrafts ?? true;
+  const today = getTodayIsoDate();
+
   const realArticles: SiteArticle[] = rawPosts
     .map((entry) => {
       const slug = entry.fileName.replace(/\.md$/i, '');
       const parsed = parseMarkdownDocument(entry.rawMarkdown, {
         title: slug,
-        date: '2026-12-16',
+        date: today,
         category: '格物',
         draft: false,
       });
@@ -95,12 +107,18 @@ export function buildArticlesFromRealCorpus(rawPosts: readonly RawRepoPostInput[
         filePath: `content/posts/${entry.fileName}`,
         location: parsed.frontmatter.draft ? 'inbox' : 'published',
         isRealRepoPost: true,
+        baseHash: computeTextHash(entry.rawMarkdown),
+        userModified: false,
         frontmatter: parsed.frontmatter,
         body: parsed.body,
         originalAnchors: anchors,
       });
     })
     .sort((a, b) => (b.frontmatter.date || '').localeCompare(a.frontmatter.date || ''));
+
+  if (!includeDemoDrafts) {
+    return realArticles;
+  }
 
   // 2 篇来自 Obsidian 收件箱的典型待入站/待整合草稿（用于演示双链关联、反作弊护栏、AI 味审校与歧义提问）
   const intakeDrafts: SiteArticle[] = [
@@ -110,6 +128,7 @@ export function buildArticlesFromRealCorpus(rawPosts: readonly RawRepoPostInput[
       filePath: '00-Inbox/目标工程：让 Agent 持续做好一件事.md',
       location: 'inbox',
       isRealRepoPost: false,
+      userModified: false,
       originalAnchors: [],
       frontmatter: {
         title: '目标工程：让 Agent 持续做好一件事',
@@ -137,14 +156,15 @@ export function buildArticlesFromRealCorpus(rawPosts: readonly RawRepoPostInput[
     }),
     makeArticle({
       id: 'ai-wave-intake-draft',
-      slug: 'ai-wave-notes',
+      slug: 'ai-wave-notes-intake',
       filePath: '00-Inbox/AI浪潮实录-待发草稿.md',
       location: 'inbox',
       isRealRepoPost: false,
+      userModified: false,
       originalAnchors: [],
       frontmatter: {
         title: 'AI 浪潮实录（草稿）',
-        date: '2026-12-23',
+        date: today,
         description: '',
         category: '格物',
         tags: ['人机与组织', '认知与心智'],

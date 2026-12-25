@@ -10,4 +10,19 @@
     "run_worker_first": ["/api/*", "/siteGardener", "/siteGardener/"],
     "not_found_handling": "404-page"
   }
+  // 可选：启用 Cloudflare D1 后取消下方注释并替换为 `wrangler d1 create sitegardener-db` 生成的真实 database_id，
+  // 再执行 `wrangler d1 migrations apply sitegardener-db --remote` 应用 migrations/0001_sitegardener_init.sql。
+  // "d1_databases": [
+  //   {
+  //     "binding": "SG_DB",
+  //     "database_name": "sitegardener-db",
+  //     "database_id": "<replace-with-real-d1-database-id>",
+  //     "migrations_dir": "./migrations"
+  //   }
+  // ],
+  // 可选公开变量（敏感密钥请使用 `wrangler secret put` 注入：GITHUB_TOKEN / SITEGARDENER_WRITE_SECRET / SITEGARDENER_PATROL_SECRET）：
+  // "vars": {
+  //   "GITHUB_REPO": "mesiphy/mesiphy.github.io",
+  //   "GITHUB_BASE_BRANCH": "main"
+  // }
 }

@@ -1,5 +1,7 @@
 import type {
+  AiSlopReviewReport,
   CrossPostReport,
+  DraftPrResult,
   GoalSpec,
   GuardrailConfig,
   LessonItem,
@@ -10,11 +12,16 @@ import type {
   PaChatMessage,
   PaContextAttachment,
   Proposal,
+  PublishReviewReport,
   SiteArticle,
+  TaskCategory,
   TokenUsagePayload,
 } from './types.ts';
-import { countVisibleChars, scanSiteHealth } from './guardrails.ts';
-import { detectProactiveCrossPostHints } from './cross-post.ts';
+import { countVisibleChars, extractH2Headings, scanSiteHealth } from './guardrails.ts';
+import { detectProactiveCrossPostHints, runCrossPostCheck } from './cross-post.ts';
+import { runAiSlopReview } from './ai-slop-reviewer.ts';
+import { runPublishReview } from './publish-reviewer.ts';
+import { runRuleGoldenRegression } from './rule-regression.ts';
 import { recordAiUsageEvent } from './usage.ts';
 
 export type PaSlashCommandName = '/learn' | '/remind' | '/snooze' | '/inspect' | '/brief';
@@ -573,8 +580,24 @@ export async function runPaChat(params: PaChatParams): Promise<PaChatResult> {
     if (!resp.ok) {
       let detail = `HTTP ${resp.status}`;
       try {
-        const err = (await resp.json()) as { error?: string };
+        const err = (await resp.json()) as {
+          error?: string;
+          usage?: TokenUsagePayload;
+          model?: string;
+          providerLabel?: string;
+          elapsedMs?: number;
+        };
         if (err.error) detail = err.error;
+        if (err.usage) {
+          recordAiUsageEvent({
+            action: 'pa-chat',
+            providerLabel: err.providerLabel ?? params.llmConfig.serverProviderLabel,
+            model: err.model ?? params.llmConfig.serverModel,
+            targetLabel: params.referenced?.title ?? (params.command || '站点对话'),
+            usage: err.usage,
+            elapsedMs: err.elapsedMs,
+          });
+        }
       } catch {
         // ignore
       }
@@ -629,5 +652,1495 @@ export async function runPaChat(params: PaChatParams): Promise<PaChatResult> {
       ...fallback,
       fallbackNotice: `网络请求失败（${err instanceof Error ? err.message : '未知错误'}），已回退本地规则引擎。`,
     };
+  }
+}
+
+// ============================================================================
+// M2–M3：极简站点快照、SSE 流式 PA 客户端、本地 L0/L1 工具执行器、Draft PR & Patrol 客户端
+// ============================================================================
+
+export interface PaStreamToolCallInput {
+  id: string;
+  type: 'function';
+  function: {
+    name: string;
+    arguments: string;
+  };
+}
+
+export interface PaStreamMessageInput {
+  role: 'user' | 'assistant' | 'tool';
+  content?: string | null;
+  tool_call_id?: string;
+  name?: string;
+  tool_calls?: PaStreamToolCallInput[];
+}
+
+export interface PaStreamToolCallPayload {
+  id: string;
+  name: string;
+  tier: 'L0' | 'L1';
+  label: string;
+  arguments: Record<string, unknown>;
+  rawArguments: string;
+}
+
+export interface PaStreamMetaEvent {
+  provider: string;
+  providerLabel: string;
+  model: string;
+  toolRound: number;
+}
+
+export interface PaStreamUsageEvent {
+  usage: TokenUsagePayload;
+  model: string;
+  provider: string;
+  providerLabel: string;
+  elapsedMs: number;
+}
+
+export interface PaStreamDoneEvent {
+  finishReason: string;
+  model: string;
+  elapsedMs: number;
+  hasToolCalls: boolean;
+  hasActionCards: boolean;
+}
+
+export interface ServerCapabilitiesInfo {
+  available: boolean;
+  provider: string;
+  providerLabel: string;
+  model: string;
+  actorMode: 'demo' | 'owner';
+  capabilities: {
+    stream: boolean;
+    draftPrLive: boolean;
+    d1: boolean;
+    patrol: boolean;
+    authEnabled: boolean;
+  };
+}
+
+export interface DraftPrCheckRunInfo {
+  name: string;
+  status: string;
+  conclusion: string | null;
+  detailsUrl?: string;
+}
+
+export interface DraftPrStatusInfo {
+  number: number;
+  title: string;
+  url: string;
+  state: string;
+  draft: boolean;
+  merged: boolean;
+  headBranch: string;
+  baseBranch: string;
+  headSha: string;
+  updatedAt: string;
+  checksConclusion: 'success' | 'failure' | 'pending' | 'neutral';
+  checks: DraftPrCheckRunInfo[];
+  previewUrl?: string;
+}
+
+export interface PatrolRunSummary {
+  id: string;
+  source: string;
+  commitSha?: string;
+  branch?: string;
+  healthScore: number;
+  articleCount: number;
+  issueCount: number;
+  summary: string;
+  createdAt: string;
+}
+
+export interface PatrolInboxItem {
+  id: string;
+  runId: string;
+  proposalKey: string;
+  articleId: string;
+  articleTitle: string;
+  category: string;
+  priority: string;
+  status: string;
+  title: string;
+  evidence: string;
+  whyNow: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface PatrolSnapshotResponse {
+  available: boolean;
+  latestRun: PatrolRunSummary | null;
+  items: PatrolInboxItem[];
+}
+
+const SLIM_SNAPSHOT_MAX_BYTES = 7800;
+const SLIM_SNAPSHOT_HARD_MAX_BYTES = 8192;
+const utf8Encoder = new TextEncoder();
+
+function measureUtf8JsonBytes(value: unknown): number {
+  return utf8Encoder.encode(JSON.stringify(value)).byteLength;
+}
+
+/**
+ * 极简站点目录快照（严格 <= 8KB）：
+ * 仅携带健康计数、文章路由索引与活跃提案/提醒摘要，正文细节按需由模型调 L0 工具读取；
+ * 按 UTF-8 实际字节数逐级裁剪，确保任何极端全中文长标题场景下最终 byteLength <= 8192。
+ */
+export function buildSlimPaSiteSnapshot(params: {
+  cycle: number;
+  currentDay: number;
+  goal: GoalSpec;
+  guardrails: GuardrailConfig;
+  articles: readonly SiteArticle[];
+  proposals: readonly Proposal[];
+  lessons: readonly LessonItem[];
+  reminders: readonly LongTermReminder[];
+  sessionSummary?: string;
+}): Record<string, unknown> {
+  const health = scanSiteHealth(params.articles, params.guardrails, params.lessons);
+  const activeProposals = params.proposals.filter(
+    (p) => p.status === 'pending' || p.status === 'circuit-broken',
+  );
+  const activeReminders = params.reminders.filter((r) => r.status === 'active');
+  const confirmedLessons = params.lessons.filter((l) => l.status === 'confirmed');
+  const rawSummary = params.sessionSummary?.trim() ?? '';
+
+  const formatArticles = (limit: number, titleMax: number, tagMax: number, compact = false) =>
+    params.articles.slice(0, limit).map((a) =>
+      compact
+        ? {
+            id: a.id.slice(0, 48),
+            slug: a.slug.slice(0, 32),
+            title: a.frontmatter.title.slice(0, titleMax),
+            location: a.location,
+          }
+        : {
+            id: a.id,
+            slug: a.slug,
+            title: a.frontmatter.title.slice(0, titleMax),
+            location: a.location,
+            category: a.frontmatter.category,
+            words: countVisibleChars(a.body),
+            tags: a.frontmatter.tags.slice(0, tagMax),
+          },
+    );
+
+  const formatProposals = (limit: number, titleMax: number) =>
+    activeProposals.slice(0, limit).map((p) => ({
+      id: p.id,
+      articleId: p.articleId,
+      category: p.category,
+      priority: p.priority,
+      status: p.status,
+      title: p.title.slice(0, titleMax),
+    }));
+
+  const formatReminders = (limit: number, titleMax: number) =>
+    activeReminders.slice(0, limit).map((r) => ({
+      id: r.id,
+      title: r.title.slice(0, titleMax),
+      cadence: r.cadence,
+      articleId: r.articleId,
+    }));
+
+  const formatLessons = (limit: number, ruleMax: number) =>
+    confirmedLessons.slice(0, limit).map((l) => ({
+      id: l.id,
+      scope: l.scope,
+      rule: l.rule.slice(0, ruleMax),
+    }));
+
+  const snapshot: Record<string, unknown> = {
+    cycle: params.cycle,
+    currentDay: params.currentDay,
+    healthScore: health.score,
+    focusMode: params.goal.focusMode,
+    weeklyAttentionBudget: params.goal.weeklyAttentionBudget,
+    counts: {
+      published: params.articles.filter((a) => a.location === 'published').length,
+      inbox: params.articles.filter((a) => a.location === 'inbox').length,
+      pendingProposals: activeProposals.length,
+      activeReminders: activeReminders.length,
+      confirmedLessons: confirmedLessons.length,
+      brokenLinks: health.brokenLinkCount,
+      legacyDomains: health.legacyDomainCount,
+      schemaErrors: health.schemaErrorCount,
+      typos: health.typoCount,
+    },
+    articles: formatArticles(params.articles.length, 48, 3),
+    activeProposals: formatProposals(10, 48),
+    activeReminders: formatReminders(10, 56),
+    confirmedLessons: formatLessons(10, 64),
+    ...(rawSummary ? { sessionSummary: rawSummary.slice(0, 700) } : {}),
+  };
+
+  // 多维逐级裁剪：严格以 UTF-8 byteLength <= 7800 为目标
+  // 阶段 1：收紧 sessionSummary
+  if (measureUtf8JsonBytes(snapshot) > SLIM_SNAPSHOT_MAX_BYTES && 'sessionSummary' in snapshot) {
+    snapshot.sessionSummary = rawSummary.slice(0, 320);
+    if (measureUtf8JsonBytes(snapshot) > SLIM_SNAPSHOT_MAX_BYTES) {
+      snapshot.sessionSummary = rawSummary.slice(0, 120);
+    }
+    if (measureUtf8JsonBytes(snapshot) > SLIM_SNAPSHOT_MAX_BYTES) {
+      delete snapshot.sessionSummary;
+    }
+  }
+
+  // 阶段 2：收紧 activeProposals
+  if (measureUtf8JsonBytes(snapshot) > SLIM_SNAPSHOT_MAX_BYTES) {
+    snapshot.activeProposals = formatProposals(6, 32);
+    if (measureUtf8JsonBytes(snapshot) > SLIM_SNAPSHOT_MAX_BYTES) {
+      snapshot.activeProposals = formatProposals(3, 20);
+    }
+    if (measureUtf8JsonBytes(snapshot) > SLIM_SNAPSHOT_MAX_BYTES) {
+      snapshot.activeProposals = [];
+    }
+  }
+
+  // 阶段 3：收紧 activeReminders 与 confirmedLessons
+  if (measureUtf8JsonBytes(snapshot) > SLIM_SNAPSHOT_MAX_BYTES) {
+    snapshot.activeReminders = formatReminders(6, 32);
+    snapshot.confirmedLessons = formatLessons(6, 40);
+    if (measureUtf8JsonBytes(snapshot) > SLIM_SNAPSHOT_MAX_BYTES) {
+      snapshot.activeReminders = formatReminders(3, 20);
+      snapshot.confirmedLessons = formatLessons(3, 24);
+    }
+    if (measureUtf8JsonBytes(snapshot) > SLIM_SNAPSHOT_MAX_BYTES) {
+      snapshot.activeReminders = [];
+      snapshot.confirmedLessons = [];
+    }
+  }
+
+  // 阶段 4：循环缩减 articles 数量与单篇字段，保证极端中文长标题下也绝不超 8KB
+  if (measureUtf8JsonBytes(snapshot) > SLIM_SNAPSHOT_MAX_BYTES) {
+    let articleLimit = Math.min(params.articles.length, 30);
+    snapshot.articles = formatArticles(articleLimit, 32, 2);
+
+    while (measureUtf8JsonBytes(snapshot) > SLIM_SNAPSHOT_MAX_BYTES && articleLimit > 0) {
+      snapshot.articles = formatArticles(articleLimit, 20, 0, true);
+      if (measureUtf8JsonBytes(snapshot) <= SLIM_SNAPSHOT_MAX_BYTES) break;
+      articleLimit = Math.max(0, Math.min(articleLimit - 4, Math.floor(articleLimit * 0.75)));
+      snapshot.articles = formatArticles(articleLimit, 16, 0, true);
+    }
+  }
+
+  // 终极硬上限兜底：确保任何输入下序列化结果 byteLength <= 8192
+  if (measureUtf8JsonBytes(snapshot) > SLIM_SNAPSHOT_HARD_MAX_BYTES) {
+    delete snapshot.sessionSummary;
+    snapshot.activeProposals = [];
+    snapshot.activeReminders = [];
+    snapshot.confirmedLessons = [];
+    snapshot.articles = [];
+  }
+
+  return snapshot;
+}
+
+function buildLlmRequestHeaders(cfg: LlmModeConfig): Record<string, string> {
+  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+  if (cfg.mode === 'custom' && cfg.customApiKey.trim()) {
+    headers['x-custom-api-key'] = cfg.customApiKey.trim();
+    headers['x-custom-base-url'] = cfg.customBaseUrl.trim();
+    headers['x-custom-model'] = cfg.customModel.trim();
+  }
+  return headers;
+}
+
+export interface RunPaChatStreamParams {
+  message?: string;
+  command?: PaSlashCommandName | null;
+  referenced?: PaContextAttachment;
+  history?: readonly PaChatMessage[];
+  messages?: readonly PaStreamMessageInput[];
+  siteSnapshot: Record<string, unknown>;
+  toolRound?: number;
+  effort?: 'low' | 'medium' | 'high';
+  llmConfig: LlmModeConfig;
+  signal?: AbortSignal;
+  /** 若首轮在线流不可用/报错时，平滑回退所需上下文 */
+  fallbackContext?: PaChatParams;
+  onMeta?: (meta: PaStreamMetaEvent) => void;
+  onThinking?: (text: string) => void;
+  onDelta?: (text: string) => void;
+  onToolCalls?: (calls: PaStreamToolCallPayload[]) => void;
+  onActionCards?: (cards: PaActionCard[]) => void;
+  onUsage?: (usage: PaStreamUsageEvent) => void;
+  onDone?: (done: PaStreamDoneEvent) => void;
+  onError?: (error: { message: string; code?: string }) => void;
+}
+
+export interface RunPaChatStreamResult {
+  ok: boolean;
+  aborted: boolean;
+  usedLiveLlm: boolean;
+  modelName: string;
+  content: string;
+  thinking: string;
+  toolCalls: PaStreamToolCallPayload[];
+  actionCards: PaActionCard[];
+  finishReason: string;
+  fallbackNotice?: string;
+  error?: string;
+}
+
+function isAbortError(err: unknown): boolean {
+  if (!err || typeof err !== 'object') return false;
+  const e = err as { name?: string };
+  return e.name === 'AbortError';
+}
+
+function normalizeStreamActionCards(rawCards: unknown): PaActionCard[] {
+  if (!Array.isArray(rawCards)) return [];
+  const cards: PaActionCard[] = [];
+  for (let i = 0; i < rawCards.length; i += 1) {
+    const raw = rawCards[i];
+    if (!raw || typeof raw !== 'object') continue;
+    const item = raw as Partial<PaActionCard>;
+    if (typeof item.kind !== 'string' || typeof item.label !== 'string') continue;
+    cards.push({
+      id: typeof item.id === 'string' && item.id ? item.id : makeActionId(i + 1),
+      kind: item.kind as PaActionCard['kind'],
+      label: item.label,
+      detail: typeof item.detail === 'string' ? item.detail : '',
+      status: 'pending',
+      payload: item.payload && typeof item.payload === 'object' ? item.payload : {},
+    });
+  }
+  return cards;
+}
+
+/**
+ * 原生 ReadableStream + TextDecoder SSE 客户端：
+ * - 逐帧解析 Worker 输出的 meta/thinking/delta/tool_calls/action_cards/usage/done 事件；
+ * - 收到 usage 时自动通过 recordAiUsageEvent 落账；
+ * - 若离线或首轮流式失败，平滑回退到 runPaChat / 本地规则引擎，绝不白屏。
+ */
+export async function runPaChatStream(
+  params: RunPaChatStreamParams,
+): Promise<RunPaChatStreamResult> {
+  const {
+    llmConfig,
+    signal,
+    toolRound = 0,
+    fallbackContext,
+    onMeta,
+    onThinking,
+    onDelta,
+    onToolCalls,
+    onActionCards,
+    onUsage,
+    onDone,
+    onError,
+  } = params;
+
+  const fallbackNow = async (reason?: string): Promise<RunPaChatStreamResult> => {
+    if (!fallbackContext) {
+      return {
+        ok: false,
+        aborted: false,
+        usedLiveLlm: false,
+        modelName: 'deterministic-pa',
+        content: '',
+        thinking: '',
+        toolCalls: [],
+        actionCards: [],
+        finishReason: 'error',
+        error: reason ?? '流式通道暂不可用',
+      };
+    }
+    const res = canUseLiveLlm(llmConfig)
+      ? await runPaChat(fallbackContext)
+      : buildOfflinePaResponse(fallbackContext);
+    if (res.reply) onDelta?.(res.reply);
+    if (res.actions.length > 0) onActionCards?.(res.actions);
+    const donePayload: PaStreamDoneEvent = {
+      finishReason: 'stop',
+      model: res.modelName,
+      elapsedMs: 0,
+      hasToolCalls: false,
+      hasActionCards: res.actions.length > 0,
+    };
+    onDone?.(donePayload);
+    return {
+      ok: true,
+      aborted: false,
+      usedLiveLlm: res.usedLiveLlm,
+      modelName: res.modelName,
+      content: res.reply,
+      thinking: '',
+      toolCalls: [],
+      actionCards: res.actions,
+      finishReason: 'stop',
+      fallbackNotice:
+        res.fallbackNotice ??
+        (reason ? `流式通道已平滑回退（${reason}）。` : undefined),
+    };
+  };
+
+  if (!canUseLiveLlm(llmConfig)) {
+    return fallbackNow();
+  }
+
+  const bodyPayload: Record<string, unknown> = {
+    action: 'pa-chat-stream',
+    siteSnapshot: params.siteSnapshot,
+    toolRound,
+    ...(params.effort ? { effort: params.effort } : {}),
+  };
+
+  if (params.messages && params.messages.length > 0) {
+    bodyPayload.messages = params.messages;
+  } else {
+    bodyPayload.message = params.message ?? '';
+    bodyPayload.command = params.command ?? '';
+    bodyPayload.referenced = params.referenced;
+    bodyPayload.history = (params.history ?? []).slice(-12).map((m) => ({
+      role: m.role,
+      content: m.content.slice(0, 1600),
+    }));
+  }
+
+  let resp: Response;
+  try {
+    resp = await fetch('/api/sitegardener', {
+      method: 'POST',
+      headers: buildLlmRequestHeaders(llmConfig),
+      body: JSON.stringify(bodyPayload),
+      signal,
+    });
+  } catch (err) {
+    if (signal?.aborted || isAbortError(err)) {
+      return {
+        ok: true,
+        aborted: true,
+        usedLiveLlm: true,
+        modelName: llmConfig.serverModel,
+        content: '',
+        thinking: '',
+        toolCalls: [],
+        actionCards: [],
+        finishReason: 'aborted',
+      };
+    }
+    const msg = err instanceof Error ? err.message : '网络请求失败';
+    if (toolRound === 0) return fallbackNow(msg);
+    return {
+      ok: false,
+      aborted: false,
+      usedLiveLlm: true,
+      modelName: llmConfig.serverModel,
+      content: '',
+      thinking: '',
+      toolCalls: [],
+      actionCards: [],
+      finishReason: 'error',
+      error: msg,
+    };
+  }
+
+  const contentType = resp.headers.get('content-type') ?? '';
+  if (!resp.ok || !resp.body || !contentType.includes('text/event-stream')) {
+    let detail = `HTTP ${resp.status}`;
+    try {
+      const errJson = (await resp.json()) as { error?: string };
+      if (errJson.error) detail = errJson.error;
+    } catch {
+      // ignore non-json error body
+    }
+    if (toolRound === 0) return fallbackNow(detail);
+    return {
+      ok: false,
+      aborted: false,
+      usedLiveLlm: true,
+      modelName: llmConfig.serverModel,
+      content: '',
+      thinking: '',
+      toolCalls: [],
+      actionCards: [],
+      finishReason: 'error',
+      error: detail,
+    };
+  }
+
+  const reader = resp.body.getReader();
+  const decoder = new TextDecoder('utf-8');
+  let buffer = '';
+  let resolvedModel =
+    llmConfig.mode === 'custom' && llmConfig.customModel.trim()
+      ? llmConfig.customModel.trim()
+      : llmConfig.serverModel;
+  let content = '';
+  let thinking = '';
+  let finishReason = 'stop';
+  let toolCalls: PaStreamToolCallPayload[] = [];
+  let actionCards: PaActionCard[] = [];
+  let usageRecorded = false;
+  let streamErrorMessage: string | undefined;
+
+  const dispatchFrame = (rawFrame: string): void => {
+    const trimmedFrame = rawFrame.trim();
+    if (!trimmedFrame) return;
+    let eventName = 'message';
+    const dataLines: string[] = [];
+    for (const rawLine of rawFrame.split('\n')) {
+      const line = rawLine.endsWith('\r') ? rawLine.slice(0, -1) : rawLine;
+      if (line.startsWith('event:')) {
+        eventName = line.slice(6).trim();
+      } else if (line.startsWith('data:')) {
+        dataLines.push(line.slice(5).trimStart());
+      }
+    }
+    if (dataLines.length === 0) return;
+    const rawData = dataLines.join('\n').trim();
+    if (!rawData || rawData === '[DONE]') return;
+
+    let parsed: Record<string, unknown>;
+    try {
+      parsed = JSON.parse(rawData) as Record<string, unknown>;
+    } catch {
+      return;
+    }
+
+    switch (eventName) {
+      case 'meta': {
+        const meta: PaStreamMetaEvent = {
+          provider: String(parsed.provider ?? llmConfig.serverProvider),
+          providerLabel: String(parsed.providerLabel ?? llmConfig.serverProviderLabel),
+          model: String(parsed.model ?? resolvedModel),
+          toolRound: typeof parsed.toolRound === 'number' ? parsed.toolRound : toolRound,
+        };
+        resolvedModel = meta.model;
+        onMeta?.(meta);
+        break;
+      }
+      case 'thinking': {
+        const text = typeof parsed.text === 'string' ? parsed.text : '';
+        if (text) {
+          thinking += text;
+          onThinking?.(text);
+        }
+        break;
+      }
+      case 'delta': {
+        const text = typeof parsed.text === 'string' ? parsed.text : '';
+        if (text) {
+          content += text;
+          onDelta?.(text);
+        }
+        break;
+      }
+      case 'tool_calls': {
+        const calls = Array.isArray(parsed.calls)
+          ? (parsed.calls as PaStreamToolCallPayload[])
+          : [];
+        if (calls.length > 0) {
+          toolCalls = calls;
+          onToolCalls?.(calls);
+        }
+        break;
+      }
+      case 'action_cards': {
+        const cards = normalizeStreamActionCards(parsed.cards);
+        if (cards.length > 0) {
+          actionCards = cards;
+          onActionCards?.(cards);
+        }
+        break;
+      }
+      case 'usage': {
+        const usage = parsed.usage as TokenUsagePayload | undefined;
+        const model = String(parsed.model ?? resolvedModel);
+        const provider = String(parsed.provider ?? llmConfig.serverProvider);
+        const providerLabel = String(parsed.providerLabel ?? llmConfig.serverProviderLabel);
+        const elapsedMs = typeof parsed.elapsedMs === 'number' ? parsed.elapsedMs : 0;
+        resolvedModel = model;
+        if (usage && !usageRecorded) {
+          usageRecorded = true;
+          recordAiUsageEvent({
+            action: 'pa-chat',
+            providerLabel,
+            model,
+            targetLabel: params.referenced?.title ?? (params.command || '站点流式对话'),
+            usage,
+            elapsedMs,
+          });
+        }
+        if (usage) {
+          onUsage?.({ usage, model, provider, providerLabel, elapsedMs });
+        }
+        break;
+      }
+      case 'done': {
+        if (typeof parsed.model === 'string' && parsed.model) {
+          resolvedModel = parsed.model;
+        }
+        if (typeof parsed.finishReason === 'string' && parsed.finishReason) {
+          finishReason = parsed.finishReason;
+        }
+        onDone?.({
+          finishReason,
+          model: resolvedModel,
+          elapsedMs: typeof parsed.elapsedMs === 'number' ? parsed.elapsedMs : 0,
+          hasToolCalls: Boolean(parsed.hasToolCalls ?? toolCalls.length > 0),
+          hasActionCards: Boolean(parsed.hasActionCards ?? actionCards.length > 0),
+        });
+        break;
+      }
+      case 'error': {
+        const message =
+          typeof parsed.message === 'string' && parsed.message.trim()
+            ? parsed.message.trim()
+            : typeof parsed.error === 'string' && parsed.error.trim()
+              ? parsed.error.trim()
+              : '服务端流式响应返回错误';
+        const code =
+          typeof parsed.code === 'string' && parsed.code.trim() ? parsed.code.trim() : undefined;
+        streamErrorMessage = message;
+        finishReason = 'error';
+        onError?.({ message, code });
+        break;
+      }
+    }
+  };
+
+  try {
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const normalized = buffer.replace(/\r\n/g, '\n');
+      const frames = normalized.split('\n\n');
+      buffer = frames.pop() ?? '';
+      for (const frame of frames) {
+        dispatchFrame(frame);
+      }
+    }
+    buffer += decoder.decode();
+    if (buffer.trim()) {
+      for (const frame of buffer.replace(/\r\n/g, '\n').split('\n\n')) {
+        dispatchFrame(frame);
+      }
+    }
+  } catch (err) {
+    if (signal?.aborted || isAbortError(err)) {
+      return {
+        ok: true,
+        aborted: true,
+        usedLiveLlm: true,
+        modelName: resolvedModel,
+        content,
+        thinking,
+        toolCalls,
+        actionCards,
+        finishReason: 'aborted',
+      };
+    }
+    const msg = err instanceof Error ? err.message : '流式读取中断';
+    if (toolRound === 0 && !content.trim() && toolCalls.length === 0) {
+      return fallbackNow(msg);
+    }
+    return {
+      ok: content.trim().length > 0 || toolCalls.length > 0,
+      aborted: false,
+      usedLiveLlm: true,
+      modelName: resolvedModel,
+      content,
+      thinking,
+      toolCalls,
+      actionCards,
+      finishReason: 'error',
+      error: msg,
+    };
+  } finally {
+    try {
+      reader.releaseLock();
+    } catch {
+      // ignore
+    }
+  }
+
+  if (streamErrorMessage) {
+    if (
+      toolRound === 0 &&
+      !content.trim() &&
+      toolCalls.length === 0 &&
+      actionCards.length === 0 &&
+      !signal?.aborted
+    ) {
+      return fallbackNow(streamErrorMessage);
+    }
+    return {
+      ok: false,
+      aborted: Boolean(signal?.aborted),
+      usedLiveLlm: true,
+      modelName: resolvedModel,
+      content,
+      thinking,
+      toolCalls,
+      actionCards,
+      finishReason: 'error',
+      error: streamErrorMessage,
+    };
+  }
+
+  if (
+    toolRound === 0 &&
+    !content.trim() &&
+    toolCalls.length === 0 &&
+    actionCards.length === 0 &&
+    !signal?.aborted
+  ) {
+    return fallbackNow('流式响应为空');
+  }
+
+  return {
+    ok: true,
+    aborted: Boolean(signal?.aborted),
+    usedLiveLlm: true,
+    modelName: resolvedModel,
+    content,
+    thinking,
+    toolCalls,
+    actionCards,
+    finishReason,
+  };
+}
+
+// ============================================================================
+// 本地 L0 只读检索 + L1 专项分析工具执行器（9 个工具全实现）
+// ============================================================================
+
+export interface PaClientToolRuntimeDeps {
+  articles: readonly SiteArticle[];
+  proposals: readonly Proposal[];
+  lessons: readonly LessonItem[];
+  guardrails: GuardrailConfig;
+  memoryLog: readonly MemoryRecord[];
+  llmConfig: LlmModeConfig;
+  slopReportsByArticle: Record<string, AiSlopReviewReport>;
+  publishReviewsByArticle: Record<string, PublishReviewReport>;
+  crossPostReportsByArticle: Record<string, CrossPostReport>;
+  getWorkingArticle?: (articleId: string) => { article: SiteArticle; revisionId: string } | null;
+  onReportUpdated?: () => void;
+}
+
+export interface PaClientToolExecutionResult {
+  ok: boolean;
+  traceSummary: string;
+  data: Record<string, unknown>;
+}
+
+function findArticleByArgs(
+  articles: readonly SiteArticle[],
+  args: Record<string, unknown>,
+): SiteArticle | undefined {
+  const idRaw = typeof args.articleId === 'string' ? args.articleId.trim() : '';
+  const slugRaw = typeof args.slug === 'string' ? args.slug.trim() : '';
+  if (idRaw) {
+    const exactId = articles.find((a) => a.id === idRaw);
+    if (exactId) return exactId;
+    const bySlug = articles.find((a) => a.slug === idRaw);
+    if (bySlug) return bySlug;
+    const byTitle = articles.find(
+      (a) => a.frontmatter.title.includes(idRaw) || idRaw.includes(a.frontmatter.title),
+    );
+    if (byTitle) return byTitle;
+  }
+  if (slugRaw) {
+    const bySlug = articles.find(
+      (a) => a.slug === slugRaw || a.slug.toLowerCase() === slugRaw.toLowerCase(),
+    );
+    if (bySlug) return bySlug;
+    const byId = articles.find((a) => a.id === slugRaw);
+    if (byId) return byId;
+  }
+  return undefined;
+}
+
+function extractHeadingSection(
+  body: string,
+  headingQuery: string,
+): { matchedHeading: string; text: string } | null {
+  const q = headingQuery.trim().toLowerCase();
+  if (!q) return null;
+  const lines = body.replace(/\r\n/g, '\n').split('\n');
+  let startIdx = -1;
+  let startLevel = 2;
+  let matchedHeading = '';
+
+  for (let i = 0; i < lines.length; i += 1) {
+    const m = lines[i].match(/^(#{2,4})\s+(.+)$/);
+    if (!m) continue;
+    const clean = m[2].replace(/<[^>]+>/g, '').trim();
+    if (clean.toLowerCase().includes(q) || lines[i].toLowerCase().includes(q)) {
+      startIdx = i;
+      startLevel = m[1].length;
+      matchedHeading = clean;
+      break;
+    }
+  }
+
+  if (startIdx === -1) return null;
+
+  const collected: string[] = [lines[startIdx]];
+  for (let j = startIdx + 1; j < lines.length; j += 1) {
+    const nextHeading = lines[j].match(/^(#{2,4})\s+/);
+    if (nextHeading && nextHeading[1].length <= startLevel) {
+      break;
+    }
+    collected.push(lines[j]);
+  }
+  return { matchedHeading, text: collected.join('\n').trim() };
+}
+
+function resolveWorkingTarget(
+  article: SiteArticle,
+  deps: PaClientToolRuntimeDeps,
+): { article: SiteArticle; revisionId: string } {
+  const working = deps.getWorkingArticle?.(article.id);
+  if (working) return working;
+  return { article, revisionId: `${article.id}-v0` };
+}
+
+/** 执行前端本地 L0（只读检索）与 L1（专项审校）工具，并按需回写报告缓存 */
+export async function executePaClientTool(
+  call: Pick<PaStreamToolCallPayload, 'name' | 'arguments'>,
+  deps: PaClientToolRuntimeDeps,
+): Promise<PaClientToolExecutionResult> {
+  const args = call.arguments ?? {};
+
+  switch (call.name) {
+    case 'read_article_section': {
+      const found = findArticleByArgs(deps.articles, args);
+      if (!found) {
+        return {
+          ok: false,
+          traceSummary: '未找到指定文章',
+          data: {
+            ok: false,
+            error: '未找到指定文章，请对照目录中的真实 articleId 或 slug',
+            available: deps.articles.slice(0, 15).map((a) => ({
+              id: a.id,
+              slug: a.slug,
+              title: a.frontmatter.title,
+            })),
+          },
+        };
+      }
+      const { article } = resolveWorkingTarget(found, deps);
+      const headingQuery = typeof args.heading === 'string' ? args.heading.trim() : '';
+      const rawMax = Number(args.maxChars);
+      const maxChars =
+        Number.isFinite(rawMax) && rawMax >= 200 ? Math.min(4000, Math.round(rawMax)) : 1800;
+      const headings = extractH2Headings(article.body).map((h) => h.text);
+
+      let sourceText = article.body;
+      let matchedHeading: string | undefined;
+      if (headingQuery) {
+        const sec = extractHeadingSection(article.body, headingQuery);
+        if (sec) {
+          sourceText = sec.text;
+          matchedHeading = sec.matchedHeading;
+        }
+      }
+
+      const truncated = sourceText.length > maxChars;
+      const excerpt = truncated ? `${sourceText.slice(0, maxChars)}\n…(已截断)` : sourceText;
+      return {
+        ok: true,
+        traceSummary: matchedHeading
+          ? `已读取《${article.frontmatter.title}》「${matchedHeading.slice(0, 14)}」`
+          : `已读取《${article.frontmatter.title}》（${excerpt.length} 字）`,
+        data: {
+          ok: true,
+          articleId: article.id,
+          slug: article.slug,
+          title: article.frontmatter.title,
+          location: article.location,
+          category: article.frontmatter.category,
+          date: article.frontmatter.date,
+          updated: article.frontmatter.updated ?? null,
+          description: article.frontmatter.description,
+          tags: article.frontmatter.tags,
+          totalWords: countVisibleChars(article.body),
+          headings,
+          matchedHeading: matchedHeading ?? null,
+          truncated,
+          excerpt,
+        },
+      };
+    }
+
+    case 'search_site_posts': {
+      const query = typeof args.query === 'string' ? args.query.trim() : '';
+      const category = typeof args.category === 'string' ? args.category.trim() : '';
+      const location = typeof args.location === 'string' ? args.location.trim() : 'all';
+      const rawLimit = Number(args.limit);
+      const limit = Number.isFinite(rawLimit) && rawLimit >= 1 ? Math.min(10, Math.round(rawLimit)) : 6;
+      const tokens = query
+        .toLowerCase()
+        .split(/\s+/)
+        .filter((t) => t.length >= 1);
+
+      const scored: Array<{
+        article: SiteArticle;
+        score: number;
+        snippet: string;
+        matchedHeading?: string;
+      }> = [];
+
+      for (const art of deps.articles) {
+        if (category && art.frontmatter.category !== category) continue;
+        if (location === 'published' && art.location !== 'published') continue;
+        if (location === 'inbox' && art.location !== 'inbox') continue;
+
+        const titleLow = art.frontmatter.title.toLowerCase();
+        const descLow = art.frontmatter.description.toLowerCase();
+        const tagsLow = art.frontmatter.tags.join(' ').toLowerCase();
+        const bodyLow = art.body.toLowerCase();
+
+        let score = 0;
+        let hitPos = -1;
+        if (tokens.length === 0) {
+          score = 1;
+        } else {
+          for (const tok of tokens) {
+            if (titleLow.includes(tok)) score += 6;
+            if (tagsLow.includes(tok)) score += 4;
+            if (descLow.includes(tok)) score += 3;
+            const idx = bodyLow.indexOf(tok);
+            if (idx !== -1) {
+              score += 2;
+              if (hitPos === -1) hitPos = idx;
+            }
+          }
+        }
+        if (score <= 0) continue;
+
+        let snippet = art.frontmatter.description.trim();
+        let matchedHeading: string | undefined;
+        if (hitPos >= 0) {
+          const before = art.body.slice(0, hitPos);
+          const headingMatches = [...before.matchAll(/^##\s+(.+)$/gm)];
+          const lastHeading = headingMatches.at(-1)?.[1]?.replace(/<[^>]+>/g, '').trim();
+          if (lastHeading) matchedHeading = lastHeading;
+          const start = Math.max(0, hitPos - 60);
+          const end = Math.min(art.body.length, hitPos + 160);
+          snippet = art.body.slice(start, end).replace(/\s+/g, ' ').trim();
+        } else if (!snippet) {
+          snippet = art.body.slice(0, 140).replace(/\s+/g, ' ').trim();
+        }
+
+        scored.push({ article: art, score, snippet, matchedHeading });
+      }
+
+      scored.sort((a, b) => b.score - a.score);
+      const hits = scored.slice(0, limit);
+      return {
+        ok: true,
+        traceSummary: `检索「${query || '全站'}」命中 ${hits.length} 篇`,
+        data: {
+          ok: true,
+          query,
+          totalMatches: scored.length,
+          results: hits.map((h) => ({
+            articleId: h.article.id,
+            slug: h.article.slug,
+            title: h.article.frontmatter.title,
+            location: h.article.location,
+            category: h.article.frontmatter.category,
+            date: h.article.frontmatter.date,
+            words: countVisibleChars(h.article.body),
+            matchedHeading: h.matchedHeading ?? null,
+            snippet: h.snippet,
+          })),
+        },
+      };
+    }
+
+    case 'get_site_health': {
+      const includeIssues = args.includeIssues !== false;
+      const report = scanSiteHealth(deps.articles, deps.guardrails, deps.lessons);
+      return {
+        ok: true,
+        traceSummary: `站点健康度 ${report.score} 分 · ${report.issues.length} 项发现`,
+        data: {
+          ok: true,
+          score: report.score,
+          brokenLinkCount: report.brokenLinkCount,
+          legacyDomainCount: report.legacyDomainCount,
+          schemaErrorCount: report.schemaErrorCount,
+          typoCount: report.typoCount,
+          clicheCount: report.clicheCount,
+          readyInboxCount: report.readyInboxCount,
+          ...(includeIssues ? { issues: report.issues.slice(0, 20) } : {}),
+        },
+      };
+    }
+
+    case 'list_proposals': {
+      const statusFilter = typeof args.status === 'string' ? args.status.trim() : 'pending';
+      const articleIdFilter = typeof args.articleId === 'string' ? args.articleId.trim() : '';
+      const filtered = deps.proposals.filter((p) => {
+        if (articleIdFilter && p.articleId !== articleIdFilter) return false;
+        if (statusFilter && statusFilter !== 'all') {
+          if (statusFilter === 'pending') {
+            return p.status === 'pending' || p.status === 'circuit-broken';
+          }
+          return p.status === statusFilter;
+        }
+        return true;
+      });
+      return {
+        ok: true,
+        traceSummary: `查询到 ${filtered.length} 条提案（${statusFilter}）`,
+        data: {
+          ok: true,
+          status: statusFilter,
+          total: filtered.length,
+          proposals: filtered.slice(0, 15).map((p) => ({
+            id: p.id,
+            articleId: p.articleId,
+            category: p.category,
+            priority: p.priority,
+            status: p.status,
+            title: p.title,
+            evidence: p.evidence,
+            whyNow: p.whyNow,
+            hadSelfHeal: p.hadSelfHeal,
+            skipReason: p.skipReason ?? null,
+          })),
+        },
+      };
+    }
+
+    case 'get_article_reports': {
+      const found = findArticleByArgs(deps.articles, args);
+      if (!found) {
+        return {
+          ok: false,
+          traceSummary: '未找到指定文章',
+          data: { ok: false, error: '未找到指定文章，无法读取报告缓存' },
+        };
+      }
+      const reportType = typeof args.reportType === 'string' ? args.reportType : 'all';
+      const publish = deps.publishReviewsByArticle[found.id];
+      const slop = deps.slopReportsByArticle[found.id];
+      const crosspost = deps.crossPostReportsByArticle[found.id];
+
+      const result: Record<string, unknown> = {
+        ok: true,
+        articleId: found.id,
+        title: found.frontmatter.title,
+      };
+      if (reportType === 'all' || reportType === 'publish') {
+        result.publishReview = publish
+          ? {
+              readiness: publish.readiness,
+              headline: publish.headline,
+              summary: publish.summary,
+              completenessNotes: publish.completenessNotes,
+              technicalNotes: publish.technicalNotes,
+              timestamp: publish.timestamp,
+            }
+          : null;
+      }
+      if (reportType === 'all' || reportType === 'slop') {
+        result.slopReview = slop
+          ? {
+              summary: slop.summary,
+              flagCount: slop.flags.length,
+              flags: slop.flags.slice(0, 8).map((f) => ({
+                quote: f.quote,
+                tag: f.tag,
+                reason: f.reason,
+                suggestion: f.suggestion,
+                status: f.status,
+              })),
+              timestamp: slop.timestamp,
+            }
+          : null;
+      }
+      if (reportType === 'all' || reportType === 'crosspost') {
+        result.crossPostReview = crosspost
+          ? {
+              summary: crosspost.summary,
+              checkedPastTitles: crosspost.checkedPastTitles,
+              insightCount: crosspost.insights.length,
+              insights: crosspost.insights.slice(0, 6).map((i) => ({
+                relation: i.relation,
+                pastTitle: i.pastTitle,
+                draftQuote: i.draftQuote,
+                pastQuote: i.pastQuote,
+                analysis: i.analysis,
+                status: i.status,
+              })),
+              timestamp: crosspost.timestamp,
+            }
+          : null;
+      }
+
+      const cachedCount = [publish, slop, crosspost].filter(Boolean).length;
+      return {
+        ok: true,
+        traceSummary: `读取《${found.frontmatter.title}》报告缓存（已有 ${cachedCount}/3 份）`,
+        data: result,
+      };
+    }
+
+    case 'run_ai_slop_review': {
+      const found = findArticleByArgs(deps.articles, args);
+      if (!found) {
+        return {
+          ok: false,
+          traceSummary: '未找到待检文章',
+          data: { ok: false, error: '未找到待检文章，请确认 articleId' },
+        };
+      }
+      const { article, revisionId } = resolveWorkingTarget(found, deps);
+      const report = await runAiSlopReview({
+        article,
+        revisionId,
+        allArticles: deps.articles,
+        lessons: deps.lessons,
+        llmConfig: deps.llmConfig,
+      });
+      deps.slopReportsByArticle[found.id] = report;
+      deps.onReportUpdated?.();
+      return {
+        ok: true,
+        traceSummary: `AI 痕迹检测完成：标出 ${report.flags.length} 处表达`,
+        data: {
+          ok: true,
+          articleId: found.id,
+          title: found.frontmatter.title,
+          modelName: report.modelName,
+          usedLiveLlm: report.usedLiveLlm,
+          referencePosts: report.referencePosts,
+          summary: report.summary,
+          flagCount: report.flags.length,
+          flags: report.flags.slice(0, 8).map((f) => ({
+            quote: f.quote,
+            tag: f.tag,
+            reason: f.reason,
+            suggestion: f.suggestion ?? null,
+          })),
+        },
+      };
+    }
+
+    case 'run_publish_review': {
+      const found = findArticleByArgs(deps.articles, args);
+      if (!found) {
+        return {
+          ok: false,
+          traceSummary: '未找到待复核文章',
+          data: { ok: false, error: '未找到待复核文章，请确认 articleId' },
+        };
+      }
+      const { article, revisionId } = resolveWorkingTarget(found, deps);
+      const report = await runPublishReview({
+        article,
+        revisionId,
+        allArticles: deps.articles,
+        guardrails: deps.guardrails,
+        llmConfig: deps.llmConfig,
+      });
+      deps.publishReviewsByArticle[found.id] = report;
+      deps.onReportUpdated?.();
+      return {
+        ok: true,
+        traceSummary: `发布前复核完成：${report.headline}`,
+        data: {
+          ok: true,
+          articleId: found.id,
+          title: found.frontmatter.title,
+          readiness: report.readiness,
+          headline: report.headline,
+          summary: report.summary,
+          completenessNotes: report.completenessNotes,
+          technicalNotes: report.technicalNotes,
+          modelName: report.modelName,
+        },
+      };
+    }
+
+    case 'run_cross_post_check': {
+      const found = findArticleByArgs(deps.articles, args);
+      if (!found) {
+        return {
+          ok: false,
+          traceSummary: '未找到待对照文章',
+          data: { ok: false, error: '未找到待对照文章，请确认 articleId' },
+        };
+      }
+      const { article, revisionId } = resolveWorkingTarget(found, deps);
+      const report = await runCrossPostCheck({
+        article,
+        revisionId,
+        allArticles: deps.articles,
+        memoryLog: deps.memoryLog,
+        llmConfig: deps.llmConfig,
+      });
+      deps.crossPostReportsByArticle[found.id] = report;
+      deps.onReportUpdated?.();
+      return {
+        ok: true,
+        traceSummary: `跨篇对照完成：识别 ${report.insights.length} 处脉络线索`,
+        data: {
+          ok: true,
+          articleId: found.id,
+          title: found.frontmatter.title,
+          checkedPastTitles: report.checkedPastTitles,
+          summary: report.summary,
+          insightCount: report.insights.length,
+          insights: report.insights.slice(0, 6).map((i) => ({
+            relation: i.relation,
+            pastArticleId: i.pastArticleId,
+            pastTitle: i.pastTitle,
+            pastDate: i.pastDate,
+            draftQuote: i.draftQuote,
+            pastQuote: i.pastQuote,
+            analysis: i.analysis,
+          })),
+        },
+      };
+    }
+
+    case 'run_rule_regression': {
+      const candidateRule = typeof args.candidateRule === 'string' ? args.candidateRule.trim() : '';
+      if (!candidateRule) {
+        return {
+          ok: false,
+          traceSummary: '缺少候选规则文本',
+          data: { ok: false, error: 'candidateRule 不能为空' },
+        };
+      }
+      const rawScope = typeof args.scope === 'string' ? args.scope.trim() : 'global';
+      const validScopes: readonly (TaskCategory | 'global')[] = [
+        'global',
+        'voice-polish',
+        'link-integrity',
+        'metadata-schema',
+        'inbox-promotion',
+      ];
+      const scope = validScopes.includes(rawScope as TaskCategory | 'global')
+        ? (rawScope as TaskCategory | 'global')
+        : 'global';
+      const report = await runRuleGoldenRegression({
+        candidateRule,
+        scope,
+        existingLessons: deps.lessons,
+        publishedArticles: deps.articles,
+        llmConfig: deps.llmConfig,
+      });
+      return {
+        ok: true,
+        traceSummary: `规则回归判定 ${report.verdict}（${report.falsePositiveHits.length} 处误伤）`,
+        data: {
+          ok: true,
+          candidateRule: report.candidateRule,
+          scope: report.scope,
+          verdict: report.verdict,
+          summary: report.summary,
+          goldenSampleCount: report.goldenSampleCount,
+          conflictWithLessonIds: report.conflictWithLessonIds,
+          conflictReason: report.conflictReason ?? null,
+          falsePositiveHits: report.falsePositiveHits.slice(0, 5),
+          narrowedRuleSuggestion: report.narrowedRuleSuggestion ?? null,
+          narrowedScopeSuggestion: report.narrowedScopeSuggestion ?? null,
+        },
+      };
+    }
+
+    default:
+      return {
+        ok: false,
+        traceSummary: `未知工具：${call.name}`,
+        data: { ok: false, error: `未知的客户端工具：${call.name}` },
+      };
+  }
+}
+
+// ============================================================================
+// Draft PR、PR 状态查询、Patrol 巡检与服务端能力客户端
+// ============================================================================
+
+export interface SubmitDraftPrParams {
+  title: string;
+  slug?: string;
+  summary?: string;
+  baseBranch?: string;
+  commitMessage?: string;
+  guardrailSummary?: string;
+  files: Array<{ path: string; content: string; summary?: string }>;
+  ownerWriteSecret?: string;
+  customGithubToken?: string;
+}
+
+export async function submitDraftPrRequest(
+  params: SubmitDraftPrParams,
+): Promise<{ ok: true; pr: DraftPrResult } | { ok: false; error: string }> {
+  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+  if (params.ownerWriteSecret?.trim()) {
+    headers['x-sitegardener-secret'] = params.ownerWriteSecret.trim();
+  }
+  if (params.customGithubToken?.trim()) {
+    headers['x-github-token'] = params.customGithubToken.trim();
+  }
+
+  try {
+    const resp = await fetch('/api/sitegardener', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        action: 'create-draft-pr',
+        title: params.title,
+        slug: params.slug,
+        summary: params.summary,
+        baseBranch: params.baseBranch,
+        commitMessage: params.commitMessage,
+        guardrailSummary: params.guardrailSummary,
+        files: params.files,
+      }),
+    });
+
+    const data = (await resp.json()) as {
+      ok?: boolean;
+      pr?: DraftPrResult;
+      error?: string;
+    };
+
+    if (!resp.ok || !data.ok || !data.pr) {
+      return {
+        ok: false,
+        error: data.error || `Draft PR 请求失败（HTTP ${resp.status}）`,
+      };
+    }
+    return { ok: true, pr: data.pr };
+  } catch (err) {
+    return {
+      ok: false,
+      error: err instanceof Error ? err.message : '网络请求失败，无法提交 Draft PR',
+    };
+  }
+}
+
+export async function fetchDraftPrStatus(params: {
+  prNumber: number;
+  ownerWriteSecret?: string;
+  customGithubToken?: string;
+}): Promise<{ ok: true; status: DraftPrStatusInfo } | { ok: false; error: string }> {
+  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+  if (params.ownerWriteSecret?.trim()) {
+    headers['x-sitegardener-secret'] = params.ownerWriteSecret.trim();
+  }
+  if (params.customGithubToken?.trim()) {
+    headers['x-github-token'] = params.customGithubToken.trim();
+  }
+
+  try {
+    const resp = await fetch('/api/sitegardener', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        action: 'get-pr-status',
+        prNumber: params.prNumber,
+      }),
+    });
+    const data = (await resp.json()) as {
+      ok?: boolean;
+      status?: DraftPrStatusInfo;
+      error?: string;
+    };
+    if (!resp.ok || !data.ok || !data.status) {
+      return {
+        ok: false,
+        error: data.error || `查询 PR 状态失败（HTTP ${resp.status}）`,
+      };
+    }
+    return { ok: true, status: data.status };
+  } catch (err) {
+    return {
+      ok: false,
+      error: err instanceof Error ? err.message : '网络请求失败，无法查询 PR 状态',
+    };
+  }
+}
+
+export async function fetchLatestPatrolSnapshot(): Promise<PatrolSnapshotResponse> {
+  try {
+    const resp = await fetch('/api/sitegardener/patrol', { method: 'GET' });
+    if (!resp.ok) {
+      return { available: false, latestRun: null, items: [] };
+    }
+    const data = (await resp.json()) as {
+      ok?: boolean;
+      available?: boolean;
+      latestRun?: PatrolRunSummary | null;
+      items?: PatrolInboxItem[];
+    };
+    if (!data.ok || !data.available) {
+      return { available: false, latestRun: null, items: [] };
+    }
+    return {
+      available: true,
+      latestRun: data.latestRun ?? null,
+      items: Array.isArray(data.items) ? data.items : [],
+    };
+  } catch {
+    return { available: false, latestRun: null, items: [] };
+  }
+}
+
+export async function fetchServerCapabilities(
+  ownerWriteSecret?: string,
+): Promise<ServerCapabilitiesInfo> {
+  const fallback: ServerCapabilitiesInfo = {
+    available: false,
+    provider: 'offline',
+    providerLabel: '本地规则引擎',
+    model: 'deterministic-engine',
+    actorMode: 'demo',
+    capabilities: {
+      stream: false,
+      draftPrLive: false,
+      d1: false,
+      patrol: false,
+      authEnabled: false,
+    },
+  };
+
+  try {
+    const headers: Record<string, string> = {};
+    if (ownerWriteSecret?.trim()) {
+      headers['x-sitegardener-secret'] = ownerWriteSecret.trim();
+    }
+    const resp = await fetch('/api/sitegardener', { method: 'GET', headers });
+    if (!resp.ok) return fallback;
+    const data = (await resp.json()) as Partial<ServerCapabilitiesInfo>;
+    return {
+      available: Boolean(data.available),
+      provider: data.provider ?? 'offline',
+      providerLabel: data.providerLabel ?? '本地规则引擎',
+      model: data.model ?? 'deterministic-engine',
+      actorMode: data.actorMode === 'owner' ? 'owner' : 'demo',
+      capabilities: {
+        stream: Boolean(data.capabilities?.stream ?? data.available),
+        draftPrLive: Boolean(data.capabilities?.draftPrLive),
+        d1: Boolean(data.capabilities?.d1),
+        patrol: Boolean(data.capabilities?.patrol),
+        authEnabled: Boolean(data.capabilities?.authEnabled),
+      },
+    };
+  } catch {
+    return fallback;
   }
 }

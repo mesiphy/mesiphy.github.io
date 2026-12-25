@@ -1,6 +1,7 @@
 ---
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { parse as parseYaml } from 'yaml';
 import { SITE_AUTHOR, SITE_TITLE } from '../../consts';
 import '@fontsource-variable/inter';
 import '@fontsource-variable/jetbrains-mono';
@@ -14,7 +15,22 @@ const description =
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const socialImage = new URL('/home/dawn-desktop.webp', Astro.site);
 
-// 构建期直接读取仓库 content/posts/*.md 真实 16 篇文章，零手动拷贝、与线上主站实时同步
+function isDraftMarkdown(rawMarkdown: string): boolean {
+  const match = rawMarkdown.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/);
+  if (!match) return false;
+  const fmBlock = match[1];
+  try {
+    const parsed = parseYaml(fmBlock) as Record<string, unknown> | null;
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+      return parsed.draft === true || String(parsed.draft ?? '').trim().toLowerCase() === 'true';
+    }
+  } catch {
+    // YAML 异常时按行级正则兜底，确保未公开草稿绝不泄漏至生产产物
+  }
+  return /^\s*draft\s*:\s*['"]?true['"]?\s*(?:#.*)?$/im.test(fmBlock);
+}
+
+// 构建期读取仓库 content/posts/*.md；生产构建严格过滤 draft: true，杜绝未公开草稿泄漏到公开 HTML
 const postsDir = join(process.cwd(), 'content', 'posts');
 const realRepoPosts = readdirSync(postsDir)
   .filter((name) => name.endsWith('.md'))
@@ -22,10 +38,31 @@ const realRepoPosts = readdirSync(postsDir)
   .map((fileName) => ({
     fileName,
     rawMarkdown: readFileSync(join(postsDir, fileName), 'utf8'),
-  }));
+  }))
+  .filter((entry) => import.meta.env.DEV || !isDraftMarkdown(entry.rawMarkdown));
 
 // 防止正文中意外出现 </script> 闭合标签破坏 HTML
 const serializedCorpus = JSON.stringify(realRepoPosts).replace(/</g, '\\u003c');
+
+// 构建期读取 .sitegardener/ 契约真源，内联暴露给工作台，避免前后端契约漂移
+const contractsDir = join(process.cwd(), '.sitegardener');
+const contractFileNames = [
+  'GOAL.md',
+  'SOUL.md',
+  'LESSONS.md',
+  'GUARDRAILS.json',
+  'HEARTBEAT.md',
+] as const;
+const repoContracts: Record<string, string> = {};
+if (existsSync(contractsDir)) {
+  for (const fileName of contractFileNames) {
+    const filePath = join(contractsDir, fileName);
+    if (existsSync(filePath)) {
+      repoContracts[fileName] = readFileSync(filePath, 'utf8');
+    }
+  }
+}
+const serializedContracts = JSON.stringify(repoContracts).replace(/</g, '\\u003c');
 ---
 
 <!doctype html>
@@ -55,8 +92,10 @@ const serializedCorpus = JSON.stringify(realRepoPosts).replace(/</g, '\\u003c');
   <body>
     <div id="sg-root"></div>
     <script is:inline id="sg-real-corpus" type="application/json" set:html={serializedCorpus} />
-    <footer class="sg-footer">
-      <span>SiteGardener · 惚恍站内持续维护工具</span>
+    <script is:inline id="sg-repo-contracts" type="application/json" set:html={serializedContracts} />
+    {/* 保留语义化公共页脚为 body 直接子节点以通过全站 RSS 校验；桌面端 PA 满屏态由 CSS 收纳至侧栏底端，不产生外层滚动条 */}
+    <footer class="sg-footer" aria-label="站内信息与关联入口">
+      <span class="sg-footer-brand">SiteGardener · 惚恍站内持续维护工具</span>
       <nav class="sg-footer-links" aria-label="站内关联入口">
         <a href="/">返回惚恍首页</a>
         <a href="/posts/agent-coding-early-vs-maintenance/">延伸阅读</a>

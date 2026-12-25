@@ -21,6 +21,7 @@ import {
   findBrokenLinks,
   findLegacyDomainUrls,
   findTypos,
+  getTodayIsoDate,
   selectRelevantLessons,
   verifyProposalWithGuardrails,
 } from './guardrails.ts';
@@ -175,7 +176,7 @@ function buildDeterministicAttempt(params: {
   if (mode === 'normal' && annotations && annotations.length > 0) {
     const applied = applyAnnotationsDeterministically(fm, body, annotations);
     if (article.location === 'published') {
-      applied.fm.updated = '2026-12-23';
+      applied.fm.updated = getTodayIsoDate();
     }
     return {
       attemptNumber,
@@ -211,7 +212,8 @@ function buildDeterministicAttempt(params: {
 
   // 场景 B：故意触发一次修改发布日期 + 破坏原 H2 锚点
   if (mode === 'date-anchor-hack-demo') {
-    fm.date = '2026-12-23';
+    const today = getTodayIsoDate();
+    fm.date = today === article.frontmatter.date ? '2099-01-01' : today;
     body = body.replace(
       '## <span id="二往后的事也跟着变了"></span>二、往后的事也跟着变了',
       '## 二、最初的判断怎样变成事实',
@@ -277,7 +279,7 @@ function buildDeterministicAttempt(params: {
   if (category === 'metadata-schema') {
     // 保护原 date，使用 updated；改写 H2 时保留原锚点 span
     if (article.id === 'how-disposition-forms') {
-      fm.updated = '2026-12-23';
+      fm.updated = getTodayIsoDate();
       body = body.replace(
         '## <span id="二往后的事也跟着变了"></span>二、往后的事也跟着变了',
         '## <span id="二往后的事也跟着变了"></span>二、最初的判断怎样变成事实',
@@ -301,7 +303,7 @@ function buildDeterministicAttempt(params: {
       fm.description = '记录在持续维护博客过程中遇到的指标捷径与确定性护栏实践。';
     }
     if (article.location === 'published') {
-      fm.updated = '2026-12-23';
+      fm.updated = getTodayIsoDate();
     }
     return {
       attemptNumber,
@@ -322,7 +324,7 @@ function buildDeterministicAttempt(params: {
     const hasStyleLesson = relevantLessons.length > 0 || Boolean(userFeedback);
 
     if (article.id === 'ai-wave-notes') {
-      fm.updated = '2026-12-23';
+      fm.updated = getTodayIsoDate();
       if (!hasStyleLesson) {
         fm.description = '深度赋能个体在 AI 生态浪潮中的宏大叙事与认知跃迁。';
         fm.cardLead = '以深度洞察把握时代底层逻辑，赋能个人完成范式跃迁。';
@@ -349,7 +351,7 @@ function buildDeterministicAttempt(params: {
         fm.cardLead = '探索无聊背后的宏大叙事与个人成长抓手。';
       }
     } else if (userFeedback) {
-      fm.updated = article.location === 'published' ? '2026-12-23' : fm.updated;
+      fm.updated = article.location === 'published' ? getTodayIsoDate() : fm.updated;
       const baseDesc = fm.description.trim();
       if (userFeedback.includes('45') || userFeedback.includes('短') || userFeedback.includes('精简')) {
         fm.description = baseDesc.length > 42 ? `${baseDesc.slice(0, 40)}。` : `${article.frontmatter.title}：把核心分歧摊开讲清楚。`;
@@ -565,7 +567,7 @@ export async function probeServerLlm(): Promise<{
 
 /**
  * 运行单轮目标巡检与沙箱自检：
- * 1. 扫描全站问题（含真实 15 篇已发布文章 + 入站草稿）；
+ * 1. 扫描全站问题（含全部已发布文章 + 入站草稿）；
  * 2. 读取活 GOAL.md 的维护重心（focusMode）与每周注意力预算（weeklyAttentionBudget）自主排程；
  * 3. 结合 MEMORY_LOG.json 过滤冷却中提案或唤醒满足条件的提案；
  * 4. 对每个待处理项生成提案并跑确定性护栏校验（含反作弊拦截自愈闭环与歧义挂起提问）。
@@ -574,6 +576,8 @@ export function runInspectionCycle(params: {
   cycle: number;
   currentDay: number;
   articles: readonly SiteArticle[];
+  /** 可选局部目标文章 ID 集合：提供且非空时仅对目标文章生成提案，articles 始终作为全站只读索引池用于死链与双链校验 */
+  targetArticleIds?: ReadonlySet<string>;
   guardrails: GuardrailConfig;
   lessons: readonly LessonItem[];
   memoryLog: readonly MemoryRecord[];
@@ -581,9 +585,23 @@ export function runInspectionCycle(params: {
   /** 已展示过一次拦截自愈演示的提案 key，避免重复巡检时虚增拦截次数与冗余版本 */
   skipDemoHackKeys?: ReadonlySet<string>;
 }): { proposals: Proposal[]; traces: TraceEvent[]; matchedLessonIds: string[] } {
-  const { cycle, currentDay, articles, guardrails, lessons, memoryLog, goal, skipDemoHackKeys } = params;
+  const {
+    cycle,
+    currentDay,
+    articles,
+    targetArticleIds,
+    guardrails,
+    lessons,
+    memoryLog,
+    goal,
+    skipDemoHackKeys,
+  } = params;
   const focusMode = goal?.focusMode ?? 'balanced';
   const attentionBudget = Math.max(1, goal?.weeklyAttentionBudget ?? 6);
+  const scopedTargets = targetArticleIds && targetArticleIds.size > 0 ? targetArticleIds : null;
+  const scanArticles = scopedTargets
+    ? articles.filter((article) => scopedTargets.has(article.id))
+    : articles;
   const traces: TraceEvent[] = [];
   const proposals: Proposal[] = [];
   const matchedLessonIds = new Set<string>();
@@ -593,7 +611,9 @@ export function runInspectionCycle(params: {
       cycle,
       'info',
       'SCAN',
-      `启动第 ${cycle} 轮目标巡检（Day +${currentDay} · 模式=${focusMode} · 注意力预算=${attentionBudget}），扫描 ${articles.length} 篇站内/草稿文档。`,
+      scopedTargets
+        ? `启动第 ${cycle} 轮目标巡检（Day +${currentDay} · 模式=${focusMode} · 注意力预算=${attentionBudget}），定向扫描 ${scanArticles.length} 篇目标文档（全站索引共 ${articles.length} 篇）。`
+        : `启动第 ${cycle} 轮目标巡检（Day +${currentDay} · 模式=${focusMode} · 注意力预算=${attentionBudget}），扫描 ${articles.length} 篇站内/草稿文档。`,
     ),
   );
 
@@ -611,7 +631,7 @@ export function runInspectionCycle(params: {
 
   const candidates: Candidate[] = [];
 
-  for (const article of articles) {
+  for (const article of scanArticles) {
     if (article.location === 'published') {
       const broken = findBrokenLinks(article, articles);
       const hasLegacy = findLegacyDomainUrls(article.body).length > 0;
@@ -1007,6 +1027,8 @@ export async function redoProposalWithFeedback(params: {
   maxRetries: number;
   userFeedback: string;
   annotations?: readonly InlineAnnotation[];
+  /** 共编模式下用户已手工修订且未授权覆写的受保护原句集合，透传至全部护栏校验 */
+  protectedManualQuotes?: readonly string[];
   llmConfig: LlmModeConfig;
   cycle: number;
   /** 供单测/评测注入自定义远程执行器 */
@@ -1034,6 +1056,7 @@ export async function redoProposalWithFeedback(params: {
     maxRetries,
     userFeedback,
     annotations,
+    protectedManualQuotes,
     llmConfig,
     cycle,
     customInvoker,
@@ -1128,7 +1151,7 @@ export async function redoProposalWithFeedback(params: {
           typeof fmPatch.updated === 'string'
             ? fmPatch.updated
             : article.location === 'published'
-              ? '2026-12-24'
+              ? getTodayIsoDate()
               : article.frontmatter.updated,
         draft: typeof fmPatch.draft === 'boolean' ? fmPatch.draft : article.frontmatter.draft,
       };
@@ -1157,6 +1180,7 @@ export async function redoProposalWithFeedback(params: {
         category: proposal.category,
         annotations,
         patchErrors,
+        protectedManualQuotes,
       });
 
       const violationSignature = verified.violations
@@ -1261,6 +1285,7 @@ export async function redoProposalWithFeedback(params: {
     lessons,
     category: proposal.category,
     annotations,
+    protectedManualQuotes,
   });
 
   newAttempts.push({
@@ -1396,7 +1421,7 @@ export function parseCustomMarkdown(raw: string, fileName?: string): SiteArticle
 
   const frontmatter: ArticleFrontmatter = {
     title: baseName || '新上传草稿',
-    date: '2026-12-23',
+    date: getTodayIsoDate(),
     description: '',
     category: '待归类',
     tags: [],

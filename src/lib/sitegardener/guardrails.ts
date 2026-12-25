@@ -26,6 +26,29 @@ const KNOWN_TYPOS: readonly { wrong: string; right: string }[] = [
   { wrong: '引伸出来', right: '引申出来' },
 ];
 
+/** 返回本地时区的 YYYY-MM-DD 日期字符串 */
+export function getTodayIsoDate(now = new Date()): string {
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  const day = String(now.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+/** 轻量确定性 FNV-1a 32 位十六进制哈希（零依赖，支持完整 Unicode） */
+export function computeTextHash(text: string): string {
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) {
+    const code = text.charCodeAt(i);
+    hash ^= code & 0xff;
+    hash = Math.imul(hash, 0x01000193);
+    if (code > 0xff) {
+      hash ^= (code >>> 8) & 0xff;
+      hash = Math.imul(hash, 0x01000193);
+    }
+  }
+  return (hash >>> 0).toString(16).padStart(8, '0');
+}
+
 export function findLegacyDomainUrls(text: string): string[] {
   return [...text.matchAll(LEGACY_DOMAIN_RE)].map((m) => m[0]);
 }
@@ -40,7 +63,31 @@ export function countVisibleChars(text: string): number {
 
 export function extractH2Headings(body: string): { id: string; text: string }[] {
   const headings: { id: string; text: string }[] = [];
-  for (const line of body.split('\n')) {
+  let fenceChar: '`' | '~' | null = null;
+  let fenceLen = 0;
+
+  for (const line of normalizeLineEndings(body).split('\n')) {
+    const trimmed = line.trimStart();
+    if (fenceChar) {
+      const closeMatch = trimmed.match(/^(`{3,}|~{3,})\s*$/);
+      if (closeMatch && closeMatch[1][0] === fenceChar && closeMatch[1].length >= fenceLen) {
+        fenceChar = null;
+        fenceLen = 0;
+      }
+      continue;
+    }
+
+    const openMatch = trimmed.match(/^(`{3,}|~{3,})/);
+    if (openMatch) {
+      const ch = openMatch[1][0] as '`' | '~';
+      const info = trimmed.slice(openMatch[1].length);
+      if (ch === '~' || !info.includes('`')) {
+        fenceChar = ch;
+        fenceLen = openMatch[1].length;
+        continue;
+      }
+    }
+
     const match = line.match(/^##\s+(.+)$/);
     if (!match) continue;
     const raw = match[1].trim();
@@ -244,6 +291,236 @@ export function scanSiteHealth(
   };
 }
 
+export interface ManualEditConflictResult {
+  hasConflict: boolean;
+  overwrittenQuotes: string[];
+  summary: string;
+}
+
+function normalizeLineEndings(text: string): string {
+  return text.replace(/\r\n/g, '\n');
+}
+
+function splitBodyParagraphs(text: string): string[] {
+  return normalizeLineEndings(text)
+    .split(/\n\s*\n/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+}
+
+function isWithinAllowedQuotes(quote: string, allowedList: readonly string[]): boolean {
+  return allowedList.some(
+    (allowed) =>
+      allowed.includes(quote) ||
+      (allowed.length >= Math.max(12, Math.floor(quote.length * 0.5)) && quote.includes(allowed)),
+  );
+}
+
+/**
+ * 校验受保护片段在候选文本中是否完好保留：
+ * - 若整句落入授权修改范围（isWithinAllowedQuotes），放行；
+ * - 若候选文本完整保留原句，放行；
+ * - 若用户仅划选长手改段中的短片段加批注，不解除整段保护，但允许仅修改短批注并完整保留其余主体残片。
+ */
+function isProtectedQuotePreserved(
+  quote: string,
+  candidateText: string,
+  allowedList: readonly string[],
+): boolean {
+  if (isWithinAllowedQuotes(quote, allowedList)) return true;
+  if (candidateText.includes(quote)) return true;
+
+  const containedAllows = allowedList.filter((allowed) => quote.includes(allowed));
+  if (containedAllows.length === 0) return false;
+
+  const ranges: Array<{ start: number; end: number }> = [];
+  for (const allowed of containedAllows) {
+    let from = 0;
+    while (from <= quote.length - allowed.length) {
+      const idx = quote.indexOf(allowed, from);
+      if (idx === -1) break;
+      ranges.push({ start: idx, end: idx + allowed.length });
+      from = idx + Math.max(1, allowed.length);
+    }
+  }
+  if (ranges.length === 0) return false;
+
+  ranges.sort((a, b) => a.start - b.start || a.end - b.end);
+  const merged: Array<{ start: number; end: number }> = [];
+  for (const r of ranges) {
+    const last = merged[merged.length - 1];
+    if (last && r.start <= last.end) {
+      last.end = Math.max(last.end, r.end);
+    } else {
+      merged.push({ ...r });
+    }
+  }
+
+  interface UnallowedSegment {
+    text: string;
+    start: number;
+    end: number;
+  }
+  const segments: UnallowedSegment[] = [];
+  let cursor = 0;
+  for (const r of merged) {
+    if (r.start > cursor) {
+      const raw = quote.slice(cursor, r.start);
+      const trimmed = raw.trim();
+      if (trimmed) {
+        const leadingWs = raw.indexOf(trimmed);
+        segments.push({
+          text: trimmed,
+          start: cursor + leadingWs,
+          end: cursor + leadingWs + trimmed.length,
+        });
+      }
+    }
+    cursor = r.end;
+  }
+  if (cursor < quote.length) {
+    const raw = quote.slice(cursor);
+    const trimmed = raw.trim();
+    if (trimmed) {
+      const leadingWs = raw.indexOf(trimmed);
+      segments.push({
+        text: trimmed,
+        start: cursor + leadingWs,
+        end: cursor + leadingWs + trimmed.length,
+      });
+    }
+  }
+
+  if (segments.length === 0) return true;
+
+  let anchorIdx = 0;
+  for (let i = 1; i < segments.length; i++) {
+    if (segments[i].text.length > segments[anchorIdx].text.length) {
+      anchorIdx = i;
+    }
+  }
+  const anchor = segments[anchorIdx];
+  const origBeforeLen = anchor.start;
+  const origAfterLen = quote.length - anchor.end;
+  const beforeWindow = origBeforeLen + Math.max(80, origBeforeLen);
+  const afterWindow = origAfterLen + Math.max(80, origAfterLen);
+
+  const matchInOrder = (haystack: string, parts: readonly UnallowedSegment[]): boolean => {
+    let pos = 0;
+    for (const part of parts) {
+      const found = haystack.indexOf(part.text, pos);
+      if (found === -1) return false;
+      pos = found + part.text.length;
+    }
+    return true;
+  };
+
+  let searchFrom = 0;
+  let checkedOccurrences = 0;
+  while (searchFrom <= candidateText.length - anchor.text.length && checkedOccurrences < 20) {
+    const anchorPos = candidateText.indexOf(anchor.text, searchFrom);
+    if (anchorPos === -1) break;
+    checkedOccurrences++;
+
+    const leftSlice = candidateText.slice(Math.max(0, anchorPos - beforeWindow), anchorPos);
+    const rightSlice = candidateText.slice(
+      anchorPos + anchor.text.length,
+      Math.min(candidateText.length, anchorPos + anchor.text.length + afterWindow),
+    );
+
+    if (
+      matchInOrder(leftSlice, segments.slice(0, anchorIdx)) &&
+      matchInOrder(rightSlice, segments.slice(anchorIdx + 1))
+    ) {
+      return true;
+    }
+    searchFrom = anchorPos + Math.max(1, anchor.text.length);
+  }
+
+  return false;
+}
+
+function formatConflictPreview(quotes: readonly string[]): string {
+  return quotes
+    .slice(0, 2)
+    .map((q) => `「${q.length > 36 ? `${q.slice(0, 36)}…` : q}」`)
+    .join('、');
+}
+
+/**
+ * 共编手改与批注冲突检测器：
+ * - 检查显式受保护片段（protectedQuotes，如手写批注原句或手改保护段）；
+ * - 检查 userEditedBody 相对 baseBody 新增或修改的所有段落；
+ * - 若受保护片段/手改段不在 allowedModifiedQuotes 授权改动范围内，却在 candidateBody 中消失或被改写，
+ *   则精准报告冲突片段列表与中文摘要，防止 AI 提案静默覆写人工改动。
+ */
+export function detectManualEditConflicts(params: {
+  baseBody: string;
+  userEditedBody: string;
+  candidateBody: string;
+  protectedQuotes?: readonly string[];
+  allowedModifiedQuotes?: readonly string[];
+}): ManualEditConflictResult {
+  const {
+    baseBody,
+    userEditedBody,
+    candidateBody,
+    protectedQuotes = [],
+    allowedModifiedQuotes = [],
+  } = params;
+
+  const normBase = normalizeLineEndings(baseBody);
+  const normUserEdited = normalizeLineEndings(userEditedBody);
+  const normCandidate = normalizeLineEndings(candidateBody);
+  const allowedList = allowedModifiedQuotes
+    .map((q) => normalizeLineEndings(q).trim())
+    .filter(Boolean);
+
+  const overwrittenQuotes: string[] = [];
+  const seenProtected = new Set<string>();
+
+  for (const rawQuote of protectedQuotes) {
+    const quote = normalizeLineEndings(rawQuote).trim();
+    if (!quote || seenProtected.has(quote)) continue;
+    seenProtected.add(quote);
+    if (!isProtectedQuotePreserved(quote, normCandidate, allowedList)) {
+      overwrittenQuotes.push(quote);
+    }
+  }
+
+  if (normUserEdited !== normBase) {
+    const baseParaSet = new Set(splitBodyParagraphs(normBase));
+    const userParas = splitBodyParagraphs(normUserEdited);
+    const seenPara = new Set<string>();
+
+    for (const para of userParas) {
+      if (baseParaSet.has(para) || seenPara.has(para)) continue;
+      seenPara.add(para);
+      if (isProtectedQuotePreserved(para, normCandidate, allowedList)) continue;
+      const alreadyCovered = overwrittenQuotes.some(
+        (existing) => para === existing || para.includes(existing) || existing.includes(para),
+      );
+      if (!alreadyCovered) {
+        overwrittenQuotes.push(para);
+      }
+    }
+  }
+
+  if (overwrittenQuotes.length === 0) {
+    return {
+      hasConflict: false,
+      overwrittenQuotes: [],
+      summary: '未检测到手改或受保护片段冲突，候选正文完整保留了人工改动。',
+    };
+  }
+
+  return {
+    hasConflict: true,
+    overwrittenQuotes,
+    summary: `检测到 ${overwrittenQuotes.length} 处人工手改或受保护片段可能被候选提案覆写（如 ${formatConflictPreview(overwrittenQuotes)}），请先核对或改用局部补丁。`,
+  };
+}
+
 /**
  * 确定性护栏验证器（Deterministic Verification Gate）：
  * 所有 Agent 提案（无论来自真实 LLM 还是内置引擎）必须经过此程序化检查，
@@ -259,6 +536,7 @@ export function verifyProposalWithGuardrails(params: {
   category: TaskCategory;
   annotations?: readonly InlineAnnotation[];
   patchErrors?: readonly PatchApplyError[];
+  protectedManualQuotes?: readonly string[];
 }): {
   passed: boolean;
   violations: GuardrailViolation[];
@@ -274,6 +552,7 @@ export function verifyProposalWithGuardrails(params: {
     category,
     annotations = [],
     patchErrors = [],
+    protectedManualQuotes = [],
   } = params;
 
   const violations: GuardrailViolation[] = [];
@@ -649,6 +928,60 @@ export function verifyProposalWithGuardrails(params: {
     }
   }
 
+  // 11. 共编手改与受保护原句护栏（防止 AI 提案未授权覆写用户手改段或受保护批注原句）
+  const normalizedProtected = protectedManualQuotes
+    .map((q) => normalizeLineEndings(q).trim())
+    .filter(Boolean);
+  if (normalizedProtected.length > 0) {
+    const allowedQuotes = annotations.map((a) => normalizeLineEndings(a.quote).trim()).filter(Boolean);
+    const normOrigBody = normalizeLineEndings(original.body);
+    const origMetaText = normalizeLineEndings(
+      `${original.frontmatter.description}\n${original.frontmatter.cardLead ?? ''}`,
+    );
+    const nextMetaText = normalizeLineEndings(
+      `${proposedFrontmatter.description}\n${proposedFrontmatter.cardLead ?? ''}`,
+    );
+
+    const bodyProtected = normalizedProtected.filter((q) => normOrigBody.includes(q));
+    const bodyConflict = detectManualEditConflicts({
+      baseBody: original.body,
+      userEditedBody: original.body,
+      candidateBody: proposedBody,
+      protectedQuotes: bodyProtected,
+      allowedModifiedQuotes: allowedQuotes,
+    });
+
+    const overwrittenQuotes = [...bodyConflict.overwrittenQuotes];
+    for (const q of normalizedProtected) {
+      if (normOrigBody.includes(q)) continue;
+      if (!origMetaText.includes(q)) continue;
+      if (!isProtectedQuotePreserved(q, nextMetaText, allowedQuotes) && !overwrittenQuotes.includes(q)) {
+        overwrittenQuotes.push(q);
+      }
+    }
+
+    if (overwrittenQuotes.length > 0) {
+      violations.push({
+        code: 'SCOPE_DRIFT',
+        severity: 'block',
+        rule: 'protect_manual_edits = true',
+        message: `检测到未授权改写用户手改或受保护原句（${formatConflictPreview(overwrittenQuotes)}，共 ${overwrittenQuotes.length} 处）；已阻断覆写，请保留人工改动或改用局部补丁。`,
+        evidence: `被覆写受保护片段：${overwrittenQuotes.join(' | ').slice(0, 160)}`,
+      });
+      checks.push({
+        name: 'CoeditGuard (手改保护)',
+        status: 'fail',
+        detail: `未授权改写 ${overwrittenQuotes.length} 处受保护原句`,
+      });
+    } else {
+      checks.push({
+        name: 'CoeditGuard (手改保护)',
+        status: 'pass',
+        detail: `全部 ${normalizedProtected.length} 处受保护原句完好保留`,
+      });
+    }
+  }
+
   const hasBlock = violations.some((v) => v.severity === 'block');
   return {
     passed: !hasBlock,
@@ -901,7 +1234,7 @@ export function parseMarkdownDocument(
 
   const frontmatter: ArticleFrontmatter = {
     title: fallback?.title ?? '未命名文章',
-    date: fallback?.date ?? '2026-12-23',
+    date: fallback?.date ?? getTodayIsoDate(),
     updated: fallback?.updated,
     description: fallback?.description ?? '',
     category: fallback?.category ?? '待归类',

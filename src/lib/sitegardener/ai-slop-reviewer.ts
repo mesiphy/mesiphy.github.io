@@ -7,8 +7,16 @@ import type {
   SiteArticle,
   TokenUsagePayload,
 } from './types.ts';
-import { pickStyleReferenceExcerpts } from './patcher.ts';
+import { pickStyleReferenceExcerpts, splitMarkdownIntoReviewChunks } from './patcher.ts';
 import { recordAiUsageEvent } from './usage.ts';
+
+interface RawSlopFlag {
+  quote?: string;
+  tag?: string;
+  reason?: string;
+  suggestion?: string;
+  referencePostTitle?: string;
+}
 
 interface SlopApiResponse {
   ok: boolean;
@@ -17,14 +25,61 @@ interface SlopApiResponse {
   usage?: TokenUsagePayload;
   elapsedMs?: number;
   summary?: string;
-  flags?: Array<{
-    quote?: string;
-    tag?: string;
-    reason?: string;
-    suggestion?: string;
-    referencePostTitle?: string;
-  }>;
+  flags?: RawSlopFlag[];
   error?: string;
+}
+
+function mergeTokenUsages(
+  usages: ReadonlyArray<TokenUsagePayload | undefined>,
+): TokenUsagePayload | undefined {
+  const valid = usages.filter((u): u is TokenUsagePayload => Boolean(u));
+  if (valid.length === 0) return undefined;
+
+  let promptTokens = 0;
+  let completionTokens = 0;
+  let totalTokens = 0;
+  let reasoningTokens = 0;
+  let cachedTokens = 0;
+  let reported = false;
+
+  for (const u of valid) {
+    const p = Math.max(0, Math.round(Number(u.promptTokens ?? 0) || 0));
+    const c = Math.max(0, Math.round(Number(u.completionTokens ?? 0) || 0));
+    const t = Math.max(0, Math.round(Number(u.totalTokens ?? 0) || 0)) || p + c;
+    promptTokens += p;
+    completionTokens += c;
+    totalTokens += t;
+    if (u.reasoningTokens && u.reasoningTokens > 0) {
+      reasoningTokens += Math.round(u.reasoningTokens);
+    }
+    if (u.cachedTokens && u.cachedTokens > 0) {
+      cachedTokens += Math.round(u.cachedTokens);
+    }
+    if (u.reported || t > 0) reported = true;
+  }
+
+  return {
+    promptTokens,
+    completionTokens,
+    totalTokens,
+    ...(reasoningTokens > 0 ? { reasoningTokens } : {}),
+    ...(cachedTokens > 0 ? { cachedTokens } : {}),
+    reported,
+  };
+}
+
+function dedupeRawSlopFlags(rawFlags: readonly RawSlopFlag[]): RawSlopFlag[] {
+  const deduped: RawSlopFlag[] = [];
+  const seenQuotes = new Set<string>();
+  for (const item of rawFlags) {
+    const q = (item.quote ?? '').replace(/\r\n/g, '\n').trim();
+    if (q) {
+      if (seenQuotes.has(q)) continue;
+      seenQuotes.add(q);
+    }
+    deduped.push(item);
+  }
+  return deduped;
 }
 
 const VALID_SLOP_TAGS: readonly AiSlopTag[] = [
@@ -64,8 +119,9 @@ export function verifyAndFilterSlopFlags(params: {
   lessons: readonly LessonItem[];
 }): { verified: AiSlopFlag[]; hallucinatedDropCount: number } {
   const { articleText, rawFlags, lessons } = params;
+  const normalizedArticleText = articleText.replace(/\r\n/g, '\n');
   const dismissedPatterns = lessons
-    .map((l) => l.allowedPattern?.trim())
+    .map((l) => l.allowedPattern?.replace(/\r\n/g, '\n').trim())
     .filter((p): p is string => Boolean(p));
 
   const verified: AiSlopFlag[] = [];
@@ -73,8 +129,8 @@ export function verifyAndFilterSlopFlags(params: {
   let hallucinatedDropCount = 0;
 
   rawFlags.forEach((item, idx) => {
-    const quote = (item.quote ?? '').trim();
-    if (!quote || quote.length < 4 || !articleText.includes(quote)) {
+    const quote = (item.quote ?? '').replace(/\r\n/g, '\n').trim();
+    if (!quote || quote.length < 4 || !normalizedArticleText.includes(quote)) {
       hallucinatedDropCount++;
       return;
     }
@@ -148,7 +204,7 @@ export function runDeterministicAiSlopReview(params: {
     {
       re: /(?:深度赋能|赋能|底层逻辑|宏大叙事|认知跃迁|范式跃迁|抓手|破局|新生态)/,
       tag: '空泛套话',
-      reason: '包含高频公关/AI 抽象热词，你在 15 篇已发布旧文（近 6 万字）中从未出现此类词汇。',
+      reason: '包含高频公关/AI 抽象热词，你在全部已发布文章中从未出现此类词汇。',
       suggestion: '换成具体的动作、代价或处境描述，去掉抽象热词。',
     },
     {
@@ -247,65 +303,187 @@ export async function runAiSlopReview(params: {
     }
   }
 
+  const chunks = splitMarkdownIntoReviewChunks(article.body, 10_000, 4);
+  const serializedLessons = lessons.map((l) => ({
+    id: l.id,
+    rule: l.rule,
+    bannedTerms: l.bannedTerms,
+    allowedPattern: l.allowedPattern,
+    badExample: l.badExample,
+    goodExample: l.goodExample,
+  }));
+
+  const requestChunk = async (
+    bodyText: string,
+    includeMeta: boolean,
+  ): Promise<{ resOk: boolean; data: SlopApiResponse | null }> => {
+    try {
+      const res = await fetch('/api/sitegardener', {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({
+          action: 'review-ai-slop',
+          article: {
+            title: article.frontmatter.title,
+            category: article.frontmatter.category,
+            description: includeMeta ? article.frontmatter.description : '',
+            cardLead: includeMeta ? (article.frontmatter.cardLead ?? '') : '',
+            body: bodyText,
+          },
+          styleReferences: refs,
+          lessons: serializedLessons,
+        }),
+      });
+      const data = (await res.json()) as SlopApiResponse;
+      return { resOk: res.ok, data };
+    } catch {
+      return { resOk: false, data: null };
+    }
+  };
+
   try {
-    const res = await fetch('/api/sitegardener', {
-      method: 'POST',
-      headers,
-      body: JSON.stringify({
-        action: 'review-ai-slop',
-        article: {
-          title: article.frontmatter.title,
-          category: article.frontmatter.category,
-          description: article.frontmatter.description,
-          cardLead: article.frontmatter.cardLead ?? '',
-          body: article.body.slice(0, 12_000),
-        },
-        styleReferences: refs,
-        lessons: lessons.map((l) => ({
-          id: l.id,
-          rule: l.rule,
-          bannedTerms: l.bannedTerms,
-          allowedPattern: l.allowedPattern,
-          badExample: l.badExample,
-          goodExample: l.goodExample,
-        })),
-      }),
+    // 单片路径：与原有行为保持一致
+    if (chunks.length <= 1) {
+      const { resOk, data } = await requestChunk(chunks[0]?.text ?? article.body, true);
+      if (data && (data.usage || (resOk && data.ok))) {
+        recordAiUsageEvent({
+          action: 'review-ai-slop',
+          providerLabel: data.providerLabel ?? llmConfig.serverProviderLabel,
+          model: data.model ?? llmConfig.serverModel,
+          targetLabel: article.frontmatter.title,
+          usage: data.usage,
+          elapsedMs: data.elapsedMs,
+        });
+      }
+      if (!resOk || !data?.ok || !Array.isArray(data.flags)) {
+        return runDeterministicAiSlopReview({ article, revisionId, allArticles, lessons });
+      }
+
+      const { verified, hallucinatedDropCount } = verifyAndFilterSlopFlags({
+        articleText: fullText,
+        rawFlags: data.flags,
+        lessons,
+      });
+
+      return {
+        articleId: article.id,
+        revisionId,
+        modelName: data.model ?? llmConfig.serverModel,
+        usedLiveLlm: true,
+        referencePosts: refs.map((r) => r.title),
+        flags: verified,
+        hallucinatedDropCount,
+        summary:
+          data.summary?.trim() ||
+          (verified.length === 0
+            ? '未检出明显的模板化或生硬润色痕迹，整体表达贴近你过往文章语感。'
+            : `对照你的旧文标出 ${verified.length} 处疑似模板化表达，请你决定是否手改或忽略。`),
+        timestamp: nowStamp(),
+      };
+    }
+
+    // 多片并发路径（最多 4 片）：按 H2 自然边界全覆盖审校，不截断后半段
+    const startedAt = Date.now();
+    const settled = await Promise.all(
+      chunks.map((chunk, idx) => requestChunk(chunk.text, idx === 0)),
+    );
+
+    const mergedUsage = mergeTokenUsages(settled.map((r) => r.data?.usage));
+    const succeededIndices: number[] = [];
+    let resolvedProviderLabel: string | undefined;
+    let resolvedModel: string | undefined;
+    let maxElapsedMs = 0;
+
+    settled.forEach((item, idx) => {
+      if (item.data?.providerLabel && !resolvedProviderLabel) {
+        resolvedProviderLabel = item.data.providerLabel;
+      }
+      if (item.data?.model && !resolvedModel) {
+        resolvedModel = item.data.model;
+      }
+      if (typeof item.data?.elapsedMs === 'number' && item.data.elapsedMs > maxElapsedMs) {
+        maxElapsedMs = item.data.elapsedMs;
+      }
+      if (item.resOk && item.data?.ok && Array.isArray(item.data.flags)) {
+        succeededIndices.push(idx);
+      }
     });
 
-    const data = (await res.json()) as SlopApiResponse;
-    if (data.usage || (res.ok && data.ok)) {
+    if (mergedUsage || succeededIndices.length > 0) {
       recordAiUsageEvent({
         action: 'review-ai-slop',
-        providerLabel: data.providerLabel ?? llmConfig.serverProviderLabel,
-        model: data.model ?? llmConfig.serverModel,
+        providerLabel: resolvedProviderLabel ?? llmConfig.serverProviderLabel,
+        model: resolvedModel ?? llmConfig.serverModel,
         targetLabel: article.frontmatter.title,
-        usage: data.usage,
-        elapsedMs: data.elapsedMs,
+        usage: mergedUsage,
+        elapsedMs: maxElapsedMs > 0 ? maxElapsedMs : Date.now() - startedAt,
       });
     }
-    if (!res.ok || !data.ok || !Array.isArray(data.flags)) {
+
+    if (succeededIndices.length === 0) {
       return runDeterministicAiSlopReview({ article, revisionId, allArticles, lessons });
     }
 
+    const succeededSet = new Set(succeededIndices);
+    const combinedRawFlags: RawSlopFlag[] = [];
+    chunks.forEach((chunk, idx) => {
+      if (succeededSet.has(idx)) {
+        const flags = settled[idx].data?.flags ?? [];
+        combinedRawFlags.push(...flags);
+      } else {
+        // 对个别网络失败分片补齐确定性规则扫描，避免产生漏检盲区
+        const fallbackChunkArticle: SiteArticle = {
+          ...article,
+          frontmatter:
+            idx === 0
+              ? article.frontmatter
+              : { ...article.frontmatter, description: '', cardLead: '' },
+          body: chunk.text,
+        };
+        const fallbackReport = runDeterministicAiSlopReview({
+          article: fallbackChunkArticle,
+          revisionId,
+          allArticles,
+          lessons,
+        });
+        for (const f of fallbackReport.flags) {
+          combinedRawFlags.push({
+            quote: f.quote,
+            tag: f.tag,
+            reason: f.reason,
+            suggestion: f.suggestion,
+            referencePostTitle: f.referencePostTitle,
+          });
+        }
+      }
+    });
+
+    const dedupedRawFlags = dedupeRawSlopFlags(combinedRawFlags);
     const { verified, hallucinatedDropCount } = verifyAndFilterSlopFlags({
       articleText: fullText,
-      rawFlags: data.flags,
+      rawFlags: dedupedRawFlags,
       lessons,
     });
+
+    const coverageTag =
+      succeededIndices.length === chunks.length
+        ? `已分段全覆盖审校（共 ${chunks.length} 段）`
+        : `已分段全覆盖审校（共 ${chunks.length} 段，在线完成 ${succeededIndices.length} 段，其余已本地兜底）`;
+
+    const summary =
+      verified.length === 0
+        ? `${coverageTag}，未检出明显的模板化或生硬润色痕迹，整体表达贴近你过往文章语感。`
+        : `${coverageTag}，对照你的旧文标出 ${verified.length} 处疑似模板化表达，请你决定是否手改或忽略。`;
 
     return {
       articleId: article.id,
       revisionId,
-      modelName: data.model ?? llmConfig.serverModel,
+      modelName: resolvedModel ?? llmConfig.serverModel,
       usedLiveLlm: true,
       referencePosts: refs.map((r) => r.title),
       flags: verified,
       hallucinatedDropCount,
-      summary:
-        data.summary?.trim() ||
-        (verified.length === 0
-          ? '未检出明显的模板化或生硬润色痕迹，整体表达贴近你过往文章语感。'
-          : `对照你的旧文标出 ${verified.length} 处疑似模板化表达，请你决定是否手改或忽略。`),
+      summary,
       timestamp: nowStamp(),
     };
   } catch {
