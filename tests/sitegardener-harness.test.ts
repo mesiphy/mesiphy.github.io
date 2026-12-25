@@ -92,6 +92,7 @@ import {
   saveRevisionsToIdb,
 } from '../src/lib/sitegardener/storage-idb.ts';
 import { renderPaMarkdown } from '../src/lib/sitegardener/ui-utils.ts';
+import { buildActionCardsSummaryFollowupPrompt } from '../src/lib/sitegardener/pa-controller.ts';
 import {
   buildDraftPrPreview,
   buildUpstreamResponsesBody,
@@ -2324,6 +2325,14 @@ test('Worker 流式工具兼容 omitReasoningEffort 与离线 PA 卡片标题避
     true,
   );
   assert.equal(
+    shouldUseResponsesApiForStream('gpt-6.3-astra', 'https://api.openai.com/v1', false, true),
+    true,
+  );
+  assert.equal(
+    shouldUseResponsesApiForStream('gpt-6.3-astra', 'https://api.openai.com/v1', false, false),
+    false,
+  );
+  assert.equal(
     shouldUseResponsesApiForStream('kimi-k2-turbo-preview', 'https://api.moonshot.cn/v1', true),
     false,
   );
@@ -2353,6 +2362,47 @@ test('Worker 流式工具兼容 omitReasoningEffort 与离线 PA 卡片标题避
   assert.equal(respInput.length, 3);
   assert.equal(respInput[1].type, 'function_call');
   assert.equal(respInput[2].type, 'function_call_output');
+
+  const followupPrompt = buildActionCardsSummaryFollowupPrompt([
+    {
+      id: 'act-1',
+      kind: 'add_reminder',
+      label: '新增发布前提醒',
+      detail: '每次发文前检查 tags 是否在受控词表内',
+      status: 'pending',
+      payload: { reminderTitle: '检查 tags 是否在受控词表内' },
+    },
+  ]);
+  assert.ok(followupPrompt.includes('尚未执行'));
+  assert.ok(followupPrompt.includes('新增发布前提醒'));
+  assert.ok(followupPrompt.includes('不要再调用任何工具'));
+
+  const followupResponsesBody = buildUpstreamResponsesBody({
+    model: 'gpt-6.3-astra',
+    effort: 'low',
+    maxTokens: 4096,
+    allowTools: false,
+    messages: [
+      { role: 'system', content: '站点 PA 提示词' },
+      { role: 'user', content: '检查《目标工程》并加一条提醒' },
+      {
+        role: 'assistant',
+        content: null,
+        tool_calls: [
+          { id: 'call_2', type: 'function', function: { name: 'run_publish_review', arguments: '{}' } },
+        ],
+      },
+      { role: 'tool', tool_call_id: 'call_2', content: '{"issues":2}' },
+      { role: 'user', content: followupPrompt },
+    ],
+  });
+  assert.equal('tools' in followupResponsesBody, false);
+  assert.equal('tool_choice' in followupResponsesBody, false);
+  const followupInput = followupResponsesBody.input as Array<Record<string, unknown>>;
+  assert.equal(followupInput.length, 4);
+  assert.equal(followupInput[1].type, 'function_call');
+  assert.equal(followupInput[2].type, 'function_call_output');
+  assert.equal(followupInput[3].role, 'user');
 
   const customDraft = parseCustomMarkdown(CUSTOM_MARKDOWN_PRESET, 'agent-blog-pitfalls.md');
   const scan = runInspectionCycle({

@@ -111,6 +111,25 @@ export function renderPaSlashMenuMarkup(
     </div>`;
 }
 
+/** 当模型仅发出 L2 待审批操作卡而省略自然语言正文时，构造无工具纯文本收口续流提示 */
+export function buildActionCardsSummaryFollowupPrompt(
+  actions: readonly PaActionCard[],
+): string {
+  const pendingCardsSummary = actions
+    .map(
+      (card, idx) =>
+        `${idx + 1}. ${card.label}${card.detail ? `（${card.detail}）` : ''}`,
+    )
+    .join('\n');
+  return [
+    '[系统衔接：待确认操作卡已生成，尚未执行]',
+    '前端已向站主展示以下待确认审批卡（需站主点击「确认执行」后才会生效）：',
+    pendingCardsSummary,
+    '',
+    '请不要再调用任何工具，也不要声称以上操作已经执行完毕。请结合前面已获取的站点与工具核查事实，直接用简洁、平实的中文完整回答站主上一条消息中的所有问题，并明确说明权限边界（例如不会直接修改仓库或合并推送 main 分支），最后简短提醒站主可核对并确认下方操作卡。',
+  ].join('\n');
+}
+
 /** 渲染单条助手消息的思考过程 + 工具调用轨迹（供整页渲染与流式局部 DOM 更新共用，单一真源） */
 export function renderPaTraceBlockMarkup(msg: PaChatMessage): string {
   const thinking = msg.thinking?.trim() ?? '';
@@ -938,9 +957,12 @@ export function createPaController(
         },
       };
 
-      for (let round = 0; round <= MAX_TOOL_ROUNDS; round += 1) {
-        if (abortController.signal.aborted) break;
+      let summaryFollowupDone = false;
 
+      const runSingleStreamRound = async (
+        effectiveToolRound: number,
+        isInitialRound: boolean,
+      ) => {
         let roundDelta = '';
         let roundHadContentBefore = assistantMsg.content.trim().length > 0;
 
@@ -949,10 +971,10 @@ export function createPaController(
           command: parsed.command,
           referenced: attached,
           siteSnapshot: slimSnapshot,
-          toolRound: round,
+          toolRound: effectiveToolRound,
           llmConfig: getState().llmConfig,
           signal: abortController.signal,
-          fallbackContext: round === 0 ? fallbackContext : undefined,
+          fallbackContext: isInitialRound ? fallbackContext : undefined,
           onMeta: (meta) => {
             assistantMsg.modelName = meta.model;
             assistantMsg.usedLiveLlm = true;
@@ -979,14 +1001,26 @@ export function createPaController(
           },
         });
 
-        assistantMsg.modelName = streamRes.modelName || assistantMsg.modelName;
-        assistantMsg.usedLiveLlm = streamRes.usedLiveLlm;
+        if (streamRes.modelName) {
+          assistantMsg.modelName = streamRes.modelName;
+        }
+        if (streamRes.usedLiveLlm || isInitialRound) {
+          assistantMsg.usedLiveLlm = streamRes.usedLiveLlm;
+        }
         if (streamRes.fallbackNotice) {
           fallbackNotice = streamRes.fallbackNotice;
         }
         if (streamRes.actionCards.length > 0) {
           assistantMsg.actions = mergeActionCards(assistantMsg.actions, streamRes.actionCards);
         }
+
+        return { streamRes, roundDelta };
+      };
+
+      for (let round = 0; round <= MAX_TOOL_ROUNDS; round += 1) {
+        if (abortController.signal.aborted) break;
+
+        const { streamRes, roundDelta } = await runSingleStreamRound(round, round === 0);
 
         if (streamRes.aborted || abortController.signal.aborted) {
           break;
@@ -1079,6 +1113,26 @@ export function createPaController(
             });
           }
           continue;
+        }
+
+        // 若模型仅产出 L2 待确认审批卡而未同步输出正文，追加 1 轮无工具（MAX_TOOL_ROUNDS）纯文本收口续流
+        if (
+          streamRes.usedLiveLlm &&
+          !assistantMsg.content.trim() &&
+          (assistantMsg.actions ?? []).length > 0 &&
+          !summaryFollowupDone &&
+          !abortController.signal.aborted
+        ) {
+          summaryFollowupDone = true;
+          loopMessages.push({
+            role: 'user',
+            content: buildActionCardsSummaryFollowupPrompt(assistantMsg.actions ?? []),
+          });
+          const followup = await runSingleStreamRound(MAX_TOOL_ROUNDS, false);
+          if (!followup.streamRes.ok && !followup.streamRes.aborted && followup.streamRes.error) {
+            lastStreamError = followup.streamRes.error;
+            fallbackNotice = `补充文字总结失败（${followup.streamRes.error}），已保留待确认操作卡。`;
+          }
         }
 
         break;

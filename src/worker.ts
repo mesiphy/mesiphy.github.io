@@ -1316,13 +1316,14 @@ export function buildUpstreamStreamBody(params: {
   return base;
 }
 
-/** OpenAI 推理模型在启用 function tools 时需走 /v1/responses 端点以规避 Chat Completions 的 reasoning_effort 冲突 */
+/** OpenAI 推理模型在启用 function tools 或携带工具调用历史时需走 /v1/responses 端点以规避 Chat Completions 冲突 */
 export function shouldUseResponsesApiForStream(
   model: string,
   baseUrl: string,
   allowTools: boolean,
+  hasToolHistory = false,
 ): boolean {
-  if (!allowTools || !isReasoningModel(model)) return false;
+  if ((!allowTools && !hasToolHistory) || !isReasoningModel(model)) return false;
   try {
     const parsed = new URL(baseUrl);
     return parsed.hostname === 'api.openai.com';
@@ -1611,7 +1612,7 @@ function buildPaStreamSystemPrompt(siteSnapshot?: Record<string, unknown>): stri
     '工具使用原则：',
     '1. 遇到需要核对正文原句、全站检索、健康度明细、提案详情或既有报告时，主动调用 L0 只读工具（read_article_section / search_site_posts / get_site_health / list_proposals / get_article_reports）。',
     '2. 当用户要求检查 AI 痕迹、发布前完整性、跨篇关联或规则误伤回归时，调用对应的 L1 专项分析工具（run_ai_slop_review / run_publish_review / run_cross_post_check / run_rule_regression）。',
-    '3. 当需要执行文章局部补丁、新建草稿骨架、准备 Draft PR、增删提醒、沉淀规则、暂缓提案、打开工作区或全站重扫时，必须调用对应 L2 写操作工具生成待审批卡片交由站主确认；绝不要声称已直接修改仓库或文件。',
+    '3. 当需要执行文章局部补丁、新建草稿骨架、准备 Draft PR、增删提醒、沉淀规则、暂缓提案、打开工作区或全站重扫时，必须调用对应 L2 写操作工具生成待审批卡片交由站主确认；绝不要声称已直接修改仓库或文件。调用 L2 待审批卡片工具时，请在同一轮同步输出完整的中文分析与答复正文（包含核对依据、权限边界与后续建议），不要只发工具调用而省略文字回复。',
     '4. 拿到工具结果后，用简洁自然的中文 Markdown 输出结论，避免泄露内部工具函数名或机器报错栈。',
     '',
     SITE_TASTE_BASELINE,
@@ -1772,10 +1773,16 @@ async function handlePaChatStream(
     request.signal.addEventListener('abort', onClientAbort, { once: true });
   }
 
+  const hasToolHistory = messages.some(
+    (msg) =>
+      msg.role === 'tool' ||
+      (msg.role === 'assistant' && Array.isArray(msg.tool_calls) && msg.tool_calls.length > 0),
+  );
   let activeEndpoint: 'chat' | 'responses' = shouldUseResponsesApiForStream(
     activeCfg.model,
     activeCfg.baseUrl,
     allowTools,
+    hasToolHistory,
   )
     ? 'responses'
     : 'chat';
@@ -1839,7 +1846,7 @@ async function handlePaChatStream(
       const errText = await upstream.text();
       const shouldSwitchToResponses =
         activeEndpoint === 'chat' &&
-        allowTools &&
+        (allowTools || hasToolHistory) &&
         /\/v1\/responses/i.test(errText);
       const toolsEffortConflict =
         activeEndpoint === 'chat' &&
