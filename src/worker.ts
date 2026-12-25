@@ -1201,6 +1201,8 @@ interface RawUsageShape {
   output_tokens?: number;
   prompt_tokens_details?: { cached_tokens?: number };
   completion_tokens_details?: { reasoning_tokens?: number };
+  input_tokens_details?: { cached_tokens?: number };
+  output_tokens_details?: { reasoning_tokens?: number };
 }
 
 function normalizeUsage(rawUsage?: RawUsageShape): NormalizedTokenUsage {
@@ -1208,8 +1210,17 @@ function normalizeUsage(rawUsage?: RawUsageShape): NormalizedTokenUsage {
   const completionTokens = Number(rawUsage?.completion_tokens ?? rawUsage?.output_tokens ?? 0) || 0;
   const totalTokens = Number(rawUsage?.total_tokens ?? 0) || promptTokens + completionTokens;
   const reasoningTokens =
-    Number(rawUsage?.completion_tokens_details?.reasoning_tokens ?? 0) || undefined;
-  const cachedTokens = Number(rawUsage?.prompt_tokens_details?.cached_tokens ?? 0) || undefined;
+    Number(
+      rawUsage?.completion_tokens_details?.reasoning_tokens ??
+        rawUsage?.output_tokens_details?.reasoning_tokens ??
+        0,
+    ) || undefined;
+  const cachedTokens =
+    Number(
+      rawUsage?.prompt_tokens_details?.cached_tokens ??
+        rawUsage?.input_tokens_details?.cached_tokens ??
+        0,
+    ) || undefined;
   return {
     promptTokens,
     completionTokens,
@@ -1303,6 +1314,111 @@ export function buildUpstreamStreamBody(params: {
   }
 
   return base;
+}
+
+/** OpenAI 推理模型在启用 function tools 时需走 /v1/responses 端点以规避 Chat Completions 的 reasoning_effort 冲突 */
+export function shouldUseResponsesApiForStream(
+  model: string,
+  baseUrl: string,
+  allowTools: boolean,
+): boolean {
+  if (!allowTools || !isReasoningModel(model)) return false;
+  try {
+    const parsed = new URL(baseUrl);
+    return parsed.hostname === 'api.openai.com';
+  } catch {
+    return false;
+  }
+}
+
+/** 将标准 Chat Completions 消息序列与工具列表无损转换为 OpenAI /v1/responses 流式请求体 */
+export function buildUpstreamResponsesBody(params: {
+  model: string;
+  messages: Array<Record<string, unknown>>;
+  effort: 'low' | 'medium' | 'high';
+  maxTokens: number;
+  allowTools?: boolean;
+}): Record<string, unknown> {
+  const { model, messages, effort, maxTokens, allowTools = true } = params;
+  const instructionParts: string[] = [];
+  const input: Array<Record<string, unknown>> = [];
+
+  for (const msg of messages) {
+    const role = typeof msg.role === 'string' ? msg.role : '';
+    if (role === 'system') {
+      if (typeof msg.content === 'string' && msg.content.trim()) {
+        instructionParts.push(msg.content.trim());
+      }
+      continue;
+    }
+    if (role === 'user') {
+      input.push({
+        role: 'user',
+        content: typeof msg.content === 'string' ? msg.content : '',
+      });
+      continue;
+    }
+    if (role === 'assistant') {
+      if (typeof msg.content === 'string' && msg.content.trim()) {
+        input.push({
+          role: 'assistant',
+          content: msg.content,
+        });
+      }
+      if (Array.isArray(msg.tool_calls)) {
+        for (const tc of msg.tool_calls) {
+          if (!tc || typeof tc !== 'object') continue;
+          const callObj = tc as {
+            id?: unknown;
+            function?: { name?: unknown; arguments?: unknown };
+          };
+          const callId = typeof callObj.id === 'string' ? callObj.id.trim() : '';
+          const name = typeof callObj.function?.name === 'string' ? callObj.function.name.trim() : '';
+          if (!callId || !name) continue;
+          input.push({
+            type: 'function_call',
+            call_id: callId,
+            name,
+            arguments: typeof callObj.function?.arguments === 'string' ? callObj.function.arguments : '{}',
+          });
+        }
+      }
+      continue;
+    }
+    if (role === 'tool') {
+      const callId = typeof msg.tool_call_id === 'string' ? msg.tool_call_id.trim() : '';
+      if (!callId) continue;
+      input.push({
+        type: 'function_call_output',
+        call_id: callId,
+        output: typeof msg.content === 'string' ? msg.content : '{}',
+      });
+    }
+  }
+
+  const body: Record<string, unknown> = {
+    model,
+    stream: true,
+    max_output_tokens: maxTokens,
+    input,
+  };
+
+  if (instructionParts.length > 0) {
+    body.instructions = instructionParts.join('\n\n');
+  }
+  if (isReasoningModel(model)) {
+    body.reasoning = { effort };
+  }
+  if (allowTools) {
+    body.tools = PA_STREAM_TOOLS.map((t) => ({
+      type: 'function',
+      name: t.function.name,
+      description: t.function.description,
+      parameters: t.function.parameters,
+    }));
+    body.tool_choice = 'auto';
+  }
+  return body;
 }
 
 /** 凝聚 .sitegardener/SOUL.md 与 LESSONS.md（L-01~L-19）的紧凑长期品味约束（单源复用） */
@@ -1614,8 +1730,10 @@ async function fetchUpstreamStreamOnce(params: {
   apiKey: string;
   body: Record<string, unknown>;
   signal: AbortSignal;
+  endpoint?: 'chat' | 'responses';
 }): Promise<Response> {
-  return fetch(`${params.baseUrl}/chat/completions`, {
+  const path = params.endpoint === 'responses' ? '/responses' : '/chat/completions';
+  return fetch(`${params.baseUrl}${path}`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -1654,7 +1772,16 @@ async function handlePaChatStream(
     request.signal.addEventListener('abort', onClientAbort, { once: true });
   }
 
+  let activeEndpoint: 'chat' | 'responses' = shouldUseResponsesApiForStream(
+    activeCfg.model,
+    activeCfg.baseUrl,
+    allowTools,
+  )
+    ? 'responses'
+    : 'chat';
+
   const requestWithConnectTimeout = async (
+    endpoint: 'chat' | 'responses',
     includeStreamOptions: boolean,
     omitReasoningEffort: boolean,
   ): Promise<Response> => {
@@ -1664,19 +1791,30 @@ async function handlePaChatStream(
     }, UPSTREAM_CONNECT_TIMEOUT_MS);
 
     try {
+      const body =
+        endpoint === 'responses'
+          ? buildUpstreamResponsesBody({
+              model: activeCfg.model,
+              messages,
+              effort,
+              maxTokens: 4096,
+              allowTools,
+            })
+          : buildUpstreamStreamBody({
+              model: activeCfg.model,
+              messages,
+              effort,
+              maxTokens: 3072,
+              includeStreamOptions,
+              allowTools,
+              omitReasoningEffort,
+            });
       return await fetchUpstreamStreamOnce({
         baseUrl: activeCfg.baseUrl,
         apiKey: activeCfg.apiKey,
-        body: buildUpstreamStreamBody({
-          model: activeCfg.model,
-          messages,
-          effort,
-          maxTokens: 3072,
-          includeStreamOptions,
-          allowTools,
-          omitReasoningEffort,
-        }),
+        body,
         signal: upstreamController.signal,
+        endpoint,
       });
     } finally {
       clearTimeout(connectTimer);
@@ -1687,24 +1825,44 @@ async function handlePaChatStream(
   let includeStreamOptions = true;
   let omitReasoningEffort = false;
   try {
-    upstream = await requestWithConnectTimeout(includeStreamOptions, omitReasoningEffort);
+    upstream = await requestWithConnectTimeout(
+      activeEndpoint,
+      includeStreamOptions,
+      omitReasoningEffort,
+    );
 
-    // 兼容两类上游 400 协议差异：
-    // 1) 部分推理模型在 Chat Completions 启用 function tools 时拒绝同时传 reasoning_effort；
-    // 2) 部分兼容网关不支持 stream_options。最多精准降级重试 2 次。
+    // 兼容上游 400 协议差异：
+    // 1) Chat Completions 中推理模型启用 tools 与 reasoning_effort 冲突且提示支持 /v1/responses 时自动切换 Responses API；
+    // 2) 仅拒绝显式 reasoning_effort 时降级省略；
+    // 3) 不支持 stream_options 时降级省略。最多重试 2 次。
     for (let compatAttempt = 0; compatAttempt < 2 && upstream.status === 400; compatAttempt += 1) {
       const errText = await upstream.text();
+      const shouldSwitchToResponses =
+        activeEndpoint === 'chat' &&
+        allowTools &&
+        /\/v1\/responses/i.test(errText);
       const toolsEffortConflict =
+        activeEndpoint === 'chat' &&
+        !shouldSwitchToResponses &&
         !omitReasoningEffort &&
         allowTools &&
         /reasoning_effort/i.test(errText) &&
         /tools?/i.test(errText);
-      const streamOptsUnsupported = includeStreamOptions && /stream_options/i.test(errText);
+      const streamOptsUnsupported =
+        activeEndpoint === 'chat' && includeStreamOptions && /stream_options/i.test(errText);
 
-      if ((toolsEffortConflict || streamOptsUnsupported) && !request.signal.aborted) {
+      if (
+        (shouldSwitchToResponses || toolsEffortConflict || streamOptsUnsupported) &&
+        !request.signal.aborted
+      ) {
+        if (shouldSwitchToResponses) activeEndpoint = 'responses';
         if (toolsEffortConflict) omitReasoningEffort = true;
         if (streamOptsUnsupported) includeStreamOptions = false;
-        upstream = await requestWithConnectTimeout(includeStreamOptions, omitReasoningEffort);
+        upstream = await requestWithConnectTimeout(
+          activeEndpoint,
+          includeStreamOptions,
+          omitReasoningEffort,
+        );
       } else {
         request.signal.removeEventListener('abort', onClientAbort);
         const detail = extractUpstreamErrorDetail(errText);
@@ -1801,6 +1959,24 @@ async function handlePaChatStream(
     if (!dataStr || dataStr === '[DONE]') return;
 
     let parsed: {
+      type?: string;
+      delta?: unknown;
+      arguments?: string;
+      output_index?: number;
+      item?: {
+        type?: string;
+        id?: string;
+        call_id?: string;
+        name?: string;
+        arguments?: string;
+      };
+      response?: {
+        model?: string;
+        usage?: RawUsageShape;
+        status?: string;
+        error?: { message?: string };
+        incomplete_details?: { reason?: string };
+      };
       error?: string | { message?: string; code?: string | number; type?: string };
       model?: string;
       usage?: RawUsageShape;
@@ -1838,6 +2014,82 @@ async function handlePaChatStream(
       streamErrored = true;
       finishReason = 'error';
       emitEvent(controller, 'error', { error: errMsg.slice(0, 240) });
+      return;
+    }
+
+    // OpenAI /v1/responses SSE 事件处理
+    if (activeEndpoint === 'responses' && typeof parsed.type === 'string') {
+      if (parsed.type === 'response.output_text.delta' && typeof parsed.delta === 'string' && parsed.delta) {
+        emitEvent(controller, 'delta', { text: parsed.delta });
+        return;
+      }
+      if (
+        (parsed.type === 'response.reasoning_summary_text.delta' ||
+          parsed.type === 'response.reasoning_text.delta') &&
+        typeof parsed.delta === 'string' &&
+        parsed.delta
+      ) {
+        emitEvent(controller, 'thinking', { text: parsed.delta });
+        return;
+      }
+      if (parsed.type === 'response.output_item.added' && parsed.item?.type === 'function_call') {
+        const idx = typeof parsed.output_index === 'number' ? parsed.output_index : toolAccumulator.size;
+        toolAccumulator.set(idx, {
+          id: parsed.item.call_id || parsed.item.id || `call_${Date.now()}_${idx}`,
+          name: parsed.item.name ?? '',
+          arguments: parsed.item.arguments ?? '',
+        });
+        return;
+      }
+      if (parsed.type === 'response.function_call_arguments.delta' && typeof parsed.delta === 'string') {
+        const idx = typeof parsed.output_index === 'number' ? parsed.output_index : 0;
+        const acc = toolAccumulator.get(idx);
+        if (acc) {
+          acc.arguments += parsed.delta;
+        }
+        return;
+      }
+      if (parsed.type === 'response.function_call_arguments.done' && typeof parsed.arguments === 'string') {
+        const idx = typeof parsed.output_index === 'number' ? parsed.output_index : 0;
+        const acc = toolAccumulator.get(idx);
+        if (acc) {
+          acc.arguments = parsed.arguments;
+        }
+        return;
+      }
+      if (parsed.type === 'response.output_item.done' && parsed.item?.type === 'function_call') {
+        const idx = typeof parsed.output_index === 'number' ? parsed.output_index : 0;
+        const prev = toolAccumulator.get(idx);
+        toolAccumulator.set(idx, {
+          id: parsed.item.call_id || prev?.id || parsed.item.id || `call_${Date.now()}_${idx}`,
+          name: parsed.item.name || prev?.name || '',
+          arguments:
+            typeof parsed.item.arguments === 'string' ? parsed.item.arguments : (prev?.arguments ?? ''),
+        });
+        return;
+      }
+      if (parsed.type === 'response.completed' || parsed.type === 'response.incomplete') {
+        if (typeof parsed.response?.model === 'string' && parsed.response.model.trim()) {
+          resolvedModel = parsed.response.model.trim();
+        }
+        if (parsed.response?.usage) {
+          latestUsage = normalizeUsage(parsed.response.usage);
+        }
+        finishReason =
+          parsed.type === 'response.incomplete'
+            ? (parsed.response?.incomplete_details?.reason ?? 'length')
+            : toolAccumulator.size > 0
+              ? 'tool_calls'
+              : 'stop';
+        return;
+      }
+      if (parsed.type === 'response.failed') {
+        const errMsg = parsed.response?.error?.message?.trim() || '模型上游流式响应执行失败';
+        streamErrored = true;
+        finishReason = 'error';
+        emitEvent(controller, 'error', { error: errMsg.slice(0, 240) });
+        return;
+      }
       return;
     }
 

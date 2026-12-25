@@ -94,9 +94,11 @@ import {
 import { renderPaMarkdown } from '../src/lib/sitegardener/ui-utils.ts';
 import {
   buildDraftPrPreview,
+  buildUpstreamResponsesBody,
   buildUpstreamStreamBody,
   convertToolCallToActionCard,
   resolveActorContext,
+  shouldUseResponsesApiForStream,
   signHmacPayload,
   validatePrFilePaths,
   verifyHmacSignature,
@@ -2316,6 +2318,41 @@ test('Worker 流式工具兼容 omitReasoningEffort 与离线 PA 卡片标题避
   assert.equal('reasoning_effort' in compatBody, false);
   assert.equal(compatBody.max_completion_tokens, 3072);
   assert.ok(Array.isArray(compatBody.tools));
+
+  assert.equal(
+    shouldUseResponsesApiForStream('gpt-6.3-astra', 'https://api.openai.com/v1', true),
+    true,
+  );
+  assert.equal(
+    shouldUseResponsesApiForStream('kimi-k2-turbo-preview', 'https://api.moonshot.cn/v1', true),
+    false,
+  );
+  const responsesBody = buildUpstreamResponsesBody({
+    model: 'gpt-6.3-astra',
+    effort: 'low',
+    maxTokens: 4096,
+    allowTools: true,
+    messages: [
+      { role: 'system', content: '站点 PA 提示词' },
+      { role: 'user', content: '查健康度' },
+      {
+        role: 'assistant',
+        content: null,
+        tool_calls: [
+          { id: 'call_1', type: 'function', function: { name: 'get_site_health', arguments: '{}' } },
+        ],
+      },
+      { role: 'tool', tool_call_id: 'call_1', content: '{"score":97}' },
+    ],
+  });
+  assert.equal(responsesBody.instructions, '站点 PA 提示词');
+  assert.deepEqual(responsesBody.reasoning, { effort: 'low' });
+  assert.equal(responsesBody.max_output_tokens, 4096);
+  assert.ok(Array.isArray(responsesBody.tools) && responsesBody.tools.length > 0);
+  const respInput = responsesBody.input as Array<Record<string, unknown>>;
+  assert.equal(respInput.length, 3);
+  assert.equal(respInput[1].type, 'function_call');
+  assert.equal(respInput[2].type, 'function_call_output');
 
   const customDraft = parseCustomMarkdown(CUSTOM_MARKDOWN_PRESET, 'agent-blog-pitfalls.md');
   const scan = runInspectionCycle({
