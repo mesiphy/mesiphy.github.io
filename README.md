@@ -45,6 +45,7 @@ push 到 `main` 之后 GitHub Actions 自动构建部署；接入 Cloudflare Git
 ## 目录结构
 
 ```
+.sitegardener/          SiteGardener 透明契约真源（GOAL.md / SOUL.md / LESSONS.md / GUARDRAILS.json / HEARTBEAT.md）
 content/posts/          文章源文件（纯 Markdown，刻意放在 src/ 外，方便整体迁移）
 content/albums/         专辑元数据和介绍
 content/music/          单曲元数据和感想
@@ -82,6 +83,8 @@ wrangler.jsonc          Cloudflare Workers 静态托管配置
 | 行迹 `/about/` | 站主自述、站内足迹统计与联系方式。修改自述请编辑 `src/pages/about.astro`，修改公开邮箱请编辑 `src/consts.ts` 中的 `PUBLIC_EMAIL`。 |
 | 留声 `/music/` | 歌曲卡片、曲目搜索、标签筛选与专辑入口。专辑在 `/music/albums/<id>/`，单曲与感想在 `/music/<id>/`。 |
 | 星图 `/graph/` | 按三脉与共享母题标签浏览文章。星图的维护方式见下文。 |
+| SiteGardener `/sitegardener/` | 个人站持续维护工作台，支持站点 PA 对话、Patch-First 局部修订、独立 AI 痕迹检测、跨篇对照、写时黄金回归与 Draft PR 预演/提交。 |
+| `/llms.txt` | 构建期生成的 Agentic Web 纯文本站点索引（`src/pages/llms.txt.ts`），仅收录已公开文章、专题研报与作品入口，自动过滤草稿。 |
 
 主导航与页脚链接在 `src/consts.ts`。有象入口打开文章列表，编年、标签与星图移至页脚，`/gewu/#projects` 保留通往有物的入口。
 
@@ -323,6 +326,25 @@ Cloudflare 自定义域名 `https://tzujan.me` 是主站，GitHub Pages（`https
 部分文章图表通过浏览器请求 `kroki.io` 加载，增加 Cloudflare 部署不会消除这项外部依赖。使用自托管 Kroki 时，在两个平台的构建环境中配置相同的 `KROKI_BASE_URL`。
 
 参考：[Astro 部署指南](https://docs.astro.build/en/guides/deploy/cloudflare/)、[Workers 构建配置](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/)、[构建环境](https://developers.cloudflare.com/workers/ci-cd/builds/build-image/)。
+
+## SiteGardener 持续维护与契约体系
+
+站点在 `/sitegardener/` 提供基于目标工程（Goal Engineering）的持续维护工作台，并在 `.sitegardener/` 目录维护 5 份透明契约作为单一真源：
+
+- `.sitegardener/GOAL.md`：长期维护目标、三级权限边界（`AUTO` / `APPROVAL` / `FORBIDDEN`）、规则分层治理与发布前默认提醒基线；
+- `.sitegardener/SOUL.md`：站主文风指纹（开篇见物、结尾留门、直角引号、真追问保护、摘要与导读双轨、11 个跨栏母题受控词表）与人机分工原则；
+- `.sitegardener/LESSONS.md`：经全站真实已发布文章黄金回归校验的长期规则清单（`L-01` ~ `L-19`）；
+- `.sitegardener/GUARDRAILS.json`：代码层确定性硬护栏配置（三脉枚举、删减红线、不可变原发布日与 H2 锚点、精确禁词与受控母题参考表）；
+- `.sitegardener/HEARTBEAT.md`：GitHub Actions 每周定时巡检（`.github/workflows/sitegardener-patrol.yml`）与 `HEARTBEAT_OK` 静默告警契约。
+
+日常本地只读体检与安全回归门禁：
+
+```bash
+node scripts/sitegardener-audit.mjs        # 全站八大资产 + 长期品味只读体检
+node scripts/eval-harness.mjs --dry-run    # 7 大场景离线确定性与安全对抗门禁
+```
+
+工作台支持「纯净主站语料」（默认装载仓库 `.sitegardener/LESSONS.md` 与发布前默认提醒）与「面试演示模式」（保持从零沉淀演示链路，可按需一键载入仓库基线品味）无损切换。`/llms.txt` 由 `src/pages/llms.txt.ts` 在构建期生成，供外部 Agent 读取公开站点结构。
 
 ## 以后迁移域名
 

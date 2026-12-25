@@ -13,9 +13,12 @@ import {
   DEFAULT_GUARDRAILS,
 } from '../src/lib/sitegardener/sample-site.ts';
 import {
+  auditPostStyleHints,
   countVisibleChars,
   extractLocalImages,
   findLegacyDomainUrls,
+  parseGuardrailsContractJson,
+  parseLessonsMarkdown,
   scanSiteHealth,
 } from '../src/lib/sitegardener/guardrails.ts';
 import { buildSiteReferenceIndex } from '../src/lib/sitegardener/patcher.ts';
@@ -54,13 +57,48 @@ function loadGuardrailsContract() {
   if (!existsSync(contractPath)) {
     return { config: DEFAULT_GUARDRAILS, source: 'default' };
   }
-  const parsed = JSON.parse(readFileSync(contractPath, 'utf8'));
+  const raw = readFileSync(contractPath, 'utf8');
+  const parsed = JSON.parse(raw);
   if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.allowedCategories)) {
     throw new Error('.sitegardener/GUARDRAILS.json 结构不合法：缺少 allowedCategories');
   }
   return {
-    config: { ...DEFAULT_GUARDRAILS, ...parsed },
+    config: parseGuardrailsContractJson(raw, DEFAULT_GUARDRAILS),
     source: '.sitegardener/GUARDRAILS.json',
+  };
+}
+
+function loadLessonsContract() {
+  const lessonsPath = join(ROOT, '.sitegardener', 'LESSONS.md');
+  if (!existsSync(lessonsPath)) {
+    return { lessons: [], source: 'none' };
+  }
+  const raw = readFileSync(lessonsPath, 'utf8');
+  return {
+    lessons: parseLessonsMarkdown(raw),
+    source: '.sitegardener/LESSONS.md',
+  };
+}
+
+/** 6. 长期品味参考提示（纯 info 级，不扣分、不触发告警，严格遵守 HEARTBEAT_OK） */
+function auditStyleContracts(publishedPosts, guardrails) {
+  const findings = [];
+  for (const post of publishedPosts) {
+    for (const hint of auditPostStyleHints(post, guardrails)) {
+      findings.push({
+        dimension: 'style',
+        severity: 'info',
+        code: hint.code,
+        target: post.filePath,
+        message: `《${post.frontmatter.title}》${hint.message}`,
+        ...(hint.suggestion ? { suggestion: hint.suggestion } : {}),
+      });
+    }
+  }
+  return {
+    checkedPosts: publishedPosts.length,
+    controlledTagsCount: guardrails.controlledTags?.length ?? 0,
+    findings,
   };
 }
 
@@ -640,6 +678,8 @@ function auditDocsAndContractsSync() {
 
 function main() {
   const { config: guardrails, source: contractSource } = loadGuardrailsContract();
+  const { lessons: repoLessons, source: lessonsSource } = loadLessonsContract();
+  const confirmedLessonsCount = repoLessons.filter((l) => l.status === 'confirmed').length;
 
   const postsDir = join(ROOT, 'content', 'posts');
   const rawPosts = listMarkdownFiles(postsDir).map((fileName) => ({
@@ -653,7 +693,7 @@ function main() {
   const publishedSlugSet = new Set(published.map((a) => a.slug));
   const draftSlugSet = new Set(drafts.map((a) => a.slug));
 
-  const health = scanSiteHealth(realOnly, guardrails, []);
+  const health = scanSiteHealth(realOnly, guardrails, repoLessons);
   const siteIndex = buildSiteReferenceIndex(realOnly);
 
   const totalVisibleChars = published.reduce((sum, a) => sum + countVisibleChars(a.body), 0);
@@ -671,7 +711,7 @@ function main() {
       article: art,
       revisionId: 'live',
       allArticles: realOnly,
-      lessons: [],
+      lessons: repoLessons,
     });
     slopFlagsOnPublished += report.flags.length;
   }
@@ -681,6 +721,7 @@ function main() {
   const curation = auditCurationAndProjects(publishedSlugSet, draftSlugSet);
   const fonts = auditFontCaches(published);
   const docs = auditDocsAndContractsSync();
+  const style = auditStyleContracts(published, guardrails);
 
   const allAssetFindings = [
     ...music.findings,
@@ -688,6 +729,7 @@ function main() {
     ...curation.findings,
     ...fonts.findings,
     ...docs.findings,
+    ...style.findings,
   ];
 
   const postErrors = health.issues.filter((i) => i.severity === 'error').length;
@@ -707,6 +749,8 @@ function main() {
     generatedAt: new Date().toISOString(),
     site: SITE_URL,
     contractSource,
+    lessonsSource,
+    lessonsLoaded: confirmedLessonsCount,
     summary: {
       healthScore,
       errors,
@@ -742,6 +786,7 @@ function main() {
       curation,
       fonts,
       docs,
+      style,
     },
   };
 
@@ -755,7 +800,9 @@ function main() {
   }
 
   console.log('=== SiteGardener 全站八大资产只读体检报告（tzujan.me） ===');
-  console.log(`契约来源：${contractSource}（纯只读，零修改）`);
+  console.log(
+    `契约来源：${contractSource} + ${lessonsSource}（已加载 ${confirmedLessonsCount} 条已固化长期规则 · 纯只读，零修改）`,
+  );
   console.log(
     `总览评分：${report.summary.healthScore} / 100（ERROR ${errors} · WARN ${warnings} · INFO ${infos} · 待处理变更：${report.summary.hasActionableChanges ? '是' : '否'}）`,
   );
@@ -779,6 +826,9 @@ function main() {
   );
   console.log(
     `离线字体：标题子集 ${fonts.articleFontFiles}/${fonts.publishedPosts}，引文字集 ${fonts.quoteFontFiles}/${fonts.publishedPosts}，孤儿缓存 ${fonts.orphanFontFiles} 个`,
+  );
+  console.log(
+    `品味提示：核验 ${style.checkedPosts} 篇公开文章（受控母题 ${style.controlledTagsCount} 个、摘要区间与标点品味），参考提示 ${style.findings.length} 项`,
   );
   console.log(
     `文档契约：已核验 ${docs.checkedFiles.join('、')} 及 .sitegardener/（${docs.checkedContracts}/${CONTRACT_FILES.length}），同步提示 ${docs.findings.length} 项`,

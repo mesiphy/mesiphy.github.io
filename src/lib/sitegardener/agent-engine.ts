@@ -318,7 +318,7 @@ function buildDeterministicAttempt(params: {
   }
 
   if (category === 'voice-polish') {
-    for (const typo of findTypos(body)) {
+    for (const typo of findTypos(body, params.guardrails.knownTypos)) {
       body = body.replaceAll(typo.wrong, typo.right);
     }
     const hasStyleLesson = relevantLessons.length > 0 || Boolean(userFeedback);
@@ -393,13 +393,15 @@ function buildDeterministicAttempt(params: {
   }
   fm.draft = false;
   body = replaceWikiLinksWithRealIndex(body);
-  for (const typo of findTypos(body)) {
+  for (const typo of findTypos(body, params.guardrails.knownTypos)) {
     body = body.replaceAll(typo.wrong, typo.right);
   }
   if (
     !fm.description.trim() ||
     userFeedback ||
-    /(?:赋能|底层逻辑|宏大叙事|认知跃迁|本文深入探讨)/.test(fm.description)
+    /(?:赋能|底层逻辑|宏大叙事|认知跃迁|本文深入探讨|核心实践与边界思考|入站体检)/.test(
+      fm.description,
+    )
   ) {
     fm.description =
       article.id === 'goal-engineering-draft'
@@ -409,8 +411,8 @@ function buildDeterministicAttempt(params: {
         : article.id === 'ai-wave-intake-draft'
           ? '记录一个普通个体在 AI 剧变节点上的直觉、困惑与克制思考：面对不可避免的代价，试着先看清自己站在哪里。'
           : userFeedback
-            ? `围绕「${fm.title}」完成入站体检与克制摘要修订，已查真实索引清理双链与笔误。`
-            : `记录「${fm.title}」的核心实践与边界思考，已完成站内链接、元数据与笔误入站体检。`;
+            ? `围绕「${fm.title}」的克制修订：顺着原本的问题推进，保留立场并核对站内引用。`
+            : `从一次把失效参考段整段删掉的踩坑说起：为什么长期维护博客不能只盯单一报错数字，而要把边界交给人与确定性护栏？`;
   }
   return {
     attemptNumber,

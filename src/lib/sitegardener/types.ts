@@ -359,6 +359,14 @@ export interface GuardrailConfig {
   forbidLegacyDomain: boolean;
   requireH2AnchorCompat: boolean;
   bannedAiCliches: string[];
+  /** 跨栏母题标签受控词表（用于星图连通性参考提示） */
+  controlledTags?: readonly string[];
+  /** 建议的 description 摘要长度区间（仅作 info 提示） */
+  recommendedDescriptionLength?: { min: number; max: number };
+  /** 建议的每篇文章标签数量区间（仅作 info 提示） */
+  recommendedTagsRange?: { min: number; max: number };
+  /** 可扩展的常见笔误词典 */
+  knownTypos?: readonly { wrong: string; right: string }[];
 }
 
 export interface LessonItem {

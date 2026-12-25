@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
+  auditPostStyleHints,
+  buildDefaultLiveReminders,
   computeTextHash,
   computeUnifiedGitDiff,
   detectManualEditConflicts,
@@ -10,6 +12,9 @@ import {
   findLegacyDomainUrls,
   formatStandardUnifiedPatch,
   getTodayIsoDate,
+  mergeRepoLessons,
+  parseGuardrailsContractJson,
+  parseLessonsMarkdown,
   parseMarkdownDocument,
   scanSiteHealth,
   selectRelevantLessons,
@@ -46,6 +51,7 @@ import {
 } from '../src/lib/sitegardener/publish-reviewer.ts';
 import {
   buildDeterministicRuleRegression,
+  extractCandidateTermsFromRule,
   verifyRuleRegressionHits,
 } from '../src/lib/sitegardener/rule-regression.ts';
 import {
@@ -2171,4 +2177,181 @@ test('M4 · D1 初始化脚本 0001_sitegardener_init.sql 应无错建出 7 张�
   } finally {
     db.close();
   }
+});
+
+test('契约单一真源：.sitegardener/LESSONS.md 与 GUARDRAILS.json 可精准解析且在全站真文章上 0 误伤', () => {
+  const lessonsMd = readFileSync(join(process.cwd(), '.sitegardener', 'LESSONS.md'), 'utf8');
+  const guardrailsJson = readFileSync(
+    join(process.cwd(), '.sitegardener', 'GUARDRAILS.json'),
+    'utf8',
+  );
+
+  const parsedLessons = parseLessonsMarkdown(lessonsMd);
+  assert.ok(parsedLessons.length >= 19, `应解析出全部 19 条以上规则，实际 ${parsedLessons.length}`);
+  assert.ok(parsedLessons.every((l) => l.status === 'confirmed'));
+  assert.ok(parsedLessons.some((l) => l.id === 'L-05' && (l.bannedTerms?.length ?? 0) >= 7));
+  assert.ok(parsedLessons.some((l) => l.id === 'L-12' && l.bannedTerms?.includes('入站体检')));
+  assert.ok(parsedLessons.some((l) => l.id === 'L-14' && Boolean(l.allowedPattern)));
+  assert.ok(parsedLessons.some((l) => l.id === 'L-19' && l.scope === 'global'));
+
+  const guardrails = parseGuardrailsContractJson(guardrailsJson, DEFAULT_GUARDRAILS);
+  assert.equal(guardrails.controlledTags?.length, 11);
+  assert.deepEqual(guardrails.recommendedDescriptionLength, { min: 65, max: 100 });
+  assert.deepEqual(guardrails.recommendedTagsRange, { min: 2, max: 4 });
+  assert.ok((guardrails.knownTypos?.length ?? 0) >= 5);
+
+  const postsDir = join(process.cwd(), 'content', 'posts');
+  const rawPosts = readdirSync(postsDir)
+    .filter((f) => f.endsWith('.md'))
+    .sort()
+    .map((fileName) => ({
+      fileName,
+      rawMarkdown: readFileSync(join(postsDir, fileName), 'utf8'),
+    }));
+  const realArticles = buildArticlesFromRealCorpus(rawPosts, { includeDemoDrafts: false });
+  const published = realArticles.filter((a) => a.location === 'published');
+
+  // 1. 全量仓库规则 + 护栏扫描真实文章应 0 error / 0 warn
+  const health = scanSiteHealth(published, guardrails, parsedLessons);
+  assert.equal(health.score, 100);
+  assert.equal(health.clicheCount, 0);
+  assert.equal(health.typoCount, 0);
+
+  // 2. 全量确定性长期品味参考提示在现有 15 篇真文章上应 0 误报
+  for (const art of published) {
+    const hints = auditPostStyleHints(art, guardrails);
+    assert.deepEqual(hints, [], `《${art.frontmatter.title}》不应产生品味误报：${JSON.stringify(hints)}`);
+  }
+
+  // 3. 含所有程序化禁词的规则对 15 篇已发布真文章均保持 0 误伤
+  for (const lesson of parsedLessons) {
+    if (!lesson.bannedTerms?.length) continue;
+    const reg = buildDeterministicRuleRegression({
+      candidateRule: lesson.rule,
+      scope: lesson.scope,
+      explicitTerms: lesson.bannedTerms,
+      existingLessons: [],
+      publishedArticles: published,
+    });
+    assert.equal(reg.verdict, 'pass', `规则 ${lesson.id} 应通过 0 误伤回归，实际：${reg.summary}`);
+  }
+});
+
+test('mergeRepoLessons 无损合入去重 + buildDefaultLiveReminders 提供 3 条发布前基线提醒', () => {
+  const repoLessons = parseLessonsMarkdown(
+    readFileSync(join(process.cwd(), '.sitegardener', 'LESSONS.md'), 'utf8'),
+  );
+  const userCustom: LessonItem[] = [
+    {
+      id: 'L-01',
+      scope: 'global',
+      status: 'confirmed',
+      rule: '用户保留的自定义 L-01 规则',
+      addedCycle: 2,
+      hitCount: 3,
+    },
+    {
+      id: 'L-99',
+      scope: 'voice-polish',
+      status: 'confirmed',
+      rule: '用户独立新增的额外偏好',
+      addedCycle: 3,
+      hitCount: 1,
+    },
+  ];
+  const merged = mergeRepoLessons(userCustom, repoLessons);
+  assert.equal(merged.lessons[0].rule, '用户保留的自定义 L-01 规则');
+  assert.ok(merged.lessons.some((l) => l.id === 'L-99'));
+  assert.equal(merged.addedCount, repoLessons.length - 1);
+
+  const reminders = buildDefaultLiveReminders();
+  assert.equal(reminders.length, 3);
+  assert.ok(reminders.every((r) => r.status === 'active' && Boolean(r.cadence)));
+});
+
+test('extractCandidateTermsFromRule 保留带空格中英文短语不误拆泛词，且 auditPostStyleHints 精准捕获品味偏离', () => {
+  const terms = extractCandidateTermsFromRule(
+    '避免「随着 AI 发展」「在这个快速变化的时代」等宏观起手，禁用「赋能、底层逻辑」',
+  );
+  assert.ok(terms.includes('随着 AI 发展'));
+  assert.ok(!terms.includes('AI'), '不应将「随着 AI 发展」拆出泛词 AI');
+  assert.ok(!terms.includes('随着'), '不应将「随着 AI 发展」拆出泛词 随着');
+  assert.ok(terms.includes('赋能') && terms.includes('底层逻辑'));
+
+  const noisyArticle: SiteArticle = {
+    id: 'noisy-draft',
+    slug: 'noisy-draft',
+    filePath: 'content/posts/noisy-draft.md',
+    location: 'published',
+    originalAnchors: [],
+    baselineWordCount: 120,
+    frontmatter: {
+      title: '测试偏离稿',
+      date: '2026-12-25',
+      description: '太短的摘要。',
+      category: '格物',
+      tags: ['随笔'],
+      draft: false,
+    },
+    body: '这是一句“弯引号”测试！\n\n```ts\nconst x = "代码里不误报！";\n```',
+  };
+  const hints = auditPostStyleHints(noisyArticle, DEFAULT_GUARDRAILS);
+  const codes = hints.map((h) => h.code);
+  assert.ok(codes.includes('STYLE_UNCONTROLLED_TAG'));
+  assert.ok(codes.includes('STYLE_TAGS_COUNT'));
+  assert.ok(codes.includes('STYLE_DESC_LENGTH'));
+  assert.ok(codes.includes('STYLE_EXCLAMATION_MARK'));
+  assert.ok(codes.includes('STYLE_CURLY_QUOTES'));
+});
+
+test('Worker 流式工具兼容 omitReasoningEffort 与离线 PA 卡片标题避免双书名号嵌套', () => {
+  const compatBody = buildUpstreamStreamBody({
+    model: 'gpt-6.3-astra',
+    messages: [{ role: 'user', content: '盘点全站规则' }],
+    effort: 'low',
+    maxTokens: 3072,
+    allowTools: true,
+    omitReasoningEffort: true,
+  });
+  assert.equal('reasoning_effort' in compatBody, false);
+  assert.equal(compatBody.max_completion_tokens, 3072);
+  assert.ok(Array.isArray(compatBody.tools));
+
+  const customDraft = parseCustomMarkdown(CUSTOM_MARKDOWN_PRESET, 'agent-blog-pitfalls.md');
+  const scan = runInspectionCycle({
+    cycle: 1,
+    currentDay: 0,
+    articles: [customDraft],
+    guardrails: DEFAULT_GUARDRAILS,
+    lessons: [],
+    memoryLog: [],
+  });
+  const offlineBrief = buildOfflinePaResponse({
+    message: '/brief',
+    command: '/brief',
+    history: [],
+    cycle: 1,
+    currentDay: 0,
+    goal: DEFAULT_GOAL_SPEC,
+    guardrails: DEFAULT_GUARDRAILS,
+    articles: [customDraft],
+    proposals: scan.proposals,
+    lessons: [],
+    memoryLog: [],
+    reminders: [],
+    crossPostReports: {},
+    llmConfig: {
+      mode: 'offline',
+      serverAvailable: false,
+      serverProvider: 'offline',
+      serverProviderLabel: '本地规则引擎',
+      serverModel: 'deterministic-engine',
+      customApiKey: '',
+      customBaseUrl: '',
+      customModel: '',
+    },
+  });
+  const openAction = offlineBrief.actions.find((a) => a.kind === 'open_article');
+  assert.ok(openAction);
+  assert.ok(!openAction.label.includes('发布前复核：《'), `卡片标题不应出现嵌套书名号：${openAction.label}`);
 });

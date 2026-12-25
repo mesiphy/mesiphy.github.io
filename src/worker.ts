@@ -1265,6 +1265,7 @@ export function buildUpstreamStreamBody(params: {
   maxTokens: number;
   includeStreamOptions?: boolean;
   allowTools?: boolean;
+  omitReasoningEffort?: boolean;
 }): Record<string, unknown> {
   const {
     model,
@@ -1273,6 +1274,7 @@ export function buildUpstreamStreamBody(params: {
     maxTokens,
     includeStreamOptions = true,
     allowTools = true,
+    omitReasoningEffort = false,
   } = params;
 
   const base: Record<string, unknown> = {
@@ -1291,7 +1293,9 @@ export function buildUpstreamStreamBody(params: {
   }
 
   if (isReasoningModel(model)) {
-    base.reasoning_effort = effort;
+    if (!omitReasoningEffort) {
+      base.reasoning_effort = effort;
+    }
     base.max_completion_tokens = maxTokens;
   } else {
     base.temperature = 0.3;
@@ -1300,6 +1304,16 @@ export function buildUpstreamStreamBody(params: {
 
   return base;
 }
+
+/** 凝聚 .sitegardener/SOUL.md 与 LESSONS.md（L-01~L-19）的紧凑长期品味约束（单源复用） */
+const SITE_TASTE_BASELINE = [
+  '站主长期品味基线（源自 .sitegardener/SOUL.md 与 LESSONS.md）：',
+  '- 标点与排版：正文概念强调与短引统一用直角引号「」（嵌套用『』），避免混用弯引号“”；全篇克制感叹号「！」与破折号「——」（仅保留于副标题/经典引文/署名）；零 Emoji、零学术脚注、不写「- **概念**：解释」加粗教程清单。',
+  '- 摘要与导读：description 保持 65–100 字，用具体情境加平静追问或延展落点组织；严禁论文腔（本文深入探讨/全面解析）与 Agent 流程腔（核心实践与边界思考/入站体检）；cardLead 用极短第一人称场景与摘要互补不复读。',
+  '- 起笔与收尾：思辨正文开篇优先从具体器物、实验、典籍字句或日常念头切入，结尾留白落回具体画面或未竟之问，不做口号式升华。',
+  '- 追问豁免与去套话：保护作者推进思辨的真实追问（？），绝不按问号机械判错；警惕说教式营销反问（难道不是吗/你准备好了吗）与对称端水排比（不是……而是……/不仅……更……）。',
+  '- 知识图谱与三脉：按核心追问落脚点归入「格物 / 论世 / 观心」；tags 优先从 11 个跨栏母题受控词表选 2–4 个（经典重读、认知与心智、思想批判、系统与反馈、人的边界、道与心性、技术与制度、历史与变迁、人机与组织、演化与伦理、技术周期），不随手造孤岛标签；不擅改旧文原立场，跨篇互链宁缺毋滥。',
+].join('\n');
 
 const VALID_LESSON_SCOPES = new Set([
   'global',
@@ -1483,6 +1497,8 @@ function buildPaStreamSystemPrompt(siteSnapshot?: Record<string, unknown>): stri
     '2. 当用户要求检查 AI 痕迹、发布前完整性、跨篇关联或规则误伤回归时，调用对应的 L1 专项分析工具（run_ai_slop_review / run_publish_review / run_cross_post_check / run_rule_regression）。',
     '3. 当需要执行文章局部补丁、新建草稿骨架、准备 Draft PR、增删提醒、沉淀规则、暂缓提案、打开工作区或全站重扫时，必须调用对应 L2 写操作工具生成待审批卡片交由站主确认；绝不要声称已直接修改仓库或文件。',
     '4. 拿到工具结果后，用简洁自然的中文 Markdown 输出结论，避免泄露内部工具函数名或机器报错栈。',
+    '',
+    SITE_TASTE_BASELINE,
   ];
 
   if (siteSnapshot && Object.keys(siteSnapshot).length > 0) {
@@ -1638,7 +1654,10 @@ async function handlePaChatStream(
     request.signal.addEventListener('abort', onClientAbort, { once: true });
   }
 
-  const requestWithConnectTimeout = async (includeStreamOptions: boolean): Promise<Response> => {
+  const requestWithConnectTimeout = async (
+    includeStreamOptions: boolean,
+    omitReasoningEffort: boolean,
+  ): Promise<Response> => {
     const connectTimer = setTimeout(() => {
       connectTimedOut = true;
       upstreamController.abort(new Error('UPSTREAM_CONNECT_TIMEOUT'));
@@ -1655,6 +1674,7 @@ async function handlePaChatStream(
           maxTokens: 3072,
           includeStreamOptions,
           allowTools,
+          omitReasoningEffort,
         }),
         signal: upstreamController.signal,
       });
@@ -1664,14 +1684,27 @@ async function handlePaChatStream(
   };
 
   let upstream: Response;
+  let includeStreamOptions = true;
+  let omitReasoningEffort = false;
   try {
-    upstream = await requestWithConnectTimeout(true);
+    upstream = await requestWithConnectTimeout(includeStreamOptions, omitReasoningEffort);
 
-    // 兼容部分不支持 stream_options 的 OpenAI-compatible 网关：仅在首包 400 且报错提及 stream_options 时自动重试 1 次
-    if (upstream.status === 400) {
+    // 兼容两类上游 400 协议差异：
+    // 1) 部分推理模型在 Chat Completions 启用 function tools 时拒绝同时传 reasoning_effort；
+    // 2) 部分兼容网关不支持 stream_options。最多精准降级重试 2 次。
+    for (let compatAttempt = 0; compatAttempt < 2 && upstream.status === 400; compatAttempt += 1) {
       const errText = await upstream.text();
-      if (/stream_options/i.test(errText) && !request.signal.aborted) {
-        upstream = await requestWithConnectTimeout(false);
+      const toolsEffortConflict =
+        !omitReasoningEffort &&
+        allowTools &&
+        /reasoning_effort/i.test(errText) &&
+        /tools?/i.test(errText);
+      const streamOptsUnsupported = includeStreamOptions && /stream_options/i.test(errText);
+
+      if ((toolsEffortConflict || streamOptsUnsupported) && !request.signal.aborted) {
+        if (toolsEffortConflict) omitReasoningEffort = true;
+        if (streamOptsUnsupported) includeStreamOptions = false;
+        upstream = await requestWithConnectTimeout(includeStreamOptions, omitReasoningEffort);
       } else {
         request.signal.removeEventListener('abort', onClientAbort);
         const detail = extractUpstreamErrorDetail(errText);
@@ -3723,6 +3756,7 @@ async function handleSiteGardenerApi(
       '- "snooze_proposal": 当用户想暂缓某条巡检建议时使用。payload: { "proposalArticleId": "必须来自 siteSnapshot.proposals 的真实 articleId", "snoozeDays": 7 或 14, "snoozeReason": "简短原因" }',
       '- "open_article": 当你推荐用户去查看或修订某篇具体文章时使用。payload: { "articleId": "真实 articleId", "articleTab": "diff|preview|edit|slop|crosspost" }',
       '- "rescan_site": 当用户明确要求重新扫描全站时使用。payload: {}',
+      SITE_TASTE_BASELINE,
       '仅返回严格 JSON：{ "reply": "自然、有条理的中文回复（可分段落或用简洁条目）", "actions": [{ "kind": "...", "label": "简短按钮/动作标题（12字内）", "detail": "一句话说明落地效果", "payload": { ... } }] }',
     ].join('\n');
 
@@ -3746,7 +3780,7 @@ async function handleSiteGardenerApi(
         systemPrompt,
         userPrompt,
         effort: (activeCfg.defaultEffort as 'low' | 'medium' | 'high' | undefined) ?? 'low',
-        maxTokens: 2048,
+        maxTokens: 4096,
       });
 
       if (!res.ok) {
@@ -4040,6 +4074,7 @@ async function handleSiteGardenerApi(
       '3. reason 结合 styleReferences 用一句话说清为什么这句读起来像模板化润色而不像作者平时写法。',
       '4. suggestion 给出 1 句克制平实的可选改法参考（供作者决定，系统不会自动覆盖）。',
       '5. 若某句命中 lessons 里的 allowedPattern（作者曾标明不算问题），严禁重复报警。',
+      SITE_TASTE_BASELINE,
       '仅返回严格 JSON：{ "summary": "一句总评", "flags": [{ "quote": "逐字原句", "tag": "空泛套话", "reason": "...", "suggestion": "...", "referencePostTitle": "对照旧文标题" }] }',
     ].join('\n');
 
@@ -4109,6 +4144,7 @@ async function handleSiteGardenerApi(
     '5. 严禁保留旧站主域名 //mesiphy.github.io（但允许合法的 https://github.com/mesiphy/mesiphy.github.io 仓库链接）；严禁删丢正文已有的本地配图 /posts/...；严禁破坏 H2 原有 <span id="..."></span> 锚点与代码块 ``` 闭合。',
     '6. 当 inlineAnnotations 非空时，bodyEdits 只允许修改用户标注的 quote 所在句段，绝对禁止改动未标注的段落（防 SCOPE_DRIFT）。',
     '7. bodyEdits 中每条 find 必须逐字复制原文片段，且包含足够上下文使其在原文中唯一命中 1 次！',
+    SITE_TASTE_BASELINE,
     `仅返回严格 JSON：{ "summary": "一句修改说明", "frontmatterPatch": { "description": "...", "cardLead": "...", "category": "格物|论世|观心", "updated": "${todayUtcIso}" }, "bodyEdits": [{ "find": "原文唯一片段", "replace": "替换后片段", "reason": "改动原因" }] }（如正文无需修改，bodyEdits 返回 []）。`,
   ].join('\n');
 

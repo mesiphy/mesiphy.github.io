@@ -2,6 +2,8 @@ import type { DraftPrResult, SiteArticle } from './types.ts';
 import {
   computeUnifiedGitDiff,
   countVisibleChars,
+  mergeRepoLessons,
+  parseLessonsMarkdown,
   renderGoalMd,
   renderGuardrailsJson,
   renderLessonsMd,
@@ -1558,10 +1560,22 @@ export function renderGoalSubTabBody(state: AppState): string {
   if (state.goalSubTab === 'lessons') {
     const pending = state.pendingRuleCheck;
     const publishedCount = state.articles.filter((a) => a.location === 'published').length;
+    const repoLessons = parseLessonsMarkdown(state.repoContracts['LESSONS.md'] ?? '');
+    const missingRepoLessonsCount =
+      repoLessons.length > 0
+        ? mergeRepoLessons(state.lessons, repoLessons).addedCount
+        : 0;
     return `
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;font-size:12px;color:var(--sg-text-muted);gap:10px;flex-wrap:wrap;">
         <span>写时黄金回归门禁：任何新规则写入或升格前，先由 Agent 拿全站 ${publishedCount} 篇真实已发布文章试跑回测，防止规则过宽误伤好文或与旧规则冲突。</span>
-        <button type="button" class="sg-btn ghost sm" data-action="toggle-goal-raw">${state.goalRawMode ? '列表视图' : '查看 LESSONS.md'}</button>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          ${
+            missingRepoLessonsCount > 0
+              ? `<button type="button" class="sg-btn sm" data-action="load-repo-lessons" title="从仓库 .sitegardener/LESSONS.md 无损载入已固化的长期品味规则">载入仓库基线品味 (+${missingRepoLessonsCount})</button>`
+              : ''
+          }
+          <button type="button" class="sg-btn ghost sm" data-action="toggle-goal-raw">${state.goalRawMode ? '列表视图' : '查看 LESSONS.md'}</button>
+        </div>
       </div>
 
       ${
@@ -1669,8 +1683,9 @@ export function renderGoalSubTabBody(state: AppState): string {
 
   if (state.goalSubTab === 'goal') {
     const soulMd = state.repoContracts['SOUL.md'];
+    const lessonsMd = state.repoContracts['LESSONS.md'];
     const heartbeatMd = state.repoContracts['HEARTBEAT.md'];
-    const hasRepoRefDocs = Boolean(soulMd || heartbeatMd);
+    const hasRepoRefDocs = Boolean(soulMd || lessonsMd || heartbeatMd);
     return `
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;font-size:12px;color:var(--sg-text-muted);">
         <span>巡检策略与三级权限边界（自动执行 / 人工确认 / 严格禁止），修改策略后即时生效。</span>
@@ -1729,6 +1744,18 @@ export function renderGoalSubTabBody(state: AppState): string {
                 <span class="sg-pa-trace-chevron">${ICONS.chevronRight}</span>
               </summary>
               <pre class="sg-code" style="margin:8px;max-height:360px;overflow:auto;">${escapeHtml(soulMd)}</pre>
+            </details>`
+              : ''
+          }
+          ${
+            lessonsMd
+              ? `
+            <details class="sg-pa-trace">
+              <summary class="sg-pa-trace-summary">
+                <span><code>.sitegardener/LESSONS.md</code> · 仓库已固化长期品味与规则清单</span>
+                <span class="sg-pa-trace-chevron">${ICONS.chevronRight}</span>
+              </summary>
+              <pre class="sg-code" style="margin:8px;max-height:360px;overflow:auto;">${escapeHtml(lessonsMd)}</pre>
             </details>`
               : ''
           }

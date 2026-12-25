@@ -7,10 +7,13 @@ import type {
   WorkspaceMode,
 } from './types.ts';
 import {
+  buildDefaultLiveReminders,
   computeUnifiedGitDiff,
   countVisibleChars,
   findBannedTerms,
   formatStandardUnifiedPatch,
+  mergeRepoLessons,
+  parseLessonsMarkdown,
   parseMarkdownDocument,
   renderLessonsMd,
   scanSiteHealth,
@@ -100,6 +103,7 @@ export interface ArticleActions {
   rescanCurrentCycle: (triggerLabel?: string) => void;
   advanceNextCycle: (triggerLabel?: string, addDays?: number) => void;
   switchWorkspaceMode: (targetMode?: WorkspaceMode) => void;
+  loadRepoBaselineLessons: (options?: { includeReminders?: boolean; silent?: boolean }) => number;
   resetArticleCacheOnly: () => void;
   resetAllSandbox: () => void;
   downloadArticlePatch: (articleId?: string) => void;
@@ -1421,7 +1425,50 @@ export function createArticleActions(ctx: AppRuntimeContext): ArticleActions {
     showToast(`已完成第 ${state.cycle} 周模拟巡检（Day +${state.currentDay}）。`);
   }
 
-  /** 一键切换「面试演示模式（含示范草稿）」与「纯净主站语料」，无损保留用户的提醒、规则和对话 */
+  /** 无损载入仓库 .sitegardener/LESSONS.md 已固化长期品味（可选同步补入默认发布前提醒） */
+  function loadRepoBaselineLessons(options?: {
+    includeReminders?: boolean;
+    silent?: boolean;
+  }): number {
+    const state = getState();
+    const repoLessons = parseLessonsMarkdown(state.repoContracts['LESSONS.md'] ?? '');
+    let addedLessons = 0;
+    if (repoLessons.length > 0) {
+      const merged = mergeRepoLessons(state.lessons, repoLessons);
+      state.lessons = merged.lessons;
+      addedLessons = merged.addedCount;
+    }
+
+    let addedReminders = 0;
+    if (options?.includeReminders && state.reminders.length === 0) {
+      const defaults = buildDefaultLiveReminders();
+      state.reminders = defaults;
+      addedReminders = defaults.length;
+    }
+
+    if (addedLessons > 0 || addedReminders > 0) {
+      state.traces.push(
+        makeTrace(
+          state.cycle,
+          'pass',
+          'MEMORY',
+          `[仓库契约同步] 已从 .sitegardener/ 载入 ${addedLessons} 条长期品味规则${addedReminders > 0 ? `与 ${addedReminders} 条默认发布前提醒` : ''}。`,
+        ),
+      );
+      if (!options?.silent) {
+        render();
+        showToast(
+          `已从仓库契约载入 ${addedLessons} 条长期品味规则${addedReminders > 0 ? `及 ${addedReminders} 条发布前提醒` : ''}。`,
+        );
+      }
+    } else if (!options?.silent) {
+      showToast('仓库基线品味规则已全部在当前列表中。');
+    }
+
+    return addedLessons;
+  }
+
+  /** 一键切换「面试演示模式（含示范草稿）」与「纯净主站语料」，切入纯净模式时自动补齐仓库基线品味与提醒 */
   function switchWorkspaceMode(targetMode?: WorkspaceMode): void {
     bumpStateGeneration();
     const state = getState();
@@ -1433,6 +1480,14 @@ export function createArticleActions(ctx: AppRuntimeContext): ArticleActions {
     state.workspaceMode = nextMode;
     state.includeDemoDrafts = includeDemoDrafts;
     state.articles = merged.articles;
+
+    let loadedRepoLessonCount = 0;
+    if (nextMode === 'live') {
+      loadedRepoLessonCount = loadRepoBaselineLessons({
+        includeReminders: true,
+        silent: true,
+      });
+    }
 
     const refreshedSet = new Set(merged.refreshedSlugs);
     ensureRevisionsForArticles(
@@ -1465,7 +1520,9 @@ export function createArticleActions(ctx: AppRuntimeContext): ArticleActions {
     rescanCurrentCycle(modeTitle);
     showToast(
       nextMode === 'live'
-        ? '已切换至纯净主站语料（仅保留真实仓库文章与你的草稿，提醒、规则与对话完整保留）。'
+        ? loadedRepoLessonCount > 0
+          ? `已切换至纯净主站语料，并自动同步仓库 ${loadedRepoLessonCount} 条长期品味规则。`
+          : '已切换至纯净主站语料（仅保留真实仓库文章与你的草稿，提醒、规则与对话完整保留）。'
         : '已切换至面试演示模式（已载入示范待审草稿，提醒、规则与对话完整保留）。',
     );
   }
@@ -1803,6 +1860,7 @@ export function createArticleActions(ctx: AppRuntimeContext): ArticleActions {
     rescanCurrentCycle,
     advanceNextCycle,
     switchWorkspaceMode,
+    loadRepoBaselineLessons,
     resetArticleCacheOnly,
     resetAllSandbox,
     downloadArticlePatch,

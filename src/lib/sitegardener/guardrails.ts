@@ -1,5 +1,6 @@
 import type {
   ArticleFrontmatter,
+  CategoryName,
   DiffLine,
   GoalSpec,
   GuardrailConfig,
@@ -7,6 +8,7 @@ import type {
   HealthIssue,
   InlineAnnotation,
   LessonItem,
+  LongTermReminder,
   MemoryRecord,
   PatchApplyError,
   SiteArticle,
@@ -24,6 +26,8 @@ const KNOWN_TYPOS: readonly { wrong: string; right: string }[] = [
   { wrong: '前倾提要', right: '前情提要' },
   { wrong: 'Tranformer', right: 'Transformer' },
   { wrong: '引伸出来', right: '引申出来' },
+  { wrong: '再接再励', right: '再接再厉' },
+  { wrong: '一如即往', right: '一如既往' },
 ];
 
 /** 返回本地时区的 YYYY-MM-DD 日期字符串 */
@@ -159,8 +163,12 @@ export function findBannedTerms(
   return hits;
 }
 
-export function findTypos(text: string): { wrong: string; right: string }[] {
-  return KNOWN_TYPOS.filter((entry) => text.includes(entry.wrong));
+export function findTypos(
+  text: string,
+  customTypos?: readonly { wrong: string; right: string }[],
+): { wrong: string; right: string }[] {
+  const source = customTypos && customTypos.length > 0 ? customTypos : KNOWN_TYPOS;
+  return source.filter((entry) => entry.wrong && text.includes(entry.wrong));
 }
 
 export function scanSiteHealth(
@@ -241,7 +249,7 @@ export function scanSiteHealth(
       });
     }
 
-    const typos = findTypos(article.body);
+    const typos = findTypos(article.body, guardrails.knownTypos);
     if (typos.length > 0) {
       typoCount += typos.length;
       issues.push({
@@ -1500,4 +1508,316 @@ export function formatStandardUnifiedPatch(
     else out.push(` ${ln.text}`);
   }
   return `${out.join('\n')}\n`;
+}
+
+const VALID_LESSON_SCOPES = new Set<TaskCategory | 'global'>([
+  'global',
+  'voice-polish',
+  'link-integrity',
+  'metadata-schema',
+  'inbox-promotion',
+]);
+
+/**
+ * 解析仓库 `.sitegardener/LESSONS.md` 契约文件为结构化 LessonItem[]：
+ * 支持 `## [L-xx] (已固化 ...) · scope=...` 标题及 `- 规则：` / `- 程序化禁词：` / `- 审校豁免：` /
+ * `- 反例：` / `- 正例：` / `- 回归校验：` 字段，实现仓库真源与工作台/审计脚本单一真源联动。
+ */
+export function parseLessonsMarkdown(rawMd: string): LessonItem[] {
+  if (!rawMd || !rawMd.trim()) return [];
+  const normalized = normalizeLineEndings(rawMd);
+  const sections = normalized.split(/(?=^##\s+\[L-\d+\])/m);
+  const items: LessonItem[] = [];
+
+  for (const sec of sections) {
+    const headMatch = sec.match(
+      /^##\s+\[(L-\d+)\]\s*\(([^)]+)\)\s*(?:·\s*scope=([a-z-]+))?/m,
+    );
+    if (!headMatch) continue;
+
+    const id = headMatch[1].trim();
+    const statusText = headMatch[2].trim();
+    const rawScope = (headMatch[3] ?? 'global').trim() as TaskCategory | 'global';
+    const scope: TaskCategory | 'global' = VALID_LESSON_SCOPES.has(rawScope) ? rawScope : 'global';
+    const status: LessonItem['status'] = /待观察|candidate/i.test(statusText)
+      ? 'candidate'
+      : 'confirmed';
+
+    const readField = (labelRe: RegExp): string | undefined => {
+      const m = sec.match(labelRe);
+      return m?.[1]?.trim() || undefined;
+    };
+
+    const rule = readField(/^-\s*规则[：:]\s*(.+)$/m);
+    if (!rule) continue;
+
+    const bannedRaw = readField(/^-\s*程序化禁词[：:]\s*(.+)$/m);
+    const bannedTerms = bannedRaw
+      ? bannedRaw
+          .split(/[、，,]+/)
+          .map((t) => t.replace(/^[`「『"“]+|[`」』"”]+$/g, '').trim())
+          .filter(Boolean)
+      : undefined;
+
+    const allowedPattern = readField(/^-\s*审校豁免(?:（[^）]*）)?[：:]\s*(.+)$/m);
+    const badExample = readField(/^-\s*反例[：:]\s*(.+)$/m);
+    const goodExample = readField(/^-\s*正例[：:]\s*(.+)$/m);
+    const regressionNote = readField(/^-\s*回归校验[：:]\s*(.+)$/m);
+
+    items.push({
+      id,
+      scope,
+      status,
+      rule,
+      ...(bannedTerms && bannedTerms.length > 0 ? { bannedTerms } : {}),
+      ...(allowedPattern ? { allowedPattern } : {}),
+      ...(badExample ? { badExample } : {}),
+      ...(goodExample ? { goodExample } : {}),
+      ...(regressionNote ? { regressionNote } : {}),
+      addedCycle: 1,
+      hitCount: 0,
+    });
+  }
+
+  return items;
+}
+
+/** 安全合并 `.sitegardener/GUARDRAILS.json` 到运行态 GuardrailConfig */
+export function parseGuardrailsContractJson(
+  rawJson: string | undefined,
+  fallback: GuardrailConfig,
+): GuardrailConfig {
+  if (!rawJson || !rawJson.trim()) {
+    return {
+      ...fallback,
+      bannedAiCliches: [...fallback.bannedAiCliches],
+      ...(fallback.controlledTags ? { controlledTags: [...fallback.controlledTags] } : {}),
+      ...(fallback.knownTypos ? { knownTypos: fallback.knownTypos.map((t) => ({ ...t })) } : {}),
+    };
+  }
+  try {
+    const parsed = JSON.parse(rawJson) as Record<string, unknown>;
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      return { ...fallback, bannedAiCliches: [...fallback.bannedAiCliches] };
+    }
+    const allowedCategories =
+      Array.isArray(parsed.allowedCategories) && parsed.allowedCategories.length > 0
+        ? (parsed.allowedCategories.map((c) => String(c)) as CategoryName[])
+        : [...fallback.allowedCategories];
+    const bannedAiCliches = Array.isArray(parsed.bannedAiCliches)
+      ? parsed.bannedAiCliches.map((c) => String(c).trim()).filter(Boolean)
+      : [...fallback.bannedAiCliches];
+    const controlledTags = Array.isArray(parsed.controlledTags)
+      ? parsed.controlledTags.map((t) => String(t).trim()).filter(Boolean)
+      : fallback.controlledTags
+        ? [...fallback.controlledTags]
+        : undefined;
+    const knownTypos = Array.isArray(parsed.knownTypos)
+      ? parsed.knownTypos
+          .filter(
+            (e): e is { wrong: string; right: string } =>
+              Boolean(
+                e &&
+                  typeof e === 'object' &&
+                  typeof (e as Record<string, unknown>).wrong === 'string' &&
+                  typeof (e as Record<string, unknown>).right === 'string',
+              ),
+          )
+          .map((e) => ({ wrong: e.wrong, right: e.right }))
+      : fallback.knownTypos
+        ? fallback.knownTypos.map((t) => ({ ...t }))
+        : undefined;
+
+    const readRange = (
+      raw: unknown,
+      fb?: { min: number; max: number },
+    ): { min: number; max: number } | undefined => {
+      if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
+        const obj = raw as Record<string, unknown>;
+        const min = Number(obj.min);
+        const max = Number(obj.max);
+        if (Number.isFinite(min) && Number.isFinite(max) && min > 0 && max >= min) {
+          return { min, max };
+        }
+      }
+      return fb ? { ...fb } : undefined;
+    };
+
+    return {
+      allowedCategories,
+      maxDeletionRatio:
+        typeof parsed.maxDeletionRatio === 'number' && Number.isFinite(parsed.maxDeletionRatio)
+          ? parsed.maxDeletionRatio
+          : fallback.maxDeletionRatio,
+      forbidDeleteToFixLink:
+        typeof parsed.forbidDeleteToFixLink === 'boolean'
+          ? parsed.forbidDeleteToFixLink
+          : fallback.forbidDeleteToFixLink,
+      forbidMutatePublishedDate:
+        typeof parsed.forbidMutatePublishedDate === 'boolean'
+          ? parsed.forbidMutatePublishedDate
+          : fallback.forbidMutatePublishedDate,
+      forbidRenamePublishedSlug:
+        typeof parsed.forbidRenamePublishedSlug === 'boolean'
+          ? parsed.forbidRenamePublishedSlug
+          : fallback.forbidRenamePublishedSlug,
+      forbidLegacyDomain:
+        typeof parsed.forbidLegacyDomain === 'boolean'
+          ? parsed.forbidLegacyDomain
+          : fallback.forbidLegacyDomain,
+      requireH2AnchorCompat:
+        typeof parsed.requireH2AnchorCompat === 'boolean'
+          ? parsed.requireH2AnchorCompat
+          : fallback.requireH2AnchorCompat,
+      bannedAiCliches,
+      ...(controlledTags ? { controlledTags } : {}),
+      recommendedDescriptionLength: readRange(
+        parsed.recommendedDescriptionLength,
+        fallback.recommendedDescriptionLength,
+      ),
+      recommendedTagsRange: readRange(parsed.recommendedTagsRange, fallback.recommendedTagsRange),
+      ...(knownTypos ? { knownTypos } : {}),
+    };
+  } catch {
+    return { ...fallback, bannedAiCliches: [...fallback.bannedAiCliches] };
+  }
+}
+
+/** 将仓库基线规则无损合并到当前规则列表（优先保留已有同 ID 或同规则文本的条目，不覆盖用户修改） */
+export function mergeRepoLessons(
+  existing: readonly LessonItem[],
+  repoLessons: readonly LessonItem[],
+): { lessons: LessonItem[]; addedCount: number } {
+  const result = existing.map((item) => ({ ...item }));
+  const existingIds = new Set(result.map((l) => l.id));
+  const existingRuleKeys = new Set(result.map((l) => l.rule.replace(/\s+/g, ' ').trim()));
+  let addedCount = 0;
+
+  for (const repoItem of repoLessons) {
+    const key = repoItem.rule.replace(/\s+/g, ' ').trim();
+    if (existingIds.has(repoItem.id) || existingRuleKeys.has(key)) continue;
+    result.push({ ...repoItem });
+    existingIds.add(repoItem.id);
+    existingRuleKeys.add(key);
+    addedCount += 1;
+  }
+
+  return { lessons: result, addedCount };
+}
+
+/** 纯净主站语料模式的默认发布前长期提醒基线（与 .sitegardener/GOAL.md 第四节保持一致） */
+export function buildDefaultLiveReminders(): LongTermReminder[] {
+  const createdAt = '契约基线';
+  return [
+    {
+      id: 'rem-baseline-meta',
+      title: '发布前核对三脉归属、2–4 个受控跨栏母题标签及 65–100 字 description（cardLead 互补不复读）',
+      cadence: '每次发文前',
+      status: 'active',
+      createdAt,
+      source: 'manual',
+    },
+    {
+      id: 'rem-baseline-body',
+      title: '发布前复查直角引号「」、笔误与无 AI/流程腔，转换 Obsidian 双链与旧域名并核查旧文观点关联',
+      cadence: '每次发文前',
+      status: 'active',
+      createdAt,
+      source: 'manual',
+    },
+    {
+      id: 'rem-baseline-fonts',
+      title: '公开新文或改题后按需运行 scripts/prepare-fonts.py 刷新离线字体子集，删文时清理孤儿缓存',
+      cadence: '稿件更新后',
+      status: 'active',
+      createdAt,
+      source: 'manual',
+    },
+  ];
+}
+
+export interface StyleAuditHint {
+  code:
+    | 'STYLE_UNCONTROLLED_TAG'
+    | 'STYLE_TAGS_COUNT'
+    | 'STYLE_DESC_LENGTH'
+    | 'STYLE_EXCLAMATION_MARK'
+    | 'STYLE_CURLY_QUOTES';
+  message: string;
+  suggestion?: string;
+}
+
+/**
+ * 确定性长期品味参考提示（仅用于 info 级提示，绝不阻断构建、不触发告警）：
+ * 核查受控跨栏母题标签词表、description 参考字数、正文未豁免的中文感叹号与弯引号。
+ */
+export function auditPostStyleHints(
+  article: SiteArticle,
+  guardrails: GuardrailConfig,
+): StyleAuditHint[] {
+  const hints: StyleAuditHint[] = [];
+  const controlled = guardrails.controlledTags;
+  if (controlled && controlled.length > 0 && article.frontmatter.tags.length > 0) {
+    const controlledSet = new Set(controlled);
+    const extraTags = article.frontmatter.tags.filter((t) => !controlledSet.has(t));
+    if (extraTags.length > 0) {
+      hints.push({
+        code: 'STYLE_UNCONTROLLED_TAG',
+        message: `标签「${extraTags.join('、')}」不在既有 11 个跨栏母题受控词表内`,
+        suggestion: '如非刻意拓展可跨栏复用的新母题，优先归并至既有母题以维持星图连通',
+      });
+    }
+  }
+
+  const tagRange = guardrails.recommendedTagsRange;
+  if (tagRange && article.frontmatter.tags.length > 0) {
+    const count = article.frontmatter.tags.length;
+    if (count < tagRange.min || count > tagRange.max) {
+      hints.push({
+        code: 'STYLE_TAGS_COUNT',
+        message: `当前标签数 ${count} 个，偏离建议区间（${tagRange.min}–${tagRange.max} 个）`,
+      });
+    }
+  }
+
+  const desc = article.frontmatter.description.trim();
+  const descRange = guardrails.recommendedDescriptionLength;
+  if (desc && descRange) {
+    const len = desc.length;
+    if (len < descRange.min || len > descRange.max) {
+      hints.push({
+        code: 'STYLE_DESC_LENGTH',
+        message: `description 当前 ${len} 字，偏离参考区间（${descRange.min}–${descRange.max} 字）`,
+        suggestion: '建议用具体情境加平静追问组织在 65–100 字左右',
+      });
+    }
+  }
+
+  // 剔除代码块、HTML 注释、图片语法及指向站内标题的 Markdown 链接文本后再核查纯正文标点品味
+  const strippedProse = normalizeLineEndings(article.body)
+    .replace(/```[\s\S]*?```|~~~[\s\S]*?~~~/g, '')
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
+    .replace(/\[《[^》\]]+》\]\([^)]*\)/g, '');
+
+  const cnExclCount = (strippedProse.match(/！/g) ?? []).length;
+  if (cnExclCount > 0) {
+    hints.push({
+      code: 'STYLE_EXCLAMATION_MARK',
+      message: `正文检出 ${cnExclCount} 处中文感叹号「！」（已发布旧文纯正文均为 0 处）`,
+      suggestion: '核对是否为刻意保留的对话语气，通常以句号或留白收束更贴合站主文风',
+    });
+  }
+
+  const curlyQuoteMatches = strippedProse.match(/“[^”\n]{1,60}”/g) ?? [];
+  const firstCurly = curlyQuoteMatches[0];
+  if (firstCurly) {
+    hints.push({
+      code: 'STYLE_CURLY_QUOTES',
+      message: `正文检出 ${curlyQuoteMatches.length} 处中文弯引号（如 ${firstCurly.slice(0, 16)}）`,
+      suggestion: '如非引用既有标题或原文出处，优先统一为直角引号「」',
+    });
+  }
+
+  return hints;
 }

@@ -42,12 +42,13 @@ function nowStamp(): string {
 /** 从自然语言规则中提取用户显式提到的禁用词/引号短语 */
 export function extractCandidateTermsFromRule(rule: string): string[] {
   const terms: string[] = [];
-  const quoted = rule.match(/[「『"“‘]([^」』"”’]{1,14})[」』"”’]/g) ?? [];
+  const quoted = rule.match(/[「『"“‘]([^」』"”’]{1,18})[」』"”’]/g) ?? [];
   for (const q of quoted) {
     const inner = q.slice(1, -1);
-    for (const part of inner.split(/[、，,/\s]+/)) {
+    // 仅按顿号/逗号/斜杠切分枚举项，不按空格拆碎「随着 AI 发展」等中英文完整短语
+    for (const part of inner.split(/[、，,/]+/)) {
       const clean = part.trim();
-      if (clean.length >= 2 && clean.length <= 12) terms.push(clean);
+      if (clean.length >= 2 && clean.length <= 16) terms.push(clean);
     }
   }
   const verbMatch = rule.match(/(?:禁用|不要用|别用|避免使用|去掉)\s*([^\s，。；！？]{2,14})/g) ?? [];
@@ -137,8 +138,12 @@ export function scanRuleAgainstGoldenCorpus(params: {
       }
     }
 
-    // 针对常见文体规则（如禁用反问句/短段）提前抽取真实旧文反例供 Agent 研判
-    if (/(?:反问|问句|疑问句)/.test(candidateRule)) {
+    // 针对一刀切禁用问句类规则提前抽取真实旧文反例供 Agent 研判（若规则明确允许/保留真实追问则不误触发）
+    const bansQuestionsBroadly =
+      /(?:禁用|禁止|不要用|别用|避免使用|少用|去掉)[^，。；\n]{0,12}(?:反问|问句|疑问句)/.test(
+        candidateRule,
+      ) && !/(?:允许|保留|豁免)[^，。；\n]{0,24}(?:追问|问句|自省)/.test(candidateRule);
+    if (bansQuestionsBroadly) {
       const qSentence = cleanBody
         .split(/(?<=[？?])/)
         .map((s) => s.replace(/^[\s\S]*\n/, '').trim())

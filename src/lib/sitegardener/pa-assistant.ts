@@ -325,10 +325,16 @@ export function buildOfflinePaResponse(params: PaChatParams): PaChatResult {
     const actions: PaActionCard[] = [];
     const topProp = pendingProps[0];
     if (topProp) {
+      const topArt = articles.find((a) => a.id === topProp.articleId);
+      const cleanName = (
+        topArt?.frontmatter.cardTitle ||
+        topArt?.frontmatter.title ||
+        topProp.title.replace(/^(?:发布前复核|保鲜|修复|修订)[：:\s]*/, '').replace(/[《》]/g, '')
+      ).slice(0, 14);
       actions.push({
         id: makeActionId(1),
         kind: 'open_article',
-        label: `处理《${articles.find((a) => a.id === topProp.articleId)?.frontmatter.cardTitle ?? topProp.title.slice(0, 10)}》`,
+        label: `处理《${cleanName}》`,
         detail: topProp.evidence.slice(0, 60),
         status: 'pending',
         payload: { articleId: topProp.articleId, articleTab: 'diff' },
@@ -878,11 +884,17 @@ export function buildSlimPaSiteSnapshot(params: {
     activeProposals: formatProposals(10, 48),
     activeReminders: formatReminders(10, 56),
     confirmedLessons: formatLessons(10, 64),
+    ...(params.guardrails.controlledTags?.length
+      ? { controlledTags: [...params.guardrails.controlledTags] }
+      : {}),
     ...(rawSummary ? { sessionSummary: rawSummary.slice(0, 700) } : {}),
   };
 
   // 多维逐级裁剪：严格以 UTF-8 byteLength <= 7800 为目标
-  // 阶段 1：收紧 sessionSummary
+  // 阶段 1：收紧 sessionSummary 与受控标签表
+  if (measureUtf8JsonBytes(snapshot) > SLIM_SNAPSHOT_MAX_BYTES && 'controlledTags' in snapshot) {
+    delete snapshot.controlledTags;
+  }
   if (measureUtf8JsonBytes(snapshot) > SLIM_SNAPSHOT_MAX_BYTES && 'sessionSummary' in snapshot) {
     snapshot.sessionSummary = rawSummary.slice(0, 320);
     if (measureUtf8JsonBytes(snapshot) > SLIM_SNAPSHOT_MAX_BYTES) {

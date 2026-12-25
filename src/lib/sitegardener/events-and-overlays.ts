@@ -1045,6 +1045,9 @@ export function bindAllEventsAndOverlays(
       case 'toggle-workspace-mode':
         articleActions.switchWorkspaceMode();
         break;
+      case 'load-repo-lessons':
+        articleActions.loadRepoBaselineLessons({ includeReminders: false });
+        break;
       case 'rescan-site':
         articleActions.rescanCurrentCycle('手动触发 · 重新扫描全站');
         break;

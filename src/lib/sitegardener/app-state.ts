@@ -21,7 +21,12 @@ import type {
   TraceEvent,
   WorkspaceMode,
 } from './types.ts';
-import { scanSiteHealth } from './guardrails.ts';
+import {
+  buildDefaultLiveReminders,
+  parseGuardrailsContractJson,
+  parseLessonsMarkdown,
+  scanSiteHealth,
+} from './guardrails.ts';
 import {
   buildArticlesFromRealCorpus,
   createInitialSampleArticles,
@@ -553,6 +558,22 @@ export function createInitialState(
         saved.paMessages,
       );
 
+      const contractGuardrails = parseGuardrailsContractJson(
+        repoContracts['GUARDRAILS.json'],
+        DEFAULT_GUARDRAILS,
+      );
+      const hydratedGuardrails: GuardrailConfig = {
+        ...contractGuardrails,
+        ...saved.guardrails,
+        controlledTags: saved.guardrails.controlledTags ?? contractGuardrails.controlledTags,
+        recommendedDescriptionLength:
+          saved.guardrails.recommendedDescriptionLength ??
+          contractGuardrails.recommendedDescriptionLength,
+        recommendedTagsRange:
+          saved.guardrails.recommendedTagsRange ?? contractGuardrails.recommendedTagsRange,
+        knownTypos: saved.guardrails.knownTypos ?? contractGuardrails.knownTypos,
+      };
+
       return {
         activeView: 'goal',
         goalSubTab: 'timeline',
@@ -565,7 +586,7 @@ export function createInitialState(
         draftExpanded: saved.draftExpanded,
         showAllPublished: false,
         goal: saved.goal,
-        guardrails: saved.guardrails,
+        guardrails: hydratedGuardrails,
         articles,
         proposals,
         lessons: saved.lessons,
@@ -651,18 +672,24 @@ export function createInitialState(
     ...DEFAULT_GOAL_SPEC,
     permissions: DEFAULT_GOAL_SPEC.permissions.map((p) => ({ ...p })),
   };
-  const guardrails: GuardrailConfig = {
-    ...DEFAULT_GUARDRAILS,
-    bannedAiCliches: [...DEFAULT_GUARDRAILS.bannedAiCliches],
-  };
+  const guardrails: GuardrailConfig = parseGuardrailsContractJson(
+    repoContracts['GUARDRAILS.json'],
+    DEFAULT_GUARDRAILS,
+  );
+  // 双态边界：仅「纯净主站语料」默认装载仓库 .sitegardener/LESSONS.md 与发布前长期提醒；
+  // 「面试演示模式」保持空白初始态，完整保留「从零干预 → 沉淀规则 → 跨周期生效」演示链路。
+  const initialLessons: LessonItem[] =
+    workspaceMode === 'live' ? parseLessonsMarkdown(repoContracts['LESSONS.md'] ?? '') : [];
+  const initialReminders: LongTermReminder[] =
+    workspaceMode === 'live' ? buildDefaultLiveReminders() : [];
 
-  const healthBefore = scanSiteHealth(articles, guardrails, []).score;
+  const healthBefore = scanSiteHealth(articles, guardrails, initialLessons).score;
   const cycle1 = runInspectionCycle({
     cycle: 1,
     currentDay: 0,
     articles,
     guardrails,
-    lessons: [],
+    lessons: initialLessons,
     memoryLog: [],
     goal,
   });
@@ -729,12 +756,12 @@ export function createInitialState(
     guardrails,
     articles,
     proposals: cycle1.proposals,
-    lessons: [],
+    lessons: initialLessons,
     memoryLog: [],
     traces: cycle1.traces,
     timeline,
     lastPatrolAt: new Date().toISOString(),
-    reminders: [],
+    reminders: initialReminders,
     paMessages: paSessionBundle.activeMessages,
     paSessions: paSessionBundle.sessions,
     activePaSessionId: paSessionBundle.activeId,
