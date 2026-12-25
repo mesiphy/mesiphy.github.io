@@ -67,6 +67,14 @@ import {
   loadHarnessCheckpoint,
   saveHarnessCheckpoint,
 } from './storage.ts';
+import {
+  clearAiUsageStore,
+  formatTokenCount,
+  formatUsageClock,
+  loadAiUsageStore,
+  summarizeAiUsage,
+  usageActionLabel,
+} from './usage.ts';
 
 interface AppState {
   /** 当前主视图：'goal'（极简待决首屏）| 'harness'（演进与规则二级页）| 'article'（文章工作区） */
@@ -135,6 +143,8 @@ interface AppState {
   pasteModalOpen: boolean;
   pasteDraftText: string;
   settingsOpen: boolean;
+  modelMenuOpen: boolean;
+  usageSubmenuOpen: boolean;
   llmConfig: LlmModeConfig;
 }
 
@@ -173,6 +183,10 @@ const ICONS = {
   sendArrow: '<svg class="sg-ico" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>',
   refresh: '<svg class="sg-ico sm" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>',
   chevronDown: '<svg class="sg-ico xs" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>',
+  chevronRight: '<svg class="sg-ico xs" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>',
+  gauge:
+    '<svg class="sg-ico" viewBox="0 0 24 24"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0Z"/></svg>',
+  check: '<svg class="sg-ico sm" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>',
 };
 
 /** 格式化版本名称：初始基线不暴露内部 v0 编号，仅后续修订呈现简洁版次 */
@@ -405,6 +419,8 @@ function createInitialState(ignoreCheckpoint = false): AppState {
         pasteModalOpen: false,
         pasteDraftText: CUSTOM_MARKDOWN_PRESET,
         settingsOpen: false,
+        modelMenuOpen: false,
+        usageSubmenuOpen: false,
         llmConfig: {
           ...loadSavedLlmPrefs(),
           serverAvailable: false,
@@ -526,6 +542,8 @@ function createInitialState(ignoreCheckpoint = false): AppState {
     pasteModalOpen: false,
     pasteDraftText: CUSTOM_MARKDOWN_PRESET,
     settingsOpen: false,
+    modelMenuOpen: false,
+    usageSubmenuOpen: false,
     llmConfig: {
       ...loadSavedLlmPrefs(),
       serverAvailable: false,
@@ -2143,6 +2161,7 @@ export function mountSiteGardener(): void {
             <span>当前外观</span>
             <button type="button" class="sg-btn sm" data-action="toggle-theme">${isDark ? '暗色主题 → 切换亮色' : '亮色主题 → 切换暗色'}</button>
           </div>
+          ${renderUsageSummaryBlock('settings')}
           <div style="display:flex;flex-direction:column;gap:8px;font-size:12.5px;">
             <strong>推理后端</strong>
             <p style="margin:0;font-size:12px;color:var(--sg-text-muted);">
@@ -2810,12 +2829,27 @@ export function mountSiteGardener(): void {
                     }
                   </div>
                   <div class="sg-composer-right">
-                    <button type="button" class="sg-model-pill" data-action="open-settings" title="当前生效模型（点击配置 API Key）">
-                      <span class="sg-model-dot ${modelInfo.live ? 'live' : ''}"></span>
-                      <span class="sg-model-provider">${escapeHtml(modelInfo.providerLabel)}</span>
-                      ${modelInfo.live ? `<span class="sg-model-name">${escapeHtml(modelInfo.modelName)}</span>` : ''}
-                      ${ICONS.chevronDown}
-                    </button>
+                    <div class="sg-model-menu-anchor">
+                      ${
+                        state.modelMenuOpen
+                          ? renderModelMenuPopover(modelInfo)
+                          : ''
+                      }
+                      <button
+                        type="button"
+                        class="sg-model-pill ${state.modelMenuOpen ? 'is-open' : ''}"
+                        id="sg-model-menu-btn"
+                        data-action="toggle-model-menu"
+                        aria-haspopup="menu"
+                        aria-expanded="${state.modelMenuOpen}"
+                        title="切换模型或查看 API 使用与消耗"
+                      >
+                        <span class="sg-model-dot ${modelInfo.live ? 'live' : ''}"></span>
+                        <span class="sg-model-provider">${escapeHtml(modelInfo.providerLabel)}</span>
+                        ${modelInfo.live ? `<span class="sg-model-name">${escapeHtml(modelInfo.modelName)}</span>` : ''}
+                        ${ICONS.chevronDown}
+                      </button>
+                    </div>
                     <button
                       type="button"
                       class="sg-send-circle"
@@ -2889,6 +2923,271 @@ export function mountSiteGardener(): void {
         </aside>
       </div>
     `;
+  }
+
+  /** AGY 同款「使用与消耗」统计区块（复用于底部浮层子卡与设置弹窗） */
+  function renderUsageSummaryBlock(variant: 'popover' | 'settings'): string {
+    const summary = summarizeAiUsage(loadAiUsageStore());
+    const hasAny = summary.allTime.calls > 0;
+
+    const bucketSub = (b: typeof summary.today): string => {
+      if (b.calls === 0) return '暂无调用';
+      const parts = [`入 ${formatTokenCount(b.promptTokens)}`, `出 ${formatTokenCount(b.completionTokens)}`];
+      if (b.reasoningTokens > 0) parts.push(`思考 ${formatTokenCount(b.reasoningTokens)}`);
+      return parts.join(' · ');
+    };
+
+    const bucketRight = (b: typeof summary.today): string => {
+      if (b.calls === 0) return '<span class="sg-usage-val is-zero">0 tokens</span>';
+      const exactTitle = `总计 ${b.totalTokens.toLocaleString('en-US')} tokens（输入 ${b.promptTokens.toLocaleString('en-US')} / 输出 ${b.completionTokens.toLocaleString('en-US')}），共 ${b.calls} 次调用`;
+      return `
+        <div class="sg-usage-right" title="${escapeHtml(exactTitle)}">
+          <span class="sg-usage-val">${formatTokenCount(b.totalTokens)} tokens</span>
+          <span class="sg-usage-calls">${b.calls} 次</span>
+        </div>`;
+    };
+
+    if (variant === 'settings') {
+      return `
+        <div class="sg-usage-settings-card">
+          <div class="sg-usage-head">
+            <span class="sg-usage-title">API 使用与消耗</span>
+            ${hasAny ? '<button type="button" class="sg-link-btn sg-usage-clear" data-action="clear-usage-log">清空记录</button>' : '<span class="sg-usage-hint">本地记录</span>'}
+          </div>
+          <div class="sg-usage-grid-3">
+            <div class="sg-usage-stat" title="输入 ${summary.today.promptTokens.toLocaleString('en-US')} · 输出 ${summary.today.completionTokens.toLocaleString('en-US')}">
+              <span class="sg-usage-stat-label">今日消耗</span>
+              <strong class="sg-usage-stat-num">${formatTokenCount(summary.today.totalTokens)}</strong>
+              <span class="sg-usage-stat-sub">${summary.today.calls} 次调用</span>
+            </div>
+            <div class="sg-usage-stat" title="输入 ${summary.last7Days.promptTokens.toLocaleString('en-US')} · 输出 ${summary.last7Days.completionTokens.toLocaleString('en-US')}">
+              <span class="sg-usage-stat-label">近 7 天</span>
+              <strong class="sg-usage-stat-num">${formatTokenCount(summary.last7Days.totalTokens)}</strong>
+              <span class="sg-usage-stat-sub">${summary.last7Days.calls} 次调用</span>
+            </div>
+            <div class="sg-usage-stat" title="输入 ${summary.allTime.promptTokens.toLocaleString('en-US')} · 输出 ${summary.allTime.completionTokens.toLocaleString('en-US')}">
+              <span class="sg-usage-stat-label">累计总计</span>
+              <strong class="sg-usage-stat-num">${formatTokenCount(summary.allTime.totalTokens)}</strong>
+              <span class="sg-usage-stat-sub">${summary.allTime.calls} 次调用</span>
+            </div>
+          </div>
+          ${
+            summary.byModel.length > 0
+              ? `
+            <div class="sg-usage-models-compact">
+              ${summary.byModel
+                .slice(0, 4)
+                .map(
+                  (m) => `
+                <div class="sg-usage-model-line">
+                  <span class="sg-usage-model-name">${escapeHtml(m.providerLabel)} · ${escapeHtml(m.model)}</span>
+                  <span class="sg-usage-model-val">${formatTokenCount(m.totalTokens)} tokens · ${m.calls} 次</span>
+                </div>`,
+                )
+                .join('')}
+            </div>`
+              : '<div class="sg-usage-empty-inline">触发修订、发布复核或审校后，自动统计真实 API Token 消耗。</div>'
+          }
+        </div>`;
+    }
+
+    return `
+      <div class="sg-usage-subcard" role="region" aria-label="API 使用与消耗">
+        <div class="sg-usage-head">
+          <span class="sg-usage-title">使用与消耗</span>
+          ${hasAny ? '<button type="button" class="sg-link-btn sg-usage-clear" data-action="clear-usage-log">清空</button>' : '<span class="sg-usage-hint">API Key</span>'}
+        </div>
+
+        <div class="sg-usage-section">
+          <div class="sg-usage-row">
+            <div class="sg-usage-left">
+              <span class="sg-usage-label">今日消耗</span>
+              <span class="sg-usage-sub">${escapeHtml(bucketSub(summary.today))}</span>
+            </div>
+            ${bucketRight(summary.today)}
+          </div>
+          <div class="sg-usage-row">
+            <div class="sg-usage-left">
+              <span class="sg-usage-label">近 7 天</span>
+              <span class="sg-usage-sub">${escapeHtml(bucketSub(summary.last7Days))}</span>
+            </div>
+            ${bucketRight(summary.last7Days)}
+          </div>
+          <div class="sg-usage-row">
+            <div class="sg-usage-left">
+              <span class="sg-usage-label">累计总计</span>
+              <span class="sg-usage-sub">${escapeHtml(bucketSub(summary.allTime))}</span>
+            </div>
+            ${bucketRight(summary.allTime)}
+          </div>
+        </div>
+
+        ${
+          summary.byModel.length > 0
+            ? `
+          <div class="sg-usage-divider"></div>
+          <div class="sg-usage-section">
+            <div class="sg-usage-group-title">按模型统计</div>
+            ${summary.byModel
+              .slice(0, 4)
+              .map(
+                (m) => `
+              <div class="sg-usage-row is-model">
+                <div class="sg-usage-left">
+                  <span class="sg-usage-model-heading">${escapeHtml(m.model)}</span>
+                  <span class="sg-usage-sub">${escapeHtml(m.providerLabel)} · 入 ${formatTokenCount(m.promptTokens)} · 出 ${formatTokenCount(m.completionTokens)}</span>
+                </div>
+                <div class="sg-usage-right" title="总计 ${m.totalTokens.toLocaleString('en-US')} tokens">
+                  <span class="sg-usage-val">${formatTokenCount(m.totalTokens)}</span>
+                  <span class="sg-usage-calls">${m.calls} 次</span>
+                </div>
+              </div>`,
+              )
+              .join('')}
+          </div>`
+            : ''
+        }
+
+        ${
+          summary.recent.length > 0
+            ? `
+          <div class="sg-usage-divider"></div>
+          <div class="sg-usage-section">
+            <div class="sg-usage-group-title">最近调用</div>
+            <div class="sg-usage-recent-list">
+              ${summary.recent
+                .map((rec) => {
+                  const detailTitle = [
+                    `${usageActionLabel(rec.action)}`,
+                    rec.targetLabel ? `《${rec.targetLabel}》` : '',
+                    `${rec.providerLabel} · ${rec.model}`,
+                    rec.reported
+                      ? `输入 ${rec.promptTokens.toLocaleString('en-US')} / 输出 ${rec.completionTokens.toLocaleString('en-US')}`
+                      : '上游未回传 Token 数',
+                    rec.elapsedMs ? `${(rec.elapsedMs / 1000).toFixed(1)}s` : '',
+                  ]
+                    .filter(Boolean)
+                    .join(' · ');
+                  return `
+                  <div class="sg-usage-recent-row" title="${escapeHtml(detailTitle)}">
+                    <span class="sg-usage-recent-left">
+                      <span class="sg-usage-recent-time">${escapeHtml(formatUsageClock(rec.timestamp))}</span>
+                      <span class="sg-usage-recent-act">${escapeHtml(usageActionLabel(rec.action))}</span>
+                    </span>
+                    <span class="sg-usage-recent-tok">${rec.reported ? formatTokenCount(rec.totalTokens) : '未回传'}</span>
+                  </div>`;
+                })
+                .join('')}
+            </div>
+          </div>`
+            : `
+          <div class="sg-usage-empty">
+            触发一次修订、发布复核或审校后，将自动记录真实的输入与输出 Token 消耗。
+          </div>`
+        }
+      </div>`;
+  }
+
+  /** AGY 同款底部模型向上弹出菜单（含快速模式切换 + 「使用与消耗 >」二级展开） */
+  function renderModelMenuPopover(modelInfo: ReturnType<typeof resolveActiveModelDisplay>): string {
+    const hasCustomKey = Boolean(state.llmConfig.customApiKey.trim());
+    const isAuto = state.llmConfig.mode === 'auto';
+    const isOffline = state.llmConfig.mode === 'offline';
+    const isCustom = state.llmConfig.mode === 'custom';
+    const autoSub = state.llmConfig.serverAvailable
+      ? `${state.llmConfig.serverProviderLabel} · ${state.llmConfig.serverModel}`
+      : '服务端未配置 Key';
+    const customSub = hasCustomKey
+      ? state.llmConfig.customModel.trim() || '自定义模型'
+      : '去设置中填写 API Key';
+
+    return `
+      <div class="sg-model-popover" id="sg-model-popover" role="menu" aria-label="模型与使用消耗">
+        <div class="sg-popover-group">
+          <button
+            type="button"
+            class="sg-popover-item ${isAuto ? 'is-selected' : ''}"
+            role="menuitemradio"
+            aria-checked="${isAuto}"
+            data-action="switch-llm-mode"
+            data-llm-mode="auto"
+          >
+            <div class="sg-popover-item-main">
+              <span class="sg-popover-item-title">
+                <span class="sg-model-dot ${state.llmConfig.serverAvailable ? 'live' : ''}"></span>
+                <span>${state.llmConfig.serverAvailable ? escapeHtml(state.llmConfig.serverProviderLabel) : '托管自动模式'}</span>
+                ${state.llmConfig.serverAvailable ? `<span class="sg-popover-item-tag">${escapeHtml(state.llmConfig.serverModel)}</span>` : ''}
+              </span>
+              ${!state.llmConfig.serverAvailable ? `<span class="sg-popover-item-sub">${escapeHtml(autoSub)}</span>` : ''}
+            </div>
+            <span class="sg-popover-check">${isAuto ? ICONS.check : ''}</span>
+          </button>
+
+          <button
+            type="button"
+            class="sg-popover-item ${isCustom ? 'is-selected' : ''}"
+            role="menuitemradio"
+            aria-checked="${isCustom}"
+            data-action="switch-llm-mode"
+            data-llm-mode="custom"
+          >
+            <div class="sg-popover-item-main">
+              <span class="sg-popover-item-title">
+                <span>自有 API Key</span>
+                <span class="sg-popover-item-tag">${escapeHtml(customSub)}</span>
+              </span>
+            </div>
+            <span class="sg-popover-check">${isCustom ? ICONS.check : ''}</span>
+          </button>
+
+          <button
+            type="button"
+            class="sg-popover-item ${isOffline ? 'is-selected' : ''}"
+            role="menuitemradio"
+            aria-checked="${isOffline}"
+            data-action="switch-llm-mode"
+            data-llm-mode="offline"
+          >
+            <div class="sg-popover-item-main">
+              <span class="sg-popover-item-title">
+                <span>纯离线规则引擎</span>
+                <span class="sg-popover-item-tag">零消耗</span>
+              </span>
+            </div>
+            <span class="sg-popover-check">${isOffline ? ICONS.check : ''}</span>
+          </button>
+        </div>
+
+        <div class="sg-popover-sep"></div>
+
+        <div class="sg-popover-group">
+          <button
+            type="button"
+            class="sg-popover-item sg-popover-usage-trigger ${state.usageSubmenuOpen ? 'is-active' : ''}"
+            id="sg-usage-submenu-trigger"
+            data-action="toggle-usage-submenu"
+            aria-expanded="${state.usageSubmenuOpen}"
+          >
+            <span class="sg-popover-item-title">
+              ${ICONS.gauge}
+              <span>使用与消耗</span>
+            </span>
+            <span class="sg-popover-arrow">${ICONS.chevronRight}</span>
+          </button>
+        </div>
+
+        <div class="sg-popover-sep"></div>
+
+        <div class="sg-popover-foot">
+          <div class="sg-popover-foot-meta">
+            <strong>${modelInfo.live ? 'API Key 在线' : '本地规则模式'}</strong>
+            <span>${modelInfo.live ? '按调用真实记录 Token' : '点击右侧配置代理或 Key'}</span>
+          </div>
+          <button type="button" class="sg-popover-foot-btn" data-action="open-settings-from-menu">设置</button>
+        </div>
+
+        ${state.usageSubmenuOpen ? renderUsageSummaryBlock('popover') : ''}
+      </div>`;
   }
 
   function renderMarginControls(
@@ -3544,12 +3843,49 @@ export function mountSiteGardener(): void {
     if (!annPopover.hidden && !t?.closest('#sg-ann-popover') && !t?.closest('[data-quick-ann-quote]')) {
       closeAnnPopover();
     }
+    if (
+      state.modelMenuOpen &&
+      !t?.closest('#sg-model-popover') &&
+      !t?.closest('#sg-model-menu-btn')
+    ) {
+      state.modelMenuOpen = false;
+      state.usageSubmenuOpen = false;
+      render();
+    }
+  });
+
+  // 鼠标悬停到「使用与消耗 >」时顺滑展开右侧 AGY 子卡，移回模型切换项时自动收起
+  root.addEventListener('mouseover', (e) => {
+    if (!state.modelMenuOpen) return;
+    const t = e.target as HTMLElement | null;
+    if (!t) return;
+    if (t.closest('#sg-usage-submenu-trigger')) {
+      if (!state.usageSubmenuOpen) {
+        state.usageSubmenuOpen = true;
+        render();
+      }
+    } else if (
+      state.usageSubmenuOpen &&
+      t.closest('#sg-model-popover') &&
+      !t.closest('.sg-usage-subcard') &&
+      !t.closest('#sg-usage-submenu-trigger')
+    ) {
+      if (t.closest('[data-action="switch-llm-mode"]') || t.closest('.sg-popover-foot')) {
+        state.usageSubmenuOpen = false;
+        render();
+      }
+    }
   });
 
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
       hideSelectionTrigger();
       closeAnnPopover();
+      if (state.modelMenuOpen) {
+        state.modelMenuOpen = false;
+        state.usageSubmenuOpen = false;
+        render();
+      }
     }
   });
 
@@ -4149,8 +4485,55 @@ export function mountSiteGardener(): void {
         break;
       }
       case 'open-settings':
+        state.modelMenuOpen = false;
+        state.usageSubmenuOpen = false;
         state.settingsOpen = true;
         render();
+        break;
+      case 'open-settings-from-menu':
+        state.modelMenuOpen = false;
+        state.usageSubmenuOpen = false;
+        state.settingsOpen = true;
+        render();
+        break;
+      case 'toggle-model-menu':
+        state.modelMenuOpen = !state.modelMenuOpen;
+        if (!state.modelMenuOpen) state.usageSubmenuOpen = false;
+        render();
+        break;
+      case 'toggle-usage-submenu':
+        state.usageSubmenuOpen = !state.usageSubmenuOpen;
+        render();
+        break;
+      case 'switch-llm-mode': {
+        const nextMode = actionEl.dataset.llmMode as LlmModeConfig['mode'] | undefined;
+        if (!nextMode) break;
+        if (nextMode === 'custom' && !state.llmConfig.customApiKey.trim()) {
+          state.modelMenuOpen = false;
+          state.usageSubmenuOpen = false;
+          state.settingsOpen = true;
+          render();
+          showToast('请先填写你的 API Key。');
+          break;
+        }
+        state.llmConfig.mode = nextMode;
+        saveLlmPrefs(state.llmConfig);
+        state.modelMenuOpen = false;
+        state.usageSubmenuOpen = false;
+        render();
+        showToast(
+          nextMode === 'offline'
+            ? '已切换至纯离线规则引擎（零 Token 消耗）。'
+            : nextMode === 'custom'
+              ? '已切换至自有 API Key 模式。'
+              : '已切换至托管自动模式。',
+        );
+        break;
+      }
+      case 'clear-usage-log':
+        clearAiUsageStore();
+        render();
+        showToast('已清空本地 AI 使用与消耗记录。');
         break;
       case 'close-settings':
       case 'close-settings-backdrop':
@@ -4203,6 +4586,11 @@ export function mountSiteGardener(): void {
   });
 
   render();
+  window.addEventListener('sg-usage-updated', () => {
+    if (state.modelMenuOpen || state.settingsOpen) {
+      render();
+    }
+  });
   llmProbePromise = probeServerLlm().then((info) => {
     state.llmConfig.serverAvailable = info.available;
     state.llmConfig.serverProvider = info.provider;

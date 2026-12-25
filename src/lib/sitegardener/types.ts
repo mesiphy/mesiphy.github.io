@@ -522,3 +522,63 @@ export interface InlineAnnotation {
   locationLabel: string;
   comment: string;
 }
+
+export type AiUsageAction =
+  | 'patch'
+  | 'publish-review'
+  | 'review-ai-slop'
+  | 'cross-post-check'
+  | 'rule-regression';
+
+export interface TokenUsagePayload {
+  promptTokens: number;
+  completionTokens: number;
+  totalTokens: number;
+  reasoningTokens?: number;
+  cachedTokens?: number;
+  reported?: boolean;
+}
+
+export interface AiUsageRecord {
+  id: string;
+  timestamp: string;
+  action: AiUsageAction;
+  providerLabel: string;
+  model: string;
+  targetLabel?: string;
+  promptTokens: number;
+  completionTokens: number;
+  totalTokens: number;
+  reasoningTokens?: number;
+  cachedTokens?: number;
+  reported: boolean;
+  elapsedMs?: number;
+}
+
+export interface AiUsageBucket {
+  calls: number;
+  promptTokens: number;
+  completionTokens: number;
+  totalTokens: number;
+  reasoningTokens: number;
+}
+
+export interface AiUsageModelGroup {
+  key: string;
+  providerLabel: string;
+  model: string;
+  calls: number;
+  promptTokens: number;
+  completionTokens: number;
+  totalTokens: number;
+  reasoningTokens: number;
+  lastUsedAt: string;
+}
+
+export interface AiUsageSummary {
+  today: AiUsageBucket;
+  last7Days: AiUsageBucket;
+  allTime: AiUsageBucket;
+  byModel: AiUsageModelGroup[];
+  recent: AiUsageRecord[];
+}

@@ -6,6 +6,7 @@ import type {
   PublishReviewReport,
   PublishSectionStat,
   SiteArticle,
+  TokenUsagePayload,
 } from './types.ts';
 import {
   countVisibleChars,
@@ -13,10 +14,14 @@ import {
   findLegacyDomainUrls,
   findTypos,
 } from './guardrails.ts';
+import { recordAiUsageEvent } from './usage.ts';
 
 interface PublishReviewApiResponse {
   ok: boolean;
+  providerLabel?: string;
   model?: string;
+  usage?: TokenUsagePayload;
+  elapsedMs?: number;
   review?: {
     readiness?: string;
     headline?: string;
@@ -340,6 +345,16 @@ export async function runPublishReview(params: {
     });
 
     const data = (await res.json()) as PublishReviewApiResponse;
+    if (data.usage || (res.ok && data.ok)) {
+      recordAiUsageEvent({
+        action: 'publish-review',
+        providerLabel: data.providerLabel ?? llmConfig.serverProviderLabel,
+        model: data.model ?? llmConfig.serverModel,
+        targetLabel: article.frontmatter.title,
+        usage: data.usage,
+        elapsedMs: data.elapsedMs,
+      });
+    }
     if (!res.ok || !data.ok || !data.review?.summary) {
       return buildDeterministicPublishReview({ article, revisionId, facts, hasAutoFixPatch });
     }

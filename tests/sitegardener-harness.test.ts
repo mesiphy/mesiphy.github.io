@@ -47,6 +47,12 @@ import {
   retrieveRelatedPostSections,
   verifyCrossPostInsights,
 } from '../src/lib/sitegardener/cross-post.ts';
+import {
+  appendUsageRecordToStore,
+  createEmptyUsageStore,
+  formatTokenCount,
+  summarizeAiUsage,
+} from '../src/lib/sitegardener/usage.ts';
 import type { InlineAnnotation, LessonItem, MemoryRecord } from '../src/lib/sitegardener/types.ts';
 
 test('反作弊护栏应拦截通过删除段落消除悬空链接的捷径行为', () => {
@@ -881,4 +887,66 @@ test('方向 B · 跨篇召回、双端原句核验与双向联动补丁应保�
   assert.equal(patched.pastResult.frontmatter.date, past.frontmatter.date);
   assert.ok(patched.pastResult.frontmatter.updated);
   assert.ok(patched.pastResult.body.includes(`/posts/${emotionDraft.slug}/`));
+});
+
+test('AI 使用与消耗统计应精准聚合今日、近 7 天、累计与按模型分组 Token 数', () => {
+  const store = createEmptyUsageStore();
+  const now = new Date('2026-12-25T10:00:00+08:00');
+
+  // 今日 2 次调用（同模型）
+  appendUsageRecordToStore(store, {
+    action: 'publish-review',
+    providerLabel: 'OpenAI',
+    model: 'gpt-6.3-astra',
+    targetLabel: '情绪模型',
+    usage: { promptTokens: 1200, completionTokens: 450, totalTokens: 1650, reasoningTokens: 200 },
+    now: new Date('2026-12-25T09:10:00+08:00'),
+  });
+  appendUsageRecordToStore(store, {
+    action: 'patch',
+    providerLabel: 'OpenAI',
+    model: 'gpt-6.3-astra',
+    targetLabel: '目标工程',
+    usage: { promptTokens: 800, completionTokens: 350, totalTokens: 1150 },
+    now: new Date('2026-12-25T09:30:00+08:00'),
+  });
+
+  // 3 天前 1 次调用（另一模型）
+  appendUsageRecordToStore(store, {
+    action: 'review-ai-slop',
+    providerLabel: 'Kimi',
+    model: 'kimi-k2-turbo-preview',
+    usage: { promptTokens: 3000, completionTokens: 500, totalTokens: 3500 },
+    now: new Date('2026-12-22T12:00:00+08:00'),
+  });
+
+  // 15 天前 1 次调用（不计入近 7 天，计入累计）
+  appendUsageRecordToStore(store, {
+    action: 'cross-post-check',
+    providerLabel: 'OpenAI',
+    model: 'gpt-6.3-astra',
+    usage: { promptTokens: 2000, completionTokens: 600, totalTokens: 2600 },
+    now: new Date('2026-12-10T12:00:00+08:00'),
+  });
+
+  const summary = summarizeAiUsage(store, now);
+  assert.equal(summary.today.calls, 2);
+  assert.equal(summary.today.totalTokens, 2800);
+  assert.equal(summary.today.reasoningTokens, 200);
+
+  assert.equal(summary.last7Days.calls, 3);
+  assert.equal(summary.last7Days.totalTokens, 6300);
+
+  assert.equal(summary.allTime.calls, 4);
+  assert.equal(summary.allTime.totalTokens, 8900);
+
+  assert.equal(summary.byModel.length, 2);
+  assert.equal(summary.byModel[0].model, 'gpt-6.3-astra');
+  assert.equal(summary.byModel[0].totalTokens, 5400);
+  assert.equal(summary.byModel[1].model, 'kimi-k2-turbo-preview');
+  assert.equal(summary.byModel[1].totalTokens, 3500);
+
+  assert.equal(formatTokenCount(850), '850');
+  assert.equal(formatTokenCount(1650), '1.7K');
+  assert.equal(formatTokenCount(1_250_000), '1.25M');
 });

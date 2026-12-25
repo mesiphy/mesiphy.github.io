@@ -5,12 +5,17 @@ import type {
   LessonItem,
   LlmModeConfig,
   SiteArticle,
+  TokenUsagePayload,
 } from './types.ts';
 import { pickStyleReferenceExcerpts } from './patcher.ts';
+import { recordAiUsageEvent } from './usage.ts';
 
 interface SlopApiResponse {
   ok: boolean;
+  providerLabel?: string;
   model?: string;
+  usage?: TokenUsagePayload;
+  elapsedMs?: number;
   summary?: string;
   flags?: Array<{
     quote?: string;
@@ -268,6 +273,16 @@ export async function runAiSlopReview(params: {
     });
 
     const data = (await res.json()) as SlopApiResponse;
+    if (data.usage || (res.ok && data.ok)) {
+      recordAiUsageEvent({
+        action: 'review-ai-slop',
+        providerLabel: data.providerLabel ?? llmConfig.serverProviderLabel,
+        model: data.model ?? llmConfig.serverModel,
+        targetLabel: article.frontmatter.title,
+        usage: data.usage,
+        elapsedMs: data.elapsedMs,
+      });
+    }
     if (!res.ok || !data.ok || !Array.isArray(data.flags)) {
       return runDeterministicAiSlopReview({ article, revisionId, allArticles, lessons });
     }

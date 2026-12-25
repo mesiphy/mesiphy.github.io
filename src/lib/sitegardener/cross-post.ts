@@ -8,12 +8,17 @@ import type {
   LlmModeConfig,
   MemoryRecord,
   SiteArticle,
+  TokenUsagePayload,
 } from './types.ts';
 import { extractH2Headings, verifyProposalWithGuardrails } from './guardrails.ts';
+import { recordAiUsageEvent } from './usage.ts';
 
 interface CrossPostApiResponse {
   ok: boolean;
+  providerLabel?: string;
   model?: string;
+  usage?: TokenUsagePayload;
+  elapsedMs?: number;
   summary?: string;
   insights?: Array<{
     relation?: string;
@@ -453,6 +458,16 @@ export async function runCrossPostCheck(params: {
     });
 
     const data = (await res.json()) as CrossPostApiResponse;
+    if (data.usage || (res.ok && data.ok)) {
+      recordAiUsageEvent({
+        action: 'cross-post-check',
+        providerLabel: data.providerLabel ?? llmConfig.serverProviderLabel,
+        model: data.model ?? llmConfig.serverModel,
+        targetLabel: article.frontmatter.title,
+        usage: data.usage,
+        elapsedMs: data.elapsedMs,
+      });
+    }
     if (!res.ok || !data.ok || !Array.isArray(data.insights)) {
       return buildDeterministicCrossPostReport({ article, revisionId, allArticles, memoryLog });
     }

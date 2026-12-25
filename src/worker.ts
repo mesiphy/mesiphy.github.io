@@ -337,6 +337,15 @@ function buildUpstreamBody(params: {
   };
 }
 
+interface NormalizedTokenUsage {
+  promptTokens: number;
+  completionTokens: number;
+  totalTokens: number;
+  reasoningTokens?: number;
+  cachedTokens?: number;
+  reported: boolean;
+}
+
 async function callUpstreamJson(params: {
   baseUrl: string;
   apiKey: string;
@@ -346,9 +355,10 @@ async function callUpstreamJson(params: {
   effort: 'low' | 'medium' | 'high';
   maxTokens: number;
 }): Promise<
-  | { ok: true; model: string; parsed: Record<string, unknown> }
-  | { ok: false; status: number; error: string }
+  | { ok: true; model: string; parsed: Record<string, unknown>; usage: NormalizedTokenUsage; elapsedMs: number }
+  | { ok: false; status: number; error: string; usage?: NormalizedTokenUsage; elapsedMs?: number }
 > {
+  const startedAt = Date.now();
   const upstream = await fetch(`${params.baseUrl}/chat/completions`, {
     method: 'POST',
     headers: {
@@ -366,6 +376,7 @@ async function callUpstreamJson(params: {
     ),
     signal: AbortSignal.timeout(45_000),
   });
+  const elapsedMs = Date.now() - startedAt;
 
   if (!upstream.ok) {
     let detail = '';
@@ -375,27 +386,59 @@ async function callUpstreamJson(params: {
     } catch {
       // ignore non-json error body
     }
-    return { ok: false, status: 502, error: `模型上游返回 HTTP ${upstream.status}${detail}` };
+    return { ok: false, status: 502, error: `模型上游返回 HTTP ${upstream.status}${detail}`, elapsedMs };
   }
 
   const result = (await upstream.json()) as {
     model?: string;
+    usage?: {
+      prompt_tokens?: number;
+      completion_tokens?: number;
+      total_tokens?: number;
+      input_tokens?: number;
+      output_tokens?: number;
+      prompt_tokens_details?: { cached_tokens?: number };
+      completion_tokens_details?: { reasoning_tokens?: number };
+    };
     choices?: Array<{ finish_reason?: string; message?: { content?: string } }>;
   };
+
+  const rawUsage = result.usage;
+  const promptTokens = Number(rawUsage?.prompt_tokens ?? rawUsage?.input_tokens ?? 0) || 0;
+  const completionTokens = Number(rawUsage?.completion_tokens ?? rawUsage?.output_tokens ?? 0) || 0;
+  const totalTokens = Number(rawUsage?.total_tokens ?? 0) || promptTokens + completionTokens;
+  const reasoningTokens =
+    Number(rawUsage?.completion_tokens_details?.reasoning_tokens ?? 0) || undefined;
+  const cachedTokens = Number(rawUsage?.prompt_tokens_details?.cached_tokens ?? 0) || undefined;
+  const usage: NormalizedTokenUsage = {
+    promptTokens,
+    completionTokens,
+    totalTokens,
+    reasoningTokens,
+    cachedTokens,
+    reported: Boolean(rawUsage && (promptTokens > 0 || completionTokens > 0 || totalTokens > 0)),
+  };
+
   const choice = result.choices?.[0];
   if (choice?.finish_reason === 'length') {
-    return { ok: false, status: 502, error: 'MODEL_OUTPUT_TRUNCATED：模型输出达到长度上限被截断' };
+    return {
+      ok: false,
+      status: 502,
+      error: 'MODEL_OUTPUT_TRUNCATED：模型输出达到长度上限被截断',
+      usage,
+      elapsedMs,
+    };
   }
   const content = choice?.message?.content;
   if (!content) {
-    return { ok: false, status: 502, error: '模型返回为空' };
+    return { ok: false, status: 502, error: '模型返回为空', usage, elapsedMs };
   }
 
   const parsed = parseModelJson(content);
   if (!parsed) {
-    return { ok: false, status: 502, error: '模型返回非合法 JSON' };
+    return { ok: false, status: 502, error: '模型返回非合法 JSON', usage, elapsedMs };
   }
-  return { ok: true, model: result.model || params.model, parsed };
+  return { ok: true, model: result.model || params.model, parsed, usage, elapsedMs };
 }
 
 async function handleSiteGardenerApi(request: Request, env: WorkerEnv): Promise<Response> {
@@ -475,7 +518,7 @@ async function handleSiteGardenerApi(request: Request, env: WorkerEnv): Promise<
       });
 
       if (!res.ok) {
-        return jsonResponse({ ok: false, error: res.error }, res.status);
+        return jsonResponse({ ok: false, error: res.error, usage: res.usage, elapsedMs: res.elapsedMs }, res.status);
       }
 
       return jsonResponse({
@@ -483,6 +526,8 @@ async function handleSiteGardenerApi(request: Request, env: WorkerEnv): Promise<
         provider: activeCfg.provider,
         providerLabel: activeCfg.providerLabel,
         model: res.model,
+        usage: res.usage,
+        elapsedMs: res.elapsedMs,
         report: res.parsed,
       });
     } catch (err) {
@@ -532,7 +577,7 @@ async function handleSiteGardenerApi(request: Request, env: WorkerEnv): Promise<
       });
 
       if (!res.ok) {
-        return jsonResponse({ ok: false, error: res.error }, res.status);
+        return jsonResponse({ ok: false, error: res.error, usage: res.usage, elapsedMs: res.elapsedMs }, res.status);
       }
 
       return jsonResponse({
@@ -540,6 +585,8 @@ async function handleSiteGardenerApi(request: Request, env: WorkerEnv): Promise<
         provider: activeCfg.provider,
         providerLabel: activeCfg.providerLabel,
         model: res.model,
+        usage: res.usage,
+        elapsedMs: res.elapsedMs,
         summary: typeof res.parsed.summary === 'string' ? res.parsed.summary : '',
         insights: Array.isArray(res.parsed.insights) ? res.parsed.insights : [],
       });
@@ -588,7 +635,7 @@ async function handleSiteGardenerApi(request: Request, env: WorkerEnv): Promise<
       });
 
       if (!res.ok) {
-        return jsonResponse({ ok: false, error: res.error }, res.status);
+        return jsonResponse({ ok: false, error: res.error, usage: res.usage, elapsedMs: res.elapsedMs }, res.status);
       }
 
       return jsonResponse({
@@ -596,6 +643,8 @@ async function handleSiteGardenerApi(request: Request, env: WorkerEnv): Promise<
         provider: activeCfg.provider,
         providerLabel: activeCfg.providerLabel,
         model: res.model,
+        usage: res.usage,
+        elapsedMs: res.elapsedMs,
         review: {
           readiness: typeof res.parsed.readiness === 'string' ? res.parsed.readiness : 'needs-work',
           headline: typeof res.parsed.headline === 'string' ? res.parsed.headline : '',
@@ -653,7 +702,7 @@ async function handleSiteGardenerApi(request: Request, env: WorkerEnv): Promise<
       });
 
       if (!res.ok) {
-        return jsonResponse({ ok: false, error: res.error }, res.status);
+        return jsonResponse({ ok: false, error: res.error, usage: res.usage, elapsedMs: res.elapsedMs }, res.status);
       }
 
       const rawFlags = Array.isArray(res.parsed.flags) ? res.parsed.flags : [];
@@ -662,6 +711,8 @@ async function handleSiteGardenerApi(request: Request, env: WorkerEnv): Promise<
         provider: activeCfg.provider,
         providerLabel: activeCfg.providerLabel,
         model: res.model,
+        usage: res.usage,
+        elapsedMs: res.elapsedMs,
         summary: typeof res.parsed.summary === 'string' ? res.parsed.summary : '',
         flags: rawFlags,
       });
@@ -722,7 +773,7 @@ async function handleSiteGardenerApi(request: Request, env: WorkerEnv): Promise<
     });
 
     if (!res.ok) {
-      return jsonResponse({ ok: false, error: res.error }, res.status);
+      return jsonResponse({ ok: false, error: res.error, usage: res.usage, elapsedMs: res.elapsedMs }, res.status);
     }
 
     const parsed = res.parsed;
@@ -777,6 +828,8 @@ async function handleSiteGardenerApi(request: Request, env: WorkerEnv): Promise<
       provider: activeCfg.provider,
       providerLabel: activeCfg.providerLabel,
       model: res.model,
+      usage: res.usage,
+      elapsedMs: res.elapsedMs,
       proposal: {
         summary: typeof parsed.summary === 'string' ? parsed.summary : '已完成局部补丁修订',
         frontmatterPatch: fmPatch,

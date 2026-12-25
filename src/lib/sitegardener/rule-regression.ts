@@ -6,11 +6,16 @@ import type {
   RuleRegressionVerdict,
   SiteArticle,
   TaskCategory,
+  TokenUsagePayload,
 } from './types.ts';
+import { recordAiUsageEvent } from './usage.ts';
 
 interface RuleRegressionApiResponse {
   ok: boolean;
+  providerLabel?: string;
   model?: string;
+  usage?: TokenUsagePayload;
+  elapsedMs?: number;
   report?: {
     verdict?: string;
     summary?: string;
@@ -457,6 +462,16 @@ export async function runRuleGoldenRegression(params: {
     });
 
     const data = (await res.json()) as RuleRegressionApiResponse;
+    if (data.usage || (res.ok && data.ok)) {
+      recordAiUsageEvent({
+        action: 'rule-regression',
+        providerLabel: data.providerLabel ?? llmConfig.serverProviderLabel,
+        model: data.model ?? llmConfig.serverModel,
+        targetLabel: candidateRule.slice(0, 28),
+        usage: data.usage,
+        elapsedMs: data.elapsedMs,
+      });
+    }
     if (!res.ok || !data.ok || !data.report?.summary) {
       return buildDeterministicRuleRegression({
         candidateRule,

@@ -1465,7 +1465,13 @@ input[type='radio']:checked {
   color: var(--sg-text);
 }
 
-/* AGY-Style Sans-Serif Model Selector Pill */
+/* AGY-Style Sans-Serif Model Selector Pill + Popover Anchor */
+.sg-model-menu-anchor {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
 .sg-model-pill {
   display: inline-flex;
   align-items: center;
@@ -1482,9 +1488,454 @@ input[type='radio']:checked {
   transition: background 130ms ease, color 130ms ease;
 }
 
-.sg-model-pill:hover {
+.sg-model-pill:hover,
+.sg-model-pill.is-open {
   background: var(--sg-fill);
   color: var(--sg-text);
+}
+
+/* =====================================================================
+   AGY-Style Upward Model Menu Popover & Side-Opened "使用与消耗" Card
+   ===================================================================== */
+.sg-model-popover {
+  position: absolute;
+  right: -38px;
+  bottom: calc(100% + 12px);
+  z-index: 60;
+  width: 266px;
+  background: var(--sg-canvas-bg);
+  border: 1px solid var(--sg-hairline);
+  border-radius: 14px;
+  padding: 6px;
+  box-shadow: var(--sg-shadow-float);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  user-select: none;
+}
+
+.sg-popover-group {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.sg-popover-sep {
+  height: 1px;
+  background: var(--sg-hairline-soft);
+  margin: 5px 4px;
+}
+
+.sg-popover-item {
+  width: 100%;
+  min-height: 34px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--sg-text);
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  transition: background 120ms ease;
+}
+
+.sg-popover-item:hover,
+.sg-popover-item.is-active {
+  background: var(--sg-fill);
+}
+
+.sg-popover-item-main {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.sg-popover-item-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--sg-text);
+  min-width: 0;
+}
+
+.sg-popover-item-title .sg-ico {
+  color: var(--sg-text);
+  stroke-width: 1.6;
+}
+
+.sg-popover-item-tag {
+  font-size: 12px;
+  color: var(--sg-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sg-popover-item-sub {
+  font-size: 11px;
+  color: var(--sg-text-muted);
+  padding-left: 13px;
+}
+
+.sg-popover-check {
+  width: 14px;
+  height: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--sg-accent);
+  flex-shrink: 0;
+}
+
+.sg-popover-arrow {
+  display: inline-flex;
+  color: var(--sg-text-muted);
+  flex-shrink: 0;
+}
+
+.sg-popover-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 10px 6px;
+}
+
+.sg-popover-foot-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.sg-popover-foot-meta strong {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--sg-text);
+}
+
+.sg-popover-foot-meta span {
+  font-size: 11px;
+  color: var(--sg-text-muted);
+}
+
+.sg-popover-foot-btn {
+  height: 27px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--sg-hairline);
+  background: var(--sg-canvas-bg);
+  color: var(--sg-text);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 120ms ease, border-color 120ms ease;
+}
+
+.sg-popover-foot-btn:hover {
+  background: var(--sg-surface-subtle);
+  border-color: var(--sg-hairline-strong);
+}
+
+/* Right-Hand Flyout "使用与消耗" Card (1:1 AGY Usage Panel Geometry) */
+.sg-usage-subcard {
+  position: absolute;
+  left: calc(100% + 8px);
+  bottom: 0;
+  width: 286px;
+  max-height: min(440px, calc(100vh - 140px));
+  overflow-y: auto;
+  background: var(--sg-canvas-bg);
+  border: 1px solid var(--sg-hairline);
+  border-radius: 14px;
+  padding: 13px 15px 14px;
+  box-shadow: var(--sg-shadow-float);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Invisible 12px hover bridge so pointer glides cleanly from trigger to subcard */
+.sg-usage-subcard::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -12px;
+  width: 12px;
+}
+
+@media (max-width: 1160px) {
+  .sg-usage-subcard {
+    left: auto;
+    right: calc(100% + 8px);
+  }
+  .sg-usage-subcard::before {
+    left: auto;
+    right: -12px;
+  }
+}
+
+@media (max-width: 720px) {
+  .sg-model-popover {
+    right: 0;
+    width: min(296px, calc(100vw - 44px));
+  }
+  .sg-usage-subcard {
+    position: static;
+    width: 100%;
+    margin-top: 6px;
+    box-shadow: none;
+    background: var(--sg-surface-subtle);
+  }
+  .sg-usage-subcard::before {
+    display: none;
+  }
+}
+
+.sg-usage-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sg-usage-title {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--sg-text-muted);
+}
+
+.sg-usage-hint {
+  font-size: 11px;
+  color: var(--sg-text-faint);
+}
+
+.sg-usage-clear {
+  font-size: 11.5px;
+  color: var(--sg-text-muted);
+}
+
+.sg-usage-clear:hover {
+  color: var(--sg-cinnabar);
+}
+
+.sg-usage-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sg-usage-divider {
+  height: 1px;
+  background: var(--sg-hairline-soft);
+  margin: 1px 0;
+}
+
+.sg-usage-group-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--sg-text);
+  margin-bottom: -2px;
+}
+
+.sg-usage-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.sg-usage-left {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.sg-usage-label {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--sg-text-sub);
+  line-height: 1.35;
+}
+
+.sg-usage-model-heading {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--sg-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sg-usage-sub {
+  font-size: 11.5px;
+  color: var(--sg-text-muted);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+}
+
+.sg-usage-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1px;
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.sg-usage-val {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--sg-text);
+  line-height: 1.35;
+}
+
+.sg-usage-val.is-zero {
+  font-weight: 400;
+  color: var(--sg-text-muted);
+}
+
+.sg-usage-calls {
+  font-size: 11px;
+  color: var(--sg-text-muted);
+}
+
+.sg-usage-recent-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.sg-usage-recent-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11.8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.sg-usage-recent-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--sg-text-sub);
+}
+
+.sg-usage-recent-time {
+  color: var(--sg-text-faint);
+  flex-shrink: 0;
+}
+
+.sg-usage-recent-act {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sg-usage-recent-tok {
+  font-weight: 500;
+  color: var(--sg-text);
+  flex-shrink: 0;
+}
+
+.sg-usage-empty {
+  padding-top: 2px;
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: var(--sg-text-muted);
+}
+
+/* Settings Modal Synchronized Usage Summary Card */
+.sg-usage-settings-card {
+  padding: 12px 13px;
+  border-radius: 10px;
+  border: 1px solid var(--sg-hairline-soft);
+  background: var(--sg-surface-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sg-usage-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.sg-usage-stat {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--sg-canvas-bg);
+  border: 1px solid var(--sg-hairline-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.sg-usage-stat-label {
+  font-size: 11px;
+  color: var(--sg-text-muted);
+}
+
+.sg-usage-stat-num {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--sg-text);
+  line-height: 1.3;
+}
+
+.sg-usage-stat-sub {
+  font-size: 11px;
+  color: var(--sg-text-faint);
+}
+
+.sg-usage-models-compact {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-top: 2px;
+}
+
+.sg-usage-model-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.sg-usage-model-name {
+  color: var(--sg-text-sub);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sg-usage-model-val {
+  color: var(--sg-text);
+  font-weight: 500;
+  flex-shrink: 0;
+}
+
+.sg-usage-empty-inline {
+  font-size: 11.5px;
+  color: var(--sg-text-muted);
+  line-height: 1.5;
 }
 
 .sg-model-provider {

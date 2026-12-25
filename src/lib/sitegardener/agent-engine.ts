@@ -29,12 +29,16 @@ import {
   buildSiteReferenceIndex,
   buildWindowedContext,
 } from './patcher.ts';
+import { recordAiUsageEvent } from './usage.ts';
+import type { TokenUsagePayload } from './types.ts';
 
 interface LlmApiResponse {
   ok: boolean;
   provider?: string;
   providerLabel?: string;
   model?: string;
+  usage?: TokenUsagePayload;
+  elapsedMs?: number;
   proposal?: StructuredProposalPatch;
   error?: string;
 }
@@ -502,6 +506,16 @@ async function callRemoteLlm(params: {
     });
 
     const data = (await res.json()) as LlmApiResponse;
+    if (data.usage || (res.ok && data.ok)) {
+      recordAiUsageEvent({
+        action: 'patch',
+        providerLabel: data.providerLabel ?? llmConfig.serverProviderLabel,
+        model: data.model ?? llmConfig.serverModel,
+        targetLabel: article.frontmatter.title,
+        usage: data.usage,
+        elapsedMs: data.elapsedMs,
+      });
+    }
     if (!res.ok || !data.ok || !data.proposal) {
       return { ok: false, error: data.error ?? `HTTP ${res.status}` };
     }
