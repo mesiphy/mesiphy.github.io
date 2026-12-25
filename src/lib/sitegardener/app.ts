@@ -148,16 +148,43 @@ const GOAL_ANCHOR_LABEL: Record<TaskCategory, { goalTag: string }> = {
   'inbox-promotion': { goalTag: '待发布草稿' },
 };
 
-/** 统一 1.5px 极细线性 SVG 图标（全站零 Emoji） */
+/** 统一 1.5px 极细线性 SVG 图标（对齐 AGY 桌面工作台风格，全站零 Emoji） */
 const ICONS = {
+  brand:
+    '<svg class="sg-ico brand" viewBox="0 0 24 24"><path d="M12 20V10"/><path d="M12 13c-3.5 0-6-2.5-6-6 3.5 0 6 2.5 6 6Z"/><path d="M12 11c3.5 0 6-2.5 6-6-3.5 0-6 2.5-6 6Z"/><path d="M7 20h10"/></svg>',
   plus: '<svg class="sg-ico" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></svg>',
+  inbox:
+    '<svg class="sg-ico" viewBox="0 0 24 24"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>',
+  sliders:
+    '<svg class="sg-ico" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>',
+  folder:
+    '<svg class="sg-ico sm" viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>',
+  draft:
+    '<svg class="sg-ico sm" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+  shield:
+    '<svg class="sg-ico xs" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>',
+  sparkle:
+    '<svg class="sg-ico xs" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/></svg>',
   sun: '<svg class="sg-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>',
   moon: '<svg class="sg-ico" viewBox="0 0 24 24"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11z"/></svg>',
   settings: '<svg class="sg-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
   arrowUp: '<svg class="sg-ico" viewBox="0 0 24 24"><path d="M12 19V5"/><path d="m6 11 6-6 6 6"/></svg>',
   arrowRight: '<svg class="sg-ico sm" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>',
+  sendArrow: '<svg class="sg-ico" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>',
   refresh: '<svg class="sg-ico sm" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>',
+  chevronDown: '<svg class="sg-ico xs" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>',
 };
+
+/** 格式化版本名称：初始基线不暴露内部 v0 编号，仅后续修订呈现简洁版次 */
+function formatRevisionTitle(rev: ArticleRevision): string {
+  if (rev.versionNumber === 0) return rev.label;
+  return `v${rev.versionNumber} · ${rev.label}`;
+}
+
+function formatRevisionShort(rev: ArticleRevision): string {
+  if (rev.versionNumber === 0) return rev.label;
+  return `v${rev.versionNumber}`;
+}
 
 function escapeHtml(text: string): string {
   return text
@@ -782,19 +809,22 @@ export function mountSiteGardener(): void {
     return t.length > 13 ? `${t.slice(0, 12)}…` : t;
   }
 
-  /** 打开指定文章的审阅/编辑工作区，并自动设置合理的默认 Diff 对比（当前线上版 -> 最新版本） */
+  /** 打开指定文章的审阅/编辑工作区：有未采纳修订时默认看 Diff，无变更时默认进发布预览 */
   function openArticle(
     articleId: string,
-    preferredTab: 'diff' | 'edit' | 'preview' | 'slop' | 'crosspost' = 'diff',
+    preferredTab?: 'diff' | 'edit' | 'preview' | 'slop' | 'crosspost',
   ): void {
+    const art = state.articles.find((a) => a.id === articleId);
     const revs = getArticleRevisions(articleId);
     const appliedId = state.appliedRevisionIdByArticle[articleId] ?? revs[0]?.id ?? '';
     const latest = revs.at(-1);
     const prevOfLatest = revs.length >= 2 ? revs[revs.length - 2] : revs[0];
+    const hasPendingDiff = Boolean(latest && latest.id !== appliedId);
+    const resolvedTab = preferredTab ?? (hasPendingDiff ? 'diff' : 'preview');
 
     state.activeView = 'article';
     state.selectedArticleId = articleId;
-    state.articleTab = preferredTab;
+    state.articleTab = resolvedTab;
     state.marginMode = 'review';
     state.suggestRememberLesson = undefined;
 
@@ -810,11 +840,10 @@ export function mountSiteGardener(): void {
     render();
 
     // 待发布草稿首次打开时自动异步生成一次「发布前复核」（已生成过的直接复用缓存，不重复调用）
-    const art = state.articles.find((a) => a.id === articleId);
     if (art?.location === 'inbox' && !state.publishReviewsByArticle[articleId]) {
       void triggerPublishReview(articleId, false);
     }
-    if (preferredTab === 'crosspost' && !state.crossPostReportsByArticle[articleId]) {
+    if (resolvedTab === 'crosspost' && !state.crossPostReportsByArticle[articleId]) {
       void triggerCrossPostCheck(articleId, false);
     }
   }
@@ -989,7 +1018,7 @@ export function mountSiteGardener(): void {
         articleId: art.id,
         title: prop.title,
         decision: 'approved',
-        reason: `采纳版本 v${rev.versionNumber}（${rev.label}）`,
+        reason: `采纳「${formatRevisionTitle(rev)}」`,
         recordedCycle: state.cycle,
         recordedDay: state.currentDay,
         wordCountAtDecision: countVisibleChars(art.body),
@@ -1008,8 +1037,8 @@ export function mountSiteGardener(): void {
         'pass',
         'HUMAN',
         wasInbox
-          ? `[发布上线] 《${art.frontmatter.title}》v${rev.versionNumber} 已归入「已上线文章」。`
-          : `[采纳版本] 《${art.frontmatter.title}》已更新为 v${rev.versionNumber}（${rev.label}）。`,
+          ? `[发布上线] 《${art.frontmatter.title}》（${formatRevisionShort(rev)}）已归入「已上线文章」。`
+          : `[采纳版本] 《${art.frontmatter.title}》已更新为「${formatRevisionTitle(rev)}」。`,
       ),
     );
 
@@ -1019,8 +1048,8 @@ export function mountSiteGardener(): void {
     render();
     showToast(
       wasInbox
-        ? `已将《${art.frontmatter.title}》发布至左侧「已上线文章」列表！`
-        : `已应用 v${rev.versionNumber} 为当前线上版本（仍可随时继续修改或回滚）。`,
+        ? `已将《${art.frontmatter.title}》发布至左侧「已上线文章」列表。`
+        : `已应用「${formatRevisionTitle(rev)}」为当前线上版本（仍可随时继续修改或回滚）。`,
     );
   }
 
@@ -1909,20 +1938,28 @@ export function mountSiteGardener(): void {
 
     root.innerHTML = `
       <div class="sg-shell">
-        <!-- AGY-Style Clean Neutral Sidebar (Zero Leading Icons) -->
+        <!-- AGY-Style Clean Neutral Sidebar with Refined 1.5px Linear Icons -->
         <aside class="sg-sidebar" aria-label="站点导航">
           <div class="sg-side-head">
             <button type="button" class="sg-brand" data-action="go-goal">
+              ${ICONS.brand}
               <span>SiteGardener</span>
             </button>
           </div>
 
-          <!-- Unified Upload / Import Button (Click opens modal, Drop .md imports directly) -->
-          <button type="button" class="sg-side-upload" id="sg-upload-zone" data-action="open-paste" title="点击导入或直接拖入本地 .md 文件">
-            <span>+ 导入 .md 新稿</span>
-          </button>
-
-          <div class="sg-nav-group">
+          <div class="sg-nav-group sg-nav-primary">
+            <button
+              type="button"
+              class="sg-nav-item sg-nav-upload"
+              id="sg-upload-zone"
+              data-action="open-paste"
+              title="点击导入或直接拖入本地 .md 文件"
+            >
+              <span class="sg-nav-title">
+                ${ICONS.plus}
+                <span class="sg-nav-text">导入 .md 新稿</span>
+              </span>
+            </button>
             <button
               type="button"
               class="sg-nav-item"
@@ -1930,9 +1967,10 @@ export function mountSiteGardener(): void {
               aria-current="${state.activeView === 'goal' ? 'page' : 'false'}"
             >
               <span class="sg-nav-title">
-                <span class="sg-nav-text">待决概览</span>
+                ${ICONS.inbox}
+                <span class="sg-nav-text">巡检建议</span>
               </span>
-              ${pendingProps.length > 0 ? `<span class="sg-nav-meta is-accent">${pendingProps.length}</span>` : ''}
+              ${pendingProps.length > 0 ? `<span class="sg-nav-count">${pendingProps.length}</span>` : ''}
             </button>
             <button
               type="button"
@@ -1941,75 +1979,99 @@ export function mountSiteGardener(): void {
               aria-current="${state.activeView === 'harness' ? 'page' : 'false'}"
             >
               <span class="sg-nav-title">
+                ${ICONS.sliders}
                 <span class="sg-nav-text">演进与规则</span>
               </span>
-              <span class="sg-nav-meta">W${state.cycle}</span>
             </button>
           </div>
 
-          <div class="sg-nav-group">
-            <div class="sg-nav-label">
-              <span>已上线文章</span>
-              <span>${publishedArticles.length}</span>
+          <div class="sg-nav-scroll">
+            <div class="sg-nav-group">
+              <div class="sg-nav-label">
+                ${ICONS.folder}
+                <span>已上线文章</span>
+              </div>
+              ${visiblePublished
+                .map((art) => {
+                  const revs = getArticleRevisions(art.id);
+                  const appliedId = state.appliedRevisionIdByArticle[art.id] ?? revs[0]?.id ?? '';
+                  const latestRev = revs.at(-1);
+                  const hasUnappliedRevision = Boolean(latestRev && latestRev.id !== appliedId);
+                  return `
+                    <button
+                      type="button"
+                      class="sg-nav-item is-child"
+                      data-open-article="${escapeHtml(art.id)}"
+                      aria-current="${state.activeView === 'article' && state.selectedArticleId === art.id ? 'page' : 'false'}"
+                    >
+                      <span class="sg-nav-title">
+                        <span class="sg-nav-text">${escapeHtml(shortTitle(art))}</span>
+                      </span>
+                      ${hasUnappliedRevision ? '<span class="sg-nav-dot" title="存在未采纳的新修订"></span>' : ''}
+                    </button>`;
+                })
+                .join('')}
+              ${
+                publishedArticles.length > 6
+                  ? `<button type="button" class="sg-nav-more" data-action="toggle-all-published">${state.showAllPublished ? '收起列表' : `展开其余 ${publishedArticles.length - 6} 篇`}</button>`
+                  : ''
+              }
             </div>
-            ${visiblePublished
-              .map((art) => {
-                const prop = getPrimaryProposal(art.id);
-                const revs = getArticleRevisions(art.id);
-                const latestV = revs.at(-1)?.versionNumber ?? 0;
-                const isPending = prop?.status === 'pending';
-                return `
-                  <button
-                    type="button"
-                    class="sg-nav-item"
-                    data-open-article="${escapeHtml(art.id)}"
-                    aria-current="${state.activeView === 'article' && state.selectedArticleId === art.id ? 'page' : 'false'}"
-                  >
-                    <span class="sg-nav-title">
-                      <span class="sg-nav-text">${escapeHtml(shortTitle(art))}</span>
-                    </span>
-                    <span class="sg-nav-meta ${isPending && prop?.priority === 'P0' ? 'is-alert' : ''}">v${latestV}</span>
-                  </button>`;
-              })
-              .join('')}
-            ${
-              publishedArticles.length > 6
-                ? `<button type="button" class="sg-link-btn" style="padding:4px 10px;font-size:11.5px;text-align:left;" data-action="toggle-all-published">${state.showAllPublished ? '收起文章列表' : `展开全部 ${publishedArticles.length} 篇真实线上文`}</button>`
-                : ''
-            }
-          </div>
 
-          <div class="sg-nav-group">
-            <div class="sg-nav-label">
-              <span>待发布草稿</span>
-              <span>${inboxArticles.length}</span>
+            <div class="sg-nav-group">
+              <div class="sg-nav-label">
+                ${ICONS.draft}
+                <span>待发布草稿</span>
+              </div>
+              ${
+                inboxArticles.length === 0
+                  ? `<div class="sg-nav-empty">暂无待发布草稿</div>`
+                  : inboxArticles
+                      .map((art) => {
+                        const prop = getPrimaryProposal(art.id);
+                        const isCool = prop?.status === 'skipped-cooldown';
+                        return `
+                        <button
+                          type="button"
+                          class="sg-nav-item is-child"
+                          data-open-article="${escapeHtml(art.id)}"
+                          aria-current="${state.activeView === 'article' && state.selectedArticleId === art.id ? 'page' : 'false'}"
+                        >
+                          <span class="sg-nav-title">
+                            <span class="sg-nav-text">${escapeHtml(shortTitle(art))}</span>
+                          </span>
+                          ${isCool ? '<span class="sg-nav-meta">休眠</span>' : ''}
+                        </button>`;
+                      })
+                      .join('')
+              }
             </div>
-            ${
-              inboxArticles.length === 0
-                ? `<div style="padding:4px 10px;font-size:12px;color:var(--sg-text-muted);">暂无待发布草稿</div>`
-                : inboxArticles
-                    .map((art) => {
-                      const prop = getPrimaryProposal(art.id);
-                      const isCool = prop?.status === 'skipped-cooldown';
-                      return `
-                      <button
-                        type="button"
-                        class="sg-nav-item"
-                        data-open-article="${escapeHtml(art.id)}"
-                        aria-current="${state.activeView === 'article' && state.selectedArticleId === art.id ? 'page' : 'false'}"
-                      >
-                        <span class="sg-nav-title">
-                          <span class="sg-nav-text">${escapeHtml(shortTitle(art))}</span>
-                        </span>
-                        <span class="sg-nav-meta">${isCool ? '休眠' : '待审'}</span>
-                      </button>`;
-                    })
-                    .join('')
-            }
           </div>
 
           <div class="sg-side-foot">
-            <div>第 ${state.cycle} 周 · 下次巡检 Day +${state.currentDay + 7}</div>
+            <div class="sg-side-foot-actions">
+              <button
+                type="button"
+                class="sg-nav-item sg-foot-settings"
+                data-action="open-settings"
+                title="模型代理与外观设置"
+              >
+                <span class="sg-nav-title">
+                  ${ICONS.settings}
+                  <span class="sg-nav-text">设置</span>
+                </span>
+              </button>
+              <button
+                type="button"
+                class="sg-btn icon"
+                data-action="toggle-theme"
+                title="${isDark ? '切换至亮色主题' : '切换至暗色主题'}"
+                aria-label="切换明暗主题"
+              >
+                ${isDark ? ICONS.sun : ICONS.moon}
+              </button>
+            </div>
+            <div class="sg-side-cycle">第 ${state.cycle} 周 · 下次巡检 Day +${state.currentDay + 7}</div>
           </div>
         </aside>
 
@@ -2019,10 +2081,10 @@ export function mountSiteGardener(): void {
             <div class="sg-head-left">
               ${
                 state.activeView === 'goal'
-                  ? ''
+                  ? `<span class="sg-crumb-root">tzujan.me</span><span class="sg-crumb-sep">/</span><span class="sg-head-title">巡检建议</span>`
                   : state.activeView === 'harness'
-                    ? `<span class="sg-head-title">演进与规则</span><span class="sg-head-sub">第 ${state.cycle} 周 · Day +${state.currentDay}</span>`
-                    : `<span class="sg-head-title is-article">${escapeHtml(currentArticle?.frontmatter.title ?? '')}</span><span class="sg-head-sub">${currentArticle?.location === 'inbox' ? '待发布草稿' : '已上线'}</span>`
+                    ? `<span class="sg-crumb-root">tzujan.me</span><span class="sg-crumb-sep">/</span><span class="sg-head-title">演进与规则</span><span class="sg-head-sub">第 ${state.cycle} 周 · Day +${state.currentDay}</span>`
+                    : `<span class="sg-crumb-root">${currentArticle?.location === 'inbox' ? '待发布草稿' : '已上线'}</span><span class="sg-crumb-sep">/</span><span class="sg-head-title">${escapeHtml(currentArticle?.frontmatter.title ?? '')}</span>`
               }
             </div>
             <div class="sg-head-right">
@@ -2034,24 +2096,6 @@ export function mountSiteGardener(): void {
               >
                 ${ICONS.refresh}
                 <span>重新巡检</span>
-              </button>
-              <button
-                type="button"
-                class="sg-btn icon"
-                data-action="toggle-theme"
-                title="${isDark ? '切换至亮色主题' : '切换至暗色主题'}"
-                aria-label="切换明暗主题"
-              >
-                ${isDark ? ICONS.sun : ICONS.moon}
-              </button>
-              <button
-                type="button"
-                class="sg-btn icon"
-                data-action="open-settings"
-                title="模型代理与设置"
-                aria-label="设置"
-              >
-                ${ICONS.settings}
               </button>
             </div>
           </header>
@@ -2152,36 +2196,37 @@ export function mountSiteGardener(): void {
     return '<span class="sg-status-icon" style="color:var(--sg-amber);" title="待审阅"><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="5.8" stroke="currentColor" stroke-width="1.4"/><path d="M8 2.2A5.8 5.8 0 0 1 13.8 8H8V2.2Z" fill="currentColor" opacity="0.45"/></svg></span>';
   }
 
-  /** 极简首屏：仅保留页标题 + 策略筛选 + 待决清单 + PA 跨篇主动提醒，零冗余计数 */
+  /** 极简居中首屏：巡检建议 + 跨篇主动提醒，策略配置已收纳至「演进与规则 → 目标契约」 */
   function renderGoalOverview(): string {
     const proactiveHints = detectProactiveCrossPostHints({
       articles: state.articles,
       memoryLog: state.memoryLog,
       cachedReports: state.crossPostReportsByArticle,
     });
+    const pendingCount = state.proposals.filter(
+      (p) => p.status === 'pending' || p.status === 'circuit-broken',
+    ).length;
+    const publishedCount = state.articles.filter((a) => a.location === 'published').length;
 
     return `
       <main class="sg-goal-view">
         <section class="sg-goal-hero-top">
-          <h1 class="sg-goal-title">待决概览</h1>
-          <div class="sg-goal-controls">
-            <select class="sg-select" id="sg-goal-focus" aria-label="目标维护重心" title="调整 GOAL.md 当前维护重心，Agent 立即重排待决清单">
-              <option value="balanced" ${state.goal.focusMode === 'balanced' ? 'selected' : ''}>目标：均衡保鲜</option>
-              <option value="publish-intake" ${state.goal.focusMode === 'publish-intake' ? 'selected' : ''}>目标：草稿发布优先</option>
-              <option value="integrity-first" ${state.goal.focusMode === 'integrity-first' ? 'selected' : ''}>目标：线上稳态优先</option>
-            </select>
-            <select class="sg-select" id="sg-goal-budget" aria-label="每周注意力预算" title="限制每轮最多呈报的待处理事项数量">
-              <option value="2" ${state.goal.weeklyAttentionBudget === 2 ? 'selected' : ''}>最多推 2 项</option>
-              <option value="4" ${state.goal.weeklyAttentionBudget === 4 ? 'selected' : ''}>最多推 4 项</option>
-              <option value="6" ${state.goal.weeklyAttentionBudget === 6 ? 'selected' : ''}>最多推 6 项</option>
-            </select>
+          <div>
+            <h1 class="sg-goal-title">巡检建议</h1>
+            <p class="sg-goal-subtitle">
+              ${
+                pendingCount > 0
+                  ? `已巡检 ${publishedCount} 篇线上文章与待发布草稿，当前有 ${pendingCount} 项建议待你确认`
+                  : `已巡检 ${publishedCount} 篇线上文章，当前站点状态健康，暂无待处理项`
+              }
+            </p>
           </div>
         </section>
 
         <section>
           ${
             state.proposals.length === 0
-              ? `<div style="padding:28px 0;font-size:13px;color:var(--sg-text-muted);display:flex;align-items:center;gap:12px;">
+              ? `<div class="sg-empty-state">
                   <span>当前全站暂无待处理项。</span>
                   <button type="button" class="sg-btn sm" data-action="rescan-site">重新巡检</button>
                 </div>`
@@ -2211,7 +2256,7 @@ export function mountSiteGardener(): void {
                       <span class="sg-col-sub">${p.status === 'skipped-cooldown' ? escapeHtml(p.skipReason ?? '') : escapeHtml(p.evidence)}</span>
                     </div>
                     <div class="sg-inbox-meta">
-                      ${p.hadSelfHeal ? '<span class="sg-seal-mini" title="护栏曾拦截高风险改法并完成自愈">护</span>' : ''}
+                      ${p.hadSelfHeal ? `<span class="sg-heal-pill" title="确定性护栏曾拦截高风险改法并完成自愈">${ICONS.shield}<span>已自愈</span></span>` : ''}
                       ${statusTag}
                       <span class="sg-row-arrow">${ICONS.arrowRight}</span>
                     </div>
@@ -2226,7 +2271,7 @@ export function mountSiteGardener(): void {
           proactiveHints.length > 0
             ? `
           <section>
-            <div class="sg-block-head" style="margin-bottom:6px;">
+            <div class="sg-block-head" style="margin-bottom:8px;">
               <span class="sg-block-title">跨篇主动提醒</span>
             </div>
             <div class="sg-inbox-list">
@@ -2240,7 +2285,7 @@ export function mountSiteGardener(): void {
                     <span class="sg-col-sub">关联旧文：${escapeHtml(h.relatedTitles.map((t) => `《${t}》`).join('、'))} · ${h.cachedInsightCount ? `已检出 ${h.cachedInsightCount} 处演进/关联待确认` : `围绕「${escapeHtml(h.sharedTopics.join('、'))}」，点开由 Agent 对照观点演进与双向引用`}</span>
                   </div>
                   <div class="sg-inbox-meta">
-                    <span class="sg-micro-note" style="color:var(--sg-accent);">观点呼应</span>
+                    <span class="sg-micro-note accent">观点呼应</span>
                     <span class="sg-row-arrow">${ICONS.arrowRight}</span>
                   </div>
                 </div>`,
@@ -2257,7 +2302,7 @@ export function mountSiteGardener(): void {
   /** 二级独立页：演进与规则（跨周时间线、长期品味、目标契约、确定性护栏、暂缓记忆、运行轨迹） */
   function renderHarnessView(): string {
     return `
-      <div class="sg-tabs-bar">
+      <div class="sg-tabs-bar is-harness">
         <div class="sg-tabs" role="tablist" aria-label="演进与规则切换">
           ${(
             [
@@ -2439,27 +2484,46 @@ export function mountSiteGardener(): void {
 
     if (state.goalSubTab === 'goal') {
       return `
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:12px;color:var(--sg-text-muted);">
-          <span>三级权限边界：自动执行 / 人工确认 / 严格禁止。</span>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;font-size:12px;color:var(--sg-text-muted);">
+          <span>巡检策略与三级权限边界（自动执行 / 人工确认 / 严格禁止），修改策略后即时生效。</span>
           <button type="button" class="sg-btn ghost sm" data-action="toggle-goal-raw">${state.goalRawMode ? '列表视图' : '查看 GOAL.md'}</button>
         </div>
         ${
           state.goalRawMode
             ? `<pre class="sg-code">${escapeHtml(renderGoalMd(state.goal))}</pre>`
-            : `<div class="sg-plain-list">${state.goal.permissions
-                .map(
-                  (p) => `
-                <div class="sg-plain-row">
-                  <div style="display:flex;align-items:baseline;gap:10px;">
-                    <span class="sg-micro-note ${p.tier === 'auto' ? 'jade' : p.tier === 'approval' ? 'amber' : 'cinnabar'}" style="font-family:var(--sg-mono);min-width:56px;">
-                      ${p.tier === 'auto' ? 'AUTO' : p.tier === 'approval' ? 'ASK' : 'FORBID'}
-                    </span>
-                    <strong style="font-size:13px;">${escapeHtml(p.action)}</strong>
-                  </div>
-                  <span style="padding-left:66px;font-size:12px;color:var(--sg-text-muted);">${escapeHtml(p.rationale)}</span>
-                </div>`,
-                )
-                .join('')}</div>`
+            : `
+          <div class="sg-goal-policy-bar">
+            <label class="sg-policy-field">
+              <span class="sg-policy-label">维护重点</span>
+              <select class="sg-select" id="sg-goal-focus" aria-label="维护重点">
+                <option value="balanced" ${state.goal.focusMode === 'balanced' ? 'selected' : ''}>均衡维护</option>
+                <option value="publish-intake" ${state.goal.focusMode === 'publish-intake' ? 'selected' : ''}>新稿发布优先</option>
+                <option value="integrity-first" ${state.goal.focusMode === 'integrity-first' ? 'selected' : ''}>线上稳态优先</option>
+              </select>
+            </label>
+            <label class="sg-policy-field">
+              <span class="sg-policy-label">每轮推送上限</span>
+              <select class="sg-select" id="sg-goal-budget" aria-label="每轮推送上限">
+                <option value="2" ${state.goal.weeklyAttentionBudget === 2 ? 'selected' : ''}>最多 2 项</option>
+                <option value="4" ${state.goal.weeklyAttentionBudget === 4 ? 'selected' : ''}>最多 4 项</option>
+                <option value="6" ${state.goal.weeklyAttentionBudget === 6 ? 'selected' : ''}>最多 6 项</option>
+              </select>
+            </label>
+          </div>
+          <div class="sg-plain-list">${state.goal.permissions
+            .map(
+              (p) => `
+            <div class="sg-plain-row">
+              <div style="display:flex;align-items:baseline;gap:10px;">
+                <span class="sg-micro-note ${p.tier === 'auto' ? 'jade' : p.tier === 'approval' ? 'amber' : 'cinnabar'}" style="font-family:var(--sg-mono);min-width:56px;">
+                  ${p.tier === 'auto' ? 'AUTO' : p.tier === 'approval' ? 'ASK' : 'FORBID'}
+                </span>
+                <strong style="font-size:13px;">${escapeHtml(p.action)}</strong>
+              </div>
+              <span style="padding-left:66px;font-size:12px;color:var(--sg-text-muted);">${escapeHtml(p.rationale)}</span>
+            </div>`,
+            )
+            .join('')}</div>`
         }`;
     }
 
@@ -2553,8 +2617,9 @@ export function mountSiteGardener(): void {
         ? computeUnifiedGitDiff(baseRev.markdown, targetRev.markdown, 3)
         : { lines: [], additions: 0, deletions: 0 };
 
-    const isAlreadyApplied = targetRev?.id === appliedId;
+    const isAlreadyApplied = article.location === 'published' && targetRev?.id === appliedId;
     const isBlockedTarget = Boolean(targetRev && !targetRev.guardrailPassed);
+    const hasMultipleRevs = revs.length > 1;
     const canSend =
       !state.busyRedo && (articleAnns.length > 0 || state.composerText.trim().length > 0);
     const slopReport = state.slopReportsByArticle[article.id];
@@ -2565,8 +2630,8 @@ export function mountSiteGardener(): void {
       : 0;
 
     return `
-      <!-- Grid-Aligned Top View Tabs (Vercel 32px Left Rail) -->
-      <div class="sg-tabs-bar">
+      <!-- Grid-Aligned Top View Tabs -->
+      <div class="sg-tabs-bar is-article">
         <div class="sg-tabs" role="tablist" aria-label="视图切换">
           <button type="button" class="sg-tab" data-article-tab="diff" aria-pressed="${state.articleTab === 'diff'}">Git Diff</button>
           <button type="button" class="sg-tab" data-article-tab="edit" aria-pressed="${state.articleTab === 'edit'}">编辑原文</button>
@@ -2593,45 +2658,56 @@ export function mountSiteGardener(): void {
               <div class="sg-git-sheet">
                 <div class="sg-git-toolbar">
                   <div class="sg-git-compare">
-                    <select class="sg-select" id="sg-diff-base" aria-label="基准版本">
-                      ${revs
-                        .map(
-                          (r) =>
-                            `<option value="${escapeHtml(r.id)}" ${r.id === baseRev?.id ? 'selected' : ''}>v${r.versionNumber} · ${escapeHtml(r.label)}${r.id === appliedId ? ' (线上)' : ''}</option>`,
-                        )
-                        .join('')}
-                    </select>
-                    <span style="color:var(--sg-text-muted);">→</span>
-                    <select class="sg-select" id="sg-diff-target" aria-label="目标版本">
-                      ${revs
-                        .map(
-                          (r) =>
-                            `<option value="${escapeHtml(r.id)}" ${r.id === targetRev?.id ? 'selected' : ''}>v${r.versionNumber} · ${escapeHtml(r.label)}${r.source === 'agent-blocked' ? ' (拦截)' : ''}</option>`,
-                        )
-                        .join('')}
-                    </select>
+                    ${
+                      hasMultipleRevs
+                        ? `
+                      <select class="sg-select subtle" id="sg-diff-base" aria-label="基准版本">
+                        ${revs
+                          .map(
+                            (r) =>
+                              `<option value="${escapeHtml(r.id)}" ${r.id === baseRev?.id ? 'selected' : ''}>${escapeHtml(formatRevisionTitle(r))}${article.location === 'published' && r.id === appliedId && r.versionNumber > 0 ? ' (线上)' : ''}</option>`,
+                          )
+                          .join('')}
+                      </select>
+                      <span class="sg-diff-arrow">→</span>
+                      <select class="sg-select subtle" id="sg-diff-target" aria-label="目标版本">
+                        ${revs
+                          .map(
+                            (r) =>
+                              `<option value="${escapeHtml(r.id)}" ${r.id === targetRev?.id ? 'selected' : ''}>${escapeHtml(formatRevisionTitle(r))}${r.source === 'agent-blocked' ? ' (拦截)' : ''}</option>`,
+                          )
+                          .join('')}
+                      </select>`
+                        : `<span class="sg-git-single-label">${escapeHtml(article.filePath)}</span>`
+                    }
                   </div>
-                  <div style="display:flex;align-items:center;gap:10px;font-family:var(--sg-mono);font-size:12px;">
-                    <span style="color:var(--sg-jade);font-weight:600;">+${unified.additions}</span>
-                    <span style="color:var(--sg-cinnabar);font-weight:600;">-${unified.deletions}</span>
+                  <div class="sg-diff-stats">
+                    <span class="is-add">+${unified.additions}</span>
+                    <span class="is-del">-${unified.deletions}</span>
                   </div>
-                </div>
-
-                <div class="sg-git-filehead">
-                  <span>${escapeHtml(article.filePath)}</span>
-                  ${
-                    isBlockedTarget
-                      ? '<span style="color:var(--sg-cinnabar);font-family:var(--sg-sans);">此版本已被确定性护栏拦截</span>'
-                      : targetRev?.injectedLessonIds.length
-                        ? `<span style="color:var(--sg-jade);font-family:var(--sg-sans);">已遵循 ${escapeHtml(targetRev.injectedLessonIds.join(', '))}</span>`
-                        : '<span style="font-family:var(--sg-sans);color:var(--sg-text-muted);">划选文字或点行尾 + 标注批注</span>'
-                  }
                 </div>
 
                 ${
+                  hasMultipleRevs
+                    ? `
+                  <div class="sg-git-filehead">
+                    <span>${escapeHtml(article.filePath)}</span>
+                    ${
+                      isBlockedTarget
+                        ? '<span style="color:var(--sg-cinnabar);font-family:var(--sg-sans);">此版本已被确定性护栏拦截</span>'
+                        : targetRev?.injectedLessonIds.length
+                          ? `<span style="color:var(--sg-jade);font-family:var(--sg-sans);">已遵循 ${escapeHtml(targetRev.injectedLessonIds.join(', '))}</span>`
+                          : '<span style="font-family:var(--sg-sans);color:var(--sg-text-muted);">划选文字或点行尾 + 标注批注</span>'
+                    }
+                  </div>`
+                    : ''
+                }
+
+                ${
                   unified.lines.length === 0
-                    ? `<div style="padding:40px 20px;text-align:center;color:var(--sg-text-muted);font-size:13px;">
-                        所选两个版本内容一致。可切换上方版本对比，或划选文字添加修改批注。
+                    ? `<div class="sg-diff-empty">
+                        <p>当前尚未产生版本差异。</p>
+                        <span>可在「发布预览」或「编辑原文」中划选修改，或在下方直接输入修订要求。</span>
                       </div>`
                     : `
                   <div class="sg-diff-table-wrap">
@@ -2670,7 +2746,7 @@ export function mountSiteGardener(): void {
                   ? `
               <div class="sg-editor-sheet">
                 <div class="sg-git-toolbar">
-                  <span style="color:var(--sg-text-sub);">基于 v${targetRev?.versionNumber ?? 0}（${escapeHtml(targetRev?.label ?? '')}）编辑</span>
+                  <span style="color:var(--sg-text-sub);">基于「${escapeHtml(targetRev ? formatRevisionTitle(targetRev) : '当前版本')}」编辑</span>
                   <div style="display:flex;align-items:center;gap:8px;">
                     <button type="button" class="sg-btn ghost sm" data-action="reset-editor">还原</button>
                     <button type="button" class="sg-btn primary sm" data-action="save-editor-to-diff">保存并查看 Git Diff</button>
@@ -2686,12 +2762,13 @@ export function mountSiteGardener(): void {
             }
           </div>
 
-          <!-- DSH-Style Seamless Floating Bottom-Center Composer Capsule -->
+          <!-- AGY-Style Double-Bezel Elevated Composer Capsule -->
           ${
             state.articleTab !== 'edit' && state.articleTab !== 'slop' && state.articleTab !== 'crosspost'
               ? `
             <div class="sg-composer-dock" aria-label="Agent 修订输入框">
-              <div class="sg-composer-box">
+              <div class="sg-composer-bezel">
+                <div class="sg-composer-box">
                 ${
                   articleAnns.length > 0
                     ? `
@@ -2717,12 +2794,12 @@ export function mountSiteGardener(): void {
                   placeholder="${
                     articleAnns.length > 0
                       ? `已附 ${articleAnns.length} 处批注，直接发送或补充说明（⌘/Ctrl + Enter）`
-                      : `划选上方任意文句标注批注，或直接输入对 v${targetRev?.versionNumber ?? 0} 的修订要求`
+                      : '划选上方任意文句标注批注，或直接输入修订要求'
                   }"
                 >${escapeHtml(state.composerText)}</textarea>
                 <div class="sg-composer-bar">
                   <div class="sg-composer-left">
-                    <label class="sg-remember-toggle" title="勾选后写入长期品味 LESSONS.md 并升格为硬护栏">
+                    <label class="sg-remember-toggle" title="勾选后经黄金回归校验并写入长期品味 LESSONS.md">
                       <input type="checkbox" id="sg-composer-remember" ${state.composerRemember ? 'checked' : ''} />
                       <span>记住偏好</span>
                     </label>
@@ -2733,11 +2810,12 @@ export function mountSiteGardener(): void {
                     }
                   </div>
                   <div class="sg-composer-right">
-                    <button type="button" class="sg-model-pill" data-action="open-settings" title="当前生效 API Key 对应模型（点击配置）">
+                    <button type="button" class="sg-model-pill" data-action="open-settings" title="当前生效模型（点击配置 API Key）">
                       <span class="sg-model-dot ${modelInfo.live ? 'live' : ''}"></span>
-                      <span>${escapeHtml(modelInfo.chipText)}</span>
+                      <span class="sg-model-provider">${escapeHtml(modelInfo.providerLabel)}</span>
+                      ${modelInfo.live ? `<span class="sg-model-name">${escapeHtml(modelInfo.modelName)}</span>` : ''}
+                      ${ICONS.chevronDown}
                     </button>
-                    <span class="sg-kbd" title="快捷发送">⌘↵</span>
                     <button
                       type="button"
                       class="sg-send-circle"
@@ -2747,9 +2825,10 @@ export function mountSiteGardener(): void {
                       aria-label="发送修订"
                       ${canSend ? '' : 'disabled'}
                     >
-                      ${ICONS.arrowUp}
+                      ${ICONS.sendArrow}
                     </button>
                   </div>
+                </div>
                 </div>
               </div>
             </div>`
@@ -2761,47 +2840,52 @@ export function mountSiteGardener(): void {
         <aside class="sg-margin-col" aria-label="决策与版次">
           ${renderMarginControls(article, prop, targetRev, isAlreadyApplied, isBlockedTarget)}
 
-          <div class="sg-divider"></div>
+          ${
+            hasMultipleRevs
+              ? `
+            <div class="sg-divider"></div>
 
-          <div style="display:flex;flex-direction:column;gap:8px;">
-            <div style="display:flex;align-items:baseline;justify-content:space-between;font-size:12px;">
-              <strong style="font-weight:550;">版本记录 (${revs.length})</strong>
-              <span style="color:var(--sg-text-muted);font-size:11px;">点选看当次 Diff</span>
-            </div>
-            <div class="sg-rev-list">
-              ${[...revs]
-                .reverse()
-                .map((r) => {
-                  const isTarget = r.id === targetRev?.id;
-                  const isLive = r.id === appliedId;
-                  const tagText =
-                    r.source === 'agent-blocked'
-                      ? '<span class="sg-seal-mini">拦</span>'
-                      : isLive
-                        ? '<span class="sg-micro-note jade">线上</span>'
-                        : r.source === 'manual-edit'
-                          ? '<span class="sg-micro-note">微调</span>'
-                          : r.source === 'agent-rewrite'
-                            ? '<span class="sg-micro-note">修订</span>'
-                            : r.source === 'agent-proposal'
-                              ? `<span class="sg-micro-note jade">${r.label.includes('自愈') ? '自愈' : '提案'}</span>`
-                              : '<span class="sg-micro-note">原稿</span>';
-                  return `
-                  <button
-                    type="button"
-                    class="sg-rev-item ${isTarget ? 'is-target' : ''} ${r.source === 'agent-blocked' ? 'is-blocked' : ''}"
-                    data-pick-rev="${escapeHtml(r.id)}"
-                  >
-                    <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
-                      <span style="font-family:var(--sg-mono);font-weight:${isTarget ? '600' : '500'};">v${r.versionNumber} · ${escapeHtml(r.label)}</span>
-                      ${tagText}
-                    </div>
-                    <span style="font-size:11.5px;color:var(--sg-text-muted);line-height:1.5;">${escapeHtml(r.summary)}</span>
-                  </button>`;
-                })
-                .join('')}
-            </div>
-          </div>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <div style="display:flex;align-items:baseline;justify-content:space-between;font-size:12px;">
+                <strong style="font-weight:500;color:var(--sg-text);">版本记录 (${revs.length})</strong>
+                <span style="color:var(--sg-text-muted);font-size:11px;">点选看 Diff</span>
+              </div>
+              <div class="sg-rev-list">
+                ${[...revs]
+                  .reverse()
+                  .map((r) => {
+                    const isTarget = r.id === targetRev?.id;
+                    const isLive = article.location === 'published' && r.id === appliedId;
+                    const tagText =
+                      r.source === 'agent-blocked'
+                        ? '<span class="sg-heal-pill is-blocked">已拦</span>'
+                        : isLive
+                          ? '<span class="sg-micro-note jade">线上</span>'
+                          : r.source === 'manual-edit'
+                            ? '<span class="sg-micro-note">微调</span>'
+                            : r.source === 'agent-rewrite'
+                              ? '<span class="sg-micro-note">修订</span>'
+                              : r.source === 'agent-proposal'
+                                ? `<span class="sg-micro-note jade">${r.label.includes('自愈') ? '自愈' : '提案'}</span>`
+                                : '<span class="sg-micro-note">基线</span>';
+                    return `
+                    <button
+                      type="button"
+                      class="sg-rev-item ${isTarget ? 'is-target' : ''} ${r.source === 'agent-blocked' ? 'is-blocked' : ''}"
+                      data-pick-rev="${escapeHtml(r.id)}"
+                    >
+                      <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+                        <span class="sg-rev-title ${isTarget ? 'is-active' : ''}">${escapeHtml(formatRevisionTitle(r))}</span>
+                        ${tagText}
+                      </div>
+                      <span class="sg-rev-summary">${escapeHtml(r.summary)}</span>
+                    </button>`;
+                  })
+                  .join('')}
+              </div>
+            </div>`
+              : ''
+          }
         </aside>
       </div>
     `;
@@ -2860,10 +2944,14 @@ export function mountSiteGardener(): void {
       state.suggestRememberLesson?.articleId === article.id ? state.suggestRememberLesson : undefined;
     const publishReview = state.publishReviewsByArticle[article.id];
     const isReviewLoading = state.busyPublishReviewArticleId === article.id;
+    const isCleanPublished =
+      article.location === 'published' && isAlreadyApplied && !prop && !publishReview && !isReviewLoading;
+    const wordCount = countVisibleChars(targetRev.body);
+    const wordsLabel = wordCount >= 1000 ? `约 ${(wordCount / 1000).toFixed(1)} 千字` : `${wordCount} 字`;
 
     const cleanActionTitle = (() => {
       if (article.location === 'inbox') return '发布前复核';
-      if (!prop?.title) return `v${targetRev.versionNumber} · ${targetRev.label}`;
+      if (!prop?.title) return formatRevisionTitle(targetRev);
       const stripped = prop.title
         .replace(`《${article.frontmatter.title}》`, '')
         .replace(/^(?:保鲜|发布前复核)\s*[：:]\s*/, '')
@@ -2880,20 +2968,35 @@ export function mountSiteGardener(): void {
           : '<span class="sg-micro-note amber">建议完善后发</span>'
       : '';
 
+    const applyLabel = (() => {
+      if (article.location === 'inbox') {
+        return targetRev.versionNumber === 0
+          ? '发布上线'
+          : `采纳 ${formatRevisionShort(targetRev)} 并发布上线`;
+      }
+      return targetRev.versionNumber === 0
+        ? '恢复为线上原稿'
+        : `采纳 ${formatRevisionShort(targetRev)} 为线上版`;
+    })();
+
     return `
-      <div style="display:flex;flex-direction:column;gap:12px;">
+      <div style="display:flex;flex-direction:column;gap:14px;">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--sg-text-muted);">
           <span>${article.location === 'inbox' ? '待发布草稿' : anchor.goalTag}</span>
-          <button
-            type="button"
-            class="sg-link-btn"
-            style="font-size:11.5px;"
-            data-action="rerun-publish-review"
-            ${isReviewLoading ? 'disabled' : ''}
-            title="结合程序规范检测与内容完整性重新生成 Agent 复核意见"
-          >
-            ${isReviewLoading ? '复核中…' : publishReview ? '重新复核' : 'Agent 复核'}
-          </button>
+          ${
+            isCleanPublished
+              ? ''
+              : `<button
+                  type="button"
+                  class="sg-link-btn"
+                  style="font-size:11.5px;"
+                  data-action="rerun-publish-review"
+                  ${isReviewLoading ? 'disabled' : ''}
+                  title="结合程序规范检测与内容完整性重新生成 Agent 复核意见"
+                >
+                  ${isReviewLoading ? '复核中…' : publishReview ? '重新复核' : 'Agent 复核'}
+                </button>`
+          }
         </div>
 
         ${
@@ -2939,7 +3042,29 @@ export function mountSiteGardener(): void {
               ${escapeHtml(publishReview.usedLiveLlm ? publishReview.modelName : '本地复核')} · ${publishReview.timestamp}
             </div>
           </div>`
-              : `
+              : isCleanPublished
+                ? `
+          <div class="sg-live-summary">
+            <div class="sg-live-status">
+              <span class="sg-live-dot"></span>
+              <span>与线上版本一致</span>
+            </div>
+            <dl class="sg-meta-dl">
+              <div><dt>栏目</dt><dd>${escapeHtml(targetRev.frontmatter.category || '未归类')}</dd></div>
+              <div><dt>发布</dt><dd>${escapeHtml(formatCnDate(targetRev.frontmatter.date))}</dd></div>
+              <div><dt>篇幅</dt><dd>${wordsLabel}</dd></div>
+            </dl>
+            <div class="sg-quick-actions">
+              <button type="button" class="sg-btn sm full" data-action="rerun-publish-review">
+                ${ICONS.sparkle}
+                <span>运行 Agent 复核</span>
+              </button>
+              <button type="button" class="sg-btn ghost sm full" data-article-tab="slop">
+                <span>AI 痕迹检测</span>
+              </button>
+            </div>
+          </div>`
+                : `
           <div>
             <strong style="font-size:14px;display:block;margin-bottom:5px;line-height:1.45;">${escapeHtml(cleanActionTitle)}</strong>
             <p style="margin:0;font-size:12.5px;color:var(--sg-text-sub);line-height:1.65;">
@@ -2963,7 +3088,7 @@ export function mountSiteGardener(): void {
           prop?.ambiguity && !prop.ambiguity.answeredOptionId
             ? `
           <div class="sg-amb-card">
-            <span class="sg-micro-note" style="color:var(--sg-accent);">需要你拍板</span>
+            <span class="sg-micro-note accent">需要你拍板</span>
             <strong style="font-size:12.5px;line-height:1.5;">${escapeHtml(prop.ambiguity.prompt)}</strong>
             <div style="display:flex;flex-direction:column;gap:5px;">
               ${prop.ambiguity.options
@@ -2998,34 +3123,36 @@ export function mountSiteGardener(): void {
           isBlockedTarget
             ? `
           <div class="sg-note-box cinnabar">
-            <strong>v${targetRev.versionNumber} 已被护栏拦下</strong>
+            <strong>${escapeHtml(formatRevisionShort(targetRev))} 已被护栏拦下</strong>
             <div style="margin-top:4px;">${escapeHtml(targetRev.violations.map((v) => v.message).join('；'))}</div>
           </div>`
             : ''
         }
 
-        <div style="display:flex;flex-direction:column;gap:8px;padding-top:2px;">
-          ${
-            !isAlreadyApplied
-              ? `
-            <button type="button" class="sg-btn primary full" data-action="apply-target-rev" ${isBlockedTarget ? 'disabled title="被护栏拦截的版本禁止采纳"' : ''}>
-              ${
-                article.location === 'inbox'
-                  ? `采纳 v${targetRev.versionNumber} 并发布上线`
-                  : `采纳 v${targetRev.versionNumber} 为线上版`
-              }
-            </button>`
-              : `
-            <div class="sg-note-box jade" style="padding:7px 10px;text-align:center;">
-              v${targetRev.versionNumber} 已是当前线上版
-            </div>`
-          }
-          ${
-            prop && prop.status === 'pending'
-              ? `<button type="button" class="sg-btn ghost full" data-action="open-snooze">暂缓处理…</button>`
-              : ''
-          }
-        </div>
+        ${
+          !isCleanPublished
+            ? `
+          <div style="display:flex;flex-direction:column;gap:8px;padding-top:2px;">
+            ${
+              !isAlreadyApplied
+                ? `
+              <button type="button" class="sg-btn primary full" data-action="apply-target-rev" ${isBlockedTarget ? 'disabled title="被护栏拦截的版本禁止采纳"' : ''}>
+                ${escapeHtml(applyLabel)}
+              </button>`
+                : `
+              <div class="sg-live-status is-inline">
+                <span class="sg-live-dot"></span>
+                <span>已是当前线上版</span>
+              </div>`
+            }
+            ${
+              prop && prop.status === 'pending'
+                ? `<button type="button" class="sg-btn ghost full" data-action="open-snooze">暂缓处理…</button>`
+                : ''
+            }
+          </div>`
+            : ''
+        }
       </div>
     `;
   }
@@ -3517,7 +3644,7 @@ export function mountSiteGardener(): void {
 
     const openArtEl = target.closest<HTMLElement>('[data-open-article]');
     if (openArtEl?.dataset.openArticle) {
-      openArticle(openArtEl.dataset.openArticle, 'diff');
+      openArticle(openArtEl.dataset.openArticle);
       return;
     }
 

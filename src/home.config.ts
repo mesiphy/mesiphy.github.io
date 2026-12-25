@@ -9,7 +9,7 @@ export const HOME = {
   nightDesktopImage: '/home/night-desktop.webp?v=2',
   nightMobileImage: '/home/night-mobile.webp?v=2',
   nightCoverSceneDesktopImage: '/home/night-scene-desktop.webp?v=2',
-  nightInscriptionImage: '/home/night-inscription.webp?v=1',
+  nightInscriptionImage: '/home/night-inscription.webp?v=2',
   featured: 'dissolving-the-intelligence-filter',
 } as const;
 
