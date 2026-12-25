@@ -6,7 +6,9 @@ import type {
   GoalSpec,
   GuardrailConfig,
   LessonItem,
+  LongTermReminder,
   MemoryRecord,
+  PaChatMessage,
   Proposal,
   PublishReviewReport,
   SiteArticle,
@@ -42,6 +44,9 @@ export interface HarnessCheckpoint {
   slopReportsByArticle: Record<string, AiSlopReviewReport>;
   publishReviewsByArticle?: Record<string, PublishReviewReport>;
   crossPostReportsByArticle?: Record<string, CrossPostReport>;
+  reminders?: LongTermReminder[];
+  paMessages?: PaChatMessage[];
+  paDrawerOpen?: boolean;
 }
 
 export function saveHarnessCheckpoint(snapshot: Omit<HarnessCheckpoint, 'schemaVersion' | 'savedAt'>): boolean {
@@ -50,8 +55,9 @@ export function saveHarnessCheckpoint(snapshot: Omit<HarnessCheckpoint, 'schemaV
       schemaVersion: CHECKPOINT_SCHEMA_VERSION,
       savedAt: new Date().toISOString(),
       ...snapshot,
-      // 控制 trace 体积避免超出浏览器配额
+      // 控制 trace 与 PA 对话体积避免超出浏览器配额
       traces: snapshot.traces.slice(-120),
+      paMessages: snapshot.paMessages?.slice(-60),
     };
     localStorage.setItem(CHECKPOINT_STORAGE_KEY, JSON.stringify(payload));
     return true;
@@ -96,10 +102,11 @@ export function buildContractExportBundle(params: {
   guardrails: GuardrailConfig;
   lessons: readonly LessonItem[];
   memoryLog: readonly MemoryRecord[];
+  reminders?: readonly LongTermReminder[];
   cycle: number;
   currentDay: number;
 }): string {
-  const { goal, guardrails, lessons, memoryLog, cycle, currentDay } = params;
+  const { goal, guardrails, lessons, memoryLog, reminders = [], cycle, currentDay } = params;
   return JSON.stringify(
     {
       exportedAt: new Date().toISOString(),
@@ -111,12 +118,14 @@ export function buildContractExportBundle(params: {
         'GUARDRAILS.json': renderGuardrailsJson(guardrails),
         'LESSONS.md': renderLessonsMd(lessons),
         'MEMORY_LOG.json': renderMemoryLogJson(memoryLog),
+        'REMINDERS.json': JSON.stringify(reminders, null, 2),
       },
       structured: {
         goal,
         guardrails,
         lessons,
         memoryLog,
+        reminders,
       },
     },
     null,

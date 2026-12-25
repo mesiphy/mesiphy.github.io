@@ -136,12 +136,31 @@ interface CrossPostCheckRequestPayload {
   }>;
 }
 
+interface PaChatRequestPayload {
+  action: 'pa-chat';
+  message?: string;
+  command?: string;
+  referenced?: {
+    kind?: string;
+    id?: string;
+    title?: string;
+    summary?: string;
+    articleId?: string;
+  };
+  history?: Array<{
+    role?: string;
+    content?: string;
+  }>;
+  siteSnapshot?: Record<string, unknown>;
+}
+
 type AgentRequestPayload =
   | PatchRequestPayload
   | SlopReviewRequestPayload
   | PublishReviewRequestPayload
   | RuleRegressionRequestPayload
-  | CrossPostCheckRequestPayload;
+  | CrossPostCheckRequestPayload
+  | PaChatRequestPayload;
 
 const ALLOWED_CUSTOM_HOSTS = new Set([
   'api.openai.com',
@@ -478,6 +497,104 @@ async function handleSiteGardenerApi(request: Request, env: WorkerEnv): Promise<
     payload = JSON.parse(rawBody) as AgentRequestPayload;
   } catch {
     return jsonResponse({ ok: false, error: '无效的 JSON 请求体' }, 400);
+  }
+
+  // 分支 -3：站点 PA 对话通道（掌握全站上下文与长期记忆，可输出受控可执行动作建议）
+  if (payload.action === 'pa-chat') {
+    const systemPrompt = [
+      '你是个人博客「惚恍 (tzujan.me)」的私人站点维护助手（站点 PA / SiteGardener）。',
+      '你的定位不是空泛的聊天机器人，而是熟悉站长所有文章、草稿、巡检发现、写作偏好（LESSONS.md）、暂缓记忆（MEMORY_LOG）和长期提醒（REMINDERS）的长期搭档。',
+      '沟通风格：平实、克制、直奔重点，避免官话、AI 套话和过度热情的感叹号；给出清晰可落地的结论。',
+      '严格事实约束：你只能引用 siteSnapshot 与 referenced 里真实存在的文章、建议、规则与提醒，严禁编造不存在的文章标题、slug、字数或错误。',
+      '读写联动能力（actions 数组，最多 3 项，不需要操作时返回 []）：',
+      '- "add_reminder": 当用户希望记录长期提醒、待办、发文前核对项或后续回看计划时使用。payload: { "reminderTitle": "清晰简洁的提醒事项", "reminderCadence": "如 每次发文前 / 下周复盘 / 长期关注", "articleId": "可选关联文章id" }',
+      '- "complete_reminder": 当用户明确说某条已有提醒已完成时使用。payload: { "reminderId": "必须来自 siteSnapshot.reminders 中的真实 id" }',
+      '- "propose_lesson": 当用户明确要沉淀写作品味、偏好或禁词/排版规则（如 /learn 或“以后记住别写……”）时使用。前端将用写时黄金回归门禁回测后入库。payload: { "lessonRule": "清晰可执行的规则表述", "lessonScope": "global|voice-polish|link-integrity|metadata-schema|inbox-promotion" }',
+      '- "snooze_proposal": 当用户想暂缓某条巡检建议时使用。payload: { "proposalArticleId": "必须来自 siteSnapshot.proposals 的真实 articleId", "snoozeDays": 7 或 14, "snoozeReason": "简短原因" }',
+      '- "open_article": 当你推荐用户去查看或修订某篇具体文章时使用。payload: { "articleId": "真实 articleId", "articleTab": "diff|preview|edit|slop|crosspost" }',
+      '- "rescan_site": 当用户明确要求重新扫描全站时使用。payload: {}',
+      '仅返回严格 JSON：{ "reply": "自然、有条理的中文回复（可分段落或用简洁条目）", "actions": [{ "kind": "...", "label": "简短按钮/动作标题（12字内）", "detail": "一句话说明落地效果", "payload": { ... } }] }',
+    ].join('\n');
+
+    const userPrompt = JSON.stringify(
+      {
+        message: payload.message ?? '',
+        command: payload.command ?? '',
+        referenced: payload.referenced ?? null,
+        recentHistory: (payload.history ?? []).slice(-8),
+        siteSnapshot: payload.siteSnapshot ?? {},
+      },
+      null,
+      2,
+    );
+
+    try {
+      const res = await callUpstreamJson({
+        baseUrl: activeCfg.baseUrl,
+        apiKey: activeCfg.apiKey,
+        model: activeCfg.model,
+        systemPrompt,
+        userPrompt,
+        effort: (activeCfg.defaultEffort as 'low' | 'medium' | 'high' | undefined) ?? 'low',
+        maxTokens: 2048,
+      });
+
+      if (!res.ok) {
+        return jsonResponse(
+          { ok: false, error: res.error, usage: res.usage, elapsedMs: res.elapsedMs },
+          res.status,
+        );
+      }
+
+      const allowedKinds = new Set([
+        'add_reminder',
+        'complete_reminder',
+        'propose_lesson',
+        'snooze_proposal',
+        'open_article',
+        'rescan_site',
+      ]);
+
+      const rawActions = Array.isArray(res.parsed.actions) ? res.parsed.actions : [];
+      const actions = rawActions
+        .filter(
+          (item): item is Record<string, unknown> =>
+            Boolean(
+              item &&
+                typeof item === 'object' &&
+                typeof (item as Record<string, unknown>).kind === 'string' &&
+                allowedKinds.has(String((item as Record<string, unknown>).kind)),
+            ),
+        )
+        .slice(0, 3)
+        .map((item, idx) => ({
+          id: `pa-act-${Date.now()}-${idx + 1}`,
+          kind: String(item.kind),
+          label: typeof item.label === 'string' && item.label.trim() ? item.label.trim() : '执行建议操作',
+          detail: typeof item.detail === 'string' ? item.detail.trim() : '',
+          status: 'pending',
+          payload:
+            item.payload && typeof item.payload === 'object' && !Array.isArray(item.payload)
+              ? item.payload
+              : {},
+        }));
+
+      return jsonResponse({
+        ok: true,
+        provider: activeCfg.provider,
+        providerLabel: activeCfg.providerLabel,
+        model: res.model,
+        usage: res.usage,
+        elapsedMs: res.elapsedMs,
+        reply: typeof res.parsed.reply === 'string' ? res.parsed.reply.trim() : '',
+        actions,
+      });
+    } catch (err) {
+      return jsonResponse(
+        { ok: false, error: err instanceof Error ? err.message : '站点 PA 请求超时' },
+        504,
+      );
+    }
   }
 
   // 分支 -2：规则黄金回归门禁（由将来消费长期记忆的 Agent 亲自拿候选规则在作者真实已发布旧文上试跑回测）

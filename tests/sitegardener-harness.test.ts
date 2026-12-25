@@ -52,7 +52,15 @@ import {
   createEmptyUsageStore,
   formatTokenCount,
   summarizeAiUsage,
+  usageActionLabel,
 } from '../src/lib/sitegardener/usage.ts';
+import {
+  buildOfflinePaResponse,
+  filterPaSlashCommands,
+  inferReminderCadence,
+  parsePaSlashCommand,
+} from '../src/lib/sitegardener/pa-assistant.ts';
+import { DEFAULT_GOAL_SPEC } from '../src/lib/sitegardener/sample-site.ts';
 import type { InlineAnnotation, LessonItem, MemoryRecord } from '../src/lib/sitegardener/types.ts';
 
 test('反作弊护栏应拦截通过删除段落消除悬空链接的捷径行为', () => {
@@ -949,4 +957,80 @@ test('AI 使用与消耗统计应精准聚合今日、近 7 天、累计与按�
   assert.equal(formatTokenCount(850), '850');
   assert.equal(formatTokenCount(1650), '1.7K');
   assert.equal(formatTokenCount(1_250_000), '1.25M');
+  assert.equal(usageActionLabel('pa-chat'), '站点 PA');
+});
+
+test('站点 PA 斜杠命令解析、菜单过滤与离线读写联动动作生成', () => {
+  const parsedLearn = parsePaSlashCommand('/learn 避免在摘要里使用「赋能」');
+  assert.equal(parsedLearn.command, '/learn');
+  assert.equal(parsedLearn.arg, '避免在摘要里使用「赋能」');
+
+  const parsedRemind = parsePaSlashCommand('/remind 每次发长文前检查题图');
+  assert.equal(parsedRemind.command, '/remind');
+  assert.equal(parsedRemind.arg, '每次发长文前检查题图');
+  assert.equal(inferReminderCadence(parsedRemind.arg), '每次发文前');
+
+  assert.equal(filterPaSlashCommands('/').length, 5);
+  assert.equal(filterPaSlashCommands('/le')[0]?.command, '/learn');
+  assert.equal(filterPaSlashCommands('/learn 已有参数').length, 0);
+
+  const articles = createInitialSampleArticles();
+  const cycle1 = runInspectionCycle({
+    cycle: 1,
+    currentDay: 0,
+    articles,
+    guardrails: DEFAULT_GUARDRAILS,
+    lessons: [],
+    memoryLog: [],
+  });
+
+  const baseParams = {
+    history: [],
+    cycle: 1,
+    currentDay: 0,
+    goal: DEFAULT_GOAL_SPEC,
+    guardrails: DEFAULT_GUARDRAILS,
+    articles,
+    proposals: cycle1.proposals,
+    lessons: [],
+    memoryLog: [],
+    reminders: [],
+    crossPostReports: {},
+    llmConfig: {
+      mode: 'offline' as const,
+      serverAvailable: false,
+      serverProvider: 'offline',
+      serverProviderLabel: '本地规则引擎',
+      serverModel: 'deterministic-engine',
+      customApiKey: '',
+      customBaseUrl: '',
+      customModel: '',
+    },
+  };
+
+  // 自然语言提醒意图应生成 add_reminder 动作卡
+  const remRes = buildOfflinePaResponse({
+    ...baseParams,
+    message: '提醒我每次发布前检查 description 是否已填写',
+    command: null,
+  });
+  assert.equal(remRes.actions[0]?.kind, 'add_reminder');
+  assert.equal(remRes.actions[0]?.payload.reminderCadence, '每次发文前');
+
+  // 自然语言规则偏好应生成 propose_lesson 动作卡（走黄金回归）
+  const ruleRes = buildOfflinePaResponse({
+    ...baseParams,
+    message: '以后不要用「宏大叙事」这种表达，记住偏好',
+    command: null,
+  });
+  assert.equal(ruleRes.actions[0]?.kind, 'propose_lesson');
+
+  // /brief 应汇总真实待决项并给出直达文章动作
+  const briefRes = buildOfflinePaResponse({
+    ...baseParams,
+    message: '/brief',
+    command: '/brief',
+  });
+  assert.ok(briefRes.reply.includes('站点健康度'));
+  assert.equal(briefRes.actions[0]?.kind, 'open_article');
 });

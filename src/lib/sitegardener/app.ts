@@ -10,7 +10,11 @@ import type {
   InlineAnnotation,
   LessonItem,
   LlmModeConfig,
+  LongTermReminder,
   MemoryRecord,
+  PaActionCard,
+  PaChatMessage,
+  PaContextAttachment,
   Proposal,
   PublishReviewReport,
   RecheckCondition,
@@ -75,9 +79,18 @@ import {
   summarizeAiUsage,
   usageActionLabel,
 } from './usage.ts';
+import {
+  filterPaSlashCommands,
+  inferReminderCadence,
+  matchArticleFromText,
+  PA_SLASH_COMMANDS,
+  parsePaSlashCommand,
+  runPaChat,
+  type PaSlashCommandSpec,
+} from './pa-assistant.ts';
 
 interface AppState {
-  /** 当前主视图：'goal'（极简待决首屏）| 'harness'（演进与规则二级页）| 'article'（文章工作区） */
+  /** 当前主视图：'goal'（站点 PA 主对话框 + 右侧悬浮建议浮窗）| 'harness'（演进与规则二级页）| 'article'（文章工作区） */
   activeView: 'goal' | 'harness' | 'article';
   goalSubTab: 'timeline' | 'lessons' | 'goal' | 'guardrails' | 'memory' | 'trace';
   goalRawMode: boolean;
@@ -95,6 +108,16 @@ interface AppState {
   memoryLog: MemoryRecord[];
   traces: TraceEvent[];
   timeline: CycleTimelineEvent[];
+
+  /** 站点 PA 对话与长期提醒一等能力 */
+  reminders: LongTermReminder[];
+  paMessages: PaChatMessage[];
+  paInput: string;
+  paBusy: boolean;
+  paDrawerOpen: boolean;
+  paAttachedContext: PaContextAttachment | null;
+  paSlashMenuIndex: number;
+  paSlashMenuForced: boolean;
 
   /** 每篇文章的不可变版本历史链（v0, v1, v2...） */
   revisionsByArticle: Record<string, ArticleRevision[]>;
@@ -165,6 +188,19 @@ const ICONS = {
   plus: '<svg class="sg-ico" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></svg>',
   inbox:
     '<svg class="sg-ico" viewBox="0 0 24 24"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>',
+  pa: '<svg class="sg-ico" viewBox="0 0 24 24"><path d="M21 12a8.5 8.5 0 0 1-8.5 8.5c-1.46 0-2.83-.37-4.03-1.02L3 21l1.52-5.47A8.46 8.46 0 0 1 3.5 12 8.5 8.5 0 1 1 21 12Z"/><path d="M12 8.2 13 10.8 15.6 11.8 13 12.8 12 15.4 11 12.8 8.4 11.8 11 10.8 12 8.2Z"/></svg>',
+  panelRight:
+    '<svg class="sg-ico sm" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M15 4v16"/></svg>',
+  messageDot:
+    '<svg class="sg-ico xs" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z"/></svg>',
+  bell:
+    '<svg class="sg-ico xs" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>',
+  slash:
+    '<svg class="sg-ico xs" viewBox="0 0 24 24"><path d="M15.5 4.5 8.5 19.5"/></svg>',
+  close:
+    '<svg class="sg-ico xs" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>',
+  trash:
+    '<svg class="sg-ico xs" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>',
   sliders:
     '<svg class="sg-ico" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>',
   folder:
@@ -393,6 +429,14 @@ function createInitialState(ignoreCheckpoint = false): AppState {
         memoryLog: saved.memoryLog,
         traces: saved.traces,
         timeline: saved.timeline,
+        reminders: Array.isArray(saved.reminders) ? saved.reminders : [],
+        paMessages: Array.isArray(saved.paMessages) ? saved.paMessages : [],
+        paInput: '',
+        paBusy: false,
+        paDrawerOpen: saved.paDrawerOpen ?? true,
+        paAttachedContext: null,
+        paSlashMenuIndex: 0,
+        paSlashMenuForced: false,
         revisionsByArticle: saved.revisionsByArticle,
         appliedRevisionIdByArticle: saved.appliedRevisionIdByArticle,
         slopReportsByArticle: saved.slopReportsByArticle ?? {},
@@ -516,6 +560,14 @@ function createInitialState(ignoreCheckpoint = false): AppState {
     memoryLog: [],
     traces: cycle1.traces,
     timeline,
+    reminders: [],
+    paMessages: [],
+    paInput: '',
+    paBusy: false,
+    paDrawerOpen: true,
+    paAttachedContext: null,
+    paSlashMenuIndex: 0,
+    paSlashMenuForced: false,
     revisionsByArticle,
     appliedRevisionIdByArticle,
     slopReportsByArticle: {},
@@ -1937,6 +1989,9 @@ export function mountSiteGardener(): void {
         slopReportsByArticle: state.slopReportsByArticle,
         publishReviewsByArticle: state.publishReviewsByArticle,
         crossPostReportsByArticle: state.crossPostReportsByArticle,
+        reminders: state.reminders,
+        paMessages: state.paMessages,
+        paDrawerOpen: state.paDrawerOpen,
       });
     }, 250);
   }
@@ -1946,6 +2001,8 @@ export function mountSiteGardener(): void {
     const pendingProps = state.proposals.filter(
       (p) => p.status === 'pending' || p.status === 'circuit-broken',
     );
+    const activeReminderCount = state.reminders.filter((r) => r.status === 'active').length;
+    const paBadgeCount = pendingProps.length + activeReminderCount;
     const publishedArticles = state.articles.filter((a) => a.location === 'published');
     const visiblePublished = state.showAllPublished
       ? publishedArticles
@@ -1985,10 +2042,10 @@ export function mountSiteGardener(): void {
               aria-current="${state.activeView === 'goal' ? 'page' : 'false'}"
             >
               <span class="sg-nav-title">
-                ${ICONS.inbox}
-                <span class="sg-nav-text">巡检建议</span>
+                ${ICONS.pa}
+                <span class="sg-nav-text">站点 PA</span>
               </span>
-              ${pendingProps.length > 0 ? `<span class="sg-nav-count">${pendingProps.length}</span>` : ''}
+              ${paBadgeCount > 0 ? `<span class="sg-nav-count">${paBadgeCount}</span>` : ''}
             </button>
             <button
               type="button"
@@ -2099,7 +2156,7 @@ export function mountSiteGardener(): void {
             <div class="sg-head-left">
               ${
                 state.activeView === 'goal'
-                  ? `<span class="sg-crumb-root">tzujan.me</span><span class="sg-crumb-sep">/</span><span class="sg-head-title">巡检建议</span>`
+                  ? `<span class="sg-crumb-root">tzujan.me</span><span class="sg-crumb-sep">/</span><span class="sg-head-title">站点 PA</span>`
                   : state.activeView === 'harness'
                     ? `<span class="sg-crumb-root">tzujan.me</span><span class="sg-crumb-sep">/</span><span class="sg-head-title">演进与规则</span><span class="sg-head-sub">第 ${state.cycle} 周 · Day +${state.currentDay}</span>`
                     : `<span class="sg-crumb-root">${currentArticle?.location === 'inbox' ? '待发布草稿' : '已上线'}</span><span class="sg-crumb-sep">/</span><span class="sg-head-title">${escapeHtml(currentArticle?.frontmatter.title ?? '')}</span>`
@@ -2118,7 +2175,7 @@ export function mountSiteGardener(): void {
             </div>
           </header>
 
-          <div class="sg-stage-surface">
+          <div class="sg-stage-surface ${state.activeView === 'goal' ? 'is-pa' : ''}">
             ${
               state.activeView === 'goal'
                 ? renderGoalOverview()
@@ -2215,7 +2272,820 @@ export function mountSiteGardener(): void {
     return '<span class="sg-status-icon" style="color:var(--sg-amber);" title="待审阅"><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="5.8" stroke="currentColor" stroke-width="1.4"/><path d="M8 2.2A5.8 5.8 0 0 1 13.8 8H8V2.2Z" fill="currentColor" opacity="0.45"/></svg></span>';
   }
 
-  /** 极简居中首屏：巡检建议 + 跨篇主动提醒，策略配置已收纳至「演进与规则 → 目标契约」 */
+  /** 轻量安全的 PA 对话文本排版（段落、列表、加粗、行内代码） */
+  function renderPaMarkdown(raw: string): string {
+    const inlineFmt = (s: string): string =>
+      escapeHtml(s)
+        .replace(/`([^`]+)`/g, '<code>$1</code>')
+        .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+
+    const lines = raw.replace(/\r\n/g, '\n').split('\n');
+    const out: string[] = [];
+    let listType: 'ul' | 'ol' | null = null;
+    let paraBuf: string[] = [];
+
+    const flushPara = (): void => {
+      if (paraBuf.length === 0) return;
+      out.push(`<p>${paraBuf.map((l) => inlineFmt(l)).join('<br />')}</p>`);
+      paraBuf = [];
+    };
+
+    const closeList = (): void => {
+      if (!listType) return;
+      out.push(`</${listType}>`);
+      listType = null;
+    };
+
+    for (const line of lines) {
+      const trimmed = line.trim();
+      if (!trimmed) {
+        flushPara();
+        closeList();
+        continue;
+      }
+      const ulMatch = trimmed.match(/^[-*•]\s+(.+)$/);
+      if (ulMatch) {
+        flushPara();
+        if (listType !== 'ul') {
+          closeList();
+          out.push('<ul>');
+          listType = 'ul';
+        }
+        out.push(`<li>${inlineFmt(ulMatch[1])}</li>`);
+        continue;
+      }
+      const olMatch = trimmed.match(/^\d+\.\s+(.+)$/);
+      if (olMatch) {
+        flushPara();
+        if (listType !== 'ol') {
+          closeList();
+          out.push('<ol>');
+          listType = 'ol';
+        }
+        out.push(`<li>${inlineFmt(olMatch[1])}</li>`);
+        continue;
+      }
+      closeList();
+      paraBuf.push(trimmed);
+    }
+
+    flushPara();
+    closeList();
+    return out.join('') || `<p>${escapeHtml(raw)}</p>`;
+  }
+
+  /** 新增一条一等长期提醒事项 */
+  function addLongTermReminder(params: {
+    title: string;
+    cadence?: string;
+    articleId?: string;
+    source: LongTermReminder['source'];
+  }): LongTermReminder {
+    const cleanTitle = params.title.trim();
+    const matchedArt =
+      (params.articleId ? state.articles.find((a) => a.id === params.articleId) : undefined) ??
+      matchArticleFromText(cleanTitle, state.articles);
+    const rem: LongTermReminder = {
+      id: `rem-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+      title: cleanTitle,
+      cadence: params.cadence?.trim() || inferReminderCadence(cleanTitle),
+      articleId: matchedArt?.id,
+      articleTitle: matchedArt ? shortTitle(matchedArt) : undefined,
+      status: 'active',
+      createdAt: nowStamp(),
+      source: params.source,
+    };
+    state.reminders = [rem, ...state.reminders];
+    state.traces.push(
+      makeTrace(
+        state.cycle,
+        'pass',
+        'HUMAN',
+        `[长期提醒] 已新增「${rem.title}」（${rem.cadence}）。`,
+      ),
+    );
+    return rem;
+  }
+
+  function toggleReminderDone(reminderId: string): void {
+    const found = state.reminders.find((r) => r.id === reminderId);
+    if (!found) return;
+    if (found.status === 'active') {
+      found.status = 'done';
+      found.completedAt = nowStamp();
+      showToast(`已完成提醒：${found.title.slice(0, 20)}`);
+    } else {
+      found.status = 'active';
+      found.completedAt = undefined;
+      showToast(`已恢复提醒：${found.title.slice(0, 20)}`);
+    }
+    render();
+  }
+
+  function removeReminder(reminderId: string): void {
+    const target = state.reminders.find((r) => r.id === reminderId);
+    state.reminders = state.reminders.filter((r) => r.id !== reminderId);
+    if (state.paAttachedContext?.kind === 'reminder' && state.paAttachedContext.id === reminderId) {
+      state.paAttachedContext = null;
+    }
+    render();
+    if (target) showToast('已移除长期提醒。');
+  }
+
+  function getVisiblePaSlashCommands(): PaSlashCommandSpec[] {
+    if (state.paSlashMenuForced && !state.paInput.trim()) {
+      return [...PA_SLASH_COMMANDS];
+    }
+    return filterPaSlashCommands(state.paInput);
+  }
+
+  function renderPaSlashMenuInner(cmds: readonly PaSlashCommandSpec[]): string {
+    if (cmds.length === 0) return '';
+    const clampedIdx = Math.max(0, Math.min(state.paSlashMenuIndex, cmds.length - 1));
+    return `
+      <div class="sg-slash-menu" id="sg-pa-slash-menu" role="listbox" aria-label="站点 PA 快捷命令">
+        <div class="sg-slash-head">
+          <span>快捷命令</span>
+          <span class="sg-slash-hint">↑↓ 选择 · Enter 填入</span>
+        </div>
+        ${cmds
+          .map(
+            (c, i) => `
+          <button
+            type="button"
+            class="sg-slash-item ${i === clampedIdx ? 'is-active' : ''}"
+            role="option"
+            aria-selected="${i === clampedIdx}"
+            data-pa-pick-cmd="${escapeHtml(c.command)}"
+          >
+            <span class="sg-slash-cmd">${escapeHtml(c.command)}</span>
+            <span class="sg-slash-meta">
+              <strong>${escapeHtml(c.title)}</strong>
+              <span>${escapeHtml(c.description)}</span>
+            </span>
+          </button>`,
+          )
+          .join('')}
+      </div>`;
+  }
+
+  function syncPaSlashMenuDom(): void {
+    const slot = document.getElementById('sg-pa-slash-slot');
+    if (!slot) return;
+    const cmds = getVisiblePaSlashCommands();
+    if (cmds.length === 0) {
+      state.paSlashMenuIndex = 0;
+      slot.innerHTML = '';
+      return;
+    }
+    if (state.paSlashMenuIndex >= cmds.length) state.paSlashMenuIndex = 0;
+    slot.innerHTML = renderPaSlashMenuInner(cmds);
+  }
+
+  function syncPaSendButtonDom(): void {
+    const btn = document.getElementById('sg-pa-send') as HTMLButtonElement | null;
+    if (!btn) return;
+    btn.disabled = state.paBusy || state.paInput.trim().length === 0;
+  }
+
+  function scrollPaThreadToBottom(): void {
+    window.requestAnimationFrame(() => {
+      const thread = document.getElementById('sg-pa-thread');
+      if (thread) {
+        thread.scrollTop = thread.scrollHeight;
+      }
+    });
+  }
+
+  function focusPaInput(moveToEnd = true): void {
+    window.requestAnimationFrame(() => {
+      const ta = document.getElementById('sg-pa-input') as HTMLTextAreaElement | null;
+      if (!ta) return;
+      ta.focus();
+      if (moveToEnd) {
+        const len = ta.value.length;
+        ta.setSelectionRange(len, len);
+      }
+    });
+  }
+
+  function applyPaSlashSelection(cmdSpec: PaSlashCommandSpec): void {
+    state.paSlashMenuForced = false;
+    state.paSlashMenuIndex = 0;
+    if (!cmdSpec.requiresArg) {
+      state.paInput = '';
+      void submitPaMessage(cmdSpec.command);
+      return;
+    }
+    state.paInput = `${cmdSpec.command} `;
+    const ta = document.getElementById('sg-pa-input') as HTMLTextAreaElement | null;
+    if (ta) {
+      ta.value = state.paInput;
+      syncPaSlashMenuDom();
+      syncPaSendButtonDom();
+      ta.focus();
+      ta.setSelectionRange(ta.value.length, ta.value.length);
+    } else {
+      render();
+      focusPaInput();
+    }
+  }
+
+  function attachContextToPa(ctx: PaContextAttachment): void {
+    state.paAttachedContext = ctx;
+    state.paSlashMenuForced = false;
+    render();
+    focusPaInput();
+  }
+
+  /** 在 PA 对话内执行规则黄金回归检验（复用于 /learn 与 propose_lesson 动作卡） */
+  async function runPaLearnCommand(ruleText: string, scope: TaskCategory | 'global' = 'global'): Promise<void> {
+    const cleanRule = ruleText.trim();
+    if (!cleanRule) return;
+
+    state.paBusy = true;
+    render();
+    scrollPaThreadToBottom();
+
+    await llmProbePromise;
+
+    const report = await runRuleGoldenRegression({
+      candidateRule: cleanRule,
+      scope,
+      existingLessons: state.lessons,
+      publishedArticles: state.articles,
+      llmConfig: state.llmConfig,
+    });
+
+    state.paBusy = false;
+
+    if (report.verdict === 'pass') {
+      const terms = extractCandidateTermsFromRule(cleanRule);
+      const nextId = `L-${String(state.lessons.length + 1).padStart(2, '0')}`;
+      const regNote = `${report.goldenSampleCount} 篇真旧文回归 · 0 误伤（${report.usedLiveLlm ? report.modelName : '本地回归'}）`;
+      state.lessons.push({
+        id: nextId,
+        scope,
+        status: 'confirmed',
+        rule: cleanRule,
+        bannedTerms: terms.length > 0 ? terms : undefined,
+        regressionNote: regNote,
+        addedCycle: state.cycle,
+        hitCount: 0,
+      });
+      state.traces.push(
+        makeTrace(
+          state.cycle,
+          'pass',
+          'GUARDRAIL',
+          `[站点 PA /learn] 新规则 [${nextId}] 通过 ${report.goldenSampleCount} 篇真旧文回归（0 误伤），已写入 LESSONS.md。`,
+        ),
+      );
+      state.paMessages.push({
+        id: `pa-msg-${Date.now()}-a`,
+        role: 'assistant',
+        content: `已通过 **${report.goldenSampleCount} 篇真实已发布旧文** 黄金回归校验（0 误伤），正式沉淀为 **${nextId}** 并写入 \`LESSONS.md\`：\n\n- ${cleanRule}\n\n后续巡检与修订都会自动遵循这条规则。`,
+        timestamp: nowStamp(),
+        modelName: report.modelName,
+        usedLiveLlm: report.usedLiveLlm,
+      });
+      render();
+      scrollPaThreadToBottom();
+      showToast(`已通过旧文回归并固化 ${nextId}。`);
+      return;
+    }
+
+    state.traces.push(
+      makeTrace(
+        state.cycle,
+        'block',
+        'GUARDRAIL',
+        `[站点 PA /learn] 候选规则「${cleanRule.slice(0, 26)}」回归检出 ${report.falsePositiveHits.length} 处旧文误伤风险，等待收窄确认。`,
+      ),
+    );
+    state.paMessages.push({
+      id: `pa-msg-${Date.now()}-a`,
+      role: 'assistant',
+      content:
+        report.verdict === 'conflict'
+          ? `黄金回归校验发现这条规则与已有长期品味存在冲突，已暂缓直接固化。你可以直接在下方采纳收窄版本或降为「待观察」：`
+          : `我拿你已发布的 **${report.goldenSampleCount} 篇真实旧文** 试跑了这条规则，发现直接硬固化可能会误伤 **${report.falsePositiveHits.length} 处** 原本写得很自然的句子。建议采纳下方收窄版本：`,
+      timestamp: nowStamp(),
+      modelName: report.modelName,
+      usedLiveLlm: report.usedLiveLlm,
+      ruleCheck: report,
+    });
+    render();
+    scrollPaThreadToBottom();
+  }
+
+  /** 提交 PA 对话消息或斜杠命令 */
+  async function submitPaMessage(rawOverride?: string): Promise<void> {
+    if (state.paBusy) return;
+    const raw = (rawOverride ?? state.paInput).trim();
+    if (!raw) return;
+
+    const parsed = parsePaSlashCommand(raw);
+    const attached = state.paAttachedContext ?? undefined;
+
+    // 需要参数的斜杠命令为空时给出就地引导，不浪费对话轮次
+    if (parsed.command === '/learn' && !parsed.arg) {
+      state.paInput = '/learn ';
+      state.paSlashMenuForced = false;
+      render();
+      focusPaInput();
+      showToast('请在 /learn 后补充想沉淀的写作偏好或规则。');
+      return;
+    }
+    if (parsed.command === '/remind' && !parsed.arg) {
+      state.paInput = '/remind ';
+      state.paSlashMenuForced = false;
+      render();
+      focusPaInput();
+      showToast('请在 /remind 后补充想长期记住的提醒事项。');
+      return;
+    }
+    if (parsed.command === '/snooze' && !parsed.arg && !attached) {
+      state.paInput = '/snooze ';
+      state.paSlashMenuForced = false;
+      render();
+      focusPaInput();
+      showToast('请指定要暂缓的建议（或从右侧浮窗点「聊这条」）。');
+      return;
+    }
+
+    state.paInput = '';
+    state.paAttachedContext = null;
+    state.paSlashMenuForced = false;
+    state.paSlashMenuIndex = 0;
+
+    state.paMessages.push({
+      id: `pa-msg-${Date.now()}-u`,
+      role: 'user',
+      content: raw,
+      command: parsed.command ?? undefined,
+      referenced: attached,
+      timestamp: nowStamp(),
+    });
+
+    // 命令 1：/inspect 直接执行真实全站巡检并汇总
+    if (parsed.command === '/inspect') {
+      rescanCurrentCycle('站点 PA /inspect · 重新扫描全站');
+      const pendingProps = state.proposals.filter(
+        (p) => p.status === 'pending' || p.status === 'circuit-broken',
+      );
+      const health = scanSiteHealth(state.articles, state.guardrails, state.lessons);
+      const summaryLines = [
+        `已完成全站重新巡检（当前健康度 **${health.score} 分**），共扫描 ${state.articles.length} 篇文章与草稿：`,
+        pendingProps.length > 0
+          ? `\n- 发现 **${pendingProps.length} 项待决建议**，已同步刷新至右侧浮窗：\n` +
+            pendingProps
+              .slice(0, 4)
+              .map((p) => `  - **${p.title}** — ${p.evidence}`)
+              .join('\n')
+          : '\n- 当前全站无待决异常，状态健康。',
+      ];
+      const topProp = pendingProps[0];
+      state.paMessages.push({
+        id: `pa-msg-${Date.now()}-a`,
+        role: 'assistant',
+        content: summaryLines.join('\n'),
+        timestamp: nowStamp(),
+        modelName: 'deterministic-scanner',
+        usedLiveLlm: false,
+        actions: topProp
+          ? [
+              {
+                id: `pa-act-${Date.now()}-1`,
+                kind: 'open_article',
+                label: '打开首要待决项',
+                detail: topProp.title,
+                status: 'pending',
+                payload: { articleId: topProp.articleId, articleTab: 'diff' },
+              },
+            ]
+          : [],
+      });
+      render();
+      scrollPaThreadToBottom();
+      return;
+    }
+
+    // 命令 2：/remind 一步记入一等长期提醒，同步置入右侧悬浮浮窗
+    if (parsed.command === '/remind') {
+      const rem = addLongTermReminder({
+        title: parsed.arg,
+        articleId: attached?.articleId,
+        source: 'slash',
+      });
+      const actions: PaActionCard[] = rem.articleId
+        ? [
+            {
+              id: `pa-act-${Date.now()}-1`,
+              kind: 'open_article',
+              label: `查看《${rem.articleTitle ?? '关联文章'}》`,
+              detail: '打开关联文章工作区',
+              status: 'pending',
+              payload: { articleId: rem.articleId, articleTab: 'preview' },
+            },
+          ]
+        : [];
+      state.paMessages.push({
+        id: `pa-msg-${Date.now()}-a`,
+        role: 'assistant',
+        content: `已记入长期提醒，并同步显示在右侧「建议与提醒」浮窗：\n\n- **${rem.title}**（${rem.cadence}${rem.articleTitle ? ` · 关联《${rem.articleTitle}》` : ''}）\n\n完成时可直接在右侧浮窗勾选，或随时点「聊这条」继续讨论。`,
+        timestamp: nowStamp(),
+        modelName: 'site-pa',
+        usedLiveLlm: false,
+        actions,
+      });
+      render();
+      scrollPaThreadToBottom();
+      showToast('已加入右侧长期提醒列表。');
+      return;
+    }
+
+    // 命令 3：/learn 走写时黄金回归门禁，对全站真实旧文回测后入库
+    if (parsed.command === '/learn') {
+      await runPaLearnCommand(parsed.arg, 'global');
+      return;
+    }
+
+    // 其他对话、/brief、/snooze：调用真实 PA 模型通道（离线自动兜底）
+    state.paBusy = true;
+    render();
+    scrollPaThreadToBottom();
+
+    await llmProbePromise;
+
+    const result = await runPaChat({
+      message: raw,
+      command: parsed.command,
+      referenced: attached,
+      history: state.paMessages.slice(0, -1),
+      cycle: state.cycle,
+      currentDay: state.currentDay,
+      goal: state.goal,
+      guardrails: state.guardrails,
+      articles: state.articles,
+      proposals: state.proposals,
+      lessons: state.lessons,
+      memoryLog: state.memoryLog,
+      reminders: state.reminders,
+      crossPostReports: state.crossPostReportsByArticle,
+      llmConfig: state.llmConfig,
+    });
+
+    state.paBusy = false;
+    state.paMessages.push({
+      id: `pa-msg-${Date.now()}-a`,
+      role: 'assistant',
+      content: result.reply,
+      timestamp: nowStamp(),
+      modelName: result.modelName,
+      usedLiveLlm: result.usedLiveLlm,
+      actions: result.actions,
+    });
+    render();
+    scrollPaThreadToBottom();
+    if (result.fallbackNotice) {
+      showToast(result.fallbackNotice);
+    }
+  }
+
+  /** 执行 PA 在对话中提出的可确认读写动作卡 */
+  async function executePaAction(msgId: string, actionId: string): Promise<void> {
+    const msg = state.paMessages.find((m) => m.id === msgId);
+    const act = msg?.actions?.find((a) => a.id === actionId);
+    if (!msg || !act || act.status === 'executed') return;
+
+    switch (act.kind) {
+      case 'add_reminder': {
+        const title = act.payload.reminderTitle?.trim() || act.detail || act.label;
+        const rem = addLongTermReminder({
+          title,
+          cadence: act.payload.reminderCadence,
+          articleId: act.payload.articleId,
+          source: 'pa',
+        });
+        act.status = 'executed';
+        act.resultNote = `已加入右侧长期提醒（${rem.cadence}）`;
+        render();
+        showToast('已加入长期提醒。');
+        break;
+      }
+      case 'complete_reminder': {
+        const rem = state.reminders.find((r) => r.id === act.payload.reminderId);
+        if (rem) {
+          rem.status = 'done';
+          rem.completedAt = nowStamp();
+          act.status = 'executed';
+          act.resultNote = '已勾选完成';
+          render();
+          showToast('提醒已标为完成。');
+        } else {
+          showToast('未找到对应的提醒记录。');
+        }
+        break;
+      }
+      case 'propose_lesson': {
+        const rule = act.payload.lessonRule?.trim() || act.detail;
+        if (!rule) break;
+        act.status = 'executed';
+        act.resultNote = '已发起黄金回归检验';
+        render();
+        await runPaLearnCommand(rule, act.payload.lessonScope ?? 'global');
+        break;
+      }
+      case 'snooze_proposal': {
+        const artId = act.payload.proposalArticleId || act.payload.articleId;
+        const prop = artId
+          ? state.proposals.find((p) => p.articleId === artId)
+          : state.proposals.find((p) => p.status === 'pending');
+        const art = prop ? state.articles.find((a) => a.id === prop.articleId) : undefined;
+        if (!prop || !art) {
+          showToast('未找到可暂缓的巡检建议。');
+          break;
+        }
+        const days = act.payload.snoozeDays && act.payload.snoozeDays > 0 ? act.payload.snoozeDays : 14;
+        const cond: RecheckCondition =
+          days >= 14
+            ? { minDays: days, minWordDelta: 300, label: `${days} 天后，或草稿多写 300 字时` }
+            : { minDays: days, label: `${days} 天后巡检时再看` };
+        prop.status = 'snoozed';
+        state.memoryLog.push({
+          id: `mem-${Date.now()}-${state.memoryLog.length + 1}`,
+          proposalKey: prop.key,
+          articleId: art.id,
+          title: prop.title,
+          decision: 'snoozed',
+          reason: act.payload.snoozeReason?.trim() || '通过站点 PA 暂缓处理',
+          recheckCondition: cond,
+          recordedCycle: state.cycle,
+          recordedDay: state.currentDay,
+          wordCountAtDecision: countVisibleChars(art.body),
+        });
+        state.traces.push(
+          makeTrace(state.cycle, 'info', 'HUMAN', `[站点 PA 暂缓] ${prop.title}（${cond.label}）。`),
+        );
+        act.status = 'executed';
+        act.resultNote = `已暂缓（${cond.label}）`;
+        render();
+        showToast(`已暂缓：${cond.label}。`);
+        break;
+      }
+      case 'open_article': {
+        const artId = act.payload.articleId;
+        if (!artId || !state.articles.some((a) => a.id === artId)) {
+          showToast('未找到对应的文章。');
+          break;
+        }
+        openArticle(artId, act.payload.articleTab);
+        break;
+      }
+      case 'rescan_site': {
+        act.status = 'executed';
+        act.resultNote = '已完成全站重新巡检';
+        rescanCurrentCycle('站点 PA 触发 · 重新扫描全站');
+        break;
+      }
+    }
+  }
+
+  /** 在 PA 对话内直接采纳 /learn 黄金回归收窄版规则 */
+  function handlePaRuleCheckDecision(
+    msgId: string,
+    mode: 'narrow' | 'candidate' | 'dismiss',
+  ): void {
+    const msg = state.paMessages.find((m) => m.id === msgId);
+    const report = msg?.ruleCheck;
+    if (!msg || !report) return;
+
+    if (mode === 'narrow' && report.narrowedRuleSuggestion) {
+      const nextId = `L-${String(state.lessons.length + 1).padStart(2, '0')}`;
+      state.lessons.push({
+        id: nextId,
+        scope: report.narrowedScopeSuggestion ?? 'voice-polish',
+        status: 'confirmed',
+        rule: report.narrowedRuleSuggestion,
+        bannedTerms: report.narrowedBannedTerms,
+        regressionNote: `经 PA /learn 回归收窄 · 避开 ${report.falsePositiveHits.length} 处旧文误伤`,
+        addedCycle: state.cycle,
+        hitCount: 0,
+      });
+      msg.ruleCheck = undefined;
+      msg.content = `已采纳收窄版本并固化为 **${nextId}**（写入 \`LESSONS.md\`）：\n\n- ${report.narrowedRuleSuggestion}`;
+      state.traces.push(
+        makeTrace(state.cycle, 'pass', 'HUMAN', `[站点 PA /learn] 已采纳收窄版本写入 ${nextId}。`),
+      );
+      render();
+      showToast(`已采纳收窄版本并安全写入 ${nextId}。`);
+      return;
+    }
+
+    if (mode === 'candidate') {
+      const nextId = `L-${String(state.lessons.length + 1).padStart(2, '0')}`;
+      state.lessons.push({
+        id: nextId,
+        scope: report.scope,
+        status: 'candidate',
+        rule: report.candidateRule,
+        regressionNote: `回归检出 ${report.falsePositiveHits.length} 处误伤风险 · 暂存待观察`,
+        addedCycle: state.cycle,
+        hitCount: 0,
+      });
+      msg.ruleCheck = undefined;
+      msg.content = `已将「${report.candidateRule}」暂存为待观察案例 **${nextId}**（暂不触发硬拦截，可在「演进与规则 → 长期品味」中随时升格）。`;
+      state.traces.push(
+        makeTrace(state.cycle, 'info', 'HUMAN', `[站点 PA /learn] 已暂存为待观察 [${nextId}]。`),
+      );
+      render();
+      showToast(`已暂存为待观察 ${nextId}。`);
+      return;
+    }
+
+    msg.ruleCheck = undefined;
+    msg.content = `已放弃写入候选规则「${report.candidateRule}」。`;
+    render();
+  }
+
+  /** 右侧可展开/折叠悬浮浮窗：集中呈现「巡检建议 + 跨篇呼应 + 长期提醒」 */
+  function renderPaFloatingDrawer(
+    proactiveHints: ReturnType<typeof detectProactiveCrossPostHints>,
+  ): string {
+    const pendingProps = state.proposals.filter(
+      (p) => p.status === 'pending' || p.status === 'circuit-broken',
+    );
+    const activeReminders = state.reminders.filter((r) => r.status === 'active');
+    const doneReminders = state.reminders.filter((r) => r.status === 'done');
+    const totalActiveCount = pendingProps.length + proactiveHints.length + activeReminders.length;
+
+    if (!state.paDrawerOpen) {
+      return `
+        <button
+          type="button"
+          class="sg-float-toggle-pill"
+          data-action="toggle-pa-drawer"
+          title="展开右侧巡检建议与长期提醒浮窗"
+          aria-expanded="false"
+        >
+          ${ICONS.panelRight}
+          <span>建议与提醒</span>
+          ${totalActiveCount > 0 ? `<span class="sg-float-pill-badge">${totalActiveCount}</span>` : ''}
+        </button>`;
+    }
+
+    return `
+      <aside class="sg-float-drawer" aria-label="巡检建议与长期提醒浮窗">
+        <div class="sg-float-head">
+          <div class="sg-float-head-title">
+            <span>建议与提醒</span>
+            ${totalActiveCount > 0 ? `<span class="sg-float-count">${totalActiveCount}</span>` : ''}
+          </div>
+          <button
+            type="button"
+            class="sg-float-collapse-btn"
+            data-action="toggle-pa-drawer"
+            title="折叠浮窗"
+            aria-label="折叠建议与提醒浮窗"
+          >
+            <span>收起</span>
+            ${ICONS.chevronRight}
+          </button>
+        </div>
+
+        <div class="sg-float-scroll">
+          <!-- 分区 1：巡检建议与跨篇呼应 -->
+          <div class="sg-float-section">
+            <div class="sg-float-section-head">
+              <span>巡检建议</span>
+              <span class="sg-float-section-meta">${pendingProps.length} 待决${proactiveHints.length > 0 ? ` · ${proactiveHints.length} 呼应` : ''}</span>
+            </div>
+            ${
+              state.proposals.length === 0 && proactiveHints.length === 0
+                ? `<div class="sg-float-empty">当前全站无待处理建议</div>`
+                : `<div class="sg-float-list">
+                ${state.proposals
+                  .map((p) => {
+                    const art = state.articles.find((a) => a.id === p.articleId);
+                    const subText =
+                      p.status === 'skipped-cooldown' ? (p.skipReason ?? '') : p.evidence;
+                    const statusBadge =
+                      p.status === 'approved'
+                        ? '<span class="sg-micro-note jade">已采纳</span>'
+                        : p.status === 'snoozed'
+                          ? '<span class="sg-micro-note amber">已暂缓</span>'
+                          : p.status === 'skipped-cooldown'
+                            ? '<span class="sg-micro-note">休眠</span>'
+                            : p.hadSelfHeal
+                              ? `<span class="sg-heal-pill">${ICONS.shield}<span>已自愈</span></span>`
+                              : art?.location === 'inbox'
+                                ? '<span class="sg-micro-note">待发布</span>'
+                                : '';
+                    return `
+                      <div class="sg-float-item" data-open-article="${escapeHtml(p.articleId)}">
+                        <div class="sg-float-item-top">
+                          ${renderStatusIcon(p)}
+                          <span class="sg-float-item-title">${escapeHtml(p.title)}</span>
+                          <button
+                            type="button"
+                            class="sg-float-chat-btn"
+                            data-pa-discuss-proposal="${escapeHtml(p.id)}"
+                            title="带入站点 PA 对话框讨论"
+                          >
+                            ${ICONS.messageDot}
+                            <span>聊这条</span>
+                          </button>
+                        </div>
+                        <div class="sg-float-item-sub">${escapeHtml(subText)}</div>
+                        ${statusBadge ? `<div class="sg-float-item-foot">${statusBadge}</div>` : ''}
+                      </div>`;
+                  })
+                  .join('')}
+
+                ${proactiveHints
+                  .map(
+                    (h) => `
+                  <div class="sg-float-item" data-open-crosspost="${escapeHtml(h.articleId)}">
+                    <div class="sg-float-item-top">
+                      <span class="sg-status-icon" style="color:var(--sg-accent);" title="跨篇脉络呼应"><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><circle cx="5.2" cy="8" r="3" stroke="currentColor" stroke-width="1.35"/><circle cx="10.8" cy="8" r="3" stroke="currentColor" stroke-width="1.35"/></svg></span>
+                      <span class="sg-float-item-title">《${escapeHtml(h.articleTitle)}》脉络呼应</span>
+                      <button
+                        type="button"
+                        class="sg-float-chat-btn"
+                        data-pa-discuss-crosspost="${escapeHtml(h.articleId)}"
+                        title="带入站点 PA 对话框讨论"
+                      >
+                        ${ICONS.messageDot}
+                        <span>聊这条</span>
+                      </button>
+                    </div>
+                    <div class="sg-float-item-sub">关联 ${escapeHtml(h.relatedTitles.map((t) => `《${t}》`).join('、'))}</div>
+                  </div>`,
+                  )
+                  .join('')}
+              </div>`
+            }
+          </div>
+
+          <!-- 分区 2：一等长期提醒事项 -->
+          <div class="sg-float-section">
+            <div class="sg-float-section-head">
+              <span>长期提醒</span>
+              <button type="button" class="sg-float-add-link" data-action="prefill-remind">+ 记一条</button>
+            </div>
+            ${
+              state.reminders.length === 0
+                ? `<div class="sg-float-empty">暂无长期提醒，输入 <code>/remind</code> 或直接交代给 PA</div>`
+                : `<div class="sg-float-list">
+                ${[...activeReminders, ...doneReminders]
+                  .map(
+                    (r) => `
+                  <div class="sg-rem-row ${r.status === 'done' ? 'is-done' : ''}">
+                    <input
+                      type="checkbox"
+                      class="sg-rem-check"
+                      data-toggle-reminder="${escapeHtml(r.id)}"
+                      ${r.status === 'done' ? 'checked' : ''}
+                      aria-label="标记提醒完成"
+                    />
+                    <div class="sg-rem-body">
+                      <div class="sg-rem-title">${escapeHtml(r.title)}</div>
+                      <div class="sg-rem-meta">
+                        ${r.cadence ? `<span>${escapeHtml(r.cadence)}</span>` : ''}
+                        ${
+                          r.articleId && r.articleTitle
+                            ? `<button type="button" class="sg-rem-art-link" data-open-article="${escapeHtml(r.articleId)}">《${escapeHtml(r.articleTitle)}》</button>`
+                            : ''
+                        }
+                      </div>
+                    </div>
+                    <div class="sg-rem-actions">
+                      <button
+                        type="button"
+                        class="sg-float-chat-btn is-icon-compact"
+                        data-pa-discuss-reminder="${escapeHtml(r.id)}"
+                        title="和 PA 聊这条提醒"
+                      >聊这条</button>
+                      <button
+                        type="button"
+                        class="sg-rem-del"
+                        data-remove-reminder="${escapeHtml(r.id)}"
+                        title="删除提醒"
+                        aria-label="删除提醒"
+                      >${ICONS.close}</button>
+                    </div>
+                  </div>`,
+                  )
+                  .join('')}
+              </div>`
+            }
+          </div>
+        </div>
+      </aside>`;
+  }
+
+  /** 主视图：站点 PA 对话工作台 + 右侧可展开/折叠悬浮「建议与提醒」浮窗 */
   function renderGoalOverview(): string {
     const proactiveHints = detectProactiveCrossPostHints({
       articles: state.articles,
@@ -2225,95 +3095,256 @@ export function mountSiteGardener(): void {
     const pendingCount = state.proposals.filter(
       (p) => p.status === 'pending' || p.status === 'circuit-broken',
     ).length;
+    const activeReminderCount = state.reminders.filter((r) => r.status === 'active').length;
     const publishedCount = state.articles.filter((a) => a.location === 'published').length;
+    const inboxCount = state.articles.filter((a) => a.location === 'inbox').length;
+    const modelInfo = resolveActiveModelDisplay(state.llmConfig);
+    const visibleCmds = getVisiblePaSlashCommands();
+    const canSend = !state.paBusy && state.paInput.trim().length > 0;
 
     return `
-      <main class="sg-goal-view">
-        <section class="sg-goal-hero-top">
-          <div>
-            <h1 class="sg-goal-title">巡检建议</h1>
-            <p class="sg-goal-subtitle">
+      <main class="sg-pa-stage ${state.paDrawerOpen ? 'is-drawer-open' : ''}">
+        <div class="sg-pa-main">
+          <div class="sg-pa-thread" id="sg-pa-thread" role="log" aria-label="站点 PA 对话流">
+            <div class="sg-pa-thread-inner">
               ${
-                pendingCount > 0
-                  ? `已巡检 ${publishedCount} 篇线上文章与待发布草稿，当前有 ${pendingCount} 项建议待你确认`
-                  : `已巡检 ${publishedCount} 篇线上文章，当前站点状态健康，暂无待处理项`
-              }
-            </p>
-          </div>
-        </section>
+                state.paMessages.length === 0
+                  ? `
+                <section class="sg-pa-welcome">
+                  <div class="sg-pa-welcome-head">
+                    <h1 class="sg-pa-title">站点 PA</h1>
+                    <p class="sg-pa-subtitle">
+                      已同步 ${publishedCount} 篇线上文章、${inboxCount} 篇待发布草稿与 ${state.lessons.length} 条长期品味${pendingCount > 0 ? ` · 当前有 ${pendingCount} 项巡检建议待确认` : ''}${activeReminderCount > 0 ? ` · ${activeReminderCount} 条长期提醒` : ''}
+                    </p>
+                  </div>
 
-        <section>
-          ${
-            state.proposals.length === 0
-              ? `<div class="sg-empty-state">
-                  <span>当前全站暂无待处理项。</span>
-                  <button type="button" class="sg-btn sm" data-action="rescan-site">重新巡检</button>
+                  <div class="sg-pa-starter-grid" aria-label="常用指令与起手式">
+                    <button type="button" class="sg-pa-starter" data-pa-quick-cmd="/learn">
+                      <span class="sg-pa-starter-cmd">/learn</span>
+                      <strong>沉淀写作偏好与规则</strong>
+                      <span>写进 LESSONS.md 前先拿全站旧文做回归校验</span>
+                    </button>
+                    <button type="button" class="sg-pa-starter" data-pa-quick-cmd="/remind">
+                      <span class="sg-pa-starter-cmd">/remind</span>
+                      <strong>记一条长期提醒事项</strong>
+                      <span>发文核对清单或回看计划，同步显示在右侧浮窗</span>
+                    </button>
+                    <button type="button" class="sg-pa-starter" data-pa-quick-send="/brief">
+                      <span class="sg-pa-starter-cmd">/brief</span>
+                      <strong>梳理当前最值得先处理的事</strong>
+                      <span>综合全站健康度、待决巡检建议与长期提醒</span>
+                    </button>
+                    <button type="button" class="sg-pa-starter" data-pa-quick-cmd="/snooze">
+                      <span class="sg-pa-starter-cmd">/snooze</span>
+                      <strong>暂缓某条巡检建议</strong>
+                      <span>约定冷却天数或扩写字数条件，到期再唤醒</span>
+                    </button>
+                  </div>
+                </section>`
+                  : `
+                <div class="sg-pa-messages">
+                  ${state.paMessages
+                    .map((m) => {
+                      if (m.role === 'user') {
+                        return `
+                        <div class="sg-pa-msg is-user">
+                          <div class="sg-pa-user-bubble">
+                            ${
+                              m.referenced
+                                ? `<div class="sg-pa-ref-tag">${ICONS.messageDot}<span>${escapeHtml(m.referenced.title)}</span></div>`
+                                : ''
+                            }
+                            <div class="sg-pa-user-text">${escapeHtml(m.content)}</div>
+                          </div>
+                        </div>`;
+                      }
+                      return `
+                        <div class="sg-pa-msg is-assistant">
+                          <div class="sg-pa-prose">${renderPaMarkdown(m.content)}</div>
+                          ${
+                            m.ruleCheck
+                              ? `
+                            <div class="sg-reg-gate-card sg-pa-reg-card">
+                              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                                <strong style="font-size:13px;color:var(--sg-text);">
+                                  ${m.ruleCheck.verdict === 'conflict' ? '规则回归拦截 · 与已有记忆冲突' : '规则回归拦截 · 检出旧文误伤风险'}
+                                </strong>
+                                <span class="sg-micro-note cinnabar">回测 ${m.ruleCheck.goldenSampleCount} 篇真旧文</span>
+                              </div>
+                              <div style="font-size:12.5px;color:var(--sg-text-sub);line-height:1.6;">
+                                ${escapeHtml(m.ruleCheck.summary)}
+                                ${m.ruleCheck.conflictReason ? `<div style="margin-top:4px;color:var(--sg-cinnabar);">${escapeHtml(m.ruleCheck.conflictReason)}</div>` : ''}
+                              </div>
+                              ${
+                                m.ruleCheck.falsePositiveHits.length > 0
+                                  ? `
+                                <div class="sg-reg-hits">
+                                  ${m.ruleCheck.falsePositiveHits
+                                    .slice(0, 3)
+                                    .map(
+                                      (hit) => `
+                                    <div class="sg-reg-hit-row">
+                                      <div style="font-size:11.5px;color:var(--sg-text-muted);">《${escapeHtml(hit.articleTitle)}》· ${hit.location === 'description' ? '摘要' : '正文'}</div>
+                                      <div class="sg-reg-hit-quote">“${escapeHtml(hit.quote)}”</div>
+                                      <div style="font-size:11.5px;color:var(--sg-text-sub);">${escapeHtml(hit.reason)}</div>
+                                    </div>`,
+                                    )
+                                    .join('')}
+                                </div>`
+                                  : ''
+                              }
+                              ${
+                                m.ruleCheck.narrowedRuleSuggestion
+                                  ? `<div class="sg-slop-suggestion"><strong>收窄建议：</strong>${escapeHtml(m.ruleCheck.narrowedRuleSuggestion)}</div>`
+                                  : ''
+                              }
+                              <div style="display:flex;flex-wrap:wrap;gap:8px;padding-top:2px;">
+                                ${
+                                  m.ruleCheck.narrowedRuleSuggestion
+                                    ? `<button type="button" class="sg-btn primary sm" data-pa-rule-narrow="${escapeHtml(m.id)}">采纳收窄版本写入</button>`
+                                    : ''
+                                }
+                                <button type="button" class="sg-btn sm" data-pa-rule-candidate="${escapeHtml(m.id)}">暂存为待观察</button>
+                                <button type="button" class="sg-btn ghost sm" data-pa-rule-dismiss="${escapeHtml(m.id)}">放弃</button>
+                              </div>
+                            </div>`
+                              : ''
+                          }
+                          ${
+                            m.actions && m.actions.length > 0
+                              ? `
+                            <div class="sg-pa-actions">
+                              ${m.actions
+                                .map(
+                                  (act) => `
+                                <div class="sg-pa-action-card ${act.status === 'executed' ? 'is-done' : ''}">
+                                  <div class="sg-pa-action-info">
+                                    <strong>${escapeHtml(act.label)}</strong>
+                                    <span>${escapeHtml(act.resultNote || act.detail)}</span>
+                                  </div>
+                                  ${
+                                    act.status === 'executed'
+                                      ? `<span class="sg-pa-action-done">${ICONS.check}<span>已执行</span></span>`
+                                      : `<button
+                                          type="button"
+                                          class="sg-btn sm ${act.kind === 'open_article' ? '' : 'primary'}"
+                                          data-pa-exec-msg="${escapeHtml(m.id)}"
+                                          data-pa-exec-act="${escapeHtml(act.id)}"
+                                        >${act.kind === 'open_article' ? '前往查看' : '确认执行'}</button>`
+                                  }
+                                </div>`,
+                                )
+                                .join('')}
+                            </div>`
+                              : ''
+                          }
+                          <div class="sg-pa-msg-foot">
+                            <span>${escapeHtml(m.timestamp)}</span>
+                            ${m.modelName ? `<span>· ${escapeHtml(m.modelName)}</span>` : ''}
+                          </div>
+                        </div>`;
+                    })
+                    .join('')}
+                  ${
+                    state.paBusy
+                      ? `
+                    <div class="sg-pa-msg is-assistant">
+                      <div class="sg-pa-thinking">
+                        <span class="sg-pa-dot"></span>
+                        <span>站点 PA 正在结合全站上下文整理回复…</span>
+                      </div>
+                    </div>`
+                      : ''
+                  }
                 </div>`
-              : `<div class="sg-inbox-list">
-            ${state.proposals
-              .map((p) => {
-                const art = state.articles.find((a) => a.id === p.articleId);
-                const statusTag =
-                  p.status === 'approved'
-                    ? '<span class="sg-micro-note jade">已采纳</span>'
-                    : p.status === 'snoozed'
-                      ? '<span class="sg-micro-note amber">已暂缓</span>'
-                      : p.status === 'skipped-cooldown'
-                        ? '<span class="sg-micro-note">冷却跳过</span>'
-                        : p.status === 'dismissed'
-                          ? '<span class="sg-micro-note">已忽略</span>'
-                          : p.rewokenReason
-                            ? '<span class="sg-micro-note amber">条件唤醒</span>'
-                            : art?.location === 'inbox'
-                              ? '<span class="sg-micro-note">待发布</span>'
-                              : '';
-                return `
-                  <div class="sg-inbox-row" data-open-article="${escapeHtml(p.articleId)}">
-                    ${renderStatusIcon(p)}
-                    <div class="sg-col-main">
-                      <span class="sg-col-title">${escapeHtml(p.title)}</span>
-                      <span class="sg-col-sub">${p.status === 'skipped-cooldown' ? escapeHtml(p.skipReason ?? '') : escapeHtml(p.evidence)}</span>
-                    </div>
-                    <div class="sg-inbox-meta">
-                      ${p.hadSelfHeal ? `<span class="sg-heal-pill" title="确定性护栏曾拦截高风险改法并完成自愈">${ICONS.shield}<span>已自愈</span></span>` : ''}
-                      ${statusTag}
-                      <span class="sg-row-arrow">${ICONS.arrowRight}</span>
-                    </div>
-                  </div>`;
-              })
-              .join('')}
-          </div>`
-          }
-        </section>
+              }
+            </div>
+          </div>
 
-        ${
-          proactiveHints.length > 0
-            ? `
-          <section>
-            <div class="sg-block-head" style="margin-bottom:8px;">
-              <span class="sg-block-title">跨篇主动提醒</span>
-            </div>
-            <div class="sg-inbox-list">
-              ${proactiveHints
-                .map(
-                  (h) => `
-                <div class="sg-inbox-row" data-open-crosspost="${escapeHtml(h.articleId)}">
-                  <span class="sg-status-icon" style="color:var(--sg-accent);" title="跨篇演进与关联提醒"><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><circle cx="5.2" cy="8" r="3" stroke="currentColor" stroke-width="1.35"/><circle cx="10.8" cy="8" r="3" stroke="currentColor" stroke-width="1.35"/></svg></span>
-                  <div class="sg-col-main">
-                    <span class="sg-col-title">《${escapeHtml(h.articleTitle)}》与旧文存在脉络呼应</span>
-                    <span class="sg-col-sub">关联旧文：${escapeHtml(h.relatedTitles.map((t) => `《${t}》`).join('、'))} · ${h.cachedInsightCount ? `已检出 ${h.cachedInsightCount} 处演进/关联待确认` : `围绕「${escapeHtml(h.sharedTopics.join('、'))}」，点开由 Agent 对照观点演进与双向引用`}</span>
+          <!-- AGY-Style Double-Bezel PA Composer with Slash Commands & Usage Menu -->
+          <div class="sg-pa-composer-wrap">
+            <div class="sg-pa-composer-inner">
+              <div id="sg-pa-slash-slot">${renderPaSlashMenuInner(visibleCmds)}</div>
+              <div class="sg-composer-bezel">
+                <div class="sg-composer-box">
+                  ${
+                    state.paAttachedContext
+                      ? `
+                    <div class="sg-ann-tray">
+                      <span class="sg-ann-chip is-pa-ref" title="${escapeHtml(state.paAttachedContext.summary)}">
+                        ${ICONS.messageDot}
+                        <span class="sg-ann-chip-comment">${escapeHtml(state.paAttachedContext.title)}</span>
+                        <button type="button" class="sg-ann-chip-del" data-action="clear-pa-ref" aria-label="移除引用">×</button>
+                      </span>
+                    </div>`
+                      : ''
+                  }
+                  <textarea
+                    id="sg-pa-input"
+                    class="sg-composer-input"
+                    rows="2"
+                    placeholder="${
+                      state.paAttachedContext
+                        ? `围绕「${state.paAttachedContext.title}」提问，或输入 /remind、/snooze（Enter 发送）`
+                        : '和站点 PA 对话，或输入 / 使用 /learn、/remind、/snooze、/inspect 等命令（Enter 发送）'
+                    }"
+                  >${escapeHtml(state.paInput)}</textarea>
+                  <div class="sg-composer-bar">
+                    <div class="sg-composer-left">
+                      <button
+                        type="button"
+                        class="sg-pa-cmd-trigger ${visibleCmds.length > 0 ? 'is-active' : ''}"
+                        id="sg-pa-cmd-btn"
+                        data-action="toggle-pa-slash-menu"
+                        title="查看 /learn、/remind、/snooze 等快捷命令"
+                      >
+                        <span class="sg-pa-cmd-slash">/</span>
+                        <span>命令</span>
+                      </button>
+                      ${
+                        state.paMessages.length > 0
+                          ? `<button type="button" class="sg-link-btn" style="font-size:12px;" data-action="clear-pa-chat">清空对话</button>`
+                          : ''
+                      }
+                    </div>
+                    <div class="sg-composer-right">
+                      <div class="sg-model-menu-anchor">
+                        ${state.modelMenuOpen ? renderModelMenuPopover(modelInfo) : ''}
+                        <button
+                          type="button"
+                          class="sg-model-pill ${state.modelMenuOpen ? 'is-open' : ''}"
+                          id="sg-model-menu-btn"
+                          data-action="toggle-model-menu"
+                          aria-haspopup="menu"
+                          aria-expanded="${state.modelMenuOpen}"
+                          title="切换模型或查看 API 使用与消耗"
+                        >
+                          <span class="sg-model-dot ${modelInfo.live ? 'live' : ''}"></span>
+                          <span class="sg-model-provider">${escapeHtml(modelInfo.providerLabel)}</span>
+                          ${modelInfo.live ? `<span class="sg-model-name">${escapeHtml(modelInfo.modelName)}</span>` : ''}
+                          ${ICONS.chevronDown}
+                        </button>
+                      </div>
+                      <button
+                        type="button"
+                        class="sg-send-circle"
+                        id="sg-pa-send"
+                        data-action="submit-pa"
+                        title="${state.paBusy ? '处理中' : '发送给站点 PA (Enter)'}"
+                        aria-label="发送给站点 PA"
+                        ${canSend ? '' : 'disabled'}
+                      >
+                        ${ICONS.sendArrow}
+                      </button>
+                    </div>
                   </div>
-                  <div class="sg-inbox-meta">
-                    <span class="sg-micro-note accent">观点呼应</span>
-                    <span class="sg-row-arrow">${ICONS.arrowRight}</span>
-                  </div>
-                </div>`,
-                )
-                .join('')}
+                </div>
+              </div>
             </div>
-          </section>`
-            : ''
-        }
+          </div>
+        </div>
+
+        ${renderPaFloatingDrawer(proactiveHints)}
       </main>
     `;
   }
@@ -3852,6 +4883,17 @@ export function mountSiteGardener(): void {
       state.usageSubmenuOpen = false;
       render();
     }
+    if (
+      state.paSlashMenuForced &&
+      !t?.closest('#sg-pa-slash-menu') &&
+      !t?.closest('#sg-pa-cmd-btn') &&
+      !t?.closest('#sg-pa-input')
+    ) {
+      state.paSlashMenuForced = false;
+      syncPaSlashMenuDom();
+      const cmdBtn = document.getElementById('sg-pa-cmd-btn');
+      cmdBtn?.classList.remove('is-active');
+    }
   });
 
   // 鼠标悬停到「使用与消耗 >」时顺滑展开右侧 AGY 子卡，移回模型切换项时自动收起
@@ -3886,6 +4928,10 @@ export function mountSiteGardener(): void {
         state.usageSubmenuOpen = false;
         render();
       }
+      if (state.paSlashMenuForced) {
+        state.paSlashMenuForced = false;
+        syncPaSlashMenuDom();
+      }
     }
   });
 
@@ -3893,6 +4939,10 @@ export function mountSiteGardener(): void {
   root.addEventListener('change', (event) => {
     const target = event.target as HTMLElement | null;
     if (!target) return;
+    if (target.dataset.toggleReminder) {
+      toggleReminderDone(target.dataset.toggleReminder);
+      return;
+    }
     if (target.id === 'sg-diff-base') {
       state.diffBaseRevId = (target as HTMLSelectElement).value;
       render();
@@ -3934,12 +4984,63 @@ export function mountSiteGardener(): void {
         const hasAnns = state.annotations.some((a) => a.articleId === state.selectedArticleId);
         sendBtn.disabled = state.busyRedo || (!hasAnns && state.composerText.trim().length === 0);
       }
+    } else if (target?.id === 'sg-pa-input') {
+      state.paInput = (target as HTMLTextAreaElement).value;
+      if (state.paInput.trim().length > 0) {
+        state.paSlashMenuForced = false;
+      }
+      state.paSlashMenuIndex = 0;
+      syncPaSlashMenuDom();
+      syncPaSendButtonDom();
     }
   });
 
-  // 中下部对话框 ⌘/Ctrl + Enter 快捷发送
+  // 中下部对话框快捷发送与 PA 斜杠命令键盘导航
   root.addEventListener('keydown', (event) => {
     const target = event.target as HTMLElement | null;
+    if (target?.id === 'sg-pa-input') {
+      const visibleCmds = getVisiblePaSlashCommands();
+      if (visibleCmds.length > 0 && !event.isComposing) {
+        if (event.key === 'ArrowDown') {
+          event.preventDefault();
+          state.paSlashMenuIndex = (state.paSlashMenuIndex + 1) % visibleCmds.length;
+          syncPaSlashMenuDom();
+          return;
+        }
+        if (event.key === 'ArrowUp') {
+          event.preventDefault();
+          state.paSlashMenuIndex =
+            (state.paSlashMenuIndex - 1 + visibleCmds.length) % visibleCmds.length;
+          syncPaSlashMenuDom();
+          return;
+        }
+        if (event.key === 'Tab' || (event.key === 'Enter' && !event.shiftKey)) {
+          event.preventDefault();
+          const chosen = visibleCmds[state.paSlashMenuIndex] ?? visibleCmds[0];
+          if (chosen) applyPaSlashSelection(chosen);
+          return;
+        }
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          state.paSlashMenuForced = false;
+          const slot = document.getElementById('sg-pa-slash-slot');
+          if (slot) slot.innerHTML = '';
+          return;
+        }
+      }
+      if (
+        event.key === 'Enter' &&
+        !event.shiftKey &&
+        !event.isComposing &&
+        (!event.altKey || event.metaKey || event.ctrlKey)
+      ) {
+        event.preventDefault();
+        if (!state.paBusy && state.paInput.trim()) {
+          void submitPaMessage();
+        }
+        return;
+      }
+    }
     if (
       target?.id === 'sg-new-lesson-input' &&
       event.key === 'Enter' &&
@@ -3971,6 +5072,116 @@ export function mountSiteGardener(): void {
   root.addEventListener('click', (event) => {
     const target = event.target as HTMLElement | null;
     if (!target) return;
+
+    // 优先拦截右侧悬浮浮窗内的按钮操作，防止冒泡误触发整行文章跳转
+    if (target.closest('[data-toggle-reminder]')) {
+      return;
+    }
+
+    const delRemBtn = target.closest<HTMLElement>('[data-remove-reminder]');
+    if (delRemBtn?.dataset.removeReminder) {
+      event.stopPropagation();
+      removeReminder(delRemBtn.dataset.removeReminder);
+      return;
+    }
+
+    const discussPropBtn = target.closest<HTMLElement>('[data-pa-discuss-proposal]');
+    if (discussPropBtn?.dataset.paDiscussProposal) {
+      event.stopPropagation();
+      const prop = state.proposals.find((p) => p.id === discussPropBtn.dataset.paDiscussProposal);
+      if (prop) {
+        attachContextToPa({
+          kind: 'proposal',
+          id: prop.id,
+          title: prop.title,
+          summary: prop.evidence,
+          articleId: prop.articleId,
+        });
+      }
+      return;
+    }
+
+    const discussCpBtn = target.closest<HTMLElement>('[data-pa-discuss-crosspost]');
+    if (discussCpBtn?.dataset.paDiscussCrosspost) {
+      event.stopPropagation();
+      const artId = discussCpBtn.dataset.paDiscussCrosspost;
+      const hints = detectProactiveCrossPostHints({
+        articles: state.articles,
+        memoryLog: state.memoryLog,
+        cachedReports: state.crossPostReportsByArticle,
+      });
+      const hint = hints.find((h) => h.articleId === artId);
+      if (hint) {
+        attachContextToPa({
+          kind: 'crosspost',
+          id: `cp-${hint.articleId}`,
+          title: `《${hint.articleTitle}》跨篇脉络呼应`,
+          summary: `关联旧文：${hint.relatedTitles.map((t) => `《${t}》`).join('、')}（围绕 ${hint.sharedTopics.join('、')}）`,
+          articleId: hint.articleId,
+        });
+      }
+      return;
+    }
+
+    const discussRemBtn = target.closest<HTMLElement>('[data-pa-discuss-reminder]');
+    if (discussRemBtn?.dataset.paDiscussReminder) {
+      event.stopPropagation();
+      const rem = state.reminders.find((r) => r.id === discussRemBtn.dataset.paDiscussReminder);
+      if (rem) {
+        attachContextToPa({
+          kind: 'reminder',
+          id: rem.id,
+          title: rem.title,
+          summary: `长期提醒 · ${rem.cadence ?? '长期关注'}${rem.articleTitle ? ` · 关联《${rem.articleTitle}》` : ''}`,
+          articleId: rem.articleId,
+        });
+      }
+      return;
+    }
+
+    const pickCmdBtn = target.closest<HTMLElement>('[data-pa-pick-cmd]');
+    if (pickCmdBtn?.dataset.paPickCmd) {
+      const spec = PA_SLASH_COMMANDS.find((c) => c.command === pickCmdBtn.dataset.paPickCmd);
+      if (spec) applyPaSlashSelection(spec);
+      return;
+    }
+
+    const quickCmdBtn = target.closest<HTMLElement>('[data-pa-quick-cmd]');
+    if (quickCmdBtn?.dataset.paQuickCmd) {
+      const spec = PA_SLASH_COMMANDS.find((c) => c.command === quickCmdBtn.dataset.paQuickCmd);
+      if (spec) applyPaSlashSelection(spec);
+      return;
+    }
+
+    const quickSendBtn = target.closest<HTMLElement>('[data-pa-quick-send]');
+    if (quickSendBtn?.dataset.paQuickSend) {
+      void submitPaMessage(quickSendBtn.dataset.paQuickSend);
+      return;
+    }
+
+    const execActBtn = target.closest<HTMLElement>('[data-pa-exec-act]');
+    if (execActBtn?.dataset.paExecAct && execActBtn.dataset.paExecMsg) {
+      void executePaAction(execActBtn.dataset.paExecMsg, execActBtn.dataset.paExecAct);
+      return;
+    }
+
+    const ruleNarrowBtn = target.closest<HTMLElement>('[data-pa-rule-narrow]');
+    if (ruleNarrowBtn?.dataset.paRuleNarrow) {
+      handlePaRuleCheckDecision(ruleNarrowBtn.dataset.paRuleNarrow, 'narrow');
+      return;
+    }
+
+    const ruleCandBtn = target.closest<HTMLElement>('[data-pa-rule-candidate]');
+    if (ruleCandBtn?.dataset.paRuleCandidate) {
+      handlePaRuleCheckDecision(ruleCandBtn.dataset.paRuleCandidate, 'candidate');
+      return;
+    }
+
+    const ruleDismissBtn = target.closest<HTMLElement>('[data-pa-rule-dismiss]');
+    if (ruleDismissBtn?.dataset.paRuleDismiss) {
+      handlePaRuleCheckDecision(ruleDismissBtn.dataset.paRuleDismiss, 'dismiss');
+      return;
+    }
 
     const openCrossEl = target.closest<HTMLElement>('[data-open-crosspost]');
     if (openCrossEl?.dataset.openCrosspost) {
@@ -4151,6 +5362,44 @@ export function mountSiteGardener(): void {
       case 'go-goal':
         state.activeView = 'goal';
         render();
+        break;
+      case 'toggle-pa-drawer':
+        state.paDrawerOpen = !state.paDrawerOpen;
+        render();
+        break;
+      case 'prefill-remind':
+        state.paInput = '/remind ';
+        state.paSlashMenuForced = false;
+        render();
+        focusPaInput();
+        break;
+      case 'clear-pa-ref':
+        state.paAttachedContext = null;
+        render();
+        focusPaInput();
+        break;
+      case 'toggle-pa-slash-menu': {
+        const currentVisible = getVisiblePaSlashCommands();
+        if (currentVisible.length > 0 && state.paSlashMenuForced) {
+          state.paSlashMenuForced = false;
+        } else {
+          state.paSlashMenuForced = true;
+          state.paSlashMenuIndex = 0;
+        }
+        syncPaSlashMenuDom();
+        const cmdBtn = document.getElementById('sg-pa-cmd-btn');
+        cmdBtn?.classList.toggle('is-active', getVisiblePaSlashCommands().length > 0);
+        focusPaInput();
+        break;
+      }
+      case 'clear-pa-chat':
+        state.paMessages = [];
+        state.paAttachedContext = null;
+        render();
+        showToast('已清空当前对话（长期提醒与规则记忆均完整保留）。');
+        break;
+      case 'submit-pa':
+        void submitPaMessage();
         break;
       case 'go-harness':
         state.activeView = 'harness';
@@ -4342,11 +5591,12 @@ export function mountSiteGardener(): void {
           guardrails: state.guardrails,
           lessons: state.lessons,
           memoryLog: state.memoryLog,
+          reminders: state.reminders,
           cycle: state.cycle,
           currentDay: state.currentDay,
         });
         downloadTextFile('sitegardener-contracts.json', bundle, 'application/json;charset=utf-8');
-        showToast('已导出外部状态契约包（含 GOAL.md / GUARDRAILS / LESSONS / MEMORY）。');
+        showToast('已导出外部状态契约包（含 GOAL.md / GUARDRAILS / LESSONS / MEMORY / REMINDERS）。');
         break;
       }
       case 'jump-edit':

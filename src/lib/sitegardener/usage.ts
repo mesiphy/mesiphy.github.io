@@ -50,6 +50,8 @@ function addToBucket(
 
 export function usageActionLabel(action: AiUsageAction): string {
   switch (action) {
+    case 'pa-chat':
+      return '站点 PA';
     case 'patch':
       return '局部修订';
     case 'publish-review':

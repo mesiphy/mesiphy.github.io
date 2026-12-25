@@ -524,11 +524,74 @@ export interface InlineAnnotation {
 }
 
 export type AiUsageAction =
+  | 'pa-chat'
   | 'patch'
   | 'publish-review'
   | 'review-ai-slop'
   | 'cross-post-check'
   | 'rule-regression';
+
+export interface LongTermReminder {
+  id: string;
+  title: string;
+  cadence?: string;
+  articleId?: string;
+  articleTitle?: string;
+  status: 'active' | 'done';
+  createdAt: string;
+  completedAt?: string;
+  source: 'slash' | 'pa' | 'manual';
+}
+
+export type PaActionKind =
+  | 'add_reminder'
+  | 'complete_reminder'
+  | 'propose_lesson'
+  | 'snooze_proposal'
+  | 'open_article'
+  | 'rescan_site';
+
+export interface PaActionCard {
+  id: string;
+  kind: PaActionKind;
+  label: string;
+  detail: string;
+  status: 'pending' | 'executed' | 'dismissed';
+  resultNote?: string;
+  payload: {
+    reminderTitle?: string;
+    reminderCadence?: string;
+    reminderId?: string;
+    lessonRule?: string;
+    lessonScope?: TaskCategory | 'global';
+    proposalArticleId?: string;
+    snoozeDays?: number;
+    snoozeReason?: string;
+    articleId?: string;
+    articleTab?: 'diff' | 'edit' | 'preview' | 'slop' | 'crosspost';
+  };
+}
+
+export interface PaContextAttachment {
+  kind: 'proposal' | 'crosspost' | 'reminder';
+  id: string;
+  title: string;
+  summary: string;
+  articleId?: string;
+}
+
+export interface PaChatMessage {
+  id: string;
+  role: 'user' | 'assistant';
+  content: string;
+  command?: string;
+  referenced?: PaContextAttachment;
+  timestamp: string;
+  modelName?: string;
+  usedLiveLlm?: boolean;
+  actions?: PaActionCard[];
+  ruleCheck?: RuleRegressionReport;
+}
 
 export interface TokenUsagePayload {
   promptTokens: number;
