@@ -209,12 +209,12 @@ const scenes = [
   .compare-wrap { overflow-x: auto; margin-bottom: 1.75rem; border: 1px solid var(--rule); border-radius: var(--radius-md); background: var(--bg-elevated); }
   .compare-table { width: 100%; min-width: 38rem; border-collapse: collapse; font: .86rem/1.65 var(--font-ui); }
   .compare-table th, .compare-table td { padding: .72rem .9rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--rule); }
-  .compare-table thead th { background: var(--bg-subtle); color: var(--ink); font-weight: 700; }
+  .compare-table thead th { background: var(--bg-subtle); color: var(--ink); font-family: var(--font-sans); font-weight: 600; }
   .compare-table tbody tr:last-child td { border-bottom: 0; }
   .compare-table td:last-child { background: color-mix(in srgb, var(--accent-soft) 45%, transparent); }
-  .sub-heading { margin: 0 0 .9rem; font-size: 1.15rem; }
+  .sub-heading { margin: 0 0 .9rem; font: 600 1.18rem/1.45 var(--font-sans); letter-spacing: .01em; }
   .decision-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: 1.3rem; }
-  .decision-grid h4 { margin: 0 0 .45rem; font-size: 1rem; line-height: 1.4; }
+  .decision-grid h4 { margin: 0 0 .45rem; font: 600 1.02rem/1.48 var(--font-sans); letter-spacing: 0; }
   .status { color: var(--ink-soft); font: .85rem/1.7 var(--font-ui); }
   @media (max-width: 46rem) {
     .scene-panel, .decision-grid { grid-template-columns: 1fr; }

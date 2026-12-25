@@ -1,17 +1,7 @@
-/* 仅在目录和文章脉络图中用到。字库来源与许可见 public/fonts/LICENSE-*-OFL.txt。 */
-@font-face {
-  font-family: 'Huhuang NoteHand';
-  src: url('../assets/fonts/NoteHand.woff2') format('woff2');
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Huhuang NotePen';
-  src: url('../assets/fonts/NotePen.woff2') format('woff2');
-  font-display: swap;
-}
+/* 笔记目录与文章脉络共用的纸面色彩；脉络手写字库由 notebook-fonts.css 按需引入。 */
 :root {
-  --note-hand: 'Huhuang NoteHand', var(--hand);
-  --note-pen: 'Huhuang NotePen', var(--note-hand);
+  --note-hand: 'Huhuang Serif Latin', 'Huhuang MapHand', 'Huhuang Hand', 'LXGW WenKai', 'Kaiti SC', STKaiti, serif;
+  --note-pen: var(--note-hand);
   --note-ink: #292d31;
   --note-muted: #515457;
   --note-blue: #2b6582;

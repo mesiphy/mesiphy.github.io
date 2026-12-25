@@ -65,8 +65,8 @@ const position = currentId === 'industrial-revolution-overview'
     flex-wrap: wrap;
     gap: 0 10px;
   }
-  .series-head strong { font: 1.76rem/1.42 var(--brush); }
-  .series-head span, .series-nav span { font-size: 0.88rem; color: var(--sub); }
+  .series-head strong { font: 400 1.76rem/1.42 var(--brush); font-synthesis: none; }
+  .series-head span, .series-nav span { font-size: 0.88rem; color: var(--sub); font-variant-numeric: tabular-nums; }
   ol {
     list-style: none;
     margin: 24px 0 6px;
@@ -80,7 +80,7 @@ const position = currentId === 'industrial-revolution-overview'
     flex: 1 0 3.25rem;
     position: relative;
     text-align: center;
-    font: 1.18rem/1.4 var(--hand);
+    font: 500 .98rem/1.4 var(--font-sans);
   }
   li > * {
     display: block;
@@ -121,7 +121,7 @@ const position = currentId === 'industrial-revolution-overview'
     padding-top: 8px;
     margin-top: 14px;
     align-items: center;
-    font: 0.94rem/1.5 var(--hand);
+    font: 500 0.9rem/1.5 var(--font-sans);
   }
   a { color: var(--lake); text-decoration: none; }
   [aria-current], a:hover { color: var(--accent); }

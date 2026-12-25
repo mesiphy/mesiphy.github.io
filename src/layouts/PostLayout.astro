@@ -43,7 +43,9 @@ const fontFiles = import.meta.glob<string>('../assets/fonts/*/*.woff2', {
 const readingFonts = [['articles', 'Heading'], ['quotes', 'Quotation']]
   .map(([folder, family]) => {
     const url = fontFiles[`../assets/fonts/${folder}/${post.id}.woff2`];
-    return url ? `@font-face { font-family: 'Huhuang ${family}'; src: url("${url}") format('woff2'); font-display: swap; }` : '';
+    return url
+      ? `@font-face { font-family: 'Huhuang ${family}'; src: url("${url}") format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }`
+      : '';
   }).join('\n');
 
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site).toString();

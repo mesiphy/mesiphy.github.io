@@ -131,20 +131,20 @@ const minutes = readingStats(post).minutes;
     border: 1.5px solid currentColor;
     border-radius: 3px 7px 4px 6px / 6px 3px 6px 4px;
     transform: rotate(-1.4deg);
-    padding: 3px 10px 4px;
-    font: 1.12rem/1.12 var(--hand);
+    padding: 4px 10px 4px;
+    font: 600 .88rem/1.15 var(--font-sans);
     letter-spacing: .06em;
   }
-  h3 { font-size: 3rem; line-height: 1.23; letter-spacing: 0; margin: 14px 0; }
+  h3 { font: 400 3rem/1.23 var(--brush); font-synthesis-weight: none; letter-spacing: 0; margin: 14px 0; }
   a { text-decoration: none; }
-  h3 span { display: block; font: 1.35rem/1.55 var(--hand); margin-top: 7px; }
+  h3 span { display: block; font: 500 1.2rem/1.55 var(--font-editorial); margin-top: 7px; }
   h3 i { display: inline-block; max-width: 100%; font-style: normal; }
   p { max-width: 31em; margin: 0; color: var(--mid); font-size: 1.06rem; line-height: 1.85; text-wrap: pretty; }
   p + p { margin-top: .65em; }
   .actions { margin-top: 13px; }
   .actions a:not([hidden]), nav a {
     display: flex; align-items: center; gap: 13px;
-    min-height: 44px; color: var(--lake); font: 1.24rem/1.45 var(--hand);
+    min-height: 44px; color: var(--lake); font: 500 .98rem/1.48 var(--font-sans);
   }
   svg { width: 19px; height: 19px; stroke: currentColor; stroke-width: 1.65; fill: none; flex: none; }
   .actions .resume:not([hidden]) { color: var(--accent); font: 1.06rem/1.5 var(--body); }
@@ -178,12 +178,12 @@ const minutes = readingStats(post).minutes;
     border-inline: 1px dashed #ffedce82;
     pointer-events: none;
   }
-  summary { display: flex; align-items: center; justify-content: space-between; min-height: 46px; padding-right: 26px; cursor: pointer; color: var(--lake); font: 1.88rem/1.4 var(--brush); list-style: none; }
+  summary { display: flex; align-items: center; justify-content: space-between; min-height: 46px; padding-right: 26px; cursor: pointer; color: var(--lake); font: 400 1.88rem/1.4 var(--brush); font-synthesis-weight: none; list-style: none; }
   summary span { display: none; }
   summary::-webkit-details-marker { display: none; }
   nav { padding-top: 9px; }
-  nav a { gap: 15px; min-height: 46px; color: var(--ink); }
-  nav i { color: var(--lake); font: italic 1.06rem Georgia, serif; }
+  nav a { gap: 15px; min-height: 46px; color: var(--ink); font-weight: 400; }
+  nav i { color: var(--lake); font: italic 500 1.04rem var(--font-editorial); font-variant-numeric: tabular-nums; }
   nav svg { margin-left: auto; width: 17px; color: var(--lake); opacity: .72; }
   nav .saved, nav .saved i, a:hover, .actions a:not([hidden]):hover, button:hover { color: var(--accent); }
   .saved::after { content: '上次'; margin-left: auto; white-space: nowrap; font: .83rem var(--body); }
@@ -215,7 +215,7 @@ const minutes = readingStats(post).minutes;
     .chapter-page { border-top: 1px dashed var(--sheet-line); border-left: none; padding-block: 9px; }
     summary { font-size: 1.47rem; }
     summary span { display: inline-flex; align-items: center; gap: 7px; }
-    summary span::before { content: '展开章节'; font: .94rem var(--hand); }
+    summary span::before { content: '展开章节'; font: 500 .88rem var(--font-sans); }
     [open] summary span::before { content: '收起章节'; }
     [open] summary svg { transform: rotate(180deg); }
     nav { padding: 0 0 7px; }

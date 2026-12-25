@@ -57,7 +57,7 @@ const streams = groupByCategory(posts.filter(post => post !== featured));
     gap: 12px;
     min-height: 44px;
     color: var(--lake);
-    font: .96rem/1.4 var(--hand);
+    font: 500 .94rem/1.4 var(--font-sans);
     list-style: none;
     cursor: pointer;
   }
@@ -77,8 +77,8 @@ const streams = groupByCategory(posts.filter(post => post !== featured));
   .picks[open] > summary svg { transform: rotate(180deg); }
   .leaf-top, .entry-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
   a { text-decoration: none; }
-  .category { display: inline-flex; align-items: center; min-height: 44px; gap: 12px; color: var(--lake); font: .94rem/1.4 var(--hand); }
-  .category b { font: 1.53rem/1.32 var(--brush); letter-spacing: .035em; white-space: nowrap; }
+  .category { display: inline-flex; align-items: center; min-height: 44px; gap: 12px; color: var(--lake); font: .88rem/1.4 var(--font-sans); }
+  .category b { font: 400 1.53rem/1.32 var(--brush); font-synthesis-weight: none; letter-spacing: .035em; white-space: nowrap; }
   svg { width: 19px; height: 19px; flex: none; stroke: currentColor; stroke-width: 1.65; fill: none; }
   .streams { --gap: 24px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); margin-top: 34px; }
   .leaf {
@@ -98,7 +98,7 @@ const streams = groupByCategory(posts.filter(post => post !== featured));
     background: var(--sheet-line);
   }
   .entry { display: flex; flex-direction: column; flex: 1; }
-  .entry h3 { flex: 1; font-size: 2.06rem; line-height: 1.31; letter-spacing: 0; margin: 13px 0 9px; }
+  .entry h3 { flex: 1; font: 600 1.38rem/1.44 var(--font-editorial); letter-spacing: .02em; margin: 13px 0 9px; }
   .entry h3 span { display: inline-block; max-width: 100%; }
   .leaf p { margin: 0; font-size: 1rem; line-height: 1.84; color: var(--mid); text-wrap: pretty; }
   .entry-foot { padding-top: 13px; margin-top: 19px; border-top: 1px dashed var(--sheet-line); color: var(--sub); font-size: .825rem; font-variant-numeric: tabular-nums; }
@@ -106,8 +106,8 @@ const streams = groupByCategory(posts.filter(post => post !== featured));
   @media (max-width: 1200px) {
     .streams { --gap: 16px; }
     .leaf { padding-inline: 17px; }
-    .entry h3 { font-size: 1.88rem; }
-    .category { gap: 8px; font-size: .88rem; }
+    .entry h3 { font-size: 1.28rem; }
+    .category { gap: 8px; font-size: .84rem; }
   }
   @media (max-width: 1000px) {
     .streams { grid-template-columns: 1fr; }
@@ -125,7 +125,7 @@ const streams = groupByCategory(posts.filter(post => post !== featured));
     .entry h3 { margin-block: 7px; }
   }
   @media (max-width: 365px) {
-    .entry h3 { font-size: 1.76rem; }
+    .entry h3 { font-size: 1.2rem; }
     summary { gap: 8px; }
   }
 </style>

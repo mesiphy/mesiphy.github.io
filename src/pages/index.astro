@@ -112,8 +112,8 @@ const posts = await getPosts();
   /* 抵消全站锚点留白，避免跳转后露出上一屏的底边。 */
   #thoughts, #works { scroll-margin-top: -1rem; padding-top: 15px; }
   header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 19px; flex-wrap: wrap; }
-  .section-name { display: flex; align-items: baseline; gap: 20px; font: 1.16rem/1.55 var(--hand); color: var(--mid); }
-  .section-name h2 { position: relative; isolation: isolate; font-size: 2.85rem; line-height: 1.18; letter-spacing: .09em; color: var(--ink); }
+  .section-name { display: flex; align-items: baseline; gap: 20px; font: .96rem/1.55 var(--font-sans); color: var(--mid); }
+  .section-name h2 { position: relative; isolation: isolate; font: 400 2.85rem/1.18 var(--font-display); font-synthesis: none; letter-spacing: .09em; color: var(--ink); }
   .section-name h2::before {
     content: '';
     position: absolute;
@@ -126,12 +126,12 @@ const posts = await getPosts();
     border-radius: 48% 35% 60% 50%;
   }
   a { text-decoration: none; }
-  .more, #outro a { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font: 1.06rem/1.4 var(--hand); color: var(--lake); }
-  .more { font-size: 1.16rem; }
+  .more, #outro a { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font: 500 .96rem/1.4 var(--font-sans); color: var(--lake); }
+  .more { font-size: .96rem; }
   .more:hover, #outro a:hover { color: var(--accent); text-decoration: underline; }
   svg { width: 19px; height: 19px; flex: none; stroke: currentColor; stroke-width: 1.65; fill: none; }
   #outro { text-align: center; padding-top: 86px; }
-  #outro h2 { font-size: 2.12rem; line-height: 1.5; text-wrap: balance; }
+  #outro h2 { font: 400 2.12rem/1.5 var(--font-display); font-synthesis: none; text-wrap: balance; }
   #outro nav { position: relative; margin-top: 12px; --action-offset: calc(50% + 14px); }
   #outro a:not(:only-child) { position: absolute; inset-inline-end: var(--action-offset); }
   @media (max-width: 740px) {

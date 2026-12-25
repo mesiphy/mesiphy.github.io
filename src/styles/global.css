@@ -54,18 +54,20 @@
   --dur-mid: 380ms;
   --dur-reveal: 650ms;
 
-  --brush: 'Huhuang Latin', 'Huhuang Brush', 'Huhuang Heading', 'Huhuang Titles', 'Huhuang Interface', 'slideyouran', 'Huhuang Fallback', 'Kaiti SC', serif;
-  --hand: 'Huhuang Hand', 'LXGW WenKai', 'Kaiti SC', STKaiti, 'Songti SC', serif;
-  --body: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
-  --font-display: var(--brush);
-  --font-hand: var(--hand);
-  --font-brush: 'Huhuang Seal', 'Ma Shan Zheng', 'Kaiti SC', STKaiti, serif;
-  --font-text: var(--body);
-  --font-serif: 'Noto Serif SC', 'Songti SC', 'Source Han Serif SC', serif;
-  --font-editorial: var(--font-serif);
-  --font-mono: 'Cascadia Mono', 'JetBrains Mono', 'SFMono-Regular', Consolas, Menlo, monospace,
-    'PingFang SC', 'Microsoft YaHei';
-  --font-ui: var(--font-text);
+  --font-display: 'Huhuang Latin', 'Huhuang Brush', 'Huhuang Heading', 'Huhuang Interface', 'slideyouran', 'Kaiti SC', STKaiti, serif;
+  --font-editorial: 'Huhuang Serif Latin', 'Huhuang Editorial', 'Noto Serif SC', 'Songti SC', 'Source Han Serif SC', serif;
+  --font-sans: 'Huhuang Sans Latin', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  --font-hand: 'Huhuang Serif Latin', 'Huhuang Hand', 'Huhuang Quotation', 'LXGW WenKai', 'Kaiti SC', STKaiti, serif;
+  --font-mono: 'Cascadia Mono', 'JetBrains Mono', 'SFMono-Regular', ui-monospace, Consolas, Menlo,
+    'PingFang SC', 'Microsoft YaHei', monospace;
+
+  /* 兼容既有语义别名 */
+  --brush: var(--font-display);
+  --hand: var(--font-hand);
+  --body: var(--font-sans);
+  --font-text: var(--font-sans);
+  --font-serif: var(--font-editorial);
+  --font-ui: var(--font-sans);
   --measure: 42em;
   --shell: min(74rem, 100%);
 }
@@ -231,35 +233,40 @@ main {
 
 /* ---------- 排版 ---------- */
 
-h1,
-h2,
-h3 {
+h1 {
   font-family: var(--font-display);
   font-weight: 400;
   font-synthesis-weight: none;
-  line-height: 1.35;
+  font-synthesis-style: none;
+  line-height: 1.32;
   letter-spacing: 0.015em;
   margin: 0;
   text-wrap: balance;
+  font-size: 2.05rem;
 }
 
-h4 {
+h2 {
+  font-family: var(--font-editorial);
+  font-weight: 600;
+  line-height: 1.42;
+  letter-spacing: 0.02em;
   margin: 0;
-  font-family: var(--font-mono);
-  font-weight: 700;
-  line-height: 1.35;
-  letter-spacing: -0.01em;
+  text-wrap: balance;
+  font-size: 1.52rem;
+}
+
+h3,
+h4 {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  line-height: 1.48;
+  letter-spacing: 0.005em;
+  margin: 0;
   text-wrap: balance;
 }
 
-h1 {
-  font-size: 2.05rem;
-}
-h2 {
-  font-size: 1.62rem;
-}
 h3 {
-  font-size: 1.38rem;
+  font-size: 1.2rem;
 }
 
 p,
@@ -346,11 +353,11 @@ hr {
   background: var(--hl-sun);
   color: #1e1b18;
   box-shadow: var(--shadow-ink);
-  font-family: var(--font-display);
-  font-size: 1.18rem;
-  font-weight: 400;
-  font-synthesis-weight: none;
-  line-height: 1.2;
+  font-family: var(--font-sans);
+  font-size: 0.96rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  line-height: 1.25;
   text-decoration: none;
   cursor: pointer;
   transition: transform 150ms ease-out, box-shadow 150ms ease-out, background-color 150ms ease-out;
@@ -413,8 +420,8 @@ hr {
 .writing-head { padding-block: .65rem 1.25rem; border-bottom: 1px solid var(--rule); }
 .writing-head h1 { width: fit-content; margin: .25rem 0 .6rem; font-size: clamp(2.4rem, 5vw, 3.6rem); }
 .writing-head p { margin: 0; color: var(--ink-soft); }
-.writing-head .eyebrow { color: var(--accent); font: .95rem/1.6 var(--font-hand); letter-spacing: .04em; }
-.writing-head .meta { margin-top: .55rem; color: var(--ink-subtle); font: .86rem/1.5 var(--font-hand); letter-spacing: .03em; }
+.writing-head .eyebrow { color: var(--accent); font: 500 .9rem/1.6 var(--font-sans); letter-spacing: .04em; }
+.writing-head .meta { margin-top: .55rem; color: var(--ink-subtle); font: .86rem/1.5 var(--font-sans); letter-spacing: .02em; font-variant-numeric: tabular-nums; }
 
 .hand-swipe.swipe-leaf { background: var(--mark); }
 html[data-theme='dusk'] .writing-head .hand-swipe { background: var(--accent-soft); }
@@ -429,7 +436,7 @@ html[data-theme='dusk'] .writing-head .hand-swipe { background: var(--accent-sof
 .writing-head .title-row h1 {
   margin: 0;
   flex: none;
-  line-height: 1.15;
+  line-height: 1.26;
 }
 .title-gloss {
   display: inline-flex;
@@ -438,7 +445,7 @@ html[data-theme='dusk'] .writing-head .hand-swipe { background: var(--accent-sof
   gap: .25rem .38rem;
   padding-inline-start: 1rem;
   border-inline-start: 1.8px solid var(--rule);
-  font: clamp(.96rem, 1.25vw, 1.06rem)/1.65 var(--font-hand);
+  font: clamp(.94rem, 1.2vw, 1.02rem)/1.65 var(--font-sans);
   color: var(--ink-soft);
 }
 .gloss-seal {
@@ -451,15 +458,15 @@ html[data-theme='dusk'] .writing-head .hand-swipe { background: var(--accent-sof
   background: var(--accent-soft);
   color: var(--accent);
   font-size: .86em;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1;
   transform: rotate(-2deg);
 }
 html[data-theme='dusk'] .gloss-seal { transform: none; }
 .title-gloss strong {
-  font-weight: 700;
+  font-weight: 600;
   color: var(--ink);
-  letter-spacing: .03em;
+  letter-spacing: .02em;
 }
 .gloss-sep {
   color: var(--ink-subtle);
@@ -482,18 +489,20 @@ html[data-theme='dusk'] .gloss-seal { transform: none; }
   font-size: 0.78rem;
   color: var(--ink-subtle);
   letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
 }
 
 .stamp {
   display: inline-block;
   font-family: var(--font-mono);
-  font-size: 0.7rem;
-  letter-spacing: 0.06em;
+  font-size: 0.75rem;
+  letter-spacing: 0.05em;
   padding: 0.1em 0.5em;
   border: 1px solid currentColor;
   color: var(--accent);
   text-decoration: none;
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 .tag {
@@ -557,7 +566,7 @@ html[data-theme='dusk'] .gloss-seal { transform: none; }
   padding-inline: 0.75rem;
   background: var(--paper);
   color: var(--accent);
-  font-family: var(--font-hand);
+  font-family: var(--font-sans);
   font-size: 0.84rem;
   letter-spacing: 0.16em;
   line-height: 1;
@@ -591,14 +600,18 @@ html[data-theme='dusk'] .prose > hr::after {
 .prose h2 {
   padding-bottom: 0.08em;
   border-bottom: 0;
-  font-family: var(--font-display);
-  font-size: 1.85rem;
+  font-family: var(--font-editorial);
+  font-size: 1.52rem;
+  font-weight: 600;
+  line-height: 1.48;
+  letter-spacing: 0.025em;
 }
 
 .prose h3 {
-  font-family: var(--font-hand);
-  font-size: 1.25rem;
-  font-weight: 700;
+  font-family: var(--font-sans);
+  font-size: 1.16rem;
+  font-weight: 600;
+  line-height: 1.55;
 }
 
 .prose h2::before,
@@ -728,8 +741,10 @@ html[data-theme='dusk'] .prose :is(p, li) strong {
   background: var(--card);
   box-shadow: 1.5px 1.5px 0 rgb(30 27 24 / 0.12);
   color: var(--ink);
-  font-family: var(--font-hand);
+  font-family: var(--font-sans);
+  font-weight: 600;
   font-size: 0.78em;
+  font-variant-numeric: tabular-nums;
   line-height: 1;
 }
 
@@ -762,10 +777,16 @@ html[data-theme='dusk'] .prose ol > li::before {
   border-radius: 16px 22px 14px 20px / 20px 14px 22px 16px;
   box-shadow: 4px 4px 0 rgb(30 27 24 / 0.14);
   font-family: var(--font-hand);
+  font-weight: 400;
+  font-synthesis-weight: none;
   font-size: 1.08rem;
-  line-height: 1.68;
+  line-height: 1.72;
   color: var(--ink);
   transform: rotate(-0.4deg);
+}
+
+.prose blockquote strong {
+  font-weight: 400;
 }
 
 .prose blockquote::before {
@@ -773,7 +794,7 @@ html[data-theme='dusk'] .prose ol > li::before {
   position: absolute;
   top: -0.05rem;
   left: 0.42rem;
-  font-family: Georgia, 'Noto Serif SC', serif;
+  font-family: var(--font-editorial);
   font-size: 2.3rem;
   line-height: 1;
   color: var(--accent);
@@ -836,7 +857,7 @@ html[data-theme='dusk'] .prose blockquote::after {
 .prose img + em {
   display: block;
   margin-top: 0.45rem;
-  font-family: var(--font-hand);
+  font-family: var(--font-sans);
   font-size: 0.84rem;
   color: var(--ink-subtle);
   text-align: center;
@@ -847,6 +868,7 @@ html[data-theme='dusk'] .prose blockquote::after {
   border: 2px solid var(--ink);
   border-collapse: collapse;
   font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
   background: var(--card);
   box-shadow: 4px 4px 0 rgb(30 27 24 / 0.12);
 }
@@ -868,8 +890,10 @@ html[data-theme='dusk'] .prose blockquote::after {
 }
 
 .prose th {
-  font-family: var(--font-hand);
-  font-size: 0.96rem;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 0.88rem;
+  letter-spacing: 0.01em;
   background: rgb(255 232 160 / 0.36);
 }
 
@@ -972,10 +996,11 @@ html[data-theme='dusk'] .astro-code span {
   z-index: 3;
   top: 0.45rem;
   right: 0.45rem;
-  font-family: var(--font-hand);
+  font-family: var(--font-sans);
+  font-weight: 500;
   font-size: 0.78rem;
   line-height: 1.3;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.02em;
   padding: 0.2em 0.5em;
   color: #1e1b18;
   background: var(--hl-sun);

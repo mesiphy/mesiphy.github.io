@@ -119,19 +119,19 @@ const pages = [
     font-variant-numeric: tabular-nums;
   }
   .seal {
-    font: 1.12rem/1.15 var(--hand);
+    font: 600 .88rem/1.2 var(--font-sans);
     letter-spacing: .06em;
     border: 1.45px solid currentColor;
     border-radius: 3px 6px 4px 6px/5px 3px 5px 3px;
-    padding: 3px 10px 4px;
+    padding: 4px 10px 4px;
     transform: rotate(-1.4deg);
     color: var(--action);
     white-space: nowrap;
   }
-  h3 { font: 400 2.86rem/1.22 var(--brush); margin: 10px 0 12px; letter-spacing: .038em; }
+  h3 { font: 400 2.86rem/1.22 var(--brush); font-synthesis-weight: none; margin: 10px 0 12px; letter-spacing: .038em; }
   h3 a { display: inline-block; max-width: 100%; }
-  #report-title { container-type: inline-size; }
-  #report-title a { font-size: min(1em, 10.6cqi); letter-spacing: .03em; }
+  #report-title { container-type: inline-size; font: 700 2.02rem/1.36 var(--font-editorial); letter-spacing: .02em; }
+  #report-title a { font-size: min(1em, 9.8cqi); letter-spacing: .02em; }
   .lead {
     grid-area: 1 / 2 / 3 / 3;
     align-self: center;
@@ -155,7 +155,7 @@ const pages = [
     min-height: 44px;
     color: var(--action);
   }
-  .begin { gap: 11px; font: 1.23rem/1.5 var(--hand); }
+  .begin { gap: 11px; font: 600 .98rem/1.5 var(--font-sans); letter-spacing: .02em; }
   .resume { flex-basis: 100%; }
   button {
     padding: 0;
@@ -192,8 +192,9 @@ const pages = [
     article::before { right: 21px; }
     article::after { right: 25px; }
     h3 { font-size: 2.48rem; }
+    #report-title { font-size: 1.78rem; }
     .metadata { font-size: .83rem; gap: 6px 12px; }
-    .seal { font-size: 1.03rem; padding-inline: 8px; }
+    .seal { font-size: .84rem; padding-inline: 8px; }
     .lead { font-size: 1rem; padding-left: 24px; }
   }
 
@@ -211,10 +212,11 @@ const pages = [
     article::before { width: 16px; height: 39px; right: 18px; }
     article::after { width: 8px; height: 23px; right: 21px; }
     .metadata { padding-right: 26px; font-size: .76rem; gap: 7px 10px; }
-    .seal { font-size: .95rem; padding-inline: 7px; }
+    .seal { font-size: .82rem; padding-inline: 7px; }
     h3 { font-size: clamp(1.88rem, 8.9vw, 2.46rem); margin: 11px 0 8px; }
+    #report-title { font-size: clamp(1.48rem, 6.2vw, 1.84rem); }
     .lead, .resume { font-size: .96rem; }
-    .begin { font-size: 1.1rem; }
+    .begin { font-size: .94rem; }
     .resume { flex-basis: 100%; }
   }
 
@@ -222,9 +224,9 @@ const pages = [
     article { padding: 19px 16px 9px; }
     article::before { right: 13px; }
     article::after { right: 16px; }
-    .seal { font-size: .84rem; padding-inline: 4px; letter-spacing: .015em; }
-    .metadata { gap: 5px; font-size: .71rem; letter-spacing: 0; padding-right: 15px; }
-    .begin { font-size: 1.03rem; gap: 6px; }
+    .seal { font-size: .78rem; padding-inline: 5px; letter-spacing: .02em; }
+    .metadata { gap: 5px; font-size: .74rem; letter-spacing: 0; padding-right: 15px; }
+    .begin { font-size: .9rem; gap: 6px; }
     .lead { font-size: .94rem; }
   }
 </style>

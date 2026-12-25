@@ -21,7 +21,7 @@ html[data-theme='dusk'] body[data-section='music'] {
 .music-page { max-width: 1120px; margin-inline: auto; overflow-wrap: anywhere; }
 .music-head { margin-bottom: 1.85rem; }
 .music-albums { margin-top: 3rem; }
-.music-albums h2 { font-size: 1.88rem; margin-bottom: 1.2rem; }
+.music-albums h2 { font: 600 1.48rem/1.4 var(--font-editorial); margin-bottom: 1.2rem; }
 .music-album-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 2rem; }
 .music-album-grid > * { max-width: 250px; }
 .music-empty { padding: 2rem 0; color: var(--ink-soft); border-block: 1px solid var(--rule); }
@@ -37,7 +37,7 @@ html[data-theme='dusk'] body[data-section='music'] {
 .music-source-primary:hover { color: var(--on-accent); background: var(--accent-hover); border-color: var(--accent-hover); }
 .music-source-primary:focus-visible, .music-back:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
 .music-note { max-width: 48rem; margin-top: 2.5rem; }
-.music-note > h2 { font-size: 1.5rem; padding-bottom: 1rem; margin-bottom: 1.5rem; border-bottom: 1px solid var(--rule); }
+.music-note > h2 { font: 600 1.38rem/1.42 var(--font-editorial); padding-bottom: 1rem; margin-bottom: 1.5rem; border-bottom: 1px solid var(--rule); }
 .music-note .prose { max-width: none; overflow-wrap: anywhere; }
 .music-draft { color: var(--accent); font: .8rem/1.7 var(--font-ui); }
 .music-album-description { max-width: 48rem; margin-bottom: 2.5rem; }
@@ -45,5 +45,5 @@ html[data-theme='dusk'] body[data-section='music'] {
   .music-album-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
   .music-detail-head { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
   .music-detail-cover { max-width: 220px; }
-  .music-albums h2 { font-size: 1.65rem; }
+  .music-albums h2 { font-size: 1.32rem; }
 }

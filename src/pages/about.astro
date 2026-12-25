@@ -245,8 +245,8 @@ const milestones = [
     gap: clamp(1.6rem, 4vw, 3.2rem);
   }
   .about-head { padding-block: 0; border: 0; }
-  .about-head h1 { font: 3.06rem/1.25 var(--brush); }
-  .about-head .about-motto { margin: .5rem 0 0; font: 1.24rem/1.6 var(--hand); }
+  .about-head h1 { font: 400 3.06rem/1.25 var(--brush); font-synthesis: none; }
+  .about-head .about-motto { margin: .5rem 0 0; font: 400 1.16rem/1.65 var(--hand); font-synthesis-weight: none; color: var(--mid); }
   .about-section, .journey-spread { margin-top: clamp(2.7rem, 5.5vw, 3.9rem); }
   .letter-sheet, .dossier-card, .principle-card, .contact-board {
     background: var(--sheet);
@@ -302,11 +302,12 @@ const milestones = [
   }
   .letter-seal, .dossier-stamp {
     display: inline-block;
-    padding: .12rem .52rem;
+    padding: .16rem .56rem;
     border: 1px solid currentColor;
     border-radius: 4px 7px 5px 6px;
     color: var(--accent);
-    font: 1rem/1.4 var(--hand);
+    font: 600 .86rem/1.4 var(--font-sans);
+    letter-spacing: .04em;
     transform: rotate(-2deg);
   }
   .self-portrait { font: 1.06rem/1.92 var(--body); }
@@ -314,7 +315,7 @@ const milestones = [
   .self-portrait .name-note, .self-portrait cite, .self-portrait strong { white-space: nowrap; }
   .self-portrait cite { font-style: normal; }
   .self-portrait strong { font-weight: 600; }
-  .letter-sign { margin: 1rem 0 0; text-align: right; font: 1.17rem/1.5 var(--hand); color: var(--mid); }
+  .letter-sign { margin: 1rem 0 0; text-align: right; font: italic 500 1.08rem/1.5 var(--font-editorial); color: var(--mid); }
   .contact-links {
     position: relative;
     margin: .8rem 0 1.2rem;
@@ -337,22 +338,22 @@ const milestones = [
     align-items: center;
     gap: .4rem .8rem;
   }
-  .dossier-tag, .dossier-label { margin: 0; color: var(--sub); font: .94rem/1.6 var(--hand); }
-  .dossier-name { font: 2rem/1.25 var(--brush); }
+  .dossier-tag, .dossier-label { margin: 0; color: var(--sub); font: 500 .86rem/1.6 var(--font-sans); letter-spacing: .03em; }
+  .dossier-name { font: 400 2rem/1.25 var(--brush); font-synthesis: none; }
   .dossier-stamp { margin-left: auto; transform: rotate(3deg); }
   .dossier-bio { margin: 1rem 0; font: 1.06rem/1.65 var(--body); color: var(--mid); }
   .dossier-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: .8rem 0; border-block: 1px dashed var(--sheet-line); }
   .stat-tile { display: grid; text-align: center; text-decoration: none; }
   .stat-tile + .stat-tile { border-left: 1px solid var(--sheet-line); }
-  .stat-tile strong { font: 1.7rem/1.23 var(--brush); }
-  .stat-tile span { font: .95rem/1.5 var(--hand); }
+  .stat-tile strong { font: 600 1.62rem/1.25 var(--font-editorial); font-variant-numeric: tabular-nums; }
+  .stat-tile span { font: .86rem/1.5 var(--font-sans); color: var(--sub); }
   .dossier-focus { margin-top: 1.25rem; }
   .focus-tags { display: flex; flex-wrap: wrap; gap: .2rem 1rem; padding: 0; margin: .4rem 0 0; list-style: none; font: 1rem/1.65 var(--body); }
   .section-head { flex-wrap: nowrap; margin-bottom: 1.23rem; }
-  .section-num, .principle-index { color: var(--lake); font: italic 1.06rem/1.4 Georgia, serif; }
-  .section-head h2 { font: 2.16rem/1.45 var(--brush); }
+  .section-num, .principle-index { color: var(--lake); font: italic 500 1.04rem/1.4 var(--font-editorial); font-variant-numeric: tabular-nums; }
+  .section-head h2 { font: 400 2.16rem/1.42 var(--brush); font-synthesis: none; }
   .principles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; }
-  .principle-card h3, .milestone-card h3 { font: 1.65rem/1.4 var(--brush); }
+  .principle-card h3, .milestone-card h3 { font: 600 1.24rem/1.48 var(--font-editorial); letter-spacing: .02em; }
   .principle-card p, .milestone-card p, .contact-intro { margin: .6rem 0 0; font-size: 1rem; color: var(--mid); line-height: 1.78; }
   .timeline { margin: 0; padding: 0; list-style: none; }
   .timeline li {
@@ -376,7 +377,7 @@ const milestones = [
   }
   .timeline li:first-child::before { background: var(--ember); border-color: var(--ember); }
   .milestone-top { justify-content: space-between; min-height: 44px; }
-  .milestone-card time { font: 1.05rem/1.6 Georgia, serif; color: var(--sub); }
+  .milestone-card time { font: italic 500 1.02rem/1.6 var(--font-editorial); font-variant-numeric: tabular-nums; color: var(--sub); }
   .contact-intro { margin: 0; }
   .contact { list-style: none; margin: 1rem 0 0; padding: 0; }
   .contact li { border-top: 1px dashed var(--sheet-line); padding-block: .25rem; }

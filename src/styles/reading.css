@@ -38,8 +38,10 @@ html[data-theme='dusk'] .post-reader {
 }
 
 .post-heading h1 {
-  font: clamp(2.1rem, 3.15vw, 2.7rem)/1.32 var(--brush);
-  letter-spacing: 0.012em;
+  font: 400 clamp(2.25rem, 3.3vw, 2.85rem)/1.28 var(--font-display);
+  font-synthesis-weight: none;
+  font-synthesis-style: none;
+  letter-spacing: 0.015em;
   text-wrap: balance;
 }
 
@@ -64,7 +66,8 @@ html[data-theme='dusk'] .post-reader {
 }
 
 .post-meta > a:first-child {
-  font: 1.06rem/1.4 var(--hand);
+  font: 600 .9rem/1.4 var(--font-sans);
+  letter-spacing: 0.04em;
 }
 
 .chapter-bookmark:not([hidden]) {
@@ -79,7 +82,7 @@ html[data-theme='dusk'] .post-reader {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  font: 1rem/1.5 var(--hand);
+  font: 500 .94rem/1.5 var(--font-sans);
   color: var(--accent);
   text-decoration: none;
 }
@@ -88,7 +91,7 @@ html[data-theme='dusk'] .post-reader {
   border: 0;
   padding: 0;
   background: transparent;
-  font: .83rem/1.5 var(--body);
+  font: 400 .83rem/1.5 var(--font-sans);
   color: var(--sub);
   cursor: pointer;
 }
@@ -121,18 +124,20 @@ html[data-theme='dusk'] .post-reader {
 }
 
 .post-reader .prose h2 {
-  font: 1.94rem/1.42 var(--brush);
-  margin: 1.35em 0 .58em;
-  letter-spacing: 0.017em;
+  font: 600 1.52rem/1.48 var(--font-editorial);
+  margin: 1.85em 0 .72em;
+  letter-spacing: 0.03em;
 }
 
 .post-reader .prose h3 {
-  font: 700 1.16em/1.7 var(--body);
+  font: 600 1.15em/1.6 var(--font-sans);
+  letter-spacing: 0.01em;
   margin: 1.6em 0 0.6em;
 }
 
 .post-reader .prose h4 {
-  font-family: var(--body);
+  font: 600 1.02em/1.55 var(--font-sans);
+  letter-spacing: 0;
   margin-top: 1.3em;
 }
 
@@ -174,8 +179,9 @@ html[data-theme='dusk'] .post-reader {
   border: 1.5px solid var(--quote-border);
   border-radius: 6px 12px 6px 10px / 10px 5px 9px 6px;
   box-shadow: 3px 4px 0 var(--quote-shadow);
-  font: 1.18rem/1.78 'Huhuang Hand', 'Huhuang Quotation', 'Kaiti SC', STKaiti, KaiTi, serif;
-  letter-spacing: 0.025em;
+  font: 400 1.14rem/1.82 var(--font-hand);
+  font-synthesis-weight: none;
+  letter-spacing: 0.02em;
   transform: none;
   break-inside: avoid;
 }
@@ -184,7 +190,7 @@ html[data-theme='dusk'] .post-reader {
   top: 13px;
   left: 17px;
   color: var(--accent);
-  font: 58px/1 Georgia, serif;
+  font: 500 58px/1 var(--font-editorial);
   opacity: 1;
 }
 
@@ -199,6 +205,7 @@ html[data-theme='dusk'] .post-reader {
 
 .post-reader .prose blockquote :is(p, li) strong {
   background: none;
+  font-weight: 400;
 }
 
 .post-reader .prose blockquote [data-quote-credit] {
@@ -258,7 +265,7 @@ html[data-theme='dusk'] .post-reader {
 
 .post-actions {
   justify-content: space-between;
-  font: 1.06rem/1.5 var(--hand);
+  font: 500 .96rem/1.5 var(--font-sans);
 }
 
 .post-actions a, .post-actions button {
@@ -277,6 +284,7 @@ html[data-theme='dusk'] .post-reader {
 .post-details {
   margin-top: 14px;
   font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
   color: var(--sub);
 }
 
@@ -321,26 +329,26 @@ html[data-theme='dusk'] .post-reader {
 
 @media (max-width: 700px) {
   #main:has(.post-reader) { padding-top: 24px; }
-  .post-heading h1 { font-size: clamp(1.70rem, 7.9vw, 2.15rem); letter-spacing: 0; }
+  .post-heading h1 { font-size: clamp(1.78rem, 7.9vw, 2.25rem); letter-spacing: 0; }
   .post-meta { margin: 9px 0 23px; font-size: 0.824rem; column-gap: 10px; }
   .post-meta > * + *::before { margin-right: 10px; }
-  .post-meta > a:first-child { font-size: 1rem; }
+  .post-meta > a:first-child { font-size: 0.88rem; }
   .post-reader .prose { font-size: 1rem; letter-spacing: 0.008em; }
   .post-reader .prose > p { margin-block: 1.06em; }
-  .post-reader .prose h2 { font-size: 1.59rem; }
+  .post-reader .prose h2 { font-size: 1.34rem; letter-spacing: 0.015em; }
   .post-reader .prose blockquote {
     padding: 22px 17px 17px 21px;
     margin: 1.8em 1px;
-    font-size: 1.06rem;
+    font-size: 1.04rem;
     letter-spacing: 0.01em;
   }
   .post-reader .prose blockquote:first-child:has([data-quote-credit]) > p:first-child {
-    font-size: clamp(1rem, 4.5vw, 1.06rem);
+    font-size: clamp(1rem, 4.5vw, 1.04rem);
   }
   .post-reader .prose blockquote::before {
     left: 15px;
     top: -11px;
-    font: 56px/0.96 Georgia, serif;
+    font: 500 56px/0.96 var(--font-editorial);
     padding-inline: 3px;
     background: linear-gradient(transparent 18%, var(--sheet) 18% 38%, transparent 38%);
   }
@@ -351,14 +359,14 @@ html[data-theme='dusk'] .post-reader {
   .post-reader .adjacent { display: flex; flex-direction: column; }
 }
 
-@media (max-width: 360px) {
-  .post-heading h1:has(> span + span) { font-size: 7.35vw; }
-  .post-reader .prose h2 { font-size: 1.5rem; }
-}
-
 @media (max-width: 410px) {
   .post-reader .prose :is(th, td) { padding-inline: .44em; }
   .post-reader .prose blockquote [data-quote-credit] { font-size: 0.824rem; }
+}
+
+@media (max-width: 360px) {
+  .post-heading h1:has(> span + span) { font-size: 7.35vw; }
+  .post-reader .prose h2 { font-size: 1.26rem; }
 }
 
 @media print {

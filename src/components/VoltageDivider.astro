@@ -1,3 +1,6 @@
+---
+import '../styles/notebook.css';
+---
 <fieldset data-voltage-divider data-pagefind-ignore>
   <legend>试试把电压表接上，再拿开</legend>
   <div class="choices">
@@ -40,7 +43,7 @@
     text-align: center;
     color: var(--note-ink);
   }
-  legend { padding: 0 .7em; font: 1.08rem/1.6 var(--note-hand); }
+  legend { padding: 0 .7em; font: 600 .98rem/1.6 var(--font-sans); }
   .choices, svg { width: min(100%, 430px); margin: 0 auto; }
   .choices { display: flex; justify-content: space-around; }
   label {
@@ -58,7 +61,7 @@
   text { fill: currentColor; text-anchor: middle; stroke: none; font: 14px var(--font-mono); }
   circle { fill: currentColor; }
   circle:last-of-type { fill: var(--sheet); }
-  output { display: block; color: var(--note-red); font: 1.12rem/1.6 var(--note-hand); margin-top: .4rem; }
+  output { display: block; color: var(--note-red); font: 600 1rem/1.6 var(--font-sans); font-variant-numeric: tabular-nums; margin-top: .4rem; }
   fieldset:not(:has(input.left:checked)) .meter.left,
   fieldset:not(:has(input.right:checked)) .meter.right,
   .left-only, .right-only { display: none; }

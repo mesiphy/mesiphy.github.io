@@ -211,9 +211,10 @@ const workspaceCaption = '三栏工作区：左列会话管理，中列阅读与
     border: 1px solid var(--edge, var(--sheet-line));
     border-radius: 6px 12px 6px 10px;
     box-shadow: 3px 4px 0 var(--sheet-shadow);
-    font: clamp(1.1rem, 2vw, 1.35rem)/1.78 var(--hand);
+    font: 400 clamp(1.08rem, 1.9vw, 1.3rem)/1.8 var(--hand);
+    font-synthesis-weight: none;
   }
-  blockquote::before { content: '“'; color: var(--accent); position: absolute; left: .68rem; top: .55rem; font: 3.5rem/1 Georgia, serif; }
+  blockquote::before { content: '“'; color: var(--accent); position: absolute; left: .68rem; top: .55rem; font: 500 3.5rem/1 var(--font-editorial); }
   .archive-shots { display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; margin-bottom: 1.4rem; }
   .archive-shots a { display: inline-flex; align-items: center; gap: .5rem; }
   .archive-shots img { display: block; width: 5rem; height: auto; border: 1px solid var(--rule); border-radius: var(--radius-sm); }

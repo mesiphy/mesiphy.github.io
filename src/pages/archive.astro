@@ -60,9 +60,11 @@ const years = groupByYear(posts);
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    font-family: var(--font-display);
-    font-size: 1.5rem;
-    letter-spacing: 0.04em;
+    font-family: var(--font-editorial);
+    font-weight: 600;
+    font-size: 1.48rem;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.03em;
     padding-bottom: 0.55rem;
   }
 
@@ -80,14 +82,16 @@ const years = groupByYear(posts);
 
   :global(html[data-theme='dusk']) .year-underline { stroke: var(--rule); }
 
-  .year-count, .entry-date, .entry-cat {
-    font-family: var(--font-hand);
+  .year-count, .entry-cat {
+    font-family: var(--font-sans);
+    font-weight: 500;
   }
 
   .year-count {
     color: var(--ink-soft);
-    font-size: 0.82rem;
-    letter-spacing: 0.1em;
+    font-size: 0.84rem;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.04em;
   }
 
   .entries {
@@ -105,7 +109,12 @@ const years = groupByYear(posts);
     border-bottom: 1px solid var(--rule);
   }
 
-  .entry-date { color: var(--sub); font-size: .95rem; letter-spacing: .04em; }
+  .entry-date {
+    color: var(--sub);
+    font: italic 400 .92rem/1.4 var(--font-editorial);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: .03em;
+  }
   .entry-title, .entry-cat {
     display: flex;
     align-items: center;
@@ -113,8 +122,8 @@ const years = groupByYear(posts);
     text-decoration: none;
   }
 
-  .entry-title { font: 1.09rem/1.65 var(--body); overflow-wrap: anywhere; }
-  .entry-cat { justify-content: center; color: var(--lake); }
+  .entry-title { font: 600 1.08rem/1.6 var(--font-editorial); letter-spacing: .02em; overflow-wrap: anywhere; }
+  .entry-cat { justify-content: center; color: var(--lake); font-size: .9rem; }
   .entry-cat:hover, .entry-title:hover { color: var(--accent); }
 
   @media (max-width: 40rem) {

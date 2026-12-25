@@ -109,7 +109,7 @@ function position([x, y]: number[], [mx, my]: number[]) {
     --brass: #ab762b;
     margin: 0;
     border-block: 1px solid var(--atlas-rule);
-    font: 1rem/1.5 var(--font-serif);
+    font: 500 1rem/1.5 var(--font-editorial);
   }
   :global([data-theme='dusk']) figure { --brass: #ecc082; }
   .sky { position: relative; container-type: inline-size; isolation: isolate; }
@@ -141,7 +141,8 @@ function position([x, y]: number[], [mx, my]: number[]) {
     transition: color var(--dur-fast);
   }
   .origin {
-    font: 4.65cqw/.95 var(--brush);
+    font: 400 4.65cqw/.95 var(--brush);
+    font-synthesis: none;
     white-space: nowrap;
     letter-spacing: .06em;
   }
@@ -149,7 +150,7 @@ function position([x, y]: number[], [mx, my]: number[]) {
   .origin svg { width: .59em; fill: currentColor; margin-bottom: .055em; }
   .origin small {
     color: var(--ink);
-    font: 1.38cqw/1.6 var(--font-serif);
+    font: 500 1.38cqw/1.6 var(--font-editorial);
     letter-spacing: .4em;
     padding-left: .4em;
   }
@@ -206,7 +207,7 @@ function position([x, y]: number[], [mx, my]: number[]) {
     left: 50%;
     top: calc(100% + 3px);
     transform: translateX(-50%);
-    font: .77em/1.25 var(--hand);
+    font: 500 .77em/1.25 var(--font-sans);
     color: var(--accent);
     letter-spacing: 0;
   }

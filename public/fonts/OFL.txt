@@ -1,9 +1,12 @@
 Copyright © 2020 by keynoteart x mengxiangyuan x QiuyePPT.
 Slideyouran: https://github.com/maoken-fonts/slidefont
+Copyright 2014-2023 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'.
+Noto Serif SC / Source Han Serif SC: https://github.com/notofonts/noto-cjk
+Copyright 2020 The Newsreader Project Authors (https://github.com/ProductionType/Newsreader)
+Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)
 Copyright 2021-2023 LXGW (https://github.com/lxgw/LxgwWenKai)
 Copyright 2020 The Klee Project Authors (https://github.com/fontworks-fonts/Klee)
-Copyright 2018 The MaShanZheng Project Authors (https://github.com/googlefonts/mashanzheng)
-The site subsets (Huhuang Brush, Titles, Interface, Heading, Quotation, Latin, Hand and Seal) retain original glyph outlines.
+The site subsets (Huhuang Brush, Interface, Heading, Latin, Serif Latin, Editorial, Sans Latin, Hand, MapHand and Quotation) retain original glyph outlines.
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

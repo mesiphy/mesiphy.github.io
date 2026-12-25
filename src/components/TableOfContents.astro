@@ -108,8 +108,8 @@ const stem = ['M6 0Q4.6 20 6 48', 'M6 0C7 20 5.4 32 6 48'];
   .track h2 {
     position: relative;
     isolation: isolate;
-    font: 1.32rem/1.4 var(--note-hand);
-    letter-spacing: .02em;
+    font: 600 1.06rem/1.4 var(--font-editorial);
+    letter-spacing: .06em;
   }
   /* 纸面上的两遍荧光笔和一条略向上扬的墨线。 */
   .track h2::before, .track h2::after, .label::before, .label::after {
@@ -134,7 +134,8 @@ const stem = ['M6 0Q4.6 20 6 48', 'M6 0C7 20 5.4 32 6 48'];
   .read-track, [data-read-pct] { display: none; }
   :global([data-reader-ready]) :is(.read-track, [data-read-pct]) { display: block; }
   [data-read-pct] {
-    font: .94rem/1.4 var(--note-hand);
+    font: 500 .86rem/1.4 var(--font-sans);
+    font-variant-numeric: tabular-nums;
     color: var(--note-blue);
   }
   .read-track {
@@ -174,7 +175,7 @@ const stem = ['M6 0Q4.6 20 6 48', 'M6 0C7 20 5.4 32 6 48'];
     align-items: center;
     min-height: max(44px, 2.76em);
     color: var(--note-ink);
-    font: .98rem/1.48 var(--note-hand);
+    font: 400 .9rem/1.52 var(--font-sans);
     text-decoration: none;
     overflow-wrap: anywhere;
   }
@@ -201,7 +202,8 @@ const stem = ['M6 0Q4.6 20 6 48', 'M6 0C7 20 5.4 32 6 48'];
     color: var(--note-muted);
     min-width: 1.96em;
     text-align: center;
-    font-size: .93em;
+    font: italic 500 .96em/1 var(--font-editorial);
+    font-variant-numeric: tabular-nums;
   }
   .toc .circle {
     display: none;
@@ -234,7 +236,7 @@ const stem = ['M6 0Q4.6 20 6 48', 'M6 0C7 20 5.4 32 6 48'];
   }
   .top-link {
     margin-top: 8px;
-    font: .94rem/1.5 var(--note-hand);
+    font: 500 .88rem/1.5 var(--font-sans);
     min-height: 44px;
     color: var(--note-blue);
     text-decoration: none;
@@ -279,7 +281,7 @@ const stem = ['M6 0Q4.6 20 6 48', 'M6 0C7 20 5.4 32 6 48'];
   :global(body:has([data-mobile-toc-dialog][open])) { overflow: hidden; }
   @media (min-width: 1001px) and (max-width: 1200px) {
     .side-card { padding-inline: 2px; }
-    .toc a { font-size: .95rem; }
+    .toc a { font-size: .86rem; }
   }
   @media (max-width: 1000px) {
     .sidebar { position: static; margin-top: 36px; }

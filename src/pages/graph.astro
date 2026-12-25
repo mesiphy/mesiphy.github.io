@@ -94,8 +94,9 @@ for (const items of relations.values()) {
   :global(.writing-index:has(.atlas-page) h1) { font-size: clamp(2rem, 3.22vw, 2.92rem); }
   :global(.writing-index:has(.atlas-page) .name) { gap: 0 26px; padding-left: 9px; }
   :global(.writing-index:has(.atlas-page) .index-head p) {
-    font-family: var(--font-serif);
-    font-size: clamp(.9rem, 1.18vw, 1.08rem);
+    font-family: var(--font-editorial);
+    font-weight: 500;
+    font-size: clamp(.9rem, 1.18vw, 1.06rem);
     letter-spacing: .08em;
     color: var(--mid);
   }
@@ -119,7 +120,8 @@ for (const items of relations.values()) {
     isolation: isolate;
     width: fit-content;
     padding: 0 8px;
-    font: 2rem/1.24 var(--brush);
+    font: 400 2rem/1.24 var(--brush);
+    font-synthesis: none;
   }
   .relations h2::before {
     content: '';
@@ -140,7 +142,7 @@ for (const items of relations.values()) {
     min-height: 52px;
     margin-right: 46px;
     padding: .6em 0 .6em .76em;
-    font: 1.06rem/1.65 var(--font-serif);
+    font: 500 1.06rem/1.65 var(--font-editorial);
     text-decoration: none;
     overflow-wrap: anywhere;
   }
@@ -170,9 +172,9 @@ for (const items of relations.values()) {
   details[open] summary svg { transform: rotate(90deg); }
   .relations .related { margin: 0 .76em .9em 2.52em; padding-inline-start: 1.2em; border-left: 1px solid var(--tone); }
   .related li { padding: .6em 0; display: flex; flex-wrap: wrap; column-gap: 1.6em; align-items: baseline; justify-content: space-between; }
-  .related small { font: .88rem/1.7 var(--hand); color: var(--sub); }
+  .related small { font: .84rem/1.7 var(--font-sans); color: var(--sub); }
   .related li + li { border-top: 1px dashed var(--rule); }
-  .related a { font: 1rem/1.7 var(--font-serif); overflow-wrap: anywhere; }
+  .related a { font: 500 1rem/1.7 var(--font-editorial); overflow-wrap: anywhere; }
   @media (forced-colors: active) {
     .original::before { forced-color-adjust: none; background: LinkText; }
   }

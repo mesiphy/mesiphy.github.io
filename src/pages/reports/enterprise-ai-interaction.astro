@@ -1060,7 +1060,6 @@ const updatedLabel = `${updatedDate.getUTCFullYear()} 年 ${updatedDate.getUTCMo
 <style>
   /* 局部变量仅作用于本专题页，不覆盖全局主题 Token */
   .report-page {
-    --font-serif: "Songti SC", STSong, "Noto Serif CJK SC", serif;
     --r-signal: #047857;
     --r-signal-bg: #ecfdf5;
     --r-signal-border: #a7f3d0;
@@ -1115,8 +1114,9 @@ const updatedLabel = `${updatedDate.getUTCFullYear()} 年 ${updatedDate.getUTCMo
     align-items: center;
     gap: 0.5rem 0.8rem;
     margin-bottom: 1.25rem;
-    font-family: var(--font-hand);
-    font-size: 0.92rem;
+    font-family: var(--font-sans);
+    font-weight: 500;
+    font-size: 0.88rem;
   }
 
   .report-crumb a {
@@ -1160,7 +1160,8 @@ const updatedLabel = `${updatedDate.getUTCFullYear()} 年 ${updatedDate.getUTCMo
     padding-bottom: 0.7rem;
     margin-bottom: 0.75rem;
     border-bottom: 1px solid var(--rule-soft);
-    font-family: var(--font-hand);
+    font-family: var(--font-sans);
+    font-weight: 600;
     font-size: 0.84rem;
     color: var(--accent);
   }
@@ -1181,8 +1182,9 @@ const updatedLabel = `${updatedDate.getUTCFullYear()} 年 ${updatedDate.getUTCMo
     display: flex;
     justify-content: space-between;
     align-items: baseline;
-    font-family: var(--font-hand);
+    font-family: var(--font-sans);
     font-size: 0.78rem;
+    font-variant-numeric: tabular-nums;
     color: var(--ink-subtle);
     margin-bottom: 0.35rem;
   }
@@ -1278,7 +1280,7 @@ const updatedLabel = `${updatedDate.getUTCFullYear()} 年 ${updatedDate.getUTCMo
     border-radius: var(--radius-sm);
     background: var(--lake);
     color: var(--paper);
-    font: 1rem/1.5 var(--font-hand);
+    font: 500 0.94rem/1.5 var(--font-sans);
     cursor: pointer;
   }
 
@@ -1298,8 +1300,9 @@ const updatedLabel = `${updatedDate.getUTCFullYear()} 年 ${updatedDate.getUTCMo
     border-radius: var(--radius-sm);
     background: var(--bg-subtle);
     color: var(--ink-soft);
-    font-family: var(--font-hand);
-    font-size: 0.78rem;
+    font-family: var(--font-sans);
+    font-weight: 500;
+    font-size: 0.82rem;
     text-decoration: none;
     cursor: pointer;
   }
@@ -1311,7 +1314,7 @@ const updatedLabel = `${updatedDate.getUTCFullYear()} 年 ${updatedDate.getUTCMo
 
   .sidebar-meta {
     margin: 0.25rem 0 0;
-    font-size: 0.68rem;
+    font-size: 0.75rem;
     line-height: 1.5;
     color: var(--ink-subtle);
   }
@@ -1357,7 +1360,8 @@ const updatedLabel = `${updatedDate.getUTCFullYear()} 年 ${updatedDate.getUTCMo
 
   .report-hero h1 {
     margin: 0 0 0.9rem;
-    font: 400 clamp(2rem, 2.9vw, 2.6rem)/1.36 var(--brush);
+    font: 700 clamp(1.95rem, 2.75vw, 2.45rem)/1.34 var(--font-editorial);
+    letter-spacing: 0.015em;
     color: var(--ink);
   }
 
@@ -1379,7 +1383,7 @@ const updatedLabel = `${updatedDate.getUTCFullYear()} 年 ${updatedDate.getUTCMo
     display: inline-flex;
     align-items: center;
     min-height: 44px;
-    font: 1.08rem/1.5 var(--hand);
+    font: 500 0.94rem/1.5 var(--font-sans);
     color: var(--lake);
   }
   .reading-paths a:hover { color: var(--accent); }
@@ -1399,14 +1403,15 @@ const updatedLabel = `${updatedDate.getUTCFullYear()} 年 ${updatedDate.getUTCMo
   }
 
   .hero-meta-label {
-    font-size: 0.68rem;
-    letter-spacing: 0.06em;
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
     color: var(--sub);
   }
 
   .hero-meta-val {
-    font-size: 0.8rem;
+    font-size: 0.84rem;
     font-weight: 600;
+    font-variant-numeric: tabular-nums;
     line-height: 1.45;
     color: var(--ink);
   }
@@ -1496,7 +1501,8 @@ const updatedLabel = `${updatedDate.getUTCFullYear()} 年 ${updatedDate.getUTCMo
 
   .chapter-header h2 {
     margin: 0;
-    font: 400 clamp(1.82rem, 3vw, 2.3rem)/1.4 var(--brush);
+    font: 700 clamp(1.55rem, 2.3vw, 1.92rem)/1.38 var(--font-editorial);
+    letter-spacing: 0.02em;
     color: var(--ink);
   }
 
@@ -1546,9 +1552,9 @@ const updatedLabel = `${updatedDate.getUTCFullYear()} 年 ${updatedDate.getUTCMo
   }
 
   .callout-label {
-    font-family: var(--font-hand);
-    font-size: 0.82rem;
-    font-weight: 700;
+    font-family: var(--font-sans);
+    font-size: 0.84rem;
+    font-weight: 600;
     color: var(--r-dual);
     margin-bottom: 0.35rem;
   }
@@ -1573,7 +1579,8 @@ const updatedLabel = `${updatedDate.getUTCFullYear()} 年 ${updatedDate.getUTCMo
     align-items: center;
     padding: 0.14rem 0.62rem;
     border-radius: 999px;
-    font-family: var(--font-hand);
+    font-family: var(--font-sans);
+    font-weight: 500;
     font-size: 0.76rem;
     line-height: 1.45;
     max-width: 100%;
@@ -1629,8 +1636,8 @@ const updatedLabel = `${updatedDate.getUTCFullYear()} 年 ${updatedDate.getUTCMo
   .table-wrap th {
     text-align: left;
     padding: 0.7rem 0.75rem;
-    font-family: var(--font-hand);
-    font-weight: 700;
+    font-family: var(--font-sans);
+    font-weight: 600;
     color: var(--ink);
     border-bottom: 1px solid var(--rule);
     white-space: nowrap;
@@ -1651,8 +1658,8 @@ const updatedLabel = `${updatedDate.getUTCFullYear()} 年 ${updatedDate.getUTCMo
     display: none;
     margin: 0.35rem 0 1.2rem !important;
     text-align: center;
-    font-family: var(--font-hand);
-    font-size: 0.75rem !important;
+    font-family: var(--font-sans);
+    font-size: 0.76rem !important;
     color: var(--ink-subtle) !important;
   }
 
@@ -1666,7 +1673,7 @@ const updatedLabel = `${updatedDate.getUTCFullYear()} 年 ${updatedDate.getUTCMo
   }
 
   .filter-label {
-    font-family: var(--font-hand);
+    font-family: var(--font-sans);
     font-size: 0.82rem;
     color: var(--ink-subtle);
     margin-right: 0.25rem;
@@ -1679,8 +1686,9 @@ const updatedLabel = `${updatedDate.getUTCFullYear()} 年 ${updatedDate.getUTCMo
     border: 1px solid var(--rule);
     background: var(--bg);
     color: var(--ink-soft);
-    font-family: var(--font-hand);
-    font-size: 0.8rem;
+    font-family: var(--font-sans);
+    font-weight: 500;
+    font-size: 0.82rem;
     cursor: pointer;
     transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
   }
@@ -1922,14 +1930,15 @@ const updatedLabel = `${updatedDate.getUTCFullYear()} 年 ${updatedDate.getUTCMo
 
   .mobile-toc-eyebrow {
     margin: 0;
-    font-family: var(--font-hand);
-    font-size: 0.75rem;
+    font-family: var(--font-sans);
+    font-weight: 600;
+    font-size: 0.76rem;
     color: var(--accent);
   }
 
   .mobile-toc-head h2 {
     margin: 0;
-    font-family: var(--font-serif);
+    font-family: var(--font-editorial);
     font-size: 1rem;
     font-weight: 600;
   }
@@ -1941,7 +1950,7 @@ const updatedLabel = `${updatedDate.getUTCFullYear()} 年 ${updatedDate.getUTCMo
     border-radius: var(--radius-sm);
     background: var(--bg-subtle);
     color: var(--ink);
-    font-family: var(--font-hand);
+    font-family: var(--font-sans);
     font-size: 0.82rem;
     cursor: pointer;
   }
@@ -2066,7 +2075,7 @@ const updatedLabel = `${updatedDate.getUTCFullYear()} 年 ${updatedDate.getUTCMo
     border-radius: var(--radius-sm);
     background: var(--bg-subtle);
     color: var(--ink);
-    font-family: var(--font-hand);
+    font-family: var(--font-sans);
     font-size: 0.8rem;
     cursor: pointer;
   }
@@ -2087,8 +2096,7 @@ const updatedLabel = `${updatedDate.getUTCFullYear()} 年 ${updatedDate.getUTCMo
     display: block;
     height: auto;
     margin-inline: auto;
-    font-family: 'Atkinson Hyperlegible', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC',
-      sans-serif;
+    font-family: var(--font-sans);
   }
 
   .svg-lb-tip {
@@ -2096,8 +2104,8 @@ const updatedLabel = `${updatedDate.getUTCFullYear()} 年 ${updatedDate.getUTCMo
     padding: 0.45rem 0.9rem;
     border-top: 1px solid var(--rule-soft);
     background: var(--card);
-    font-family: var(--font-hand);
-    font-size: 0.74rem;
+    font-family: var(--font-sans);
+    font-size: 0.76rem;
     color: var(--ink-subtle);
     text-align: center;
   }
