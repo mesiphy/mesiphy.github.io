@@ -34,7 +34,7 @@ Markdown 正文。
 | --- | --- |
 | 卷首与近作 | 在 `src/home.config.ts` 选定 `featured`。每栏自动选取除卷首外的最新文章，可通过 `cardTitle` 和 `cardLead` 单独提供卡片题名与导读。 |
 | 有物卡片 | 编辑 `src/data/projects.ts` 的 `PROJECTS`，摘要、详情页链接和双主题封面同时更新到首页和 `/projects/`。案例正文在 `src/pages/projects/`。 |
-| 行迹 | 在 `src/pages/about.astro` 的 `milestones` 数组中按模板补入真实的 `period`、`title`、`detail`。在 `PUBLIC_EMAIL` 填入可公开的真实邮箱后，联系区会显示邮箱链接与复制按钮。 |
+| 行迹 | 编辑 `src/pages/about.astro` 中的自述与名片简介；在 `src/consts.ts` 的 `PUBLIC_EMAIL` 填入公开邮箱后，名片底部会自动显示默认收起的邮件联系与一键复制按钮。 |
 | 思想星图 | `/graph/` 默认使用构建期 SVG，更新文章日期、栏目或标签即可改变节点或连线。需要手绘图时，以 `knowledge-graph-<栏目slug>.<扩展名>` 放进 `src/assets/graph/`，下次构建会优先展示已有图片。 |
 | 双主题 | 晨雾 Token 在 `src/styles/global.css` 的 `:root`，暮色覆盖值在 `html[data-theme='dusk']`。可用顶栏按钮切换检查。 |
 | 首页湖畔 | 将图片放入 `public/home/`，在 `src/home.config.ts` 更新晨雾组（`coverSceneDesktopImage` / `mobileImage`、`inscriptionImage`、`coverDesktopImage`、`desktopImage`）与暮色星夜组（`nightCoverSceneDesktopImage` / `nightMobileImage`、`nightInscriptionImage`、`nightDesktopImage`）。横竖屏构图与题跋留白在 `src/components/home/Cover.astro` 中调整。 |

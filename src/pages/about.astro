@@ -1,80 +1,18 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import CopyEmail from '../components/CopyEmail.astro';
 import EmailContact from '../components/EmailContact.astro';
-import { CATEGORIES, PUBLIC_EMAIL, SITE_AUTHOR } from '../consts';
+import { CATEGORIES, SITE_AUTHOR } from '../consts';
 import { PROJECTS } from '../data/projects';
-import { enterpriseAI } from '../data/enterprise-ai';
 import { getPosts } from '../lib/posts';
 
 const posts = await getPosts();
-
-const bio = '于技术浪潮与古典哲思的交界处，走出一条我自己的路。';
-const focusTopics = ['哲学与心性', '技术史与 AI', '认知与控制论', '桌面效率工具'];
-
-const principles = [
-  {
-    index: '01',
-    title: '问题先于工具',
-    detail: '先厘清真实痛点与边界，再决定是否需要 AI、用何种形态承载。',
-  },
-  {
-    index: '02',
-    title: '人机各守其位',
-    detail: '让 AI 承担原型探索与样板加速，人牢牢守住架构取舍、上下文质量与最终验收的自主权。',
-  },
-  {
-    index: '03',
-    title: '以物证思',
-    detail: '比起停留在概念推演，更相信把想法做成可运行的器物，在真实摩擦中修正判断。',
-  },
-] as const;
-
-const milestones = [
-  {
-    period: '2026.12',
-    title: `发布《${enterpriseAI.title}》`,
-    detail: '考察企业里的人怎样委派、打断和接手 AI 的工作。做自己的小工具时，也记下了几次写得快、看不明白的经历。',
-    href: enterpriseAI.href,
-    linkLabel: '阅读完整研报',
-  },
-  {
-    period: '2026.11',
-    title: '写下《走出稀缺纪元》，贯通有象三脉',
-    detail: '从数学家和 AI 一起做证明写起，想想我们为什么在意自己是否聪明，机器省下来的时间归谁，以及一个人能不能不靠胜过别人来肯定自己。',
-    href: '/posts/dissolving-the-intelligence-filter/',
-    linkLabel: '阅读卷首长文',
-  },
-  {
-    period: '2026.09',
-    title: '逸扉面板 EffiPanel 优化预览',
-    detail: '将高频的启动、检索和剪贴操作收进一个快捷键可呼出的桌面效率中枢。',
-    href: '/projects/effipanel/',
-    linkLabel: '查看作品',
-  },
-  {
-    period: '2026.08',
-    title: 'LearnBranch 从插件走到桌面',
-    detail: '从 Obsidian 插件演进至 Tauri 桌面应用，把分支追问、人工审核与本地归档串成闭环。',
-    href: '/projects/learnbranch/',
-    linkLabel: '查看案例',
-  },
-  {
-    period: '2026.08',
-    title: '用 Astro 搭建「惚恍」',
-    detail: '给写过的文章和做过的工具留一个自己的地方，并用 Markdown 持续记录。',
-    href: '/posts/',
-    linkLabel: '翻翻有象',
-  },
-  // 过往经历：取消下一行注释，填入真实年月与经历，按时间倒序排列。
-  // { period: 'YYYY.MM', title: '经历名称', detail: '这段经历的具体经过。', href: '', linkLabel: '' },
-];
+const bio = '学工科，翻古书，造器物，记下沿途的思考与困惑。';
 ---
 
 <BaseLayout title="行迹" description={`关于 ${SITE_AUTHOR}：${bio}`} fullWidth>
   <div class="about-page" data-pagefind-body>
-    <section class="about-spread" aria-label="自述与站主档案">
-      <div>
+    <section class="about-spread" aria-label="自述与站主名片">
+      <div class="about-letter">
         <header class="writing-head about-head">
           <p class="eyebrow">关于与自述 · 惚恍手记</p>
           <h1><span class="hand-swipe" aria-hidden="true"></span>行迹</h1>
@@ -82,17 +20,12 @@ const milestones = [
         </header>
 
         <div class="letter-sheet">
-          <span class="letter-seal" aria-hidden="true">手记 · 自述</span>
           <div class="self-portrait">
             <p>你好，我是 <strong>{SITE_AUTHOR}</strong><span class="name-note">（爱迷与思的人）</span>。大学学的工科，得闲时喜欢翻翻古书。</p>
             <p>域名 tzujan.me 中的 tzujan 取「自然」之意。</p>
             <p>
               这座小站取名「惚恍」，典出<cite>《道德经》</cite>第二十一章——在混沌未明的变化深处，辨认「道」的端倪（<strong>有象</strong>），打磨可堪凭依的器物（<strong>有物</strong>）。
             </p>
-            <nav class="contact-links" aria-label="联系方式" data-pagefind-ignore>
-              <EmailContact buttonId="copy-email-intro" />
-              <a href={`https://github.com/${SITE_AUTHOR}`} rel="me external">GitHub ↗</a>
-            </nav>
             <p>AI 给我们带来了什么？</p>
             <p>眼下，我最先想到的是焦虑。</p>
             <p>
@@ -113,7 +46,7 @@ const milestones = [
         </div>
       </div>
 
-      <aside class="dossier-card" aria-label="站主档案卡">
+      <aside class="dossier-card" aria-label="站主名片与联系方式">
         <div class="dossier-identity">
           <img src="/favicon.svg" width="54" height="54" alt="" />
           <div>
@@ -140,96 +73,20 @@ const milestones = [
           </a>
         </div>
 
-        <div class="dossier-focus">
-          <p class="dossier-label">近期琢磨</p>
-          <ul class="focus-tags">
-            {focusTopics.map((topic) => <li>{topic}</li>)}
-          </ul>
-        </div>
-      </aside>
-    </section>
-
-    <section class="about-section" aria-labelledby="principles-heading">
-      <div class="section-head">
-        <span class="section-num" aria-hidden="true">01</span>
-        <h2 id="principles-heading">
-          <span class="hand-swipe" aria-hidden="true"></span>与 AI 共作的方式
-        </h2>
-      </div>
-      <div class="principles">
-        {principles.map(({ index, title, detail }) => (
-          <article class="principle-card">
-            <div class="principle-top">
-              <span class="principle-index" aria-hidden="true">{index}</span>
-              <h3>{title}</h3>
-            </div>
-            <p>{detail}</p>
-          </article>
-        ))}
-      </div>
-    </section>
-
-    <section class="journey-spread" aria-label="行迹时间线与联系方式">
-      <div class="timeline-col">
-        <div class="section-head">
-          <span class="section-num" aria-hidden="true">02</span>
-          <h2>
-            <span class="hand-swipe" aria-hidden="true"></span>行迹时间线
-          </h2>
-        </div>
-        <ol class="timeline">
-          {milestones.map(({ period, title, detail, href, linkLabel }) => (
-            <li>
-              <div class="milestone-card">
-                <div class="milestone-top">
-                  <time datetime={period.replace('.', '-')}>{period}</time>
-                  {href && linkLabel && (
-                    <a class="milestone-link" href={href}>
-                      {linkLabel} →
-                    </a>
-                  )}
-                </div>
-                <h3>{title}</h3>
-                <p>{detail}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
-      </div>
-
-      <aside class="contact-col">
-        <div class="section-head">
-          <span class="section-num" aria-hidden="true">03</span>
-          <h2>
-            <span class="hand-swipe" aria-hidden="true"></span>同行与联系
-          </h2>
-        </div>
-
-        <div class="contact-board" data-pagefind-ignore>
-          <p class="contact-intro">写给未来的自己，也欢迎路过的同行者随便逛逛！如果你对这里的某篇长文、某件小工具或某个未竟的追问有所共鸣，欢迎随时来信交流：</p>
-          <ul class="contact">
-            {PUBLIC_EMAIL && (
-              <li class="contact-email">
-                <span class="email-address">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <rect width="20" height="16" x="2" y="4" rx="2" />
-                    <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
-                  </svg>
-                  <span>{PUBLIC_EMAIL}</span>
-                </span>
-                <CopyEmail />
-              </li>
-            )}
-            <li>
-              <a href={`https://github.com/${SITE_AUTHOR}`} rel="me external">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <div class="dossier-contact" data-pagefind-ignore>
+          <p class="dossier-label">来信与去处</p>
+          <nav class="contact-list" aria-label="联系方式">
+            <EmailContact buttonId="copy-email-about" />
+            <a class="contact-link" href={`https://github.com/${SITE_AUTHOR}`} rel="me external">
+              <span class="contact-link-label">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22" />
                 </svg>
                 <span>GitHub (@{SITE_AUTHOR})</span>
-                <span class="contact-arrow" aria-hidden="true">↗</span>
-              </a>
-            </li>
-          </ul>
+              </span>
+              <span class="contact-arrow" aria-hidden="true">↗</span>
+            </a>
+          </nav>
         </div>
       </aside>
     </section>
@@ -238,36 +95,34 @@ const milestones = [
 
 <style>
   .about-page { max-width: 1120px; margin-inline: auto; overflow-wrap: anywhere; }
-  .about-spread, .journey-spread {
+  .about-spread {
     display: grid;
     grid-template-columns: minmax(0, 1.45fr) minmax(17rem, 1fr);
     align-items: start;
-    gap: clamp(1.6rem, 4vw, 3.2rem);
+    gap: clamp(1.8rem, 4.2vw, 3.5rem);
   }
   .about-head { padding-block: 0; border: 0; }
   .about-head h1 { font: 400 3.06rem/1.25 var(--brush); font-synthesis: none; }
   .about-head .about-motto { margin: .5rem 0 0; font: 400 1.16rem/1.65 var(--hand); font-synthesis-weight: none; color: var(--mid); }
-  .about-section, .journey-spread { margin-top: clamp(2.7rem, 5.5vw, 3.9rem); }
-  .letter-sheet, .dossier-card, .principle-card, .contact-board {
-    background: var(--sheet);
-    border: 1px solid var(--sheet-line);
-    border-radius: 8px 12px 7px 6px;
-    box-shadow: 3px 4px 0 var(--sheet-shadow);
-    padding: clamp(1.12rem, 2.4vw, 1.75rem);
-  }
+
   .letter-sheet {
     margin-top: 1.55rem;
-    background: transparent;
-    box-shadow: none;
-    border-color: transparent;
-    border-top-color: var(--sheet-line);
-    border-radius: 0;
+    padding-top: clamp(1.35rem, 2.6vw, 1.75rem);
+    border-top: 1px solid var(--sheet-line);
   }
+  .self-portrait { font: 1.06rem/1.92 var(--body); }
+  .self-portrait p { margin: 1.12em 0 0; text-wrap: balance; }
+  .self-portrait p:first-child { margin-top: 0; }
+  .self-portrait .name-note, .self-portrait cite, .self-portrait strong { white-space: nowrap; }
+  .self-portrait cite { font-style: normal; }
+  .self-portrait strong { font-weight: 600; }
+  .letter-sign { margin: 1.5rem 0 0; text-align: right; font: italic 500 1.08rem/1.5 var(--font-editorial); color: var(--mid); }
+
   .dossier-card {
     position: relative;
-    border-color: transparent;
-    border-radius: 0;
+    background: var(--sheet);
     box-shadow: inset 0 2px var(--stroke), var(--shadow-card);
+    padding: clamp(1.2rem, 2.5vw, 1.75rem);
   }
   /* 横排时让湖岸落在名片下方的留白，单列时放在署名与名片之间。 */
   @media screen and (forced-colors: none) {
@@ -300,39 +155,8 @@ const milestones = [
       }
     }
   }
-  .letter-seal, .dossier-stamp {
-    display: inline-block;
-    padding: .16rem .56rem;
-    border: 1px solid currentColor;
-    border-radius: 4px 7px 5px 6px;
-    color: var(--accent);
-    font: 600 .86rem/1.4 var(--font-sans);
-    letter-spacing: .04em;
-    transform: rotate(-2deg);
-  }
-  .self-portrait { font: 1.06rem/1.92 var(--body); }
-  .self-portrait p { margin: 1.12em 0 0; text-wrap: balance; }
-  .self-portrait .name-note, .self-portrait cite, .self-portrait strong { white-space: nowrap; }
-  .self-portrait cite { font-style: normal; }
-  .self-portrait strong { font-weight: 600; }
-  .letter-sign { margin: 1rem 0 0; text-align: right; font: italic 500 1.08rem/1.5 var(--font-editorial); color: var(--mid); }
-  .contact-links {
-    position: relative;
-    margin: .8rem 0 1.2rem;
-    padding-block: .25rem;
-    border-block: 1px dashed var(--sheet-line);
-  }
-  .contact-links a:not(:only-child) { position: absolute; inset-block-start: .25rem; inset-inline-end: 0; }
-  .contact-links a, .contact a, .milestone-link {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    color: var(--lake);
-    font: 1rem/1.5 var(--body);
-  }
-  .contact-links a:hover, .contact a:hover, .milestone-link:hover { color: var(--accent); }
 
-  .dossier-identity, .section-head, .principle-top, .milestone-top {
+  .dossier-identity {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -340,56 +164,50 @@ const milestones = [
   }
   .dossier-tag, .dossier-label { margin: 0; color: var(--sub); font: 500 .86rem/1.6 var(--font-sans); letter-spacing: .03em; }
   .dossier-name { font: 400 2rem/1.25 var(--brush); font-synthesis: none; }
-  .dossier-stamp { margin-left: auto; transform: rotate(3deg); }
-  .dossier-bio { margin: 1rem 0; font: 1.06rem/1.65 var(--body); color: var(--mid); }
-  .dossier-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: .8rem 0; border-block: 1px dashed var(--sheet-line); }
+  .dossier-stamp {
+    display: inline-block;
+    margin-left: auto;
+    padding: .16rem .56rem;
+    border: 1px solid currentColor;
+    border-radius: 4px 7px 5px 6px;
+    color: var(--accent);
+    font: 600 .86rem/1.4 var(--font-sans);
+    letter-spacing: .04em;
+    transform: rotate(3deg);
+  }
+  .dossier-bio { margin: 1rem 0; font: 1.02rem/1.7 var(--body); color: var(--mid); text-wrap: balance; }
+
+  .dossier-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: .85rem 0;
+    border-block: 1px dashed var(--sheet-line);
+  }
   .stat-tile { display: grid; text-align: center; text-decoration: none; }
   .stat-tile + .stat-tile { border-left: 1px solid var(--sheet-line); }
   .stat-tile strong { font: 600 1.62rem/1.25 var(--font-editorial); font-variant-numeric: tabular-nums; }
   .stat-tile span { font: .86rem/1.5 var(--font-sans); color: var(--sub); }
-  .dossier-focus { margin-top: 1.25rem; }
-  .focus-tags { display: flex; flex-wrap: wrap; gap: .2rem 1rem; padding: 0; margin: .4rem 0 0; list-style: none; font: 1rem/1.65 var(--body); }
-  .section-head { flex-wrap: nowrap; margin-bottom: 1.23rem; }
-  .section-num, .principle-index { color: var(--lake); font: italic 500 1.04rem/1.4 var(--font-editorial); font-variant-numeric: tabular-nums; }
-  .section-head h2 { font: 400 2.16rem/1.42 var(--brush); font-synthesis: none; }
-  .principles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; }
-  .principle-card h3, .milestone-card h3 { font: 600 1.24rem/1.48 var(--font-editorial); letter-spacing: .02em; }
-  .principle-card p, .milestone-card p, .contact-intro { margin: .6rem 0 0; font-size: 1rem; color: var(--mid); line-height: 1.78; }
-  .timeline { margin: 0; padding: 0; list-style: none; }
-  .timeline li {
-    position: relative;
-    margin-inline-start: .35rem;
-    padding: 0 0 1.9rem 1.45rem;
-    border-inline-start: 1px solid var(--sheet-line);
+
+  .dossier-contact { margin-top: 1.15rem; }
+  .contact-list { display: grid; margin-top: .25rem; }
+  .contact-list :global(details[open]) { padding-bottom: .3rem; }
+  .contact-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .6rem;
+    min-height: 44px;
+    border-top: 1px solid var(--rule-soft);
+    color: var(--lake);
+    font: 1rem/1.5 var(--body);
+    text-decoration: none;
   }
-  .timeline li:last-child { padding-bottom: 0; border-color: transparent; }
-  .timeline li::before {
-    content: '';
-    position: absolute;
-    top: 17px;
-    left: -6px;
-    width: 11px;
-    height: 11px;
-    border: 1px solid var(--lake);
-    background: var(--paper);
-    border-radius: 50%;
-    box-shadow: 0 0 0 3px var(--paper);
-  }
-  .timeline li:first-child::before { background: var(--ember); border-color: var(--ember); }
-  .milestone-top { justify-content: space-between; min-height: 44px; }
-  .milestone-card time { font: italic 500 1.02rem/1.6 var(--font-editorial); font-variant-numeric: tabular-nums; color: var(--sub); }
-  .contact-intro { margin: 0; }
-  .contact { list-style: none; margin: 1rem 0 0; padding: 0; }
-  .contact li { border-top: 1px dashed var(--sheet-line); padding-block: .25rem; }
-  .contact a { display: flex; gap: .6rem; text-decoration: none; }
-  .contact svg { flex: none; }
-  .contact-arrow { margin-left: auto; }
-  .contact-email { display: flex; align-items: center; flex-wrap: wrap; gap: .1rem .75rem; }
-  .email-address { display: flex; align-items: center; gap: .6rem; min-width: 0; }
-  .email-address span { user-select: all; }
+  .contact-link:hover { color: var(--accent); }
+  .contact-link-label { display: inline-flex; align-items: center; gap: .5rem; }
+  .contact-link svg { flex: none; }
+
   @media (max-width: 56rem) {
-    .about-spread, .journey-spread, .principles { grid-template-columns: minmax(0, 1fr); }
+    .about-spread { grid-template-columns: minmax(0, 1fr); }
     .about-head h1 { font-size: 2.24rem; }
-    .section-head h2 { font-size: 1.88rem; }
   }
 </style>

@@ -213,12 +213,11 @@ if (PUBLIC_EMAIL) {
   const hasEmailCopy = (el) => el && text(el).includes(PUBLIC_EMAIL) && [...elements(el)].some(
     (node) => node.tagName === 'button' && 'data-copy-email' in node.props && node.props.value === PUBLIC_EMAIL);
   for (const [label, nodes] of [['首页', outroNodes], ['行迹页', about]]) {
-    const contact = nodes.find((el) => el.tagName === 'details'
+    const contacts = nodes.filter((el) => el.tagName === 'details'
       && el.childNodes.some((child) => child.tagName === 'summary' && text(child).trim() === '邮件联系'));
-    check(contact && !('open' in contact.props) && hasEmailCopy(contact),
-      `${label}邮件联系应默认收起，展开后可查看并复制邮箱`);
+    check(contacts.length === 1 && !('open' in contacts[0].props) && hasEmailCopy(contacts[0]),
+      `${label}应仅保留一处默认收起的邮件联系，展开后可查看并复制邮箱`);
   }
-  check(hasEmailCopy(about.find((el) => hasClass(el, 'contact-email'))), '行迹页联系卡应可查看并复制邮箱');
 }
 
 function collection(name, prefix) {
@@ -259,8 +258,8 @@ if (posts.length) {
   const oldGuide = '/posts/enterprise-ai-interaction-report/';
   check(redirects[oldGuide] === reportPath && !allPosts.some(post => post.path === oldGuide),
     '旧导读地址应仅跳转至完整研报');
-  check(linksFrom('/gewu/').includes(reportPath) && linksFrom('/about/').includes(reportPath),
-    '格物和行迹应直达完整研报');
+  check(linksFrom('/gewu/').includes(reportPath),
+    '格物应直达完整研报');
   check(text(report.find(el => el.tagName === 'h1')).trim() === enterpriseAI.title,
     '研报正文与配置的题名不一致');
   for (const [path, { nodes }] of pages) {

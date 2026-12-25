@@ -31,7 +31,7 @@ npm run check:site # 构建后检查站内链接、索引、订阅、章节与�
 | 加一首歌或修改感想 | `content/music/` | `小写英文-连字符.md`，正文就是感想 |
 | 换首页背景 | `public/home/` | 在 `src/home.config.ts` 设置 `desktopImage` 与 `mobileImage`，裁切由 `Cover.astro` 控制 |
 | 更新首页和有物页的作品卡 | `src/data/projects.ts` | 编辑 `PROJECTS` 的摘要、封面和详情页地址 |
-| 更新行迹与联系方式 | `src/pages/about.astro` | 编辑 `milestones` 或填入真实的 `PUBLIC_EMAIL` |
+| 更新行迹与联系方式 | `src/pages/about.astro` 与 `src/consts.ts` | 编辑自述与简介，或在 `consts.ts` 修改 `PUBLIC_EMAIL` |
 | 换音乐栏目背景 | `src/assets/backgrounds/music-scene.png` | 覆盖同名图片，构建时自动转成 WebP |
 | 换某栏目的脉络图 | `src/assets/graph/` | `knowledge-graph-<栏目slug>.png` |
 | 加图片、附件 | `public/` | 原样拷到站点根目录，正文里写 `/图片名.png` |
@@ -79,7 +79,7 @@ wrangler.jsonc          Cloudflare Workers 静态托管配置
 | 首页 `/` | 第一屏保留完整湖景和题跋。「读有象」定位到 `/#thoughts`，「观有物」定位到 `/#works`，页尾联系区为 `/#outro`。这三个地址均位于首页。顶栏导航和分区标题旁的「全部」链接打开独立页面。 |
 | 有象 `/posts/` | 第一页收录可展开的「卷首与近作」。栏目链接通往格物 · 技术与系统（`/gewu/`）、论世 · 思想与秩序（`/lunshi/`）和观心 · 心性与认知（`/guanxin/`）。各栏目按日期倒序展示，文章详情提供阅读进度、目录及同栏目上下篇。 |
 | 有物 `/projects/` | 卡片来自 `src/data/projects.ts`，标题进入案例，截图打开场景预览。LearnBranch 与逸扉面板的案例正文在 `src/pages/projects/`。 |
-| 行迹 `/about/` | 作者自述、与 AI 共作的方式、公开行迹及联系方式。补充经历时在 `milestones` 中填写年月、标题、详情。填入 `PUBLIC_EMAIL` 后会显示邮箱与复制按钮。 |
+| 行迹 `/about/` | 站主自述、站内足迹统计与联系方式。修改自述请编辑 `src/pages/about.astro`，修改公开邮箱请编辑 `src/consts.ts` 中的 `PUBLIC_EMAIL`。 |
 | 留声 `/music/` | 歌曲卡片、曲目搜索、标签筛选与专辑入口。专辑在 `/music/albums/<id>/`，单曲与感想在 `/music/<id>/`。 |
 | 星图 `/graph/` | 按三脉与共享母题标签浏览文章。星图的维护方式见下文。 |
 
@@ -92,7 +92,7 @@ wrangler.jsonc          Cloudflare Workers 静态托管配置
 ### 卷首与书签
 
 - 修改 `src/home.config.ts` 中的 `featured` 选择已发布文章。卷首失效时取最新一篇，并在构建时给出提示。首页先展示卷首长文，下方是专题研报。三脉近作各取一篇，略过当前卷首。可在 Markdown 开头填写 `cardTitle` 与 `cardLead`。有象第一页保留折叠卷首、章节目录和近作。
-- 首页两张卡片的文案均在 `src/home.config.ts` 中维护。长文按文章 ID 配置 `FEATURED_LEADS`，未填写时沿用 `cardLead` 或 `description`。研报使用 `REPORT_LEAD`，题名、简介与目录由 `src/data/enterprise-ai.ts` 提供。首页、格物与行迹直接链接独立研报，研报不计入文章总数和 RSS。
+- 首页两张卡片的文案均在 `src/home.config.ts` 中维护。长文按文章 ID 配置 `FEATURED_LEADS`，未填写时沿用 `cardLead` 或 `description`。研报使用 `REPORT_LEAD`，题名、简介与目录由 `src/data/enterprise-ai.ts` 提供。首页与格物直接链接独立研报，研报不计入文章总数和 RSS。
 - 目录基于真实二级标题生成。过长的章名可在 `src/lib/reading.ts` 里按文章 ID 和完整标题指定简写。阅读时间取自渲染后的正文，按每分钟约 400 个汉字或 200 个英文词估算。
 - 有目录的文章会在当前标签页的 `sessionStorage` 中分别记录章节。中途离开后，可从有象、栏目、标签列表或文章篇首「接着读」。打开篇名仍从头读，章节直链优先。读完自动清除，也可在篇首手动清除。卷首另在首页显示接读位置，有象第一页会在卷首书签有效时展开推荐。过期锚点不显示，禁用存储不影响目录。
 - 项目平台、状态、截图和场景放在 `src/data/projects.ts`，首页和有物页共用 `WorkCards.astro`。修改公开邮箱请编辑 `src/consts.ts` 中的 `PUBLIC_EMAIL`。
