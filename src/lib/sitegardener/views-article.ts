@@ -38,7 +38,7 @@ export function renderArticleExportBar(
   const blocked = Boolean(options?.blocked);
   return `
     <div class="sg-export-bar" aria-label="落盘导出与 PR 操作栏">
-      <span style="font-family:var(--sg-mono);font-size:11.5px;color:var(--sg-text-muted);margin-right:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+      <span class="sg-export-path" title="${escapeHtml(`${targetPath} · ${revTag}`)}">
         ${escapeHtml(targetPath)} · ${escapeHtml(revTag)}
       </span>
       <button

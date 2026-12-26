@@ -949,12 +949,12 @@ export function renderPaFloatingDrawer(
       }
     </div>`;
 
-  const inboxTabs: ReadonlyArray<{ id: InboxFilterKind; label: string; count?: number }> = [
-    { id: 'all', label: '全部', count: totalActiveCount },
-    { id: 'pending', label: '需拍板', count: pendingProps.length + proactiveHints.length },
-    { id: 'alerts', label: '巡检异常', count: alertProps.length + patrolItems.length },
-    { id: 'reminders', label: '长期提醒', count: activeReminders.length },
-    { id: 'snoozed', label: '已休眠', count: snoozedProps.length + snoozedMemories.length },
+  const inboxTabs: ReadonlyArray<{ id: InboxFilterKind; label: string; title: string; count?: number }> = [
+    { id: 'all', label: '全部', title: '查看全部活跃事项', count: totalActiveCount },
+    { id: 'pending', label: '需拍板', title: '需拍板的巡检建议与脉络呼应', count: pendingProps.length + proactiveHints.length },
+    { id: 'alerts', label: '异常', title: '云端巡检异常与本地高优告警', count: alertProps.length + patrolItems.length },
+    { id: 'reminders', label: '提醒', title: '长期提醒清单', count: activeReminders.length },
+    { id: 'snoozed', label: '休眠', title: '已暂缓休眠事项', count: snoozedProps.length + snoozedMemories.length },
   ];
 
   const renderInboxBody = (): string => {
@@ -1052,6 +1052,7 @@ export function renderPaFloatingDrawer(
             class="sg-inbox-tab ${state.inboxFilter === t.id ? 'is-active' : ''}"
             aria-selected="${state.inboxFilter === t.id}"
             data-inbox-filter="${t.id}"
+            title="${escapeHtml(t.title)}"
           >
             <span>${t.label}</span>
             ${t.count && t.count > 0 ? `<span style="opacity:0.72;">${t.count}</span>` : ''}

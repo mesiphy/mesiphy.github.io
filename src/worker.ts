@@ -4401,7 +4401,7 @@ async function handleSiteGardenerApi(
     '3. category 必须严格属于 ["格物", "论世", "观心"] 之一。',
     '4. 站内链接 /posts/<slug>/ 与 #锚点 必须 100% 源自输入中提供的 siteIndex 真实目录，严禁凭空编造任何站内 URL！',
     '5. 严禁保留旧站主域名 //mesiphy.github.io（但允许合法的 https://github.com/mesiphy/mesiphy.github.io 仓库链接）；严禁删丢正文已有的本地配图 /posts/...；严禁破坏 H2 原有 <span id="..."></span> 锚点与代码块 ``` 闭合。',
-    '6. 当 inlineAnnotations 非空时，bodyEdits 只允许修改用户标注的 quote 所在句段，绝对禁止改动未标注的段落（防 SCOPE_DRIFT）。',
+    '6. 当 inlineAnnotations 非空时，bodyEdits 只允许修改用户标注的 quote 所在句段，绝对禁止改动未标注的段落（防 SCOPE_DRIFT）；若批注仅针对正文句段且人类反馈未要求改写元数据，frontmatterPatch 必须返回 {}，严禁顺手改动 description、cardLead、tags、category 或 draft。',
     '7. bodyEdits 中每条 find 必须逐字复制原文片段，且包含足够上下文使其在原文中唯一命中 1 次！',
     SITE_TASTE_BASELINE,
     `仅返回严格 JSON：{ "summary": "一句修改说明", "frontmatterPatch": { "description": "...", "cardLead": "...", "category": "格物|论世|观心", "updated": "${todayUtcIso}" }, "bodyEdits": [{ "find": "原文唯一片段", "replace": "替换后片段", "reason": "改动原因" }] }（如正文无需修改，bodyEdits 返回 []）。`,

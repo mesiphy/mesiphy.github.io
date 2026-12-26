@@ -12,6 +12,7 @@ import {
   findLegacyDomainUrls,
   formatStandardUnifiedPatch,
   getTodayIsoDate,
+  mergeDefaultLiveReminders,
   mergeRepoLessons,
   parseGuardrailsContractJson,
   parseLessonsMarkdown,
@@ -29,6 +30,7 @@ import {
   DEFAULT_GUARDRAILS,
 } from '../src/lib/sitegardener/sample-site.ts';
 import {
+  isBodyOnlyAnnotationMode,
   parseCustomMarkdown,
   redoProposalWithFeedback,
   runGuardrailStressTest,
@@ -2270,6 +2272,111 @@ test('mergeRepoLessons 无损合入去重 + buildDefaultLiveReminders 提供 3 �
   const reminders = buildDefaultLiveReminders();
   assert.equal(reminders.length, 3);
   assert.ok(reminders.every((r) => r.status === 'active' && Boolean(r.cadence)));
+
+  // 已有用户提醒时无损合入 3 条默认提醒且重复合并幂等
+  const mergedRem1 = mergeDefaultLiveReminders([
+    {
+      id: 'rem-user-1',
+      title: '每次发文前检查是否复用 11 个受控母题标签',
+      cadence: '每次发文前',
+      status: 'active',
+      createdAt: '11:20',
+      source: 'pa',
+    },
+  ]);
+  assert.equal(mergedRem1.addedCount, 3);
+  assert.equal(mergedRem1.reminders.length, 4);
+  assert.equal(mergedRem1.reminders[0].id, 'rem-user-1');
+  const mergedRem2 = mergeDefaultLiveReminders(mergedRem1.reminders);
+  assert.equal(mergedRem2.addedCount, 0);
+  assert.equal(mergedRem2.reminders.length, 4);
+});
+
+test('纯正文划词批注锁定 frontmatter 防顺手改摘要，且入站草稿自动体检保留 draft: true', async () => {
+  const articles = createInitialSampleArticles();
+  const target = articles.find((a) => a.id === 'goal-engineering-draft');
+  assert.ok(target);
+  assert.equal(target.frontmatter.draft, true);
+
+  // 1. 入站草稿体检补丁默认保留 draft: true（不提前改为 false）
+  const scan = runInspectionCycle({
+    cycle: 1,
+    currentDay: 0,
+    articles,
+    guardrails: DEFAULT_GUARDRAILS,
+    lessons: [],
+    memoryLog: [],
+  });
+  const prop = scan.proposals.find((p) => p.articleId === target.id);
+  assert.ok(prop);
+  const latestAttempt = prop.attempts.at(-1);
+  assert.ok(latestAttempt);
+  assert.equal(latestAttempt.proposedFrontmatter.draft, true);
+
+  // 2. 纯正文划词批注判定与 frontmatter 锁定
+  const bodyAnn: InlineAnnotation[] = [
+    {
+      id: 'ann-body-1',
+      articleId: target.id,
+      revisionId: 'v2',
+      locationLabel: '正文第 1 段',
+      quote: '把长期要达到的结果',
+      comment: '把这句改得更平实具体一点',
+    },
+  ];
+  assert.equal(isBodyOnlyAnnotationMode(bodyAnn, ''), true);
+  assert.equal(isBodyOnlyAnnotationMode(bodyAnn, '同时改一下 description 摘要'), false);
+  assert.equal(
+    isBodyOnlyAnnotationMode([{ ...bodyAnn[0], locationLabel: '摘要 description' }], ''),
+    false,
+  );
+
+  const redo = await redoProposalWithFeedback({
+    proposal: prop,
+    article: {
+      ...target,
+      frontmatter: latestAttempt.proposedFrontmatter,
+      body: latestAttempt.proposedBody,
+    },
+    allArticles: articles,
+    guardrails: DEFAULT_GUARDRAILS,
+    lessons: [],
+    maxRetries: 1,
+    userFeedback: '',
+    annotations: bodyAnn,
+    llmConfig: {
+      mode: 'auto',
+      serverAvailable: true,
+      serverProvider: 'openai',
+      serverProviderLabel: 'OpenAI',
+      serverModel: 'gpt-6.3-astra',
+      customApiKey: '',
+      customBaseUrl: '',
+      customModel: '',
+    },
+    cycle: 1,
+    customInvoker: async () => ({
+      ok: true,
+      model: 'gpt-6.3-astra',
+      proposal: {
+        summary: '润色第一段并顺手改摘要',
+        frontmatterPatch: {
+          description: '模型擅自改写的摘要',
+          cardLead: '模型擅自新增的导读',
+        },
+        bodyEdits: [],
+      },
+    }),
+  });
+  assert.equal(redo.newAttempts.length, 1);
+  assert.equal(
+    redo.newAttempts[0].proposedFrontmatter.description,
+    latestAttempt.proposedFrontmatter.description,
+  );
+  assert.equal(
+    redo.newAttempts[0].proposedFrontmatter.cardLead,
+    latestAttempt.proposedFrontmatter.cardLead,
+  );
 });
 
 test('extractCandidateTermsFromRule 保留带空格中英文短语不误拆泛词，且 auditPostStyleHints 精准捕获品味偏离', () => {

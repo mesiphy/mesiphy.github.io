@@ -7,11 +7,11 @@ import type {
   WorkspaceMode,
 } from './types.ts';
 import {
-  buildDefaultLiveReminders,
   computeUnifiedGitDiff,
   countVisibleChars,
   findBannedTerms,
   formatStandardUnifiedPatch,
+  mergeDefaultLiveReminders,
   mergeRepoLessons,
   parseLessonsMarkdown,
   parseMarkdownDocument,
@@ -448,6 +448,7 @@ export function createArticleActions(ctx: AppRuntimeContext): ArticleActions {
     if (wasInbox) {
       art.location = 'published';
       art.filePath = `content/posts/${art.slug}.md`;
+      art.frontmatter.draft = false;
     }
 
     state.appliedRevisionIdByArticle[articleId] = rev.id;
@@ -1440,10 +1441,10 @@ export function createArticleActions(ctx: AppRuntimeContext): ArticleActions {
     }
 
     let addedReminders = 0;
-    if (options?.includeReminders && state.reminders.length === 0) {
-      const defaults = buildDefaultLiveReminders();
-      state.reminders = defaults;
-      addedReminders = defaults.length;
+    if (options?.includeReminders) {
+      const mergedReminders = mergeDefaultLiveReminders(state.reminders);
+      state.reminders = mergedReminders.reminders;
+      addedReminders = mergedReminders.addedCount;
     }
 
     if (addedLessons > 0 || addedReminders > 0) {

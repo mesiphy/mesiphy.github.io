@@ -391,7 +391,10 @@ function buildDeterministicAttempt(params: {
   } else if (!['格物', '论世', '观心'].includes(fm.category)) {
     fm.category = '格物';
   }
-  fm.draft = false;
+  // 入站体检默认保留原草稿状态（draft: true），直到主编点击「采纳并发布上线」或显式指令要求取消草稿态
+  if (userFeedback && /(?:正式发布|取消草稿|draft\s*[:=]\s*false)/i.test(userFeedback)) {
+    fm.draft = false;
+  }
   body = replaceWikiLinksWithRealIndex(body);
   for (const typo of findTypos(body, params.guardrails.knownTypos)) {
     body = body.replaceAll(typo.wrong, typo.right);
@@ -1014,6 +1017,25 @@ export function runInspectionCycle(params: {
   return { proposals, traces, matchedLessonIds: [...matchedLessonIds] };
 }
 
+const FRONTMATTER_ANNOTATION_LOC_RE = /^(?:description|cardLead|title|category|tags|draft|摘要|导读|标题|分类|标签)/i;
+const FRONTMATTER_FEEDBACK_INTENT_RE = /(?:frontmatter|description|cardLead|摘要|导读|标题|title|分类|category|标签|tags|归入「|正式发布|取消草稿|draft)/i;
+
+/** 判断本次修订是否属于「纯正文局部划词批注」：锁定 frontmatter 防止模型顺手改写摘要或导读 */
+export function isBodyOnlyAnnotationMode(
+  annotations?: readonly InlineAnnotation[],
+  userFeedback?: string,
+): boolean {
+  if (!annotations || annotations.length === 0) return false;
+  const hasFrontmatterAnnotation = annotations.some((a) =>
+    FRONTMATTER_ANNOTATION_LOC_RE.test(a.locationLabel.trim()),
+  );
+  if (hasFrontmatterAnnotation) return false;
+  if (userFeedback && FRONTMATTER_FEEDBACK_INTENT_RE.test(userFeedback.trim())) {
+    return false;
+  }
+  return true;
+}
+
 /**
  * 响应「带着意见/批注/新规则重做」：
  * - 使用 Patch-First 局部补丁协议 + 智能窗口切片 + 真实全站索引调用 OpenAI gpt-6.3-astra；
@@ -1137,26 +1159,32 @@ export async function redoProposalWithFeedback(params: {
       }
 
       const patch = apiRes.proposal;
-      const fmPatch = patch.frontmatterPatch ?? {};
-      const nextFm: ArticleFrontmatter = {
-        ...article.frontmatter,
-        tags: Array.isArray(fmPatch.tags) ? [...fmPatch.tags] : [...article.frontmatter.tags],
-        description:
-          typeof fmPatch.description === 'string'
-            ? fmPatch.description
-            : article.frontmatter.description,
-        cardLead:
-          typeof fmPatch.cardLead === 'string' ? fmPatch.cardLead : article.frontmatter.cardLead,
-        category:
-          typeof fmPatch.category === 'string' ? fmPatch.category : article.frontmatter.category,
-        updated:
-          typeof fmPatch.updated === 'string'
-            ? fmPatch.updated
-            : article.location === 'published'
-              ? getTodayIsoDate()
-              : article.frontmatter.updated,
-        draft: typeof fmPatch.draft === 'boolean' ? fmPatch.draft : article.frontmatter.draft,
-      };
+      const lockFrontmatter = isBodyOnlyAnnotationMode(annotations, userFeedback);
+      const fmPatch = lockFrontmatter ? {} : (patch.frontmatterPatch ?? {});
+      const nextFm: ArticleFrontmatter = lockFrontmatter
+        ? {
+            ...article.frontmatter,
+            tags: [...article.frontmatter.tags],
+          }
+        : {
+            ...article.frontmatter,
+            tags: Array.isArray(fmPatch.tags) ? [...fmPatch.tags] : [...article.frontmatter.tags],
+            description:
+              typeof fmPatch.description === 'string'
+                ? fmPatch.description
+                : article.frontmatter.description,
+            cardLead:
+              typeof fmPatch.cardLead === 'string' ? fmPatch.cardLead : article.frontmatter.cardLead,
+            category:
+              typeof fmPatch.category === 'string' ? fmPatch.category : article.frontmatter.category,
+            updated:
+              typeof fmPatch.updated === 'string'
+                ? fmPatch.updated
+                : article.location === 'published'
+                  ? getTodayIsoDate()
+                  : article.frontmatter.updated,
+            draft: typeof fmPatch.draft === 'boolean' ? fmPatch.draft : article.frontmatter.draft,
+          };
 
       // 优先执行 Patch-First 局部替换；若模型未提供 bodyEdits 且正文无改动则保持原稿不动
       let nextBody = article.body;

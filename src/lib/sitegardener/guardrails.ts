@@ -1736,6 +1736,27 @@ export function buildDefaultLiveReminders(): LongTermReminder[] {
   ];
 }
 
+/** 将纯净主站语料模式的 3 条默认发布前提醒无损合入当前提醒列表（按 ID 与规范化标题去重，保留用户已建提醒） */
+export function mergeDefaultLiveReminders(
+  existing: readonly LongTermReminder[],
+): { reminders: LongTermReminder[]; addedCount: number } {
+  const result = existing.map((item) => ({ ...item }));
+  const existingIds = new Set(result.map((r) => r.id));
+  const existingTitles = new Set(result.map((r) => r.title.replace(/\s+/g, ' ').trim()));
+  let addedCount = 0;
+
+  for (const def of buildDefaultLiveReminders()) {
+    const normTitle = def.title.replace(/\s+/g, ' ').trim();
+    if (existingIds.has(def.id) || existingTitles.has(normTitle)) continue;
+    result.push({ ...def });
+    existingIds.add(def.id);
+    existingTitles.add(normTitle);
+    addedCount += 1;
+  }
+
+  return { reminders: result, addedCount };
+}
+
 export interface StyleAuditHint {
   code:
     | 'STYLE_UNCONTROLLED_TAG'
