@@ -100,6 +100,12 @@ import {
   buildUpstreamResponsesBody,
   buildUpstreamStreamBody,
   convertToolCallToActionCard,
+  getEnabledPaResponsesTools,
+  getEnabledPaStreamTools,
+  normalizeDisabledTools,
+  PA_ACTION_CARD_TOOLS,
+  PA_CLIENT_READ_TOOLS,
+  PA_STREAM_TOOLS,
   resolveActorContext,
   shouldUseResponsesApiForStream,
   signHmacPayload,
@@ -107,6 +113,11 @@ import {
   verifyHmacSignature,
   type WorkerEnv,
 } from '../src/worker.ts';
+import {
+  PA_FORBIDDEN_CAPABILITIES,
+  PA_L2_TOOL_NAMES,
+  PA_TOOL_REGISTRY,
+} from '../src/lib/sitegardener/pa-tools-registry.ts';
 import type {
   ArticleRevision,
   InlineAnnotation,
@@ -2548,4 +2559,99 @@ test('Worker 流式工具兼容 omitReasoningEffort 与离线 PA 卡片标题避
   const openAction = offlineBrief.actions.find((a) => a.kind === 'open_article');
   assert.ok(openAction);
   assert.ok(!openAction.label.includes('发布前复核：《'), `卡片标题不应出现嵌套书名号：${openAction.label}`);
+});
+
+test('PA 工具与权限单一真源注册表：18 项工具互斥分层、disabledTools 端到端裁切与离线过滤', () => {
+  // 1. 共享注册表与 Worker 导出严格一致（L0:5 / L1:4 / L2:9 / L3:4）
+  assert.equal(PA_TOOL_REGISTRY.length, 18);
+  assert.equal(PA_STREAM_TOOLS.length, 18);
+  assert.equal(PA_TOOL_REGISTRY.filter((t) => t.tier === 'L0').length, 5);
+  assert.equal(PA_TOOL_REGISTRY.filter((t) => t.tier === 'L1').length, 4);
+  assert.equal(PA_TOOL_REGISTRY.filter((t) => t.tier === 'L2').length, 9);
+  assert.equal(PA_FORBIDDEN_CAPABILITIES.length, 4);
+  assert.equal(Object.keys(PA_CLIENT_READ_TOOLS).length, 9);
+  assert.equal(PA_ACTION_CARD_TOOLS.size, 9);
+
+  // 2. normalizeDisabledTools 过滤非法/越权名称并去重
+  const normalized = normalizeDisabledTools([
+    'add_reminder',
+    'exec_shell',
+    'add_reminder',
+    'read_article_section',
+    'non_existent',
+  ]);
+  assert.deepEqual(normalized, ['read_article_section', 'add_reminder']);
+
+  // 3. 上游 Chat Completions 与 Responses API 均严格过滤已禁用工具
+  const filteredStream = getEnabledPaStreamTools(['add_reminder', 'read_article_section']);
+  assert.equal(filteredStream.length, 16);
+  assert.equal(filteredStream.some((t) => t.function.name === 'add_reminder'), false);
+  assert.equal(filteredStream.some((t) => t.function.name === 'read_article_section'), false);
+
+  const filteredResponses = getEnabledPaResponsesTools(PA_L2_TOOL_NAMES);
+  assert.equal(filteredResponses.length, 9);
+  assert.equal(filteredResponses.some((t) => PA_ACTION_CARD_TOOLS.has(t.name)), false);
+
+  const responsesWithDisabled = buildUpstreamResponsesBody({
+    model: 'gpt-6.3-astra',
+    effort: 'low',
+    maxTokens: 2048,
+    allowTools: true,
+    disabledTools: ['add_reminder'],
+    messages: [{ role: 'user', content: '帮我加一条提醒' }],
+  });
+  const respTools = responsesWithDisabled.tools as Array<{ name: string }>;
+  assert.equal(respTools.length, 17);
+  assert.equal(respTools.some((t) => t.name === 'add_reminder'), false);
+
+  // 全禁 18 项工具时，上游请求体不包含 tools / tool_choice
+  const allDisabledBody = buildUpstreamStreamBody({
+    model: 'gpt-6.3-astra',
+    effort: 'low',
+    maxTokens: 2048,
+    allowTools: true,
+    disabledTools: PA_TOOL_REGISTRY.map((t) => t.name),
+    messages: [{ role: 'user', content: '查状态' }],
+  });
+  assert.equal('tools' in allDisabledBody, false);
+  assert.equal('tool_choice' in allDisabledBody, false);
+
+  // 4. 离线 PA 同样遵守 disabledTools，屏蔽被禁用的 L2 审批卡
+  const articles = createInitialSampleArticles();
+  const scan = runInspectionCycle({
+    cycle: 1,
+    currentDay: 0,
+    articles,
+    guardrails: DEFAULT_GUARDRAILS,
+    lessons: [],
+    memoryLog: [],
+  });
+  const offlineBlocked = buildOfflinePaResponse({
+    message: '提醒我每次发文前检查标签',
+    command: null,
+    history: [],
+    cycle: 1,
+    currentDay: 0,
+    goal: DEFAULT_GOAL_SPEC,
+    guardrails: DEFAULT_GUARDRAILS,
+    articles,
+    proposals: scan.proposals,
+    lessons: [],
+    memoryLog: [],
+    reminders: [],
+    crossPostReports: {},
+    disabledTools: ['add_reminder'],
+    llmConfig: {
+      mode: 'offline',
+      serverAvailable: false,
+      serverProvider: 'offline',
+      serverProviderLabel: '本地规则引擎',
+      serverModel: 'deterministic-engine',
+      customApiKey: '',
+      customBaseUrl: '',
+      customModel: '',
+    },
+  });
+  assert.equal(offlineBlocked.actions.length, 0);
+  assert.ok(offlineBlocked.reply.includes('工具与权限'));
 });

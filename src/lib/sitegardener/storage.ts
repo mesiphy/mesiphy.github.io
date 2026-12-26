@@ -61,6 +61,7 @@ export interface HarnessCheckpoint {
   paDrawerOpen?: boolean;
   workspaceMode?: WorkspaceMode;
   includeDemoDrafts?: boolean;
+  disabledPaTools?: string[];
   paSessions?: PaChatSession[];
   activePaSessionId?: string;
   lastPatrolAt?: string;

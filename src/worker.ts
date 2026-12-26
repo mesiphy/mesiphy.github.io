@@ -1,3 +1,21 @@
+import {
+  getEnabledPaResponsesTools,
+  getEnabledPaStreamTools,
+  normalizeDisabledTools,
+  PA_ACTION_CARD_TOOLS,
+  PA_CLIENT_READ_TOOLS,
+  PA_STREAM_TOOLS,
+} from './lib/sitegardener/pa-tools-registry.ts';
+
+export {
+  getEnabledPaResponsesTools,
+  getEnabledPaStreamTools,
+  normalizeDisabledTools,
+  PA_ACTION_CARD_TOOLS,
+  PA_CLIENT_READ_TOOLS,
+  PA_STREAM_TOOLS,
+};
+
 export interface AssetsFetcher {
   fetch(input: Request | URL | string, init?: RequestInit): Promise<Response>;
 }
@@ -239,6 +257,8 @@ export interface PaChatStreamRequestPayload {
   siteSnapshot?: Record<string, unknown>;
   toolRound?: number;
   effort?: 'low' | 'medium' | 'high';
+  /** 站主在工作台「工具与权限」中按工具禁用的工具名列表（服务端严格过滤且二次拦截） */
+  disabledTools?: string[];
 }
 
 export interface DraftPrFileInput {
@@ -344,347 +364,7 @@ const MAX_DELETE_BODY_BYTES = 16_000;
 const ipHits = new Map<string, number[]>();
 const textEncoder = new TextEncoder();
 
-/** L0 只读检索与 L1 专项分析工具元数据（由前端本地执行后回传续流） */
-export const PA_CLIENT_READ_TOOLS: Readonly<
-  Record<string, { tier: 'L0' | 'L1'; label: string }>
-> = {
-  read_article_section: { tier: 'L0', label: '读取文章章节' },
-  search_site_posts: { tier: 'L0', label: '检索站内文章' },
-  get_site_health: { tier: 'L0', label: '获取站点健康度' },
-  list_proposals: { tier: 'L0', label: '查询巡检提案' },
-  get_article_reports: { tier: 'L0', label: '读取文章审校报告' },
-  run_ai_slop_review: { tier: 'L1', label: '运行 AI 痕迹检测' },
-  run_publish_review: { tier: 'L1', label: '运行发布前复核' },
-  run_cross_post_check: { tier: 'L1', label: '运行跨篇对照' },
-  run_rule_regression: { tier: 'L1', label: '运行规则黄金回归' },
-};
-
-/** L2 写操作工具白名单（绝不静默执行，转为待审批动作卡片 PaActionCard 下发前端） */
-export const PA_ACTION_CARD_TOOLS = new Set<PaStreamActionCard['kind']>([
-  'propose_article_patch',
-  'create_draft_skeleton',
-  'prepare_draft_pr',
-  'add_reminder',
-  'complete_reminder',
-  'propose_lesson',
-  'snooze_proposal',
-  'open_article',
-  'rescan_site',
-]);
-
-/** 标准 OpenAI-compatible 工具定义列表（覆盖 L0 只读、L1 专项分析、L2 受控审批写入） */
-export const PA_STREAM_TOOLS = [
-  // L0 只读工具
-  {
-    type: 'function',
-    function: {
-      name: 'read_article_section',
-      description: '读取指定文章的元数据与正文指定章节（L0 只读）。回答文章具体内容前应先调用此工具核对原句。',
-      parameters: {
-        type: 'object',
-        properties: {
-          articleId: { type: 'string', description: '文章 ID（优先使用 siteSnapshot 中的真实 id）' },
-          slug: { type: 'string', description: '可选文章 slug，当不知道 articleId 时可用' },
-          heading: { type: 'string', description: '可选章节标题或关键词，用于定位局部段落' },
-          maxChars: { type: 'number', description: '返回最大字符数，默认 1800' },
-        },
-      },
-    },
-  },
-  {
-    type: 'function',
-    function: {
-      name: 'search_site_posts',
-      description: '按关键词、栏目或发布位置检索全站文章与草稿（L0 只读）。',
-      parameters: {
-        type: 'object',
-        properties: {
-          query: { type: 'string', description: '检索关键词或主题词' },
-          category: { type: 'string', enum: ['格物', '论世', '观心'], description: '可选栏目筛选' },
-          location: { type: 'string', enum: ['published', 'inbox', 'all'], description: '发布状态筛选' },
-          limit: { type: 'number', description: '最多返回条数，默认 6' },
-        },
-        required: ['query'],
-      },
-    },
-  },
-  {
-    type: 'function',
-    function: {
-      name: 'get_site_health',
-      description: '实时获取全站健康度评分与各类问题统计（L0 只读）。',
-      parameters: {
-        type: 'object',
-        properties: {
-          includeIssues: { type: 'boolean', description: '是否附带具体问题清单，默认 true' },
-        },
-      },
-    },
-  },
-  {
-    type: 'function',
-    function: {
-      name: 'list_proposals',
-      description: '查询当前周期的巡检提案列表及其护栏与处理状态（L0 只读）。',
-      parameters: {
-        type: 'object',
-        properties: {
-          status: {
-            type: 'string',
-            enum: ['pending', 'approved', 'snoozed', 'dismissed', 'circuit-broken', 'all'],
-            description: '提案状态筛选，默认 pending',
-          },
-          articleId: { type: 'string', description: '可选按文章 ID 筛选' },
-        },
-      },
-    },
-  },
-  {
-    type: 'function',
-    function: {
-      name: 'get_article_reports',
-      description: '读取指定文章已缓存的发布前复核、AI 痕迹检测与跨篇对照报告（L0 只读）。',
-      parameters: {
-        type: 'object',
-        properties: {
-          articleId: { type: 'string', description: '真实文章 ID' },
-          reportType: {
-            type: 'string',
-            enum: ['all', 'publish', 'slop', 'crosspost'],
-            description: '报告类型，默认 all',
-          },
-        },
-        required: ['articleId'],
-      },
-    },
-  },
-  // L1 专项分析工具
-  {
-    type: 'function',
-    function: {
-      name: 'run_ai_slop_review',
-      description: '对指定文章执行上下文隔离的 AI 痕迹检测，仅标出模板化原句与理由，不改写正文（L1 专项分析）。',
-      parameters: {
-        type: 'object',
-        properties: {
-          articleId: { type: 'string', description: '待检文章 ID' },
-        },
-        required: ['articleId'],
-      },
-    },
-  },
-  {
-    type: 'function',
-    function: {
-      name: 'run_publish_review',
-      description: '对指定文章执行发布前内容完整性与规范复核（L1 专项分析）。',
-      parameters: {
-        type: 'object',
-        properties: {
-          articleId: { type: 'string', description: '待复核文章 ID' },
-        },
-        required: ['articleId'],
-      },
-    },
-  },
-  {
-    type: 'function',
-    function: {
-      name: 'run_cross_post_check',
-      description: '将指定文章与过往已发布旧文进行观点演进、张力与双向关联对照（L1 专项分析）。',
-      parameters: {
-        type: 'object',
-        properties: {
-          articleId: { type: 'string', description: '待对照文章 ID' },
-        },
-        required: ['articleId'],
-      },
-    },
-  },
-  {
-    type: 'function',
-    function: {
-      name: 'run_rule_regression',
-      description: '对候选写作规则在作者已发布真实旧文上执行黄金回归校验，检查误伤与规则冲突（L1 专项分析）。',
-      parameters: {
-        type: 'object',
-        properties: {
-          candidateRule: { type: 'string', description: '待检验的候选规则文本' },
-          scope: {
-            type: 'string',
-            enum: ['global', 'voice-polish', 'link-integrity', 'metadata-schema', 'inbox-promotion'],
-            description: '规则作用域，默认 global',
-          },
-        },
-        required: ['candidateRule'],
-      },
-    },
-  },
-  // L2 受控写动作审批工具（转为审批卡片，绝不静默写入）
-  {
-    type: 'function',
-    function: {
-      name: 'propose_article_patch',
-      description: '生成局部修订补丁审批卡，待站主确认后再由 Patch-First 管线与护栏执行修改（L2 需审批）。',
-      parameters: {
-        type: 'object',
-        properties: {
-          articleId: { type: 'string', description: '目标文章真实 ID' },
-          instruction: { type: 'string', description: '明确的局部修改指令与约束' },
-          label: { type: 'string', description: '简短按钮标题（12 字内）' },
-          detail: { type: 'string', description: '一句话说明修订范围与效果' },
-        },
-        required: ['articleId', 'instruction'],
-      },
-    },
-  },
-  {
-    type: 'function',
-    function: {
-      name: 'create_draft_skeleton',
-      description: '提议在 Inbox 新建一篇草稿骨架，生成待审批卡片（L2 需审批）。',
-      parameters: {
-        type: 'object',
-        properties: {
-          draftTitle: { type: 'string', description: '草稿标题' },
-          draftCategory: { type: 'string', enum: ['格物', '论世', '观心'], description: '所属栏目' },
-          draftOutline: {
-            type: 'array',
-            items: { type: 'string' },
-            description: '章节提纲列表（2~6 条）',
-          },
-          label: { type: 'string', description: '简短按钮标题（12 字内）' },
-          detail: { type: 'string', description: '一句话说明草稿定位' },
-        },
-        required: ['draftTitle', 'draftCategory', 'draftOutline'],
-      },
-    },
-  },
-  {
-    type: 'function',
-    function: {
-      name: 'prepare_draft_pr',
-      description: '提议将当前文章或规则修订打包准备 GitHub Draft PR（支持预演或受控创建，L2 需审批）。',
-      parameters: {
-        type: 'object',
-        properties: {
-          articleId: { type: 'string', description: '可选指定目标文章 ID' },
-          prTitle: { type: 'string', description: '建议的 Draft PR 标题' },
-          label: { type: 'string', description: '简短按钮标题（12 字内）' },
-          detail: { type: 'string', description: '一句话说明 PR 包含的改动' },
-        },
-      },
-    },
-  },
-  {
-    type: 'function',
-    function: {
-      name: 'add_reminder',
-      description: '提议新增长期提醒事项并加入右侧提醒清单（L2 需审批）。',
-      parameters: {
-        type: 'object',
-        properties: {
-          reminderTitle: { type: 'string', description: '清晰简洁的提醒事项' },
-          reminderCadence: { type: 'string', description: '提醒节奏，如 每次发文前 / 下周复盘 / 长期关注' },
-          articleId: { type: 'string', description: '可选关联文章 ID' },
-          label: { type: 'string', description: '简短按钮标题（12 字内）' },
-          detail: { type: 'string', description: '一句话说明' },
-        },
-        required: ['reminderTitle'],
-      },
-    },
-  },
-  {
-    type: 'function',
-    function: {
-      name: 'complete_reminder',
-      description: '提议将某条已有长期提醒标记为已完成（L2 需审批）。',
-      parameters: {
-        type: 'object',
-        properties: {
-          reminderId: { type: 'string', description: '必须来自站点快照的真实 reminderId' },
-          label: { type: 'string', description: '简短按钮标题（12 字内）' },
-          detail: { type: 'string', description: '一句话说明' },
-        },
-        required: ['reminderId'],
-      },
-    },
-  },
-  {
-    type: 'function',
-    function: {
-      name: 'propose_lesson',
-      description: '提议沉淀一条写作偏好或审校规则到 LESSONS.md，前端将经黄金回归后写入（L2 需审批）。',
-      parameters: {
-        type: 'object',
-        properties: {
-          lessonRule: { type: 'string', description: '清晰可执行的规则表述' },
-          lessonScope: {
-            type: 'string',
-            enum: ['global', 'voice-polish', 'link-integrity', 'metadata-schema', 'inbox-promotion'],
-            description: '规则作用域，默认 global',
-          },
-          label: { type: 'string', description: '简短按钮标题（12 字内）' },
-          detail: { type: 'string', description: '一句话说明' },
-        },
-        required: ['lessonRule'],
-      },
-    },
-  },
-  {
-    type: 'function',
-    function: {
-      name: 'snooze_proposal',
-      description: '提议暂缓某条巡检提案并写入冷却记忆（L2 需审批）。',
-      parameters: {
-        type: 'object',
-        properties: {
-          proposalArticleId: { type: 'string', description: '提案对应的真实 articleId' },
-          snoozeDays: { type: 'number', description: '暂缓天数，通常为 7 或 14' },
-          snoozeReason: { type: 'string', description: '简短暂缓原因' },
-          label: { type: 'string', description: '简短按钮标题（12 字内）' },
-          detail: { type: 'string', description: '一句话说明' },
-        },
-        required: ['proposalArticleId'],
-      },
-    },
-  },
-  {
-    type: 'function',
-    function: {
-      name: 'open_article',
-      description: '提议跳转到指定文章工作区及对应标签页查看修订或报告（L2 需审批）。',
-      parameters: {
-        type: 'object',
-        properties: {
-          articleId: { type: 'string', description: '真实 articleId' },
-          articleTab: {
-            type: 'string',
-            enum: ['diff', 'edit', 'preview', 'slop', 'crosspost'],
-            description: '目标标签页，默认 diff',
-          },
-          label: { type: 'string', description: '简短按钮标题（12 字内）' },
-          detail: { type: 'string', description: '一句话说明' },
-        },
-        required: ['articleId'],
-      },
-    },
-  },
-  {
-    type: 'function',
-    function: {
-      name: 'rescan_site',
-      description: '提议立即重新扫描全站线上文章与草稿（L2 需审批）。',
-      parameters: {
-        type: 'object',
-        properties: {
-          label: { type: 'string', description: '简短按钮标题（12 字内）' },
-          detail: { type: 'string', description: '一句话说明' },
-        },
-      },
-    },
-  },
-] as const;
+// PA_CLIENT_READ_TOOLS / PA_ACTION_CARD_TOOLS / PA_STREAM_TOOLS 由 ./lib/sitegardener/pa-tools-registry.ts 单一真源导入并导出
 
 function jsonResponse(payload: unknown, status = 200): Response {
   return new Response(JSON.stringify(payload), {
@@ -1277,6 +957,7 @@ export function buildUpstreamStreamBody(params: {
   includeStreamOptions?: boolean;
   allowTools?: boolean;
   omitReasoningEffort?: boolean;
+  disabledTools?: readonly string[];
 }): Record<string, unknown> {
   const {
     model,
@@ -1286,6 +967,7 @@ export function buildUpstreamStreamBody(params: {
     includeStreamOptions = true,
     allowTools = true,
     omitReasoningEffort = false,
+    disabledTools,
   } = params;
 
   const base: Record<string, unknown> = {
@@ -1299,8 +981,11 @@ export function buildUpstreamStreamBody(params: {
   }
 
   if (allowTools) {
-    base.tools = PA_STREAM_TOOLS;
-    base.tool_choice = 'auto';
+    const enabledTools = getEnabledPaStreamTools(disabledTools);
+    if (enabledTools.length > 0) {
+      base.tools = enabledTools;
+      base.tool_choice = 'auto';
+    }
   }
 
   if (isReasoningModel(model)) {
@@ -1339,8 +1024,9 @@ export function buildUpstreamResponsesBody(params: {
   effort: 'low' | 'medium' | 'high';
   maxTokens: number;
   allowTools?: boolean;
+  disabledTools?: readonly string[];
 }): Record<string, unknown> {
-  const { model, messages, effort, maxTokens, allowTools = true } = params;
+  const { model, messages, effort, maxTokens, allowTools = true, disabledTools } = params;
   const instructionParts: string[] = [];
   const input: Array<Record<string, unknown>> = [];
 
@@ -1411,13 +1097,11 @@ export function buildUpstreamResponsesBody(params: {
     body.reasoning = { effort };
   }
   if (allowTools) {
-    body.tools = PA_STREAM_TOOLS.map((t) => ({
-      type: 'function',
-      name: t.function.name,
-      description: t.function.description,
-      parameters: t.function.parameters,
-    }));
-    body.tool_choice = 'auto';
+    const enabledTools = getEnabledPaResponsesTools(disabledTools);
+    if (enabledTools.length > 0) {
+      body.tools = enabledTools;
+      body.tool_choice = 'auto';
+    }
   }
   return body;
 }
@@ -1604,7 +1288,10 @@ function encodeSseEvent(event: string, data: unknown): Uint8Array {
   return textEncoder.encode(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
 }
 
-function buildPaStreamSystemPrompt(siteSnapshot?: Record<string, unknown>): string {
+function buildPaStreamSystemPrompt(
+  siteSnapshot?: Record<string, unknown>,
+  disabledTools?: readonly string[],
+): string {
   const lines = [
     '你是个人博客「惚恍 (tzujan.me)」的私人站点维护助手（站点 PA / SiteGardener）。',
     '沟通风格：平实、克制、直奔重点，不使用 Emoji、公关套话或空泛感叹号；给出清晰可落地的结论。',
@@ -1618,6 +1305,13 @@ function buildPaStreamSystemPrompt(siteSnapshot?: Record<string, unknown>): stri
     SITE_TASTE_BASELINE,
   ];
 
+  const normalizedDisabled = normalizeDisabledTools(disabledTools);
+  if (normalizedDisabled.length > 0) {
+    lines.push(
+      `\n当前站主在「演进与规则 → 工具与权限」中禁用了以下工具：${normalizedDisabled.join('、')}。严禁调用或声称已执行这些已禁用工具；若任务需要用到它们，请如实告知站主该能力目前处于禁用状态，可在「演进与规则 → 工具与权限」中按需重新开启。`,
+    );
+  }
+
   if (siteSnapshot && Object.keys(siteSnapshot).length > 0) {
     lines.push('\n当前站点实时快照（供路由与引用，具体正文请按需调用工具读取）：');
     lines.push(JSON.stringify(siteSnapshot));
@@ -1627,8 +1321,9 @@ function buildPaStreamSystemPrompt(siteSnapshot?: Record<string, unknown>): stri
 
 function buildPaStreamUpstreamMessages(
   payload: PaChatStreamRequestPayload,
+  disabledTools?: readonly string[],
 ): Array<Record<string, unknown>> {
-  const systemPrompt = buildPaStreamSystemPrompt(payload.siteSnapshot);
+  const systemPrompt = buildPaStreamSystemPrompt(payload.siteSnapshot, disabledTools);
   const out: Array<Record<string, unknown>> = [{ role: 'system', content: systemPrompt }];
 
   // 多轮 Client-Driven Tool Calling 续流模式：规范化透传完整 messages，切片后清理头部及孤立 tool 消息保证配对完整
@@ -1757,8 +1452,10 @@ async function handlePaChatStream(
     typeof payload.toolRound === 'number' && Number.isFinite(payload.toolRound)
       ? Math.max(0, Math.floor(payload.toolRound))
       : 0;
-  const allowTools = toolRound < MAX_TOOL_ROUNDS;
-  const messages = buildPaStreamUpstreamMessages(payload);
+  const disabledTools = normalizeDisabledTools(payload.disabledTools);
+  const disabledToolSet = new Set(disabledTools);
+  const allowTools = toolRound < MAX_TOOL_ROUNDS && getEnabledPaStreamTools(disabledTools).length > 0;
+  const messages = buildPaStreamUpstreamMessages(payload, disabledTools);
   const effort: 'low' | 'medium' | 'high' =
     payload.effort === 'high' || payload.effort === 'medium' || payload.effort === 'low'
       ? payload.effort
@@ -1806,6 +1503,7 @@ async function handlePaChatStream(
               effort,
               maxTokens: 4096,
               allowTools,
+              disabledTools,
             })
           : buildUpstreamStreamBody({
               model: activeCfg.model,
@@ -1815,6 +1513,7 @@ async function handlePaChatStream(
               includeStreamOptions,
               allowTools,
               omitReasoningEffort,
+              disabledTools,
             });
       return await fetchUpstreamStreamOnce({
         baseUrl: activeCfg.baseUrl,
@@ -2182,7 +1881,7 @@ async function handlePaChatStream(
 
     for (const tc of sortedTools) {
       const toolName = tc.name.trim();
-      if (!toolName) continue;
+      if (!toolName || disabledToolSet.has(toolName)) continue;
       const trimmedArgs = tc.arguments.trim();
       let parsedArgs: Record<string, unknown> = {};
       if (trimmedArgs.length > 0) {

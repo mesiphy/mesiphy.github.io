@@ -12,6 +12,14 @@ import {
 import { detectProactiveCrossPostHints } from './cross-post.ts';
 import type { DraftPrStatusInfo } from './pa-assistant.ts';
 import {
+  getEnabledPaStreamTools,
+  normalizeDisabledTools,
+  PA_FORBIDDEN_CAPABILITIES,
+  PA_L2_TOOL_NAMES,
+  PA_TOOL_REGISTRY,
+  type PaToolSpec,
+} from './pa-tools-registry.ts';
+import {
   formatTokenCount,
   formatUsageClock,
   loadAiUsageStore,
@@ -1428,6 +1436,23 @@ export function renderGoalOverview(state: AppState): string {
                       <span class="sg-pa-cmd-slash">/</span>
                       <span>命令</span>
                     </button>
+                    ${(() => {
+                      const totalTools = PA_TOOL_REGISTRY.length;
+                      const disabledCount = normalizeDisabledTools(state.disabledPaTools).length;
+                      const enabledCount = totalTools - disabledCount;
+                      return `<button
+                        type="button"
+                        class="sg-pa-tools-pill ${disabledCount > 0 ? 'has-disabled' : ''}"
+                        data-action="open-pa-tools"
+                        title="${
+                          disabledCount > 0
+                            ? `当前启用 ${enabledCount}/${totalTools} 项 PA 工具（已禁用 ${disabledCount} 项），点击前往管理开关与权限分层`
+                            : `查看或按项开关站点 PA 装配的 ${totalTools} 项工具与权限分层`
+                        }"
+                      >
+                        <span>工具 ${enabledCount}/${totalTools}</span>
+                      </button>`;
+                    })()}
                     ${
                       state.paMessages.length > 0
                         ? `<button type="button" class="sg-link-btn" style="font-size:12px;" data-action="clear-pa-chat" ${state.paBusy ? 'disabled' : ''}>清空对话</button>`
@@ -1489,8 +1514,16 @@ export function renderGoalOverview(state: AppState): string {
   `;
 }
 
-/** 二级独立页：演进与规则（跨周时间线、长期品味、目标契约、确定性护栏、暂缓记忆、运行轨迹） */
+/** 二级独立页：演进与规则（跨周时间线、长期品味、工具与权限、目标契约、确定性护栏、暂缓记忆、运行轨迹） */
 export function renderHarnessView(state: AppState): string {
+  const totalTools = PA_TOOL_REGISTRY.length;
+  const disabledToolCount = normalizeDisabledTools(state.disabledPaTools).length;
+  const enabledToolCount = totalTools - disabledToolCount;
+  const toolsTabLabel =
+    disabledToolCount > 0
+      ? `工具与权限 (${enabledToolCount}/${totalTools})`
+      : `工具与权限 (${totalTools})`;
+
   return `
     <div class="sg-tabs-bar is-harness">
       <div class="sg-tabs" role="tablist" aria-label="演进与规则切换">
@@ -1498,6 +1531,7 @@ export function renderHarnessView(state: AppState): string {
           [
             ['timeline', `跨周演进 (${state.timeline.length})`],
             ['lessons', `长期品味 (${state.lessons.length})`],
+            ['tools', toolsTabLabel],
             ['goal', '目标契约'],
             ['guardrails', '确定性护栏'],
             ['memory', `暂缓记忆 (${state.memoryLog.length})`],
@@ -1682,6 +1716,227 @@ export function renderGoalSubTabBody(state: AppState): string {
                 </div>`,
                 )
                 .join('')}</div>`
+      }`;
+  }
+
+  if (state.goalSubTab === 'tools') {
+    const disabledList = normalizeDisabledTools(state.disabledPaTools);
+    const disabledSet = new Set(disabledList);
+    const totalCount = PA_TOOL_REGISTRY.length;
+    const enabledCount = totalCount - disabledSet.size;
+    const isReadonlyPreset =
+      disabledSet.size === PA_L2_TOOL_NAMES.length &&
+      PA_L2_TOOL_NAMES.every((name) => disabledSet.has(name));
+    const modelInfo = resolveActiveModelDisplay(state.llmConfig);
+    const caps = state.serverCapabilities;
+    const prModeLabel = state.customGithubToken.trim()
+      ? '自带 Token · 可写回'
+      : state.actorMode === 'owner' && caps.draftPrLive
+        ? '站主托管 · 可创建 Draft PR'
+        : '无凭据 · 仅 Dry-Run 预演';
+
+    const renderToolCard = (tool: PaToolSpec): string => {
+      const enabled = !disabledSet.has(tool.name);
+      const tierTone = tool.tier === 'L0' ? 'jade' : tool.tier === 'L1' ? 'accent' : 'amber';
+      const requiredSet = new Set(tool.parameters.required ?? []);
+      const paramEntries = Object.entries(tool.parameters.properties);
+
+      return `
+        <div class="sg-tool-row ${enabled ? '' : 'is-disabled'}" data-tool-card="${escapeHtml(tool.name)}">
+          <div class="sg-tool-row-top">
+            <div class="sg-tool-meta">
+              <span class="sg-micro-note ${tierTone}" style="font-family:var(--sg-mono);">${tool.tier}</span>
+              <strong class="sg-tool-label">${escapeHtml(tool.label)}</strong>
+              <code class="sg-tool-name">${escapeHtml(tool.name)}</code>
+              ${
+                tool.executionMode === 'approval-card'
+                  ? '<span class="sg-tool-exec-tag">需审批卡</span>'
+                  : '<span class="sg-tool-exec-tag is-auto">本地自动</span>'
+              }
+            </div>
+            <div class="sg-tool-controls">
+              <button
+                type="button"
+                class="sg-btn ghost sm"
+                data-try-pa-tool="${escapeHtml(tool.name)}"
+                title="${enabled ? '带着示例提问跳回站点 PA 试用此工具' : '请先启用此工具后再试用'}"
+                ${enabled ? '' : 'disabled'}
+              >去 PA 试试</button>
+              <label class="sg-switch" title="${enabled ? `点击禁用 ${tool.label}` : `点击重新启用 ${tool.label}`}">
+                <input
+                  type="checkbox"
+                  data-toggle-pa-tool="${escapeHtml(tool.name)}"
+                  aria-label="启用工具 ${escapeHtml(tool.label)}"
+                  ${enabled ? 'checked' : ''}
+                />
+                <span class="sg-switch-track"></span>
+              </label>
+            </div>
+          </div>
+          <p class="sg-tool-desc">${escapeHtml(tool.description)}</p>
+          ${
+            paramEntries.length > 0
+              ? `
+            <details class="sg-tool-params">
+              <summary>查看参数 Schema（${paramEntries.length} 项）</summary>
+              <ul class="sg-tool-param-list">
+                ${paramEntries
+                  .map(([pName, pSpec]) => {
+                    const isReq = requiredSet.has(pName);
+                    const enumHint = pSpec.enum?.length ? ` · 枚举：${pSpec.enum.join(' / ')}` : '';
+                    return `<li>
+                      <code>${escapeHtml(pName)}</code>
+                      <span class="sg-tool-param-type">${escapeHtml(pSpec.type)}${isReq ? ' · 必填' : ' · 可选'}</span>
+                      <span class="sg-tool-param-desc">${escapeHtml(pSpec.description)}${escapeHtml(enumHint)}</span>
+                    </li>`;
+                  })
+                  .join('')}
+              </ul>
+            </details>`
+              : ''
+          }
+        </div>`;
+    };
+
+    const groups: ReadonlyArray<{
+      tier: 'L0' | 'L1' | 'L2';
+      title: string;
+      badge: string;
+      tone: string;
+      subtitle: string;
+      items: readonly PaToolSpec[];
+    }> = [
+      {
+        tier: 'L0',
+        title: 'L0 · 只读检索',
+        badge: 'AUTO',
+        tone: 'jade',
+        subtitle: '前端本地自动读取站内文章、健康度与提案事实并回传续流，零写入副作用。',
+        items: PA_TOOL_REGISTRY.filter((t) => t.tier === 'L0'),
+      },
+      {
+        tier: 'L1',
+        title: 'L1 · 专项分析',
+        badge: 'AUTO',
+        tone: 'accent',
+        subtitle: '调用独立审校或确定性回归检核，只输出核验报告，绝不自动覆盖作者正文。',
+        items: PA_TOOL_REGISTRY.filter((t) => t.tier === 'L1'),
+      },
+      {
+        tier: 'L2',
+        title: 'L2 · 受控写入',
+        badge: 'ASK',
+        tone: 'amber',
+        subtitle: '永不静默执行；模型发起调用后由网关拦截转为待确认审批卡，点击「确认执行」才生效。',
+        items: PA_TOOL_REGISTRY.filter((t) => t.tier === 'L2'),
+      },
+    ];
+
+    return `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;font-size:12px;color:var(--sg-text-muted);gap:10px;flex-wrap:wrap;">
+        <span>站点 PA 工具清单与实时权限开关（前后端共享单一真源）。关闭某项后，网关不再向模型暴露该工具 Schema 并在分发与本地执行层双重拦截。</span>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <button
+            type="button"
+            class="sg-btn sm ${isReadonlyPreset ? 'is-active-preset' : ''}"
+            data-action="pa-tools-readonly-only"
+            title="禁用全部 9 项 L2 写入工具，仅保留 L0/L1 只读检索与分析"
+          >${isReadonlyPreset ? '当前：仅只读模式' : '仅保留只读（禁 L2）'}</button>
+          ${
+            disabledSet.size > 0
+              ? '<button type="button" class="sg-btn sm" data-action="pa-tools-enable-all">全部启用 (18/18)</button>'
+              : ''
+          }
+          <button type="button" class="sg-btn ghost sm" data-action="toggle-goal-raw">${state.goalRawMode ? '卡片视图' : '查看有效 Schema'}</button>
+        </div>
+      </div>
+
+      <div class="sg-tools-cap-strip" aria-label="运行时外部能力状态">
+        <div class="sg-tools-cap-item">
+          <span class="sg-tools-cap-label">已启用工具</span>
+          <strong class="sg-tools-cap-val">${enabledCount} / ${totalCount}</strong>
+          <span class="sg-tools-cap-sub">${disabledSet.size > 0 ? `已手动禁用 ${disabledSet.size} 项` : '全部三档工具已就绪'}</span>
+        </div>
+        <div class="sg-tools-cap-item">
+          <span class="sg-tools-cap-label">流式工具通道</span>
+          <strong class="sg-tools-cap-val">${modelInfo.live ? escapeHtml(`${modelInfo.providerLabel} ${modelInfo.modelName}`) : '本地规则引擎'}</strong>
+          <span class="sg-tools-cap-sub">${caps.stream && modelInfo.live ? 'SSE 多轮续流 + L2 纯文本收口' : '离线确定性回退'}</span>
+        </div>
+        <div class="sg-tools-cap-item">
+          <span class="sg-tools-cap-label">GitHub 落盘能力</span>
+          <strong class="sg-tools-cap-val">${escapeHtml(prModeLabel)}</strong>
+          <span class="sg-tools-cap-sub">路径白名单硬门禁 · 强制 draft: true</span>
+        </div>
+        <div class="sg-tools-cap-item">
+          <span class="sg-tools-cap-label">云端定期巡检</span>
+          <strong class="sg-tools-cap-val">${caps.d1 || caps.patrol ? 'D1 巡检已连接' : '本地浏览器态'}</strong>
+          <span class="sg-tools-cap-sub">${state.patrolLatestRun ? `最近巡检：健康 ${state.patrolLatestRun.healthScore}` : 'HMAC-SHA256 静默巡检通道'}</span>
+        </div>
+      </div>
+
+      ${
+        state.goalRawMode
+          ? `<pre class="sg-code">${escapeHtml(
+              JSON.stringify(
+                {
+                  enabledCount,
+                  totalCount,
+                  disabledTools: disabledList,
+                  activeUpstreamTools: getEnabledPaStreamTools(disabledList),
+                },
+                null,
+                2,
+              ),
+            )}</pre>`
+          : `
+        <div class="sg-tools-sections">
+          ${groups
+            .map((g) => {
+              const groupEnabled = g.items.filter((t) => !disabledSet.has(t.name)).length;
+              return `
+                <section class="sg-tools-group" aria-label="${escapeHtml(g.title)}">
+                  <div class="sg-tools-group-head">
+                    <div style="display:flex;align-items:center;gap:8px;">
+                      <span class="sg-micro-note ${g.tone}" style="font-family:var(--sg-mono);">${g.badge}</span>
+                      <h3>${escapeHtml(g.title)}</h3>
+                      <span class="sg-tools-group-count">${groupEnabled}/${g.items.length} 已启用</span>
+                    </div>
+                    <span class="sg-tools-group-sub">${escapeHtml(g.subtitle)}</span>
+                  </div>
+                  <div class="sg-plain-list">
+                    ${g.items.map(renderToolCard).join('')}
+                  </div>
+                </section>`;
+            })
+            .join('')}
+
+          <section class="sg-tools-group is-forbidden" aria-label="L3 硬禁红线">
+            <div class="sg-tools-group-head">
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span class="sg-micro-note cinnabar" style="font-family:var(--sg-mono);">FORBID</span>
+                <h3>L3 · 硬禁红线（锁定不可开启）</h3>
+                <span class="sg-tools-group-count">${PA_FORBIDDEN_CAPABILITIES.length} 项底线</span>
+              </div>
+              <span class="sg-tools-group-sub">永不向模型注册；即使模型强行编造对应工具调用，服务端白名单与路径门禁也会 100% 拦截丢弃。</span>
+            </div>
+            <div class="sg-plain-list">
+              ${PA_FORBIDDEN_CAPABILITIES.map(
+                (item) => `
+                <div class="sg-tool-row is-forbidden">
+                  <div class="sg-tool-row-top">
+                    <div class="sg-tool-meta">
+                      <span class="sg-micro-note cinnabar" style="font-family:var(--sg-mono);">L3</span>
+                      <strong class="sg-tool-label">${escapeHtml(item.label)}</strong>
+                      <code class="sg-tool-name">${escapeHtml(item.blockedExamples.join(' / '))}</code>
+                    </div>
+                    <span class="sg-tool-forbid-lock">硬拦截 · 不可开启</span>
+                  </div>
+                  <p class="sg-tool-desc">${escapeHtml(item.rationale)}</p>
+                </div>`,
+              ).join('')}
+            </div>
+          </section>
+        </div>`
       }`;
   }
 

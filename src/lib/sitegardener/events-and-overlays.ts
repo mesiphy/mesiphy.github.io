@@ -14,6 +14,11 @@ import {
   PA_SLASH_COMMANDS,
 } from './pa-assistant.ts';
 import {
+  normalizeDisabledTools,
+  PA_L2_TOOL_NAMES,
+  PA_TOOL_REGISTRY,
+} from './pa-tools-registry.ts';
+import {
   getArticleRevisions,
   getPrimaryProposal,
   saveLlmPrefs,
@@ -395,6 +400,34 @@ export function bindAllEventsAndOverlays(
     if (!target) return;
     if (target.dataset.toggleReminder) {
       paController.toggleReminderDone(target.dataset.toggleReminder);
+      return;
+    }
+    if (target.dataset.togglePaTool) {
+      const toolName = target.dataset.togglePaTool;
+      const spec = PA_TOOL_REGISTRY.find((t) => t.name === toolName);
+      if (!spec) return;
+      const checked = (target as HTMLInputElement).checked;
+      const nextSet = new Set(normalizeDisabledTools(state.disabledPaTools));
+      if (checked) {
+        nextSet.delete(toolName);
+      } else {
+        nextSet.add(toolName);
+      }
+      state.disabledPaTools = normalizeDisabledTools([...nextSet]);
+      state.traces.push(
+        makeTrace(
+          state.cycle,
+          checked ? 'info' : 'warn',
+          'HUMAN',
+          `[工具权限] ${checked ? '启用' : '禁用'} PA 工具「${spec.label}」（${spec.name}），当前可用 ${PA_TOOL_REGISTRY.length - state.disabledPaTools.length}/${PA_TOOL_REGISTRY.length}。`,
+        ),
+      );
+      render();
+      showToast(
+        checked
+          ? `已启用「${spec.label}」（${spec.name}）。`
+          : `已禁用「${spec.label}」（${spec.name}），网关与本地执行均已拦截。`,
+      );
       return;
     }
     if (target.id === 'sg-pa-session-select') {
@@ -787,6 +820,23 @@ export function bindAllEventsAndOverlays(
       return;
     }
 
+    const tryPaToolEl = target.closest<HTMLElement>('[data-try-pa-tool]');
+    if (tryPaToolEl?.dataset.tryPaTool) {
+      const spec = PA_TOOL_REGISTRY.find((t) => t.name === tryPaToolEl.dataset.tryPaTool);
+      if (!spec) return;
+      if (state.disabledPaTools.includes(spec.name)) {
+        showToast(`「${spec.label}」当前处于禁用状态，请先开启后再试。`);
+        return;
+      }
+      state.activeView = 'goal';
+      state.paInput = spec.samplePrompt;
+      state.paSlashMenuForced = false;
+      render();
+      paController.focusPaInput(true);
+      showToast(`已填入示例提问，按 Enter 即可实测「${spec.label}」。`);
+      return;
+    }
+
     const goalTabEl = target.closest<HTMLElement>('[data-goal-tab]');
     if (goalTabEl?.dataset.goalTab) {
       state.goalSubTab = goalTabEl.dataset.goalTab as AppState['goalSubTab'];
@@ -1037,6 +1087,38 @@ export function bindAllEventsAndOverlays(
       case 'go-harness':
         state.activeView = 'harness';
         render();
+        break;
+      case 'open-pa-tools':
+        state.activeView = 'harness';
+        state.goalSubTab = 'tools';
+        state.goalRawMode = false;
+        render();
+        break;
+      case 'pa-tools-enable-all':
+        state.disabledPaTools = [];
+        state.traces.push(
+          makeTrace(
+            state.cycle,
+            'info',
+            'HUMAN',
+            `[工具权限] 已恢复启用全部 ${PA_TOOL_REGISTRY.length} 项 PA 工具。`,
+          ),
+        );
+        render();
+        showToast(`已恢复启用全部 ${PA_TOOL_REGISTRY.length} 项 PA 工具。`);
+        break;
+      case 'pa-tools-readonly-only':
+        state.disabledPaTools = normalizeDisabledTools([...PA_L2_TOOL_NAMES]);
+        state.traces.push(
+          makeTrace(
+            state.cycle,
+            'warn',
+            'HUMAN',
+            `[工具权限] 已切换为仅只读模式：禁用全部 ${PA_L2_TOOL_NAMES.length} 项 L2 写入工具，仅保留 L0/L1 只读检索与分析。`,
+          ),
+        );
+        render();
+        showToast('已切换为仅只读模式（9 项 L2 写入工具均已禁用）。');
         break;
       case 'toggle-goal-raw':
         state.goalRawMode = !state.goalRawMode;

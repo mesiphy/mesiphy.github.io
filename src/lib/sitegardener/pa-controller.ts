@@ -894,6 +894,7 @@ export function createPaController(
       reminders: state.reminders,
       crossPostReports: state.crossPostReportsByArticle,
       llmConfig: state.llmConfig,
+      disabledTools: state.disabledPaTools,
     };
 
     try {
@@ -972,6 +973,7 @@ export function createPaController(
           referenced: attached,
           siteSnapshot: slimSnapshot,
           toolRound: effectiveToolRound,
+          disabledTools: getState().disabledPaTools,
           llmConfig: getState().llmConfig,
           signal: abortController.signal,
           fallbackContext: isInitialRound ? fallbackContext : undefined,
@@ -1071,17 +1073,29 @@ export function createPaController(
             scheduleStreamDomPatch(assistantMsg, targetSessionId, true);
 
             let execRes: { ok: boolean; traceSummary: string; data: Record<string, unknown> };
-            try {
-              execRes = await executePaClientTool(tc, toolDeps);
-            } catch (err) {
+            const currentDisabled = new Set(getState().disabledPaTools);
+            if (currentDisabled.has(tc.name)) {
               execRes = {
                 ok: false,
-                traceSummary: err instanceof Error ? err.message : '工具执行异常',
+                traceSummary: '已被站主禁用',
                 data: {
                   ok: false,
-                  error: err instanceof Error ? err.message : '工具执行异常',
+                  error: `工具 ${tc.name} 当前已在「演进与规则 → 工具与权限」中禁用`,
                 },
               };
+            } else {
+              try {
+                execRes = await executePaClientTool(tc, toolDeps);
+              } catch (err) {
+                execRes = {
+                  ok: false,
+                  traceSummary: err instanceof Error ? err.message : '工具执行异常',
+                  data: {
+                    ok: false,
+                    error: err instanceof Error ? err.message : '工具执行异常',
+                  },
+                };
+              }
             }
 
             assistantMsg.toolTrace = (assistantMsg.toolTrace ?? []).map((item) =>

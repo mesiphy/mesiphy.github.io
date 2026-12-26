@@ -23,6 +23,7 @@ import { runAiSlopReview } from './ai-slop-reviewer.ts';
 import { runPublishReview } from './publish-reviewer.ts';
 import { runRuleGoldenRegression } from './rule-regression.ts';
 import { recordAiUsageEvent } from './usage.ts';
+import { normalizeDisabledTools } from './pa-tools-registry.ts';
 
 export type PaSlashCommandName = '/learn' | '/remind' | '/snooze' | '/inspect' | '/brief';
 
@@ -168,6 +169,7 @@ export interface PaChatParams {
   reminders: readonly LongTermReminder[];
   crossPostReports: Readonly<Record<string, CrossPostReport>>;
   llmConfig: LlmModeConfig;
+  disabledTools?: readonly string[];
 }
 
 export interface PaChatResult {
@@ -269,6 +271,22 @@ function makeActionId(idx: number): string {
 }
 
 export function buildOfflinePaResponse(params: PaChatParams): PaChatResult {
+  const raw = buildOfflinePaResponseCore(params);
+  const disabledSet = new Set(normalizeDisabledTools(params.disabledTools));
+  if (disabledSet.size === 0 || raw.actions.length === 0) return raw;
+  const kept = raw.actions.filter((act) => !disabledSet.has(act.kind));
+  const blockedCount = raw.actions.length - kept.length;
+  return {
+    ...raw,
+    actions: kept,
+    reply:
+      blockedCount > 0
+        ? `${raw.reply}\n\n（注：有 ${blockedCount} 项操作因对应工具已在「演进与规则 → 工具与权限」中禁用而未生成审批卡。）`
+        : raw.reply,
+  };
+}
+
+function buildOfflinePaResponseCore(params: PaChatParams): PaChatResult {
   const { message, command, referenced, articles, proposals, lessons, reminders, crossPostReports } =
     params;
   const health = scanSiteHealth(articles, params.guardrails, lessons);
@@ -974,6 +992,7 @@ export interface RunPaChatStreamParams {
   siteSnapshot: Record<string, unknown>;
   toolRound?: number;
   effort?: 'low' | 'medium' | 'high';
+  disabledTools?: readonly string[];
   llmConfig: LlmModeConfig;
   signal?: AbortSignal;
   /** 若首轮在线流不可用/报错时，平滑回退所需上下文 */
@@ -1100,11 +1119,13 @@ export async function runPaChatStream(
     return fallbackNow();
   }
 
+  const normalizedDisabledTools = normalizeDisabledTools(params.disabledTools);
   const bodyPayload: Record<string, unknown> = {
     action: 'pa-chat-stream',
     siteSnapshot: params.siteSnapshot,
     toolRound,
     ...(params.effort ? { effort: params.effort } : {}),
+    ...(normalizedDisabledTools.length > 0 ? { disabledTools: normalizedDisabledTools } : {}),
   };
 
   if (params.messages && params.messages.length > 0) {

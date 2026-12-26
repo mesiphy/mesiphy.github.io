@@ -54,6 +54,7 @@ import type {
   PatrolRunSummary,
   ServerCapabilitiesInfo,
 } from './pa-assistant.ts';
+import { normalizeDisabledTools } from './pa-tools-registry.ts';
 
 export const STORAGE_CUSTOM_KEY = 'sg_custom_llm_v1';
 export const STORAGE_SESSION_CREDS = 'sg_write_creds_session_v1';
@@ -64,12 +65,15 @@ export type InboxFilterKind = 'all' | 'pending' | 'alerts' | 'reminders' | 'snoo
 export interface AppState {
   /** 当前主视图：'goal'（站点 PA 主对话框 + 右侧悬浮建议浮窗）| 'harness'（演进与规则二级页）| 'article'（文章工作区） */
   activeView: 'goal' | 'harness' | 'article';
-  goalSubTab: 'timeline' | 'lessons' | 'goal' | 'guardrails' | 'memory' | 'trace';
+  goalSubTab: 'timeline' | 'lessons' | 'tools' | 'goal' | 'guardrails' | 'memory' | 'trace';
   goalRawMode: boolean;
 
   /** 演示/纯净主站语料工作模式 */
   workspaceMode: WorkspaceMode;
   includeDemoDrafts: boolean;
+
+  /** 站主按工具禁用的 PA 工具名列表（端到端同步到 Worker 网关与本地执行器） */
+  disabledPaTools: string[];
 
   cycle: number;
   currentDay: number;
@@ -580,6 +584,7 @@ export function createInitialState(
         goalRawMode: false,
         workspaceMode,
         includeDemoDrafts,
+        disabledPaTools: normalizeDisabledTools(saved.disabledPaTools),
         cycle: saved.cycle,
         currentDay: saved.currentDay,
         cycleTwoInjected: saved.cycleTwoInjected,
@@ -747,6 +752,7 @@ export function createInitialState(
     goalRawMode: false,
     workspaceMode,
     includeDemoDrafts,
+    disabledPaTools: [],
     cycle: 1,
     currentDay: 0,
     cycleTwoInjected: false,
@@ -938,6 +944,7 @@ export function createPersistScheduler(
         paDrawerOpen: state.paDrawerOpen,
         workspaceMode: state.workspaceMode,
         includeDemoDrafts: state.includeDemoDrafts,
+        disabledPaTools: state.disabledPaTools,
         paSessions: state.paSessions,
         activePaSessionId: state.activePaSessionId,
         lastPatrolAt: state.lastPatrolAt,
