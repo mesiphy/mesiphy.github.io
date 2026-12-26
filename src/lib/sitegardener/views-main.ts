@@ -1184,7 +1184,10 @@ export function renderGoalOverview(state: AppState): string {
                 ? `
               <section class="sg-pa-welcome">
                 <div class="sg-pa-welcome-head">
-                  <h1 class="sg-pa-title">站点 PA</h1>
+                  <div class="sg-pa-title-row">
+                    <h1 class="sg-pa-title">站点 PA</h1>
+                    <span class="sg-pa-tagline">把自由还给思考</span>
+                  </div>
                   <p class="sg-pa-subtitle">
                     已同步 ${publishedCount} 篇线上文章、${inboxCount} 篇待发布草稿与 ${state.lessons.length} 条长期品味${pendingCount > 0 ? ` · 当前有 ${pendingCount} 项巡检建议待确认` : ''}${activeReminderCount > 0 ? ` · ${activeReminderCount} 条长期提醒` : ''}${state.patrolItems.length > 0 ? ` · 云端巡检 ${state.patrolItems.length} 项` : ''}
                   </p>
@@ -1873,7 +1876,10 @@ export function renderAppShell(state: AppState, articleViewHtml: string): string
         <div class="sg-side-head">
           <button type="button" class="sg-brand" data-action="go-goal">
             ${ICONS.brand}
-            <span>SiteGardener</span>
+            <span class="sg-brand-text">
+              <span class="sg-brand-name">SiteGardener</span>
+              <span class="sg-brand-tagline">把自由还给思考</span>
+            </span>
           </button>
         </div>
 

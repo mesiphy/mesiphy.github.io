@@ -9,9 +9,9 @@ import '@chinese-fonts/ysyrxk/dist/slideyouran-Regular2_0/result.css';
 import '../../styles/lake-fonts.css';
 import '../../styles/sitegardener.css';
 
-const pageTitle = `SiteGardener · 基于目标工程的个人站持续维护 Agent · ${SITE_TITLE}`;
+const pageTitle = `SiteGardener · 把自由还给思考 · ${SITE_TITLE}`;
 const description =
-  '把长期维护目标、Patch-First 确定性护栏、独立 AI 味审校提醒与跨周期记忆交给 Agent，让个人网站持续保持健康而不失真。';
+  '把自由还给思考——把长期维护目标、Patch-First 确定性护栏、独立 AI 味审校提醒与跨周期记忆交给站点 PA，让个人网站持续保持健康而不失真。';
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const socialImage = new URL('/home/dawn-desktop.webp', Astro.site);
 
@@ -95,7 +95,7 @@ const serializedContracts = JSON.stringify(repoContracts).replace(/</g, '\\u003c
     <script is:inline id="sg-repo-contracts" type="application/json" set:html={serializedContracts} />
     {/* 保留语义化公共页脚为 body 直接子节点以通过全站 RSS 校验；桌面端 PA 满屏态由 CSS 收纳至侧栏底端，不产生外层滚动条 */}
     <footer class="sg-footer" aria-label="站内信息与关联入口">
-      <span class="sg-footer-brand">SiteGardener · 惚恍站内持续维护工具</span>
+      <span class="sg-footer-brand">SiteGardener · 把自由还给思考</span>
       <nav class="sg-footer-links" aria-label="站内关联入口">
         <a href="/">返回惚恍首页</a>
         <a href="/posts/agent-coding-early-vs-maintenance/">延伸阅读</a>
