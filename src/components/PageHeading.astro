@@ -4,7 +4,7 @@ import type { ComponentProps } from 'astro/types';
 
 interface Props {
   title: string;
-  subtitle: string;
+  subtitle?: string;
   detail?: string;
   scene?: Exclude<ComponentProps<typeof InkArt>['scene'], 'boat'>;
 }
@@ -14,7 +14,7 @@ const { title, subtitle, detail, scene } = Astro.props;
 <header class:list={['page-heading', scene, { illustrated: scene }]}>
   <div>
     <h1>{title}</h1>
-    <p>{subtitle}{detail && <span>{detail}</span>}</p>
+    {subtitle && <p>{subtitle}{detail && <span>{detail}</span>}</p>}
   </div>
   {scene && <InkArt {scene} />}
 </header>

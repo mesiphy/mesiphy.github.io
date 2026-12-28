@@ -9,33 +9,33 @@ import { PROJECTS } from '../data/projects';
 import { getPosts } from '../lib/posts';
 
 const posts = await getPosts();
-const bio = ['学工科，翻古书，造器物，', '记下沿途的思考与困惑。'];
+const bio = ['记下沿途的困惑与思考。', '兜兜转转，让自己成为自己。'];
 ---
 
 <BaseLayout title="行迹" description={`关于 ${SITE_AUTHOR}：${bio.join('')}`} fullWidth>
   <div class="about-page" data-pagefind-body>
     <div class="about-spread">
-      <PageHeading title="行迹" subtitle="惚兮恍兮，其中有象；恍兮惚兮，其中有物。" />
+      <PageHeading title="行迹" />
       <article class="letter">
-        <p class="greeting"><strong>你好，我是 <em>{SITE_AUTHOR}</em>（爱迷与思的人）。</strong>大学学的工科，得闲时喜欢翻翻古书。</p>
-        <p>域名 tzujan.me 中的 tzujan 取「自然」之意。</p>
-        <p>
-          这座小站取名「惚恍」，典出<cite>《道德经》</cite>第二十一章——在混沌未明的变化深处，辨认「道」的端倪（有象），打磨可堪凭依的器物（有物）。
-        </p>
-        <h2>AI 给我们带来了什么？</h2>
-        <p>眼下，我最先想到的是焦虑。</p>
-        <p>
-          做 <a href="/projects/learnbranch/">LearnBranch</a> 时，我盯着几行 AI 写的代码，怎么看都觉得多余，却不敢删。明明是自己从头做起的项目，怎么渐渐像个外人了？
-        </p>
+        <p class="greeting"><strong>我是 <em>{SITE_AUTHOR}</em>（爱迷与思者）。</strong></p>
+        <p class="origin">域名 tzujan.me 中的 <span>tzujan 取「自然」之意。</span></p>
+        <p class="origin">这座小站取名「惚恍」，<span>典出<cite>《道德经》</cite>第二十一章。</span></p>
+        <blockquote>
+          <p>道之为物，惟恍惟惚。<span>惚兮恍兮，其中有象；</span><span>恍兮惚兮，其中有物。</span></p>
+          <p>窈兮冥兮，其中有精；<span>其精甚真，其中有信。</span></p>
+          <p>自今及古，其名不去，以阅众甫。<span>吾何以知众甫之状哉？以此。</span></p>
+        </blockquote>
+        <p class="meaning">在混沌未明的变化深处，<span>辨认「道」的端倪（有象），</span><span>打磨可堪凭依的器物（有物）。</span></p>
+        <h2>维护这座网站，是想记录 AI 时代的惊涛骇浪。</h2>
+        <p>身处这个时代，我感受到的是深深的焦虑。</p>
         <p>
           我还没走出校门，就忍不住想，等我毕业，今天学的东西还有多少能派上用场？「百年未有之大变局」落到我身上，有时就是这么一问。
         </p>
         <p>
-          身处中美对抗与 AI 革命的浪潮中，我也迷茫，也害怕，不知道往前走会失去什么。可我们今天绕开的问题，后来人终究要面对。我们享受着前人留下的文明成果，总也该为后来人做点什么。
+          身处中美对抗与 AI 革命的浪潮中，我迷茫，恐惧，不知道往前走会失去什么。可我们今天绕开的问题，后来人终究要面对。我们享受着前人留下的文明成果，总该为后来人做点什么。
         </p>
-        <p>我希望这场「智能革命」能让我们离大同社会、离共产主义更近一步。</p>
-        <p>谁也不知道明天会发生什么。明天的我，还会认同今日所想吗？</p>
-        <p>所以，我在这里记下走过的路、沿途的思考，还有此刻对未来的设想。</p>
+        <p>谁也不知道明天会发生什么。明天的我，也许再也不能共情今天的我。</p>
+        <p>所以，我在这里记下走过的路、沿途的思考，还有此刻那些不愿改变的部分。</p>
         <p>不知道有什么用，就像人生一样。</p>
         <p class="signature"><em>—— {SITE_AUTHOR}</em></p>
       </article>
@@ -73,12 +73,12 @@ const bio = ['学工科，翻古书，造器物，', '记下沿途的思考与�
     align-items: start;
     padding-bottom: 40px;
   }
+  .about-spread :global(.page-heading) { padding-block: 36px 34px; margin: 0; min-height: 0; }
+  .about-spread :global(.page-heading h1) { margin-bottom: 0; }
   @media (min-width: 801px) {
-    .about-spread :global(.page-heading) { padding-block: 36px 34px; margin: 0; min-height: 0; }
     .about-spread :global(.page-heading h1) {
       font-size: clamp(3.4375rem, 4.6vw, 4.375rem);
       letter-spacing: .08em;
-      margin-bottom: 10px;
     }
   }
   .letter {
@@ -89,12 +89,28 @@ const bio = ['学工科，翻古书，造器物，', '记下沿途的思考与�
     text-align: justify;
     letter-spacing: .022em;
   }
-  .letter p { margin-bottom: 1em; }
-  .letter .greeting { margin-bottom: 28px; line-height: 2.2; text-align: start; }
+  .letter p { margin-bottom: 1em; text-wrap: pretty; }
+  .letter :is(.origin, .meaning, blockquote, h2) { text-align: start; }
+  .letter :is(.origin, .meaning, blockquote) span { display: inline-block; max-width: 100%; }
+  .letter blockquote {
+    margin: 1.3em 0;
+    padding-inline-start: 1.15em;
+    border-inline-start: 2px solid var(--accent);
+    break-inside: avoid;
+  }
+  .letter blockquote p { margin: 0; }
+  .letter .greeting { line-height: 1.7; text-align: start; }
   .greeting strong { display: block; font-size: clamp(1.3125rem,1.8vw,1.6875rem); color: var(--ink); font-weight: 600; }
-  .letter h2 { margin: 43px 0 11px; color: var(--ink); font-size: 1.375rem; letter-spacing: .05em; }
+  .letter h2 {
+    margin: 43px 0 11px;
+    color: var(--ink);
+    font-size: 1.375rem;
+    line-height: 1.6;
+    letter-spacing: .05em;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
   cite { font-style: normal; }
-  .letter a { color: var(--lake); }
   .signature { text-align: end; font-weight: 600; }
   .profile-column {
     grid-area: 1 / 2 / 3 / 3;
@@ -131,7 +147,7 @@ const bio = ['学工科，翻古书，造器物，', '记下沿途的思考与�
   .profile nav { display: flex; align-items: start; gap: 0 18px; flex-wrap: wrap; padding-block: 4px; font: .8125rem/1.65 var(--font-sans); }
   .profile .contact { padding-block: 10px 0; border-top: 1px solid var(--rule); font-size: .875rem; color: var(--lake); }
   .profile a { display: inline-flex; gap: 10px; align-items: center; min-height: 44px; text-decoration: none; color: inherit; }
-  a:hover, .letter a:hover { color: var(--accent); }
+  a:hover { color: var(--accent); }
   @media (max-width: 1100px) {
     .about-spread { --gap: 4.4cqw; }
     .profile { padding-left: 20px; }
@@ -139,7 +155,9 @@ const bio = ['学工科，翻古书，造器物，', '记下沿途的思考与�
   }
   @media (max-width: 800px) {
     .about-spread { display: block; padding-bottom: 10px; }
+    .about-spread :global(.page-heading) { padding-block: 24px; }
     .letter { padding-top: 24px; }
+    .letter blockquote { padding-inline-start: .9em; font-size: 1rem; }
     /* 窄屏让湖岸衔接文末署名与名片。 */
     .profile-column { flex-direction: column-reverse; margin-top: 0; }
     .profile-column :global(.ink-art.footsteps) {
@@ -148,7 +166,6 @@ const bio = ['学工科，翻古书，造器物，', '记下沿途的思考与�
       margin: 0 0 10px;
     }
     .profile { padding: 25px 0 0; border: 0; border-top: 1px solid var(--rule); }
-    .letter .greeting { line-height: 1.95; margin-bottom: 22px; }
     .greeting strong { font-size: clamp(1rem,4.75vw,1.1875rem); letter-spacing: 0; text-wrap: balance; }
     .letter h2 { font-size: 1.25rem; }
   }
