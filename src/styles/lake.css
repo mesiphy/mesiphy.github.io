@@ -1,4 +1,4 @@
-/* 白宣铺底。两端的水痕各自淡入纸色，长文中间不平铺纹理。 */
+/* 白宣铺底。普通页面的水痕从页首和页尾淡入纸色。 */
 .paper-wash { display: none; }
 
 @media screen and (forced-colors: none) {
@@ -7,7 +7,8 @@
       radial-gradient(ellipse at 52% 36%, #fdfdfb, transparent 59%),
       radial-gradient(ellipse at 14% 85%, #fefefc, transparent 54%);
   }
-  html:not([data-theme='dusk']) .paper-wash {
+  html:not([data-theme='dusk']) .paper-wash,
+  body:has(.post-reader) .paper-wash {
     display: block;
     position: absolute;
     inset: 0;
@@ -17,11 +18,14 @@
     mix-blend-mode: multiply;
     container-type: inline-size;
   }
-  .paper-wash::before, .paper-wash::after {
+  body:not(:has(.post-reader)) .paper-wash::before,
+  body:not(:has(.post-reader)) .paper-wash::after {
     content: '';
+    background: url('/ink/wash.webp') center / 100% 100% no-repeat;
+  }
+  .paper-wash::before, .paper-wash::after {
     position: absolute;
     inset-inline: 0;
-    background: url('/ink/wash.webp') center / 100% 100% no-repeat;
     mix-blend-mode: multiply;
     mask-image: linear-gradient(black 64%, transparent);
   }
@@ -36,8 +40,8 @@
     opacity: .64;
     transform: rotate(180deg);
   }
-  body:has(.post-reader, .about-page) .paper-wash::before { opacity: .52; }
-  body:has(.post-reader, .about-page) .paper-wash::after { opacity: .44; }
+  body:has(.about-page) .paper-wash::before { opacity: .52; }
+  body:has(.about-page) .paper-wash::after { opacity: .44; }
   body[data-section='home'] .paper-wash::before {
     top: 100svh;
     height: min(54%, max(110svh, 80vw));
@@ -57,5 +61,29 @@
       mask-image: linear-gradient(to right, transparent, black 16% 67%, transparent);
     }
     .paper-wash::after { transform-origin: 0 100%; transform: rotate(-90deg) translateY(100%); }
+  }
+
+  /* 长文共用一张与视口等大的纸。两侧见墨，正文与目录下的纤维更淡。 */
+  body:has(.post-reader) .paper-wash {
+    --text-inset: clamp(var(--gutter), (100% - var(--reader-width)) / 2, 24%);
+    position: fixed;
+    background: url('/ink/reading-paper.webp') center / 100% 100% no-repeat;
+    mix-blend-mode: normal;
+    opacity: .72;
+    mask-image: linear-gradient(to right, black max(1%, var(--text-inset) - 90px),
+      rgb(0 0 0 / 46%) var(--text-inset) 13%, rgb(0 0 0 / 80%) 26% 72%, black 95%);
+  }
+  @media (max-aspect-ratio: 4/5) {
+    body:has(.post-reader) .paper-wash {
+      background-image: url('/ink/reading-paper-phone.webp');
+      mask-image: linear-gradient(rgb(0 0 0 / 67%) 8%, black 21% 81%, rgb(0 0 0 / 67%) 95%);
+      opacity: 1;
+    }
+  }
+  html[data-theme='dusk'] body:has(.post-reader) .paper-wash {
+    filter: invert(1) hue-rotate(180deg) saturate(1.22);
+    mix-blend-mode: screen;
+    mask-image: none;
+    opacity: .4;
   }
 }

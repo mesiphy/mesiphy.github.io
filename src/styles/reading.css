@@ -1,5 +1,8 @@
 /* 文章和目录共用一张白宣；图表、代码、脚注保留各自的排版。 */
-html:has(.post-reader) { scroll-padding-top: 32px; }
+html:has(.post-reader) {
+  --reader-width: 1050px;
+  scroll-padding-top: 32px;
+}
 #main:has(.post-reader) { padding-block: 36px 94px; }
 
 .post-reader {
@@ -8,7 +11,7 @@ html:has(.post-reader) { scroll-padding-top: 32px; }
   grid-template-columns: minmax(0, 680px) minmax(215px, 1fr);
   gap: clamp(35px, 6vw, 95px);
   margin-inline: auto;
-  max-width: 1050px;
+  max-width: var(--reader-width);
   font-family: var(--font-editorial);
   overflow-wrap: anywhere;
 }
@@ -146,9 +149,15 @@ html:has(.post-reader) { scroll-padding-top: 32px; }
 }
 
 .post-end {
+  --ornament-half: 47px;
   position: relative;
   margin-top: 4rem;
   border-top: 1px solid var(--rule);
+  /* 给水纹让出空隙，保留底下的纸纹。 */
+  border-image: linear-gradient(to right,
+    var(--rule) calc(50% - var(--ornament-half)),
+    transparent 0 calc(50% + var(--ornament-half)),
+    var(--rule) 0) 1;
   padding-top: 24px;
 }
 
@@ -157,10 +166,9 @@ html:has(.post-reader) { scroll-padding-top: 32px; }
   left: 50%;
   top: -1px;
   transform: translate(-50%, -50%);
-  width: 94px;
+  width: calc(2 * var(--ornament-half));
   height: 24px;
   padding-inline: 10px;
-  background: var(--paper);
   pointer-events: none;
 }
 
