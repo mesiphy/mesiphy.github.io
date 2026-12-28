@@ -1,33 +1,33 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { PROJECTS } from '../../data/projects';
+import PageHeading from '../../components/PageHeading.astro';
+import Arrow from '../../components/Arrow.astro';
 import WorkCards from '../../components/WorkCards.astro';
+import { PROJECTS } from '../../data/projects';
 
 const description = '实之根基——道中凝成的质地与凭依。从真实的日常摩擦出发，把想法落成可运行、可验证的工具。';
 ---
 
-<BaseLayout title="有物" {description} fullWidth lakeside>
-  <div class="portfolio">
-    <header class="writing-head portfolio-head">
-      <p class="eyebrow">恍兮惚兮，其中有物</p>
-      <div class="title-row">
-        <h1><span class="hand-swipe" aria-hidden="true"></span>有物</h1>
-        <p class="title-gloss">
-          <span class="gloss-seal" aria-hidden="true">物</span>
-          <strong>实之根基</strong>
-          <span class="gloss-sep" aria-hidden="true">——</span>
-          <span>道中凝成的质地与凭依。</span>
-        </p>
-      </div>
-      <p class="meta">作品与造物 · 共 {PROJECTS.length} 件</p>
-    </header>
-    <WorkCards heading="h2" />
-    <p class="closing">更多探索仍在继续。</p>
+<BaseLayout title="有物" {description} fullWidth>
+  <PageHeading title="有物" subtitle="恍兮惚兮，其中有物。" scene="workshop" />
+  <div class="overview">
+    <span>作品与造物　·　{PROJECTS.length} 件</span>
+    <a href="/gewu/">读格物 <Arrow /></a>
   </div>
+  <WorkCards heading="h2" />
 </BaseLayout>
 
 <style>
-  .portfolio { max-width: 1120px; margin-inline: auto; }
-  .portfolio-head { margin-bottom: 1.75rem; }
-  .closing { margin: 1.4rem 0 0; text-align: end; color: var(--sub); font: .9rem/1.6 var(--font-sans); }
+  .overview {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 52px;
+    border-bottom: 1px solid var(--strong-rule);
+    color: var(--sub);
+    font: var(--tool-font);
+  }
+  a { display: inline-flex; gap: 10px; align-items: center; min-height: 44px; text-decoration: none; color: var(--lake); }
+  a:hover { color: var(--accent); }
+  @media (max-width: 620px) { .overview { min-height: 48px; font-size: .8125rem; } }
 </style>

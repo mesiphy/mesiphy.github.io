@@ -1,32 +1,32 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import WritingIndex from '../../components/WritingIndex.astro';
-import ReadingPicks from '../../components/ReadingPicks.astro';
+import Featured from '../../components/home/Featured.astro';
 import ArticleMap from '../../components/ArticleMap.astro';
 import MapSwitch from '../../components/MapSwitch.astro';
 import PostList from '../../components/PostList.astro';
-import CategoryPills from '../../components/CategoryPills.astro';
+import { HOME } from '../../home.config';
 import { PAGE_SIZE } from '../../consts';
+import { withFeaturedFirst } from '../../lib/featured';
 import { getPosts } from '../../lib/posts';
 
 const posts = await getPosts();
+const [featured, ...latest] = withFeaturedFirst(posts, HOME.featured).slice(0, PAGE_SIZE);
 const total = Math.max(1, Math.ceil(posts.length / PAGE_SIZE));
 ---
 
 <BaseLayout title="有象" description="形之端倪——道中初显的脉络与形态。格物、论世与观心，按时间倒序收录的文章与思考。" fullWidth>
-  <WritingIndex title="有象" subtitle="惚兮恍兮，其中有象" detail="思考与文章" count={`${posts.length} 篇文章`}>
-    {posts.length > 0 && <MapSwitch slot="actions" onIndex />}
+  <WritingIndex title="有象" subtitle="惚兮恍兮，其中有象。" active="all" scene="crossing">
     <div id="list">
-      {posts.length > 0 && <ReadingPicks {posts} collapsible />}
-      <CategoryPills active="all" />
-      <PostList posts={posts.slice(0, PAGE_SIZE)} current={1} {total} />
+      {featured && <div class="picks"><Featured post={featured} compact /></div>}
+      {(latest.length > 0 || !featured) && <PostList posts={latest} current={1} {total} />}
     </div>
-    {posts.length > 0 && <ArticleMap {posts} />}
+    {featured && <MapSwitch onIndex />}
+    {featured && <ArticleMap {posts} />}
   </WritingIndex>
 </BaseLayout>
 
 <style>
-  #list { scroll-margin-top: 15rem; }
+  #list { scroll-margin-top: 5rem; }
   :global(#list:has(~ #map:is(:target, [data-restored]))) { display: none; }
-  :global(.writing-index > .index-head:has(+ #list)) { margin-bottom: 0; }
 </style>

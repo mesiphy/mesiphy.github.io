@@ -29,7 +29,12 @@ for (const items of relations.values()) {
 ---
 
 <BaseLayout {title} {description} fullWidth>
-  <WritingIndex {title} subtitle="星连成脉" {count}>
+  <WritingIndex {title} subtitle={count}>
+    {starGraph && starGraph.bridges.length > 0 && (
+      <button slot="actions" type="button" aria-pressed="false" aria-controls="atlas" hidden data-toggle>
+        <span>显示全部关联</span>
+      </button>
+    )}
     {starGraph ? (
       <div class="atlas-page">
         <StarAtlas {...starGraph} />
@@ -81,25 +86,18 @@ for (const items of relations.values()) {
 </BaseLayout>
 
 <style>
-  :global(main.shell:has(.atlas-page)) {
-    width: min(1350px, 100% - 2 * var(--gutter));
-    max-width: none;
-    padding-top: 31px;
+  button {
+    color: var(--sub);
+    font: var(--tool-font);
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    min-height: 44px;
   }
-  :global(.writing-index:has(.atlas-page) .index-head) {
-    margin: 0 0 13px;
-    row-gap: 0;
-    align-items: baseline;
-  }
-  :global(.writing-index:has(.atlas-page) h1) { font-size: clamp(2rem, 3.22vw, 2.92rem); }
-  :global(.writing-index:has(.atlas-page) .name) { gap: 0 26px; padding-left: 9px; }
-  :global(.writing-index:has(.atlas-page) .index-head p) {
-    font-family: var(--font-editorial);
-    font-weight: 500;
-    font-size: clamp(.9rem, 1.18vw, 1.06rem);
-    letter-spacing: .08em;
-    color: var(--mid);
-  }
+  button:hover, button[aria-pressed=true] { color: var(--accent); }
+  :global(.writing-index:has(.atlas-page) .page-heading) { min-height: 150px; padding-block: 24px; }
+  :global(.writing-index:has(.atlas-page) h1) { font-size: clamp(2rem,4.2vw,2.9375rem); }
   .atlas-page {
     --atlas-rule: color-mix(in srgb, var(--sub) 53%, var(--paper));
     --teal: #245b56;
@@ -115,24 +113,7 @@ for (const items of relations.values()) {
   .atlas-page :global([data-sector="lunshi"]) { --tone: var(--red); }
   .atlas-page :global([data-sector="guanxin"]) { --tone: var(--gold); }
   .relations { margin-top: 18px; }
-  .relations h2 {
-    position: relative;
-    isolation: isolate;
-    width: fit-content;
-    padding: 0 8px;
-    font: 400 2rem/1.24 var(--brush);
-    font-synthesis: none;
-  }
-  .relations h2::before {
-    content: '';
-    position: absolute;
-    z-index: -1;
-    inset: 58% 0 10%;
-    background: var(--mark);
-    opacity: .75;
-    border-radius: 18% 12% 20% 25% / 73% 42% 61% 32%;
-    transform: rotate(-1deg);
-  }
+  .relations h2 { font: 600 1.25rem/1.6 var(--font-editorial); margin-bottom: 16px; }
   .relations ul { list-style: none; margin: 0; padding: 0; }
   .entry { position: relative; border-bottom: 1px solid var(--rule); }
   .original {
@@ -183,15 +164,10 @@ for (const items of relations.values()) {
   .stack { display: grid; gap: 2rem; margin: 1.6rem 0; }
   .back { margin-block: 1.75rem 0; }
   @media (max-width: 700px) {
-    :global(main.shell:has(.atlas-page)) { padding-top: 22px; }
-    :global(.writing-index:has(.atlas-page) .name) { padding-left: 3px; gap: 0 10px; }
-    :global(.writing-index:has(.atlas-page) .index-head p) { font-size: .78rem; letter-spacing: 0; }
+    button { font-size: .8125rem; }
     .relations { margin-top: 13px; }
     .relations h2 { font-size: 1.63rem; }
     .original { gap: 10px; padding-left: 2px; font-size: .99rem; }
     .relations .related { margin-left: .42em; }
-  }
-  @media (max-width: 420px) {
-    :global(.writing-index:has(.atlas-page) .name p) { display: none; }
   }
 </style>

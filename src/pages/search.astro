@@ -1,18 +1,16 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeading from '../components/PageHeading.astro';
 import SearchBox from '../components/SearchBox.astro';
 ---
 
 <BaseLayout title="站内检索" description="全文检索站内文章、专题研报、作品案例与留声手记。" fullWidth>
   <div class="search-page">
-    <h1>站内检索</h1>
-    <p>查找有象文章、专题研报、有物案例与留声手记</p>
+    <PageHeading title="站内检索" subtitle="文章、研报、作品与手记。" scene="reeds" />
     <SearchBox id="search" />
   </div>
 </BaseLayout>
 
 <style>
-  .search-page { max-width: 46rem; margin: 0 auto; }
-  h1 { font: 2.75rem/1.35 var(--brush); }
-  p { margin-block: .6rem 1.4rem; color: var(--sub); }
+  .search-page { max-width: 860px; margin: 0 auto; }
 </style>

@@ -9,35 +9,50 @@ const { id } = Astro.props;
   ) : (
     <>
       <div class="controls" role="search" hidden>
-        <input type="search" aria-label="站内搜索" autocomplete="off" placeholder="搜索文章、作品和手记" />
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <circle cx="10" cy="10" r="7.5"/><path d="m16 16 6 6"/>
+        </svg>
+        <input type="search" aria-label="站内搜索" autocomplete="off" placeholder="输入篇名、关键词或正文片段" />
         <button type="button" data-clear hidden>清空</button>
+        <button type="button" data-submit>搜索</button>
       </div>
       <noscript><p>全文搜索需要 JavaScript。也可以按时间或标签找文章。</p></noscript>
       <p class="status" role="status" aria-live="polite"></p>
       <button type="button" data-retry hidden>重新加载</button>
       <ul class="results"></ul>
+      <div class="examples" data-examples hidden>
+        <span>从这里开始</span>
+        {['工业革命', 'AI', '中庸', '道德经', 'LearnBranch'].map(term => <button type="button" data-term={term}>{term}</button>)}
+      </div>
       <button type="button" data-more hidden>加载更多</button>
     </>
   )}
   <nav aria-label="其他浏览方式">
     <a href="/archive/">按时间看文章</a>
     <a href="/tags/">按标签查找</a>
+    <a href="/graph/">看星图</a>
+    {id !== 'search' && <a href="/search/">独立检索页</a>}
   </nav>
 </div>
 
 <style>
   .search-box { overflow-wrap: anywhere; }
-  .controls { position: relative; }
+  .controls:not([hidden]), .examples:not([hidden]) { display: flex; align-items: center; gap: 14px; }
+  .controls { border-bottom: 1.5px solid var(--ink); padding: 6px 0; }
+  .controls:focus-within { border-color: var(--accent); }
+  .controls svg, .controls button { flex: none; }
+  .examples { margin: 20px 0; flex-wrap: wrap; }
+  .examples span, .controls [data-clear] { font: var(--tool-font); color: var(--sub); }
+  .controls [data-submit] { color: var(--accent); font-weight: 600; }
   input {
-    display: block;
-    width: 100%;
-    min-height: 48px;
-    padding: .6rem 3.6rem .6rem .85rem;
-    font: 1rem/1.5 var(--body);
-    background: var(--paper);
-    border: 1px solid var(--sheet-line);
-    border-radius: 6px;
+    flex: 1;
+    min-width: 0;
+    min-height: 50px;
+    font: clamp(1rem,2vw,1.375rem)/1.7 var(--font-editorial);
+    background: transparent;
     color: var(--ink);
+    border: 0;
+    outline: 0;
   }
   input::-webkit-search-cancel-button { appearance: none; }
   input::placeholder { color: var(--sub); }
@@ -46,23 +61,29 @@ const { id } = Astro.props;
     padding: .4rem 0;
     border: none;
     background: transparent;
-    font: 1rem/1.6 var(--body);
+    font: 1rem/1.6 var(--font-editorial);
     color: var(--lake);
     cursor: pointer;
   }
   button:hover, nav a:hover { color: var(--accent); }
-  [data-clear] { position: absolute; top: 50%; right: .4rem; transform: translateY(-50%); min-width: 44px; }
   [data-retry], [data-more] { text-decoration: underline; text-underline-offset: .25em; }
   p { margin: .8rem 0 0; color: var(--sub); font-size: .94rem; }
   p:empty { margin: 0; }
   .results { margin: 0; padding: 0; list-style: none; }
   .results :global(li) { margin: 0; padding: 1rem 0; border-bottom: 1px solid var(--rule); }
   .results :global(small) { display: block; color: var(--lake); font-size: .88rem; margin-bottom: .18rem; }
-  .results :global(a) { color: var(--ink); font-size: 1.12rem; font-weight: 600; text-decoration: none; }
+  .results :global(a) { color: var(--ink); font: 600 1.25rem/1.5 var(--font-editorial); text-decoration: none; }
   .results :global(.chapter-result) { display: inline-flex; align-items: center; min-height: 44px; font-size: .94rem; font-weight: 400; color: var(--lake); }
   .results :global(a:hover) { color: var(--lake); text-decoration: underline; }
-  .results :global(p) { margin: .35rem 0 0; color: var(--mid); font: .96rem/1.75 var(--body); }
-  .results :global(mark) { background: linear-gradient(transparent 74%, var(--mark) 74% 94%, transparent 94%); color: var(--ink); }
+  .results :global(p) { margin: .35rem 0 0; color: var(--mid); font: 1rem/1.8 var(--font-editorial); }
+  .results :global(mark) { background: none; color: var(--accent); }
+  @media (max-width: 620px) {
+    .controls:not([hidden]) { gap: 6px; }
+    .controls svg { width: 18px; }
+    input::placeholder { font-size: .875rem; }
+    .examples:not([hidden]) { gap: 0 18px; }
+    .examples span { width: 100%; }
+  }
   nav { display: flex; flex-wrap: wrap; gap: 0 1.3rem; margin-top: .65rem; }
   nav a { display: inline-flex; align-items: center; font-size: .95rem; }
 </style>

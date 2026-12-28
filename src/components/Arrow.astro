@@ -1,0 +1,7 @@
+---
+interface Props { external?: boolean }
+const { external } = Astro.props;
+---
+<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path d={external ? 'M5 19 19 5M6 5h13v13' : 'M2 12h19m-6-6 6 6-6 6'} />
+</svg>

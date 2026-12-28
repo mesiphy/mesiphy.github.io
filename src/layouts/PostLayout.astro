@@ -36,18 +36,6 @@ const hasSeriesNav = Boolean(series && seriesPosts.length > 1);
 // 在构建时把示意图放到 Markdown 标记处，避免加载脚本后挤走章节锚点。
 const sections = (await Astro.slots.render('default')).split('<!--voltage-divider-->');
 
-// 只输出当前文章用到的标题和引文字库。新文章未生成缓存时沿用全站回退字形。
-const fontFiles = import.meta.glob<string>('../assets/fonts/*/*.woff2', {
-  eager: true, query: '?url', import: 'default',
-});
-const readingFonts = [['articles', 'Heading'], ['quotes', 'Quotation']]
-  .map(([folder, family]) => {
-    const url = fontFiles[`../assets/fonts/${folder}/${post.id}.woff2`];
-    return url
-      ? `@font-face { font-family: 'Huhuang ${family}'; src: url("${url}") format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }`
-      : '';
-  }).join('\n');
-
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site).toString();
 const socialImageUrl = new URL(ogImage ?? HOME.desktopImage, Astro.site).toString();
 const blogPostingJsonLd = {
@@ -89,12 +77,12 @@ const blogPostingJsonLd = {
   currentCategory={category.slug}
   fullWidth
 >
-  {readingFonts && <style is:inline set:html={readingFonts} />}
   <script is:inline type="application/ld+json" set:html={JSON.stringify(blogPostingJsonLd).replaceAll('<', '\\u003c')} />
   <div class="post-reader" data-reader={post.id}>
     <article class="article" data-pagefind-body>
       <header class="post-heading">
-        <h1 id="article-title" data-pagefind-weight="8" tabindex="-1">
+        <a class="back" href="/posts/" data-pagefind-ignore>← 有象</a>
+        <h1 class:list={{ long: title.length > 15 }} id="article-title" data-pagefind-weight="8" tabindex="-1">
           {title.split(title.includes('：') ? /(?<=：)/u : /(?<=——)|(?<=，)/u).map((part) => <span>{part}</span>)}
         </h1>
         <p class="post-meta" data-pagefind-ignore>
@@ -112,6 +100,20 @@ const blogPostingJsonLd = {
         )}
       </header>
 
+      {chapters.length > 0 && (
+        <div class="dock-slot" data-pagefind-ignore>
+          <div class="dock">
+            <button type="button" data-open-mobile-toc aria-haspopup="dialog" aria-controls="article-toc">
+              <span>本文目录</span>
+              <span class="current" data-current-chapter></span>
+              <span class="length">{chapters.length} 节</span>
+              <span data-read-pct>0%</span>
+              <span aria-hidden="true">＋</span>
+            </button>
+            <a class="top-link" href="#article-title" aria-label="回到篇首">↑</a>
+          </div>
+        </div>
+      )}
       <div class="prose">
         {sections.map((html, index) => (
           <>

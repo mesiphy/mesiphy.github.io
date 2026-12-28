@@ -2,14 +2,15 @@
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import WritingIndex from '../../../components/WritingIndex.astro';
 import PostList from '../../../components/PostList.astro';
-import CategoryPills from '../../../components/CategoryPills.astro';
+import { HOME } from '../../../home.config';
+import { withFeaturedFirst } from '../../../lib/featured';
 import MapSwitch from '../../../components/MapSwitch.astro';
 import { getPosts } from '../../../lib/posts';
 import { PAGE_SIZE } from '../../../consts';
 
 // 第 1 页由 /posts/index.astro 承担，这里只生成第 2 页起。
 export async function getStaticPaths() {
-  const posts = await getPosts();
+  const posts = withFeaturedFirst(await getPosts(), HOME.featured);
   const total = Math.max(1, Math.ceil(posts.length / PAGE_SIZE));
 
   return Array.from({ length: Math.max(0, total - 1) }, (_, i) => {
@@ -20,7 +21,6 @@ export async function getStaticPaths() {
         posts: posts.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE),
         current: page,
         total,
-        totalPosts: posts.length,
       },
     };
   });
@@ -30,16 +30,14 @@ interface Props {
   posts: Awaited<ReturnType<typeof getPosts>>;
   current: number;
   total: number;
-  totalPosts: number;
 }
 
-const { posts, current, total, totalPosts } = Astro.props;
+const { posts, current, total } = Astro.props;
 ---
 
 <BaseLayout title={`有象 · 第 ${current} 页`} description="形之端倪——道中初显的脉络与形态。全部思考与文章列表。" fullWidth>
-  <WritingIndex title="有象" subtitle="惚兮恍兮，其中有象" detail="思考与文章" count={`${totalPosts} 篇文章 · 第 ${current} 页`}>
-    <MapSwitch slot="actions" />
-    <CategoryPills active="all" />
+  <WritingIndex title="有象" subtitle="惚兮恍兮，其中有象。" active="all" scene="crossing">
     <PostList {posts} {current} {total} />
+    <MapSwitch />
   </WritingIndex>
 </BaseLayout>

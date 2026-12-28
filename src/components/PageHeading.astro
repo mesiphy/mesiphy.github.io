@@ -1,0 +1,79 @@
+---
+import InkArt from './InkArt.astro';
+import type { ComponentProps } from 'astro/types';
+
+interface Props {
+  title: string;
+  subtitle: string;
+  detail?: string;
+  scene?: Exclude<ComponentProps<typeof InkArt>['scene'], 'boat'>;
+}
+const { title, subtitle, detail, scene } = Astro.props;
+---
+
+<header class:list={['page-heading', scene, { illustrated: scene }]}>
+  <div>
+    <h1>{title}</h1>
+    <p>{subtitle}{detail && <span>{detail}</span>}</p>
+  </div>
+  {scene && <InkArt {scene} />}
+</header>
+
+<style>
+  .page-heading {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 192px;
+    padding-block: 43px;
+    margin: 10px 0 12px;
+    font-family: var(--font-editorial);
+  }
+  .page-heading > div { position: relative; z-index: 1; }
+  .illustrated { min-height: clamp(185px,15.2vw,228px); margin-block: 4px 8px; }
+  .illustrated > div { max-width: 46%; }
+  h1 { font: 3.5rem/1.24 var(--brush); letter-spacing: .14em; margin: 0 0 17px; position: relative; top: -.08em; }
+  .illustrated h1 { font-size: clamp(3.4375rem,4.6vw,4.375rem); letter-spacing: .08em; margin-bottom: 10px; }
+  p { margin: 0; font-size: 1rem; letter-spacing: .08em; line-height: 1.65; text-wrap: balance; color: var(--sub); }
+  p span::before { content: " · "; }
+  .page-heading :global(.ink-art) {
+    position: absolute;
+    inset: 50% -3.2% auto auto;
+    transform: translateY(-50%);
+    width: 69%;
+  }
+  .workshop :global(.ink-art) { width: 64%; right: -2.4%; }
+  .footsteps :global(.ink-art) { width: 62%; right: -3%; }
+  .reeds :global(.ink-art) { width: 49%; right: -3%; }
+  @media (max-width: 1070px) {
+    .page-heading { min-height: 172px; padding-block: 28px; }
+    .footsteps p { max-width: 13em; }
+  }
+  @media (max-width: 800px) {
+    .page-heading { min-height: 144px; }
+    .illustrated { min-height: 166px; }
+    .illustrated > div { max-width: 40%; }
+    .page-heading h1 { font-size: 2.75rem; }
+    .page-heading :global(.ink-art) { width: 66%; right: -4%; }
+    .footsteps :global(.ink-art) { width: 64%; right: -5%; }
+    .reeds :global(.ink-art) { width: 55%; }
+  }
+  @media (max-width: 620px) {
+    .page-heading { min-height: 130px; padding-block: 22px; margin: 0; }
+    .illustrated { min-height: 135px; margin: 4px 0 5px; }
+    .illustrated > div { max-width: 39%; }
+    .page-heading h1 { font-size: 2.4375rem; top: -.06em; letter-spacing: .09em; margin: 0 0 9px; }
+    .illustrated h1 { font-size: 2.75rem; letter-spacing: .08em; margin-bottom: 10px; }
+    p { font-size: .875rem; line-height: 1.6; letter-spacing: .03em; }
+    p span { display: block; }
+    p span::before { content: none; }
+    .footsteps p { font-size: .8125rem; }
+    .page-heading :global(.ink-art) { width: 71%; right: -5.7%; top: 53%; }
+    .footsteps :global(.ink-art) { top: 50%; width: 68%; }
+    .workshop :global(.ink-art) { width: 69%; }
+    .reeds :global(.ink-art) { width: 63%; }
+    .reeds > div { max-width: 65%; }
+    .reeds h1 { font-size: 2.125rem; }
+  }
+  @media (max-width: 360px) { p { font-size: .8125rem; } }
+</style>

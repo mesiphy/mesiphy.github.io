@@ -1,213 +1,100 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeading from '../components/PageHeading.astro';
+import Arrow from '../components/Arrow.astro';
 import EmailContact from '../components/EmailContact.astro';
 import { CATEGORIES, SITE_AUTHOR } from '../consts';
 import { PROJECTS } from '../data/projects';
 import { getPosts } from '../lib/posts';
 
 const posts = await getPosts();
-const bio = '学工科，翻古书，造器物，记下沿途的思考与困惑。';
+const bio = ['学工科，翻古书，造器物，', '记下沿途的思考与困惑。'];
 ---
 
-<BaseLayout title="行迹" description={`关于 ${SITE_AUTHOR}：${bio}`} fullWidth>
+<BaseLayout title="行迹" description={`关于 ${SITE_AUTHOR}：${bio.join('')}`} fullWidth>
   <div class="about-page" data-pagefind-body>
-    <section class="about-spread" aria-label="自述与站主名片">
-      <div class="about-letter">
-        <header class="writing-head about-head">
-          <p class="eyebrow">关于与自述 · 惚恍手记</p>
-          <h1><span class="hand-swipe" aria-hidden="true"></span>行迹</h1>
-          <p class="about-motto">惚兮恍兮，其中有象；恍兮惚兮，其中有物。</p>
-        </header>
-
-        <div class="letter-sheet">
-          <div class="self-portrait">
-            <p>你好，我是 <strong>{SITE_AUTHOR}</strong><span class="name-note">（爱迷与思的人）</span>。大学学的工科，得闲时喜欢翻翻古书。</p>
-            <p>域名 tzujan.me 中的 tzujan 取「自然」之意。</p>
-            <p>
-              这座小站取名「惚恍」，典出<cite>《道德经》</cite>第二十一章——在混沌未明的变化深处，辨认「道」的端倪（<strong>有象</strong>），打磨可堪凭依的器物（<strong>有物</strong>）。
-            </p>
-            <p>AI 给我们带来了什么？</p>
-            <p>眼下，我最先想到的是焦虑。</p>
-            <p>
-              做 <a href="/projects/learnbranch/">LearnBranch</a> 时，我盯着几行 AI 写的代码，怎么看都觉得多余，却不敢删。明明是自己从头做起的项目，怎么渐渐像个外人了？
-            </p>
-            <p>
-              我还没走出校门，就忍不住想，等我毕业，今天学的东西还有多少能派上用场？「百年未有之大变局」落到我身上，有时就是这么一问。
-            </p>
-            <p>
-              身处中美对抗与 AI 革命的浪潮中，我也迷茫，也害怕，不知道往前走会失去什么。可我们今天绕开的问题，后来人终究要面对。我们享受着前人留下的文明成果，总也该为后来人做点什么。
-            </p>
-            <p>我希望这场「智能革命」能让我们离大同社会、离共产主义更近一步。</p>
-            <p>谁也不知道明天会发生什么。明天的我，还会认同今日所想吗？</p>
-            <p>所以，我在这里记下走过的路、沿途的思考，还有此刻对未来的设想。</p>
-            <p>不知道有什么用，就像人生一样。</p>
-          </div>
-          <p class="letter-sign">—— {SITE_AUTHOR}</p>
-        </div>
-      </div>
-
-      <aside class="dossier-card" aria-label="站主名片与联系方式">
-        <div class="dossier-identity">
-          <img src="/favicon.svg" width="54" height="54" alt="" />
-          <div>
-            <p class="dossier-tag">站主名片</p>
-            <h2 class="dossier-name">{SITE_AUTHOR}</h2>
-          </div>
-          <span class="dossier-stamp" aria-hidden="true">惚恍</span>
-        </div>
-
-        <p class="dossier-bio">{bio}</p>
-
-        <div class="dossier-stats" aria-label="站内足迹统计">
-          <a href="/posts/" class="stat-tile">
-            <strong>{posts.length}</strong>
-            <span>篇有象</span>
-          </a>
-          <a href="/projects/" class="stat-tile">
-            <strong>{PROJECTS.length}</strong>
-            <span>件有物</span>
-          </a>
-          <a href="/graph/" class="stat-tile">
-            <strong>{CATEGORIES.length}</strong>
-            <span>脉星区</span>
-          </a>
-        </div>
-
-        <div class="dossier-contact" data-pagefind-ignore>
-          <p class="dossier-label">来信与去处</p>
-          <nav class="contact-list" aria-label="联系方式">
-            <EmailContact buttonId="copy-email-about" />
-            <a class="contact-link" href={`https://github.com/${SITE_AUTHOR}`} rel="me external">
-              <span class="contact-link-label">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22" />
-                </svg>
-                <span>GitHub (@{SITE_AUTHOR})</span>
-              </span>
-              <span class="contact-arrow" aria-hidden="true">↗</span>
-            </a>
-          </nav>
-        </div>
+    <PageHeading title="行迹" subtitle="惚兮恍兮，其中有象；恍兮惚兮，其中有物。" scene="footsteps" />
+    <div class="about-spread">
+      <article class="letter">
+        <p class="greeting"><strong>你好，我是 <em>{SITE_AUTHOR}</em>（爱迷与思的人）。</strong>大学学的工科，得闲时喜欢翻翻古书。</p>
+        <p>域名 tzujan.me 中的 tzujan 取「自然」之意。</p>
+        <p>
+          这座小站取名「惚恍」，典出<cite>《道德经》</cite>第二十一章——在混沌未明的变化深处，辨认「道」的端倪（有象），打磨可堪凭依的器物（有物）。
+        </p>
+        <h2>AI 给我们带来了什么？</h2>
+        <p>眼下，我最先想到的是焦虑。</p>
+        <p>
+          做 <a href="/projects/learnbranch/">LearnBranch</a> 时，我盯着几行 AI 写的代码，怎么看都觉得多余，却不敢删。明明是自己从头做起的项目，怎么渐渐像个外人了？
+        </p>
+        <p>
+          我还没走出校门，就忍不住想，等我毕业，今天学的东西还有多少能派上用场？「百年未有之大变局」落到我身上，有时就是这么一问。
+        </p>
+        <p>
+          身处中美对抗与 AI 革命的浪潮中，我也迷茫，也害怕，不知道往前走会失去什么。可我们今天绕开的问题，后来人终究要面对。我们享受着前人留下的文明成果，总也该为后来人做点什么。
+        </p>
+        <p>我希望这场「智能革命」能让我们离大同社会、离共产主义更近一步。</p>
+        <p>谁也不知道明天会发生什么。明天的我，还会认同今日所想吗？</p>
+        <p>所以，我在这里记下走过的路、沿途的思考，还有此刻对未来的设想。</p>
+        <p>不知道有什么用，就像人生一样。</p>
+        <p class="signature"><em>—— {SITE_AUTHOR}</em></p>
+      </article>
+      <aside class="profile" aria-label="站主名片与联系方式" data-pagefind-ignore>
+        <h2><em>{SITE_AUTHOR}</em></h2>
+        <p>{bio[0]}<br />{bio[1]}</p>
+        <nav aria-label="站内足迹">
+          <a href="/posts/">{posts.length} 篇有象</a>
+          <a href="/projects/">{PROJECTS.length} 件有物</a>
+          <a href="/graph/">{CATEGORIES.length} 个星区</a>
+        </nav>
+        <nav class="contact" aria-label="联系方式">
+          <EmailContact buttonId="copy-email-about" />
+          <a href={`https://github.com/${SITE_AUTHOR}`} rel="me external">GitHub <Arrow external /></a>
+        </nav>
       </aside>
-    </section>
+    </div>
   </div>
 </BaseLayout>
-
 <style>
-  .about-page { max-width: 1120px; margin-inline: auto; overflow-wrap: anywhere; }
   .about-spread {
     display: grid;
-    grid-template-columns: minmax(0, 1.45fr) minmax(17rem, 1fr);
+    grid-template-columns: minmax(0,684px) minmax(0,1fr);
+    gap: clamp(60px,7vw,115px);
     align-items: start;
-    gap: clamp(1.8rem, 4.2vw, 3.5rem);
+    padding: 40px 0;
+    border-top: 1px solid color-mix(in srgb, var(--ink) 35%, transparent);
   }
-  .about-head { padding-block: 0; border: 0; }
-  .about-head h1 { font: 400 3.06rem/1.25 var(--brush); font-synthesis: none; }
-  .about-head .about-motto { margin: .5rem 0 0; font: 400 1.16rem/1.65 var(--hand); font-synthesis-weight: none; color: var(--mid); }
-
-  .letter-sheet {
-    margin-top: 1.55rem;
-    padding-top: clamp(1.35rem, 2.6vw, 1.75rem);
-    border-top: 1px solid var(--sheet-line);
+  .letter { font: 1.125rem/1.98 var(--font-editorial); color: var(--mid); text-align: justify; letter-spacing: .022em; }
+  .letter p { margin-bottom: 1em; }
+  .letter .greeting { margin-bottom: 28px; line-height: 2.2; text-align: start; }
+  .greeting strong { display: block; font-size: clamp(1.3125rem,1.8vw,1.6875rem); color: var(--ink); font-weight: 600; }
+  .letter h2 { margin: 43px 0 11px; color: var(--ink); font-size: 1.375rem; letter-spacing: .05em; }
+  cite { font-style: normal; }
+  .letter a { color: var(--lake); }
+  .signature { text-align: end; font-weight: 600; }
+  .profile {
+    position: sticky;
+    top: 48px;
+    padding: 2px 0 2px 32px;
+    border-left: 1px solid var(--rule);
+    color: var(--sub);
+    overflow-wrap: anywhere;
   }
-  .self-portrait { font: 1.06rem/1.92 var(--body); }
-  .self-portrait p { margin: 1.12em 0 0; text-wrap: balance; }
-  .self-portrait p:first-child { margin-top: 0; }
-  .self-portrait .name-note, .self-portrait cite, .self-portrait strong { white-space: nowrap; }
-  .self-portrait cite { font-style: normal; }
-  .self-portrait strong { font-weight: 600; }
-  .letter-sign { margin: 1.5rem 0 0; text-align: right; font: italic 500 1.08rem/1.5 var(--font-editorial); color: var(--mid); }
-
-  .dossier-card {
-    position: relative;
-    background: var(--sheet);
-    box-shadow: inset 0 2px var(--stroke), var(--shadow-card);
-    padding: clamp(1.2rem, 2.5vw, 1.75rem);
+  .profile h2 { font-size: 1.5625rem; font-weight: 500; line-height: 1.4; letter-spacing: 0; }
+  .profile p { font: .9375rem/1.95 var(--font-editorial); margin: 10px 0 18px; }
+  .profile nav { display: flex; align-items: start; gap: 0 18px; flex-wrap: wrap; padding-block: 4px; font: .8125rem/1.65 var(--font-sans); }
+  .profile .contact { padding-block: 10px 0; border-top: 1px solid var(--rule); font-size: .875rem; color: var(--lake); }
+  .profile a { display: inline-flex; gap: 10px; align-items: center; min-height: 44px; text-decoration: none; color: inherit; }
+  a:hover, .letter a:hover { color: var(--accent); }
+  @media (max-width: 1100px) {
+    .about-spread { grid-template-columns: 1.85fr 1fr; gap: 5%; }
+    .profile { padding-left: 20px; }
+    .letter { font-size: 1.0625rem; letter-spacing: .01em; }
   }
-  /* 横排时让湖岸落在名片下方的留白，单列时放在署名与名片之间。 */
-  @media screen and (forced-colors: none) {
-    :global(body:has(.about-page)) { overflow-x: clip; }
-    .dossier-card::before {
-      content: '';
-      position: absolute;
-      pointer-events: none;
-      z-index: -1;
-      inset: calc(100% - 3rem) min(-34px, 560px - 50vw) auto -25%;
-      height: clamp(275px, 26vw, 392px);
-      background: var(--dawn) left bottom / clamp(1620px, 148vw, 2170px) auto no-repeat;
-      mask-image: linear-gradient(transparent, black 52%, black 87%, transparent),
-        linear-gradient(to right, transparent, black 34%);
-      mask-composite: intersect;
-    }
-    :global(html[data-theme="dusk"]) .dossier-card::before {
-      filter: none;
-      opacity: .84;
-    }
-    @media (max-width: 56rem) {
-      .dossier-card { margin-top: 146px; }
-      .dossier-card::before {
-        inset: auto 50% 100% auto;
-        width: 100vw;
-        height: 180px;
-        transform: translateX(50%);
-        background-size: clamp(1080px, 225vw, 1320px) auto;
-        mask-image: linear-gradient(transparent, black 59%, black 88%, transparent);
-      }
-    }
-  }
-
-  .dossier-identity {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: .4rem .8rem;
-  }
-  .dossier-tag, .dossier-label { margin: 0; color: var(--sub); font: 500 .86rem/1.6 var(--font-sans); letter-spacing: .03em; }
-  .dossier-name { font: 400 2rem/1.25 var(--brush); font-synthesis: none; }
-  .dossier-stamp {
-    display: inline-block;
-    margin-left: auto;
-    padding: .16rem .56rem;
-    border: 1px solid currentColor;
-    border-radius: 4px 7px 5px 6px;
-    color: var(--accent);
-    font: 600 .86rem/1.4 var(--font-sans);
-    letter-spacing: .04em;
-    transform: rotate(3deg);
-  }
-  .dossier-bio { margin: 1rem 0; font: 1.02rem/1.7 var(--body); color: var(--mid); text-wrap: balance; }
-
-  .dossier-stats {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    padding: .85rem 0;
-    border-block: 1px dashed var(--sheet-line);
-  }
-  .stat-tile { display: grid; text-align: center; text-decoration: none; }
-  .stat-tile + .stat-tile { border-left: 1px solid var(--sheet-line); }
-  .stat-tile strong { font: 600 1.62rem/1.25 var(--font-editorial); font-variant-numeric: tabular-nums; }
-  .stat-tile span { font: .86rem/1.5 var(--font-sans); color: var(--sub); }
-
-  .dossier-contact { margin-top: 1.15rem; }
-  .contact-list { display: grid; margin-top: .25rem; }
-  .contact-list :global(details[open]) { padding-bottom: .3rem; }
-  .contact-link {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: .6rem;
-    min-height: 44px;
-    border-top: 1px solid var(--rule-soft);
-    color: var(--lake);
-    font: 1rem/1.5 var(--body);
-    text-decoration: none;
-  }
-  .contact-link:hover { color: var(--accent); }
-  .contact-link-label { display: inline-flex; align-items: center; gap: .5rem; }
-  .contact-link svg { flex: none; }
-
-  @media (max-width: 56rem) {
-    .about-spread { grid-template-columns: minmax(0, 1fr); }
-    .about-head h1 { font-size: 2.24rem; }
+  @media (max-width: 800px) {
+    .about-spread { display: block; padding: 24px 0 10px; }
+    .profile { position: static; padding: 25px 0 0; border: 0; border-top: 1px solid var(--rule); }
+    .letter .greeting { line-height: 1.95; margin-bottom: 22px; }
+    .greeting strong { font-size: clamp(1rem,4.75vw,1.1875rem); letter-spacing: 0; text-wrap: balance; }
+    .letter h2 { font-size: 1.25rem; }
   }
 </style>

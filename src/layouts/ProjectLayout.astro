@@ -1,81 +1,52 @@
 ---
 import BaseLayout from './BaseLayout.astro';
+import ProjectShowcase from '../components/ProjectShowcase.astro';
+import { PROJECTS, type ProjectSummary } from '../data/projects';
 import ImageLightbox from '../components/ImageLightbox.astro';
 
 interface Props {
   title: string;
   description: string;
   image?: string;
+  project: ProjectSummary;
 }
 
-const { title, description, image } = Astro.props;
+const { title, description, image, project } = Astro.props;
+const related = PROJECTS.filter(item => item.slug !== project.slug);
 ---
 
 <BaseLayout {title} {description} {image} fullWidth>
-  <nav class="project-crumb" aria-label="返回"><a href="/projects/">← 返回有物</a></nav>
+  <nav class="project-crumb" aria-label="返回"><a href="/projects/">← 有物</a>
+    <span>{project.slug === 'learnbranch' ? 'AI 认知工具' : 'Windows 桌面效率工具'}</span>
+  </nav>
   <article class="project-case" data-pagefind-body>
-    <slot />
+    <ProjectShowcase {project} />
+    <div id="details"><slot /></div>
+    <nav class="related" aria-label="其他作品">
+      {related.map(item => <a href={item.href}>另一件作品　{item.name} →</a>)}
+    </nav>
   </article>
   <ImageLightbox />
 </BaseLayout>
 
 <style is:global>
-  .project-crumb, .project-case { max-width: 1120px; margin-inline: auto; overflow-wrap: anywhere; }
-  .project-crumb { margin-bottom: 1.2rem; font: 500 .88rem/1.6 var(--font-sans); }
-  .project-crumb a { color: var(--ink-soft); text-decoration: none; }
+  .project-crumb { display: flex; gap: 18px; align-items: center; padding-top: 44px; margin-bottom: 38px; color: var(--sub); font: var(--tool-font); }
+  .project-crumb a { display: flex; align-items: center; color: var(--lake); min-height: 44px; text-decoration: none; }
   .project-crumb a:hover { color: var(--accent); }
-  .project-case .case-hero {
-    display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-    align-items: center;
-    gap: clamp(1.3rem, 3.4vw, 3.2rem);
-    padding-block: .65rem clamp(2rem, 5vw, 4rem);
-  }
-  .project-case .eyebrow { margin: 0 0 .65rem; color: var(--accent); font: 500 .9rem/1.6 var(--font-sans); letter-spacing: .03em; }
-  .project-case h1 { font-size: clamp(2.1rem, 3.8vw, 3.4rem); line-height: 1.24; }
-  .project-case .positioning { margin: .85rem 0 1.1rem; font-size: clamp(1.15rem, 1.9vw, 1.65rem); line-height: 1.55; }
-  .project-case .project-meta, .project-case .hero-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: .4rem;
-  }
-  .project-case .project-meta { padding: 0; margin: 0 0 1.15rem; list-style: none; }
-  .project-case .project-meta li {
-    padding: .22rem .65rem;
-    border: 1px solid var(--rule);
-    border-radius: var(--radius-hand);
-    background: var(--sheet);
-    color: var(--ink-soft);
-    font: .84rem/1.5 var(--font-sans);
-  }
-  .project-case .hero-actions { gap: .7rem; }
-  .project-case :is(.btn-primary, .btn-ghost) {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: .55rem 1.2rem;
-    border: 1px solid var(--sheet-line);
-    border-radius: var(--radius-hand);
-    box-shadow: 3px 3px 0 var(--sheet-shadow);
-    min-height: 44px;
-    font: 500 .96rem/1.25 var(--font-sans);
-    letter-spacing: .02em;
-    text-decoration: none;
-    transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
-  }
-  .project-case .btn-primary { background: var(--lake); color: var(--paper); }
-  .project-case .btn-ghost { background: var(--card); color: var(--ink); }
-  .project-case :is(.btn-primary, .btn-ghost):is(:hover, :focus-visible) { box-shadow: var(--shadow-ink-lg); }
-  @media (prefers-reduced-motion: no-preference) {
-    .project-case :is(.btn-primary, .btn-ghost):is(:hover, :focus-visible) { transform: translate(-2px, -2px); }
-  }
+  .project-case { font-family: var(--font-editorial); overflow-wrap: anywhere; }
+  .project-case .facts { padding-block: 22px; border-top: 1px solid var(--rule); }
+  .project-case .project-meta, .project-case .hero-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem 1.5rem; font: var(--tool-font); }
+  .project-case .project-meta { padding: 0; list-style: none; margin-bottom: .8rem; color: var(--sub); }
+  .project-case .hero-actions a, .project-case .related a { display: inline-flex; align-items: center; min-height: 44px; color: var(--lake); text-decoration: none; }
+  .project-case .hero-actions a:hover, .project-case .related a:hover { color: var(--accent); }
+  .project-case .related { text-align: right; padding-block: 28px; }
+  @media (max-width: 900px) { .project-crumb { padding-top: 12px; margin-bottom: 12px; } }
   .project-case figure { min-width: 0; margin: 0; }
   .project-case .shot-trigger,
   .project-case .decision-grid > div,
   .project-case table {
     border: 1px solid var(--sheet-line);
     background: var(--sheet);
-    box-shadow: 3px 4px 0 var(--sheet-shadow);
   }
   .project-case .shot-trigger {
     display: block;
@@ -99,10 +70,5 @@ const { title, description, image } = Astro.props;
   .project-case :is(th, td) { padding: .65rem .45rem; border-bottom: 1px solid var(--rule-soft); text-align: start; }
   .project-case th { color: var(--ink-soft); font-family: var(--font-sans); font-weight: 600; }
   .project-case .shot-link { color: var(--accent); font: .8rem/1.6 var(--font-ui); cursor: zoom-in; }
-  .project-case :is(.btn-primary, .btn-ghost):is(:hover, :focus-visible) { border-color: var(--lake); }
-  .project-case .btn-primary:is(:hover, :focus-visible) { background: var(--accent); color: var(--on-accent); }
   .project-case kbd { font: .9em var(--font-ui); padding: .12em .35em; border: 1px solid var(--stroke); border-radius: 4px; box-shadow: 0 1px var(--stroke); }
-  @media (max-width: 48rem) {
-    .project-case .case-hero { grid-template-columns: minmax(0, 1fr); }
-  }
 </style>

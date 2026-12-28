@@ -59,12 +59,24 @@ const text = (node) => node?.value ?? node?.childNodes?.map(text).join('') ?? ''
 const hasClass = (node, name) => node.props.class?.split(/\s+/).includes(name);
 const hrefs = (nodes) => nodes.filter((n) => n.tagName === 'a').map((n) => n.props.href).filter(Boolean);
 
+// 题图由 CSS 变量切换，单独核对两个主题引用的图片。
+function checkStyles(source, css) {
+  for (const [, path] of css.matchAll(/url\(\s*["']?(\/ink\/[^"')?\s]+)/g)) {
+    check(files.has(path), source + ' 缺少水墨图 ' + path);
+  }
+  check(!css.includes(':global('), source + ' 含有未编译的 :global 选择器');
+}
+
 for (const file of files) {
+  if (file.endsWith('.css')) checkStyles(file, read('dist' + file));
   if (!file.endsWith('.html')) continue;
   const path = file.replace(/\/index\.html$/, '/');
   const nodes = [...elements(parse(read('dist' + file)))];
   const ids = new Set();
-  for (const { props } of nodes) {
+  for (const node of nodes) {
+    const { props } = node;
+    if (node.tagName === 'style') checkStyles(path, text(node));
+    if (props.style) checkStyles(path, props.style);
     if (!props.id) continue;
     check(!ids.has(props.id), `${path} 重复 id="${props.id}"`);
     ids.add(props.id);
@@ -240,12 +252,12 @@ if (posts.length) {
   const bookPath = '/posts/' + book.props['data-book'] + '/';
   const reportPath = enterpriseAI.href;
   const primary = homePosts.filter(el => hasClass(el, 'begin'));
-  check(same(hrefs(primary), [bookPath, reportPath]), '双篇卷首应分别直达长文与完整研报');
+  check(same(hrefs(primary), [bookPath, reportPath]), '卷首与专题入口应分别直达长文与完整研报');
   const cards = homePosts.filter(el => el.tagName === 'article' && el.props['aria-labelledby']);
-  check(cards.length === 2 && cards[0] === book && cards.every(card => {
-    const nodes = [...elements(card)];
-    return nodes.some(el => hasClass(el, 'lead') && text(el).trim()) && !nodes.some(el => el.tagName === 'details');
-  }), '首页应依次显示长文与研报卡片，不再展示折叠目录');
+  check(cards.length === 2 && cards[0] === book && hasClass(cards[1], 'report')
+    && [...elements(book)].some(el => hasClass(el, 'lead') && text(el).trim())
+    && cards.every(card => ![...elements(card)].some(el => el.tagName === 'details')),
+    '首页应依次展示带导语的卷首长文与直达完整专题的研报行');
   const featuredReport = homePosts.find(el => el.props.id === 'report-title');
   check(featuredReport && text(featuredReport).trim() === enterpriseAI.subject
     && hrefs([...elements(featuredReport)]).includes(reportPath)
@@ -292,13 +304,23 @@ const rss = entries.map((url) => absolute(url, 'RSS'));
 check(same(rss.sort(), posts.map((post) => post.path).sort()), 'RSS 与公开文章集合不一致');
 
 // 推荐与脉络图也有文章链接，单独检查列表，避免详情入口掩盖漏项。
+const index = pages.get('/posts/')?.nodes ?? [];
 const listRows = [...pages].filter(([path]) => /^\/posts\/(page\/\d+\/)?$/.test(path))
   .flatMap(([, page]) => page.nodes.filter((el) => hasClass(el, 'post-row')));
 const lists = listRows.flatMap((row) => hrefs([...elements(row)]).map(decode));
+const titleLinks = (row) => [...elements(row)].filter(el => el.tagName === 'h2')
+  .flatMap(h2 => hrefs([...elements(h2)])).map(decode);
+check(same(listRows.flatMap(titleLinks).sort(), posts.map(post => post.path).sort()),
+  '有象分页的文章标题应恰好覆盖所有公开文章一次（含卷首）');
+if (posts.length) {
+  const feature = home.find(el => el.props['data-book'])?.props['data-book'];
+  const first = index.find(el => hasClass(el, 'post-row'));
+  check(first && first.props['data-book'] === feature && same(titleLinks(first), ['/posts/' + feature + '/']),
+    '有象第一页的首篇应与首页卷首相同');
+}
 const bookmarks = new Map(listRows.flatMap(row => [...elements(row)])
   .filter(el => el.props['data-resume-post'])
   .map(el => [el.props['data-resume-post'], el.props['data-sections'].split(' ')]));
-const index = pages.get('/posts/')?.nodes ?? [];
 const mapLinks = index.filter((node) => node.props['data-origin']).map((node) => decode(node.props.href));
 check(same(mapLinks.sort(), posts.map(post => post.path).sort()), '文章脉络必须恰好包括每篇公开文章一次');
 if (posts.length) {

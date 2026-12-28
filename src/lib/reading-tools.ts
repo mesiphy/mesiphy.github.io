@@ -14,7 +14,7 @@ export function mountReadingTools(root: HTMLElement) {
   const dock = root.querySelector<HTMLElement>('.dock')!;
   const current = root.querySelector<HTMLElement>('[data-current-chapter]')!;
   const meters = root.querySelectorAll<HTMLElement>('[data-read-pct]');
-  const compact = matchMedia('(max-width: 1000px)');
+  const compact = matchMedia('(max-width: 800px)');
   const chapters = Array.from(toc.querySelectorAll<HTMLAnchorElement>('[data-chapter]'), (link) => ({
     link,
     heading: document.getElementById(link.dataset.chapter!)!,
@@ -48,7 +48,7 @@ export function mountReadingTools(root: HTMLElement) {
     }, { signal });
   }
 
-  function paint() {
+  function paint(remeasure = false) {
     frame = 0;
     const top = Math.max(0, window.scrollY);
     const bottom = end - innerHeight;
@@ -63,17 +63,18 @@ export function mountReadingTools(root: HTMLElement) {
       root.toggleAttribute('data-started', value > 0);
       meters.forEach((meter) => (meter.textContent = value + '%'));
     }
-    if (active !== chapter.link) {
+    const changed = active !== chapter.link;
+    if (changed) {
       active?.removeAttribute('aria-current');
       active = chapter.link;
       active.setAttribute('aria-current', 'location');
       current.textContent = active.querySelector('.label')!.textContent;
-      if (!compact.matches) {
-        const box = toc.getBoundingClientRect();
-        const row = active.getBoundingClientRect();
-        if (row.top < box.top) toc.scrollTop -= box.top - row.top;
-        if (row.bottom > box.bottom) toc.scrollTop += row.bottom - box.bottom;
-      }
+    }
+    if ((changed || remeasure) && !compact.matches && toc.scrollHeight > toc.clientHeight) {
+      const box = toc.getBoundingClientRect();
+      const row = chapter.link.getBoundingClientRect();
+      if (row.top < box.top) toc.scrollTop -= box.top - row.top;
+      if (row.bottom > box.bottom) toc.scrollTop += row.bottom - box.bottom;
     }
 
     // 回篇首的平滑滚动会路过前面几章，这些中间位置不应改写书签。
@@ -96,7 +97,7 @@ export function mountReadingTools(root: HTMLElement) {
     start = rect.top + y;
     end = rect.bottom + y + dock.offsetHeight;
     for (const section of chapters) section.top = section.heading.getBoundingClientRect().top + y;
-    paint();
+    paint(true);
   }
 
   function restoreRail() {
@@ -147,7 +148,7 @@ export function mountReadingTools(root: HTMLElement) {
 
   root.setAttribute('data-reader-ready', '');
   window.addEventListener('scroll', () => {
-    if (!frame) frame = requestAnimationFrame(paint);
+    if (!frame) frame = requestAnimationFrame(() => paint());
   }, { passive: true, signal });
   window.addEventListener('resize', measure, { signal });
   const observer = new ResizeObserver(measure);

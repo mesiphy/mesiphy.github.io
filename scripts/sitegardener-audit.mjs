@@ -33,7 +33,7 @@ const CLI_ARGS = new Set(process.argv.slice(2));
 const JSON_MODE = CLI_ARGS.has('--json');
 const STRICT_MODE = CLI_ARGS.has('--strict');
 
-const LOCAL_MEDIA_PREFIXES = ['/posts/', '/music/', '/projects/', '/home/'];
+const LOCAL_MEDIA_PREFIXES = ['/posts/', '/music/', '/projects/', '/home/', '/ink/'];
 const CORE_FONT_FILES = [
   'Brush.woff2',
   'Editorial.woff2',

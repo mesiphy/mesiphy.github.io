@@ -37,32 +37,20 @@ const gallery = [
 const workspaceCaption = '三栏工作区：左列会话管理，中列阅读与审核，右列分支学习图谱';
 ---
 
-<ProjectLayout {title} {description} {image}>
+<ProjectLayout project={learnBranch} {title} {description} {image}>
   <script is:inline type="application/ld+json" set:html={JSON.stringify(structuredData)} />
 
-  <header class="case-hero">
-    <div>
-      <p class="eyebrow">有物 · AI 认知工具</p>
-      <h1 data-pagefind-weight="8" transition:name="project-title-learnbranch">LearnBranch</h1>
-      <p class="positioning">{learnBranch.tagline}</p>
-      <ul class="project-meta">
-        <li>我的角色：产品定义 · AI 协作编排 · 人工验收</li>
-        <li>桌面版仅支持 {learnBranch.platform}</li>
-        <li>{learnBranch.status} · 尚未开展真实用户 Alpha 测试</li>
-      </ul>
-      <div class="hero-actions">
-        <a class="btn-primary" href={learnBranch.action.href} data-astro-reload>体验网页原型 · 演示数据 ↗</a>
-        <a class="btn-ghost" href={repository}>GitHub 源码</a>
-        <a class="btn-ghost" href="#archive">PRD 与文档档案 ↓</a>
-      </div>
+  <div class="facts">
+    <ul class="project-meta">
+      <li>我的角色：产品定义 · AI 协作编排 · 人工验收</li>
+      <li>桌面版仅支持 {learnBranch.platform}</li>
+      <li>{learnBranch.status} · 尚未开展真实用户 Alpha 测试</li>
+    </ul>
+    <div class="hero-actions">
+      <a href={repository}>GitHub 源码</a>
+      <a href="#archive">PRD 与文档档案 ↓</a>
     </div>
-    <figure>
-      <a class="shot-trigger" href={image} data-lightbox data-lightbox-caption={workspaceCaption} transition:name="project-hero-learnbranch">
-        <img src={image} width="1282" height="832" alt="LearnBranch 成品工作区，节点详情居中，学习图谱位于右侧" />
-      </a>
-      <figcaption>{workspaceCaption}</figcaption>
-    </figure>
-  </header>
+  </div>
 
   <section class="case-section product-story" aria-label="问题与产品判断">
     <section>
@@ -202,19 +190,7 @@ const workspaceCaption = '三栏工作区：左列会话管理，中列阅读与
   .gallery .shot-link { display: block; }
   .workflow, .boundaries { display: flex; flex-wrap: wrap; gap: .5rem 1rem; padding: 0; list-style: none; color: var(--ink-soft); font: .85rem/1.7 var(--font-ui); }
   .workflow li:not(:last-child)::after { margin-inline-start: 1rem; content: '→'; color: var(--accent); }
-  blockquote {
-    position: relative;
-    max-width: 40em;
-    margin: 0;
-    padding: 1.35rem 1.4rem 1.35rem 3rem;
-    background: var(--sheet);
-    border: 1px solid var(--edge, var(--sheet-line));
-    border-radius: 6px 12px 6px 10px;
-    box-shadow: 3px 4px 0 var(--sheet-shadow);
-    font: 400 clamp(1.08rem, 1.9vw, 1.3rem)/1.8 var(--hand);
-    font-synthesis-weight: none;
-  }
-  blockquote::before { content: '“'; color: var(--accent); position: absolute; left: .68rem; top: .55rem; font: 500 3.5rem/1 var(--font-editorial); }
+  blockquote { max-width: 40em; margin: 0; padding-inline: 1.25em; border-left: 2px solid var(--accent); }
   .archive-shots { display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; margin-bottom: 1.4rem; }
   .archive-shots a { display: inline-flex; align-items: center; gap: .5rem; }
   .archive-shots img { display: block; width: 5rem; height: auto; border: 1px solid var(--rule); border-radius: var(--radius-sm); }

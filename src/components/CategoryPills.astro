@@ -1,49 +1,45 @@
 ---
-import { CATEGORIES, type CategorySlug } from '../consts';
+import { type CategorySlug } from '../consts';
+import { getPosts, groupByCategory } from '../lib/posts';
 
 interface Props { active: 'all' | CategorySlug }
 const { active } = Astro.props;
+const posts = await getPosts();
+const items = [
+  { href: '/posts/', slug: 'all', name: '全部', count: posts.length },
+  ...groupByCategory(posts).map(({ category, posts }) => ({ ...category, count: posts.length })),
+];
 ---
 
-<nav class="category-pills" aria-label="有象三脉筛选">
-  <a href="/posts/" aria-current={active === 'all' ? 'page' : undefined}>全部</a>
-  {CATEGORIES.map(({ slug, href, name, subtitle }) => (
-    <a {href} aria-label={`${name} · ${subtitle}`} aria-current={active === slug ? 'page' : undefined}>
-      {name}
+<nav aria-label="有象三脉筛选">
+  {items.map(({ slug, href, name, count }) => (
+    <a {href} aria-label={`${name}，${count} 篇`} aria-current={active === slug ? 'page' : undefined}>
+      {name}<sup>{count}</sup>
     </a>
   ))}
 </nav>
 
 <style>
-  .category-pills {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 21px;
-    margin-bottom: 6px;
-    border-bottom: 1px solid var(--rule);
-    font: 500 .96rem/1.4 var(--font-sans);
-    letter-spacing: .03em;
-  }
-
+  nav { display: flex; align-items: center; gap: 0 clamp(16px,2.5vw,36px); flex-wrap: wrap; }
   a {
+    position: relative;
     display: inline-flex;
     align-items: center;
-    justify-content: center;
-    min-width: 65px;
-    min-height: 44px;
-    padding: 0 7px 4px;
-    border-bottom: 2px solid transparent;
-    color: var(--sub);
+    min-height: 52px;
     text-decoration: none;
+    color: var(--mid);
+    font: 500 1.0625rem/1.4 var(--font-editorial);
+    letter-spacing: .08em;
   }
-
-  a:is(:hover, :focus-visible, [aria-current='page']) {
-    color: var(--accent);
-    border-bottom-color: currentColor;
+  sup { font: italic .875rem/1.1 var(--font-editorial); color: var(--sub); margin: -10px 0 0 7px; }
+  a:is(:hover,[aria-current]), a:is(:hover,[aria-current]) sup { color: var(--accent); }
+  a[aria-current] { font-weight: 600; }
+  a[aria-current]::after { content: ''; position: absolute; inset: auto 0 -1px; height: 2px; background: currentColor; }
+  @media (max-width: 800px) { nav { gap: 0 22px; } }
+  @media (max-width: 620px) {
+    nav { gap: 0 12px; }
+    a { min-height: 48px; font-size: .9375rem; letter-spacing: .04em; }
+    sup { display: none; }
   }
-
-  @media (max-width: 700px) {
-    .category-pills { justify-content: space-between; gap: 0 6px; font-size: 1rem; }
-    a { min-width: 52px; padding: 0 7px 7px; }
-  }
+  @media (max-width: 360px) { nav { gap: 0 9px; } a { font-size: .875rem; } }
 </style>

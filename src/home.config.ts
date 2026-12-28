@@ -1,12 +1,8 @@
 /** 首页插画与有象卷首策展，题名、发布日期和栏目近作取自真实文章。 */
 export const HOME = {
-  desktopImage: '/home/dawn-desktop.webp?v=2',
-  mobileImage: '/home/dawn-mobile.webp',
-  coverDesktopImage: '/home/dawn-cover-desktop.webp?v=4',
-  coverMobileImage: '/home/dawn-cover-mobile.webp?v=2',
-  coverSceneDesktopImage: '/home/dawn-scene-desktop.webp?v=1',
+  desktopImage: '/ink/hills.webp',
+  mobileImage: '/ink/hills-phone.webp',
   inscriptionImage: '/home/dawn-inscription.webp?v=1',
-  nightDesktopImage: '/home/night-desktop.webp?v=2',
   nightMobileImage: '/home/night-mobile.webp?v=2',
   nightCoverSceneDesktopImage: '/home/night-scene-desktop.webp?v=2',
   nightInscriptionImage: '/home/night-inscription.webp?v=2',

@@ -1,57 +1,11 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import WritingIndex from '../../components/WritingIndex.astro';
-import { getPosts, collectTags } from '../../lib/posts';
+import TagIndex from '../../components/TagIndex.astro';
+import { getPosts } from '../../lib/posts';
 
 const posts = await getPosts();
-const tags = collectTags(posts);
 ---
 
 <BaseLayout title="标签" description="草蛇灰线——跨越三脉、串联不同文章的思想母题。" fullWidth>
-  <WritingIndex title="标签" subtitle="思想母题" detail="跨越三脉" count={`${tags.length} 个标签`}>
-    {tags.length === 0 ? (
-      <p class="empty-note">暂无标签。</p>
-    ) : (
-      <ul class="cloud">
-        {tags.map(({ tag, count }) => (
-          <li>
-            <a href={`/tags/${encodeURIComponent(tag)}/`}>
-              <span>#{tag}</span>
-              <small>{count} 篇</small>
-            </a>
-          </li>
-        ))}
-      </ul>
-    )}
-  </WritingIndex>
+  <TagIndex {posts} />
 </BaseLayout>
-
-<style>
-  .cloud {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
-    column-gap: 2.2rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .cloud a {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: .75rem;
-    min-height: 4.25rem;
-    padding-block: .5rem;
-    border-bottom: 1px solid var(--rule);
-    font: 500 1.06rem/1.5 var(--font-sans);
-    text-decoration: none;
-  }
-
-  .cloud small { color: var(--sub); font-size: .86rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .cloud span { overflow-wrap: anywhere; }
-  .cloud a:is(:hover, :focus-visible) span {
-    background: linear-gradient(transparent 75%, var(--mark) 75% 90%, transparent 90%);
-    color: var(--lake);
-  }
-</style>

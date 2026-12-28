@@ -1,31 +1,33 @@
 ---
+import Arrow from './Arrow.astro';
+import { enterpriseAI } from '../data/enterprise-ai';
+import { withFeaturedFirst } from '../lib/featured';
 import Featured from './home/Featured.astro';
 import ColumnMark from './home/ColumnMark.astro';
-import { HOME } from '../home.config';
+import { HOME, REPORT_LEAD } from '../home.config';
 import { formatDate, groupByCategory, isoDate, postUrl, type Post } from '../lib/posts';
 import { readingStats } from '../lib/reading';
 
 interface Props {
   posts: Post[];
-  collapsible?: boolean;
 }
 
-const { posts, collapsible = false } = Astro.props;
-const Container = collapsible ? 'details' : 'div';
-const featured = posts.find(post => post.id === HOME.featured) ?? posts[0];
-if (featured?.id !== HOME.featured) console.warn('卷首文章未发布，改用最新文章。');
-const streams = groupByCategory(posts.filter(post => post !== featured));
+const [featured, ...otherPosts] = withFeaturedFirst(Astro.props.posts, HOME.featured);
+if (featured && featured.id !== HOME.featured) {
+  console.warn(`卷首「${HOME.featured}」未找到，已使用最近发布的「${featured.id}」。`);
+}
+const streams = groupByCategory(otherPosts);
 ---
 
-<Container class="picks" data-pagefind-ignore>
-  {collapsible && (
-    <summary>
-      <span class="label">卷首与近作</span>
-      {featured && <span class="name">{featured.data.title.split('：')[0]}</span>}
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7" /></svg>
-    </summary>
-  )}
-  {featured && <Featured post={featured} spread={!collapsible} />}
+<div class="picks" data-pagefind-ignore>
+  {featured && <Featured post={featured} />}
+  <article class="report" aria-labelledby="report-title">
+    <span>专题研报</span>
+    <h3 id="report-title">
+      <a class="begin" href={enterpriseAI.href} aria-label={enterpriseAI.title} title={REPORT_LEAD[0]}>{enterpriseAI.subject}<Arrow /></a>
+    </h3>
+    <small>{enterpriseAI.period}</small>
+  </article>
   <div class="streams" aria-label="三脉近作">
     {streams.map(({ category, posts: [post] }) => (
       <article class="leaf">
@@ -35,97 +37,63 @@ const streams = groupByCategory(posts.filter(post => post !== featured));
         </div>
         {post ? (
           <a href={postUrl(post)} class="entry">
-            <h3>{(post.data.cardTitle ?? post.data.title).split(/(?<=，)|(?<=当编码速度)/u).map(phrase => <span>{phrase}</span>)}</h3>
+            <h3>{post.data.cardTitle ?? post.data.title}</h3>
             <p>{post.data.cardLead ?? post.data.description}</p>
             <div class="entry-foot">
               <span><time datetime={isoDate(post.data.date)}>{formatDate(post.data.date)}</time>　·　约 {readingStats(post).minutes} 分钟</span>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
             </div>
           </a>
         ) : <p>{category.glossBody}</p>}
       </article>
     ))}
   </div>
-</Container>
+</div>
 
 <style>
-  details.picks { margin-bottom: 6px; }
-  .picks[open] { margin-bottom: 32px; }
-  summary {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    min-height: 44px;
-    color: var(--lake);
-    font: 500 .94rem/1.4 var(--font-sans);
-    list-style: none;
-    cursor: pointer;
-  }
-  summary::-webkit-details-marker { display: none; }
-  summary:hover, a:hover { color: var(--accent); }
-  .label { flex: none; display: inline-flex; align-items: center; gap: 9px; }
-  .label::before {
-    content: '';
-    width: 10px;
-    height: 17px;
-    background: var(--accent);
-    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
-  }
-  .name { color: var(--sub); font: .85rem/1.5 var(--body); overflow-wrap: anywhere; }
-  .name::before { content: '·'; margin-right: 12px; }
-  .picks[open] > summary { margin-bottom: 12px; }
-  .picks[open] > summary svg { transform: rotate(180deg); }
-  .leaf-top, .entry-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
   a { text-decoration: none; }
-  .category { display: inline-flex; align-items: center; min-height: 44px; gap: 12px; color: var(--lake); font: .88rem/1.4 var(--font-sans); }
-  .category b { font: 400 1.53rem/1.32 var(--brush); font-synthesis-weight: none; letter-spacing: .035em; white-space: nowrap; }
-  svg { width: 19px; height: 19px; flex: none; stroke: currentColor; stroke-width: 1.65; fill: none; }
-  .streams { --gap: 24px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); margin-top: 34px; }
-  .leaf {
+  .report, .leaf-top, .category { display: flex; align-items: center; }
+  .report {
     position: relative;
-    line-height: 1.7;
-    display: flex;
-    flex-direction: column;
-    padding: 17px 26px 22px;
-    border: 1px solid transparent;
-    overflow-wrap: anywhere;
+    min-height: 84px;
+    gap: 26px;
+    padding-block: 12px;
+    border-block: 1px solid var(--rule);
+    font: var(--tool-font);
+    color: var(--sub);
   }
-  .leaf + .leaf::before {
-    content: '';
-    position: absolute;
-    inset: 0 auto 0 calc(var(--gap) / -2);
-    width: 1px;
-    background: var(--sheet-line);
-  }
-  .entry { display: flex; flex-direction: column; flex: 1; }
-  .entry h3 { flex: 1; font: 600 1.38rem/1.44 var(--font-editorial); letter-spacing: .02em; margin: 13px 0 9px; }
-  .entry h3 span { display: inline-block; max-width: 100%; }
-  .leaf p { margin: 0; font-size: 1rem; line-height: 1.84; color: var(--mid); text-wrap: pretty; }
-  .entry-foot { padding-top: 13px; margin-top: 19px; border-top: 1px dashed var(--sheet-line); color: var(--sub); font-size: .825rem; font-variant-numeric: tabular-nums; }
-  .entry-foot svg { color: var(--lake); }
-  @media (max-width: 1200px) {
-    .streams { --gap: 16px; }
-    .leaf { padding-inline: 17px; }
-    .entry h3 { font-size: 1.28rem; }
-    .category { gap: 8px; font-size: .84rem; }
-  }
+  .report > span { color: var(--accent); font-weight: 500; letter-spacing: .13em; }
+  .report h3 { margin: 0; }
+  .report a { display: flex; align-items: center; }
+  .report a::after { content: ''; position: absolute; inset: 0; }
+  .report :global(svg) { position: absolute; right: 0; color: var(--sub); }
+  .report small { font: inherit; }
+  h3 { font: 600 1.375rem/1.4 var(--font-editorial); margin: 20px 0 13px; }
+  .streams { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); margin-top: 55px; }
+  .leaf { display: flex; flex-direction: column; padding-inline: clamp(24px,2.7vw,46px); }
+  .leaf + .leaf { border-left: 1px solid var(--rule); }
+  .leaf:first-child { padding-left: 0; }
+  .leaf:last-child { padding-right: 0; }
+  .leaf-top { justify-content: space-between; }
+  .category { font: var(--tool-font); gap: 12px; color: var(--sub); }
+  .category:hover { color: var(--accent); }
+  .category b { font: 600 1rem/1.4 var(--font-editorial); letter-spacing: .12em; color: var(--lake); }
+  .entry { flex: 1; display: flex; flex-direction: column; }
+  .leaf p { margin: 0; font: 1rem/1.95 var(--font-editorial); color: var(--mid); }
+  .entry-foot { margin-top: auto; padding-top: 20px; font: var(--tool-font); color: var(--sub); }
   @media (max-width: 1000px) {
-    .streams { grid-template-columns: 1fr; }
-    .leaf + .leaf::before { inset: calc(var(--gap) / -2) 0 auto; width: auto; height: 1px; }
-    .leaf { display: grid; grid-template-columns: 168px minmax(0, 1fr); column-gap: 22px; align-items: center; }
-    .leaf-top { flex-direction: column-reverse; justify-content: center; }
-    .entry h3 { margin: 0 0 5px; }
-    .entry-foot { margin-top: 12px; padding-top: 10px; }
+    .leaf { padding-inline: 20px; }
+    .category { font-size: .8125rem; gap: 6px; }
+    h3 { font-size: 1.25rem; }
   }
-  @media (max-width: 700px) {
-    .streams { margin-top: 24px; --gap: 18px; }
-    .leaf { display: block; padding: 13px 21px 18px; }
-    .leaf-top { flex-direction: row; justify-content: space-between; }
-    .category { font-size: .94rem; }
-    .entry h3 { margin-block: 7px; }
+  @media (max-width: 800px) {
+    .streams { grid-template-columns: 1fr; margin-top: 10px; }
+    .leaf { padding: 25px 0; border-bottom: 1px solid var(--rule); }
+    .leaf + .leaf { border-left: none; }
+    .entry-foot { padding-top: 10px; }
+    h3 { margin: 12px 0 6px; }
   }
-  @media (max-width: 365px) {
-    .entry h3 { font-size: 1.2rem; }
-    summary { gap: 8px; }
+  @media (max-width: 620px) {
+    .report { flex-wrap: wrap; gap: 6px 14px; padding: 20px 24px 20px 0; font-size: .8125rem; }
+    .report h3 { order: 1; flex-basis: 100%; font-size: 1.1875rem; }
   }
 </style>

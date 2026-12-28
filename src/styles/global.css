@@ -1,19 +1,19 @@
 :root {
   color-scheme: light;
-  --paper: #f7f8f3;
-  --sheet: #fffef9;
+  --paper: #fbfbf8;
+  --sheet: #fdfdfb;
   --sheet-line: rgb(29 50 53 / 24%);
   --sheet-shadow: rgb(29 50 53 / 12%);
-  --paper-shade: #e3edeb;
+  --paper-shade: #f0f1ee;
   --glass-bg: rgb(247 248 243 / 94%);
-  --ink: #1d3235;
-  --mid: #374b4e;
-  --sub: #536365;
-  --lake: #315963;
+  --ink: #232622;
+  --mid: #353833;
+  --sub: #63665f;
+  --lake: #355a5c;
   --mark: #b4c9cc;
   --water: #527d8a;
   --stroke: #4b7886;
-  --ember: #d26a45;
+  --ember: #c35532;
   --rim: #ea8964;
   --core: #ffdda2;
   --reflection: #e79e64;
@@ -21,10 +21,10 @@
   --accent-hover: #882c1d;
   --accent-soft: rgb(164 61 42 / 10%);
   --on-accent: #fff;
-  --rule: rgb(29 50 53 / 18%);
-  --rule-soft: rgb(29 50 53 / 10%);
+  --rule: rgb(54 61 54 / 20%);
+  --rule-soft: rgb(35 38 34 / 12%);
   --tape: rgb(180 201 204 / 48%);
-  --gutter: clamp(21px, 6vw, 96px);
+  --gutter: clamp(32px, 6.15vw, 134px);
 
   /* 现有栏目和作品共用同一套纸色。 */
   --bg: var(--paper);
@@ -55,21 +55,23 @@
   --dur-reveal: 650ms;
 
   --font-display: 'Huhuang Latin', 'Huhuang Brush', 'Huhuang Heading', 'Huhuang Interface', 'slideyouran', 'Kaiti SC', STKaiti, serif;
-  --font-editorial: 'Huhuang Serif Latin', 'Huhuang Editorial', 'Noto Serif SC', 'Songti SC', 'Source Han Serif SC', serif;
-  --font-sans: 'Huhuang Sans Latin', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  --font-editorial: 'Huhuang Serif Latin', 'Songti SC', STSong, 'Noto Serif CJK SC', 'Huhuang Editorial', 'Noto Serif SC', 'Source Han Serif SC', SimSun, serif;
+  --font-sans: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Huhuang Sans Latin', sans-serif;
   --font-hand: 'Huhuang Serif Latin', 'Huhuang Hand', 'Huhuang Quotation', 'LXGW WenKai', 'Kaiti SC', STKaiti, serif;
   --font-mono: 'Cascadia Mono', 'JetBrains Mono', 'SFMono-Regular', ui-monospace, Consolas, Menlo,
     'PingFang SC', 'Microsoft YaHei', monospace;
 
   /* 兼容既有语义别名 */
-  --brush: var(--font-display);
+  --brush: 'Huhuang Brush', 'Kaiti SC', STKaiti, KaiTi, serif;
   --hand: var(--font-hand);
   --body: var(--font-sans);
   --font-text: var(--font-sans);
   --font-serif: var(--font-editorial);
   --font-ui: var(--font-sans);
   --measure: 42em;
-  --shell: min(74rem, 100%);
+  --shell: 1100px;
+  --tool-font: .875rem/1.65 var(--font-sans);
+  --strong-rule: color-mix(in srgb, var(--ink) 42%, transparent);
 }
 
 html[data-theme='dusk'] {
@@ -82,10 +84,10 @@ html[data-theme='dusk'] {
   --sheet-shadow: #0f1f2159;
   --paper-shade: #203237;
   --glass-bg: rgb(25 38 40 / 94%);
-  --ink: #efefe6;
-  --mid: #d0d9d6;
-  --sub: #bccac5;
-  --lake: #bad7db;
+  --ink: #f2efdf;
+  --mid: #e0dfd7;
+  --sub: #bbb8ac;
+  --lake: #b8d4cf;
   --mark: #49606b;
   --water: #9bb9c8;
   --stroke: #a2c6d2;
@@ -97,22 +99,12 @@ html[data-theme='dusk'] {
   --accent-hover: #ffc9b7;
   --accent-soft: rgb(255 173 150 / 14%);
   --on-accent: #14232d;
-  --rule: rgb(208 217 214 / 18%);
+  --rule: #455556;
   --rule-soft: rgb(211 221 223 / 15%);
 }
 
-/* 封面题字、印章和按钮保留原画的配色。 */
-html:not([data-theme='dusk']) .landing {
-  --ink: #242f33;
-  --mid: #414f52;
-  --sheet: #fdf8ef;
-  --accent: #a1372d;
-}
-html[data-theme='dusk'] .landing {
-  --ink: #f4f0e8;
-  --mid: #d5dede;
-  --sheet: #282e32;
-  --accent: #ffad96;
+@media (max-width: 620px) {
+  :root { --gutter: 5.65vw; }
 }
 
 *,
@@ -123,8 +115,7 @@ html[data-theme='dusk'] .landing {
 
 html {
   background-color: var(--bg);
-  /* 中文小字号发虚，17px 起步 */
-  font-size: 106.25%;
+  font-size: 100%;
   -webkit-text-size-adjust: 100%;
   scroll-behavior: smooth;
   scroll-padding-top: 1rem;
@@ -146,7 +137,7 @@ html {
   ::view-transition-old(root),
   ::view-transition-new(root) {
     animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
+    transition: none !important;
   }
 }
 
@@ -160,6 +151,7 @@ body {
   background-color: var(--bg);
   color: var(--ink);
   font-family: var(--font-text);
+  -webkit-font-smoothing: antialiased;
   line-height: 1.85;
   /* 中文不需要连字，关掉避免奇怪的合并 */
   font-variant-ligatures: none;
@@ -186,21 +178,18 @@ body {
 /* ---------- 布局骨架 ---------- */
 
 .shell {
-  width: 100%;
-  max-width: var(--shell);
+  width: min(var(--shell), 100% - 2 * var(--gutter));
   margin-inline: auto;
-  padding-inline: 2rem;
-}
-
-@media (max-width: 40rem) {
-  .shell {
-    padding-inline: 1.25rem;
-  }
 }
 
 main {
   flex: 1;
-  padding-block: 2.5rem 4rem;
+  min-width: 0;
+  padding-block: 0 42px;
+}
+
+@media (max-width: 620px) {
+  main { padding-bottom: 18px; }
 }
 
 .skip-link {
@@ -292,8 +281,8 @@ a:hover {
 }
 
 :focus-visible {
-  outline: 2.5px dashed var(--ink);
-  outline-offset: 4px;
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
 }
 
 html[data-theme='dusk'] :focus-visible {
@@ -311,178 +300,7 @@ hr {
   margin-block: 2.5rem;
 }
 
-/* ---------- 手绘纸品 ---------- */
-
-.hand-tape {
-  position: absolute;
-  width: 92px;
-  height: 24px;
-  background: var(--tape);
-  box-shadow: 0 2px 4px -2px rgb(90 70 40 / 0.35);
-  transform: rotate(-3deg);
-  pointer-events: none;
-}
-
-:where(h1, h2, h3, span):has(> .hand-swipe) {
-  position: relative;
-  isolation: isolate;
-}
-
-.hand-swipe {
-  position: absolute;
-  z-index: -1;
-  inset-inline: -.08em;
-  bottom: .06em;
-  height: .42em;
-  background: var(--hl-sun);
-  border-radius: 4px 12px 6px 14px / 10px 4px 12px 6px;
-  transform: rotate(-1.4deg);
-  transform-origin: left center;
-  pointer-events: none;
-}
-
-.btn-hand {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.45rem;
-  padding: 0.55rem 1.2rem;
-  border: 2px solid var(--ink);
-  border-radius: var(--radius-hand);
-  background: var(--hl-sun);
-  color: #1e1b18;
-  box-shadow: var(--shadow-ink);
-  font-family: var(--font-sans);
-  font-size: 0.96rem;
-  font-weight: 500;
-  letter-spacing: 0.02em;
-  line-height: 1.25;
-  text-decoration: none;
-  cursor: pointer;
-  transition: transform 150ms ease-out, box-shadow 150ms ease-out, background-color 150ms ease-out;
-}
-
-.btn-hand:hover {
-  color: #1e1b18;
-  transform: translate(-2px, -2px) rotate(-1deg);
-  box-shadow: var(--shadow-ink-lg);
-}
-
-.btn-hand:active {
-  transform: translate(2px, 2px);
-  box-shadow: 2px 2px 0 var(--ink);
-}
-
-.btn-hand--paper,
-.btn-hand--paper:hover {
-  background: var(--card);
-  color: var(--ink);
-}
-
-.btn-hand .btn-scribble {
-  position: absolute;
-  inset: -.3em;
-  width: calc(100% + .6em);
-  height: calc(100% + .6em);
-  overflow: visible;
-  pointer-events: none;
-  fill: none;
-  stroke: currentColor;
-  /* 百分比相对 SVG 的归一化对角线，320% 足以覆盖整个椭圆。 */
-  stroke-dasharray: 320%;
-  stroke-dashoffset: 320%;
-  transition: stroke-dashoffset 350ms ease-out;
-}
-
-.btn-hand:is(:hover, :focus-visible) .btn-scribble {
-  stroke-dashoffset: 0;
-}
-
-@keyframes hand-cue-wiggle {
-  0%, 100% { transform: rotate(0); }
-  35% { transform: rotate(-5deg); }
-  70% { transform: rotate(4deg); }
-}
-
-@keyframes hand-swipe-in {
-  from { transform: rotate(-1.4deg) scaleX(0); }
-  to { transform: rotate(-1.4deg) scaleX(1); }
-}
-
-@keyframes hand-bob {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-.25em); }
-}
-
-/* ---------- 通用小组件 ---------- */
-
-.writing-head { padding-block: .65rem 1.25rem; border-bottom: 1px solid var(--rule); }
-.writing-head h1 { width: fit-content; margin: .25rem 0 .6rem; font-size: clamp(2.4rem, 5vw, 3.6rem); }
-.writing-head p { margin: 0; color: var(--ink-soft); }
-.writing-head .eyebrow { color: var(--accent); font: 500 .9rem/1.6 var(--font-sans); letter-spacing: .04em; }
-.writing-head .meta { margin-top: .55rem; color: var(--ink-subtle); font: .86rem/1.5 var(--font-sans); letter-spacing: .02em; font-variant-numeric: tabular-nums; }
-
-.hand-swipe.swipe-leaf { background: var(--mark); }
-html[data-theme='dusk'] .writing-head .hand-swipe { background: var(--accent-soft); }
-
-.writing-head .title-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: .55rem 1.2rem;
-  margin: .25rem 0 .6rem;
-}
-.writing-head .title-row h1 {
-  margin: 0;
-  flex: none;
-  line-height: 1.26;
-}
-.title-gloss {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: .25rem .38rem;
-  padding-inline-start: 1rem;
-  border-inline-start: 1.8px solid var(--rule);
-  font: clamp(.94rem, 1.2vw, 1.02rem)/1.65 var(--font-sans);
-  color: var(--ink-soft);
-}
-.gloss-seal {
-  display: inline-grid;
-  place-items: center;
-  width: 1.5em;
-  height: 1.5em;
-  border: 1.5px solid var(--accent);
-  border-radius: 4px 7px 5px 6px;
-  background: var(--accent-soft);
-  color: var(--accent);
-  font-size: .86em;
-  font-weight: 600;
-  line-height: 1;
-  transform: rotate(-2deg);
-}
-html[data-theme='dusk'] .gloss-seal { transform: none; }
-.title-gloss strong {
-  font-weight: 600;
-  color: var(--ink);
-  letter-spacing: .02em;
-}
-.gloss-sep {
-  color: var(--ink-subtle);
-}
-@media (max-width: 38rem) {
-  .writing-head .title-row {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: .45rem;
-  }
-  .title-gloss {
-    padding-inline-start: .7rem;
-    border-inline-start-color: var(--accent-soft);
-    border-inline-start-width: 2px;
-  }
-}
+/* ---------- 通用信息 ---------- */
 
 .meta {
   font-family: var(--font-mono);
@@ -503,22 +321,6 @@ html[data-theme='dusk'] .gloss-seal { transform: none; }
   text-decoration: none;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
-}
-
-.tag {
-  font-family: var(--font-mono);
-  font-size: 0.76rem;
-  color: var(--ink-soft);
-  text-decoration: none;
-}
-
-.tag::before {
-  content: '#';
-  color: var(--ink-subtle);
-}
-
-.tag:hover {
-  color: var(--accent);
 }
 
 .empty-note {
@@ -769,62 +571,10 @@ html[data-theme='dusk'] .prose ol > li::before {
 }
 
 .prose blockquote {
-  position: relative;
-  margin-inline: 0;
-  padding: 1.15rem 1.35rem 1.05rem 1.55rem;
-  background: var(--card);
-  border: 2px solid var(--ink);
-  border-radius: 16px 22px 14px 20px / 20px 14px 22px 16px;
-  box-shadow: 4px 4px 0 rgb(30 27 24 / 0.14);
-  font-family: var(--font-hand);
-  font-weight: 400;
-  font-synthesis-weight: none;
-  font-size: 1.08rem;
-  line-height: 1.72;
-  color: var(--ink);
-  transform: rotate(-0.4deg);
-}
-
-.prose blockquote strong {
-  font-weight: 400;
-}
-
-.prose blockquote::before {
-  content: '“';
-  position: absolute;
-  top: -0.05rem;
-  left: 0.42rem;
-  font-family: var(--font-editorial);
-  font-size: 2.3rem;
-  line-height: 1;
-  color: var(--accent);
-  opacity: 0.45;
-  pointer-events: none;
-}
-
-.prose blockquote::after {
-  content: '';
-  position: absolute;
-  top: -8px;
-  right: 22px;
-  width: 62px;
-  height: 16px;
-  background: var(--tape);
-  transform: rotate(4deg);
-  box-shadow: 0 2px 4px -2px rgb(90 70 40 / 0.3);
-  pointer-events: none;
-}
-
-html[data-theme='dusk'] .prose blockquote {
-  transform: none;
-}
-
-html[data-theme='dusk'] .prose blockquote::after {
-  display: none;
-}
-
-@media (max-width: 48rem) {
-  .prose blockquote { transform: none; }
+  margin: 1.8em 0;
+  padding: .12em .65em .12em 1.35em;
+  border-left: 2px solid var(--accent);
+  break-inside: avoid;
 }
 
 .prose blockquote > :last-child {

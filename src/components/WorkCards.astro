@@ -8,31 +8,12 @@ interface Props {
 const { heading: Heading = 'h3' } = Astro.props;
 ---
 
-<div class="works">
+<div class:list={['works', { catalog: Heading === 'h2' }]}>
   {PROJECTS.map((project) => {
     const branch = project.slug === 'learnbranch';
     const gallery = `preview-${project.slug}`;
     return (
-      <article class="work">
-        <a
-          class="product"
-          href={project.href}
-          data-preview
-          data-astro-reload
-          aria-label={`查看${project.name}截图`}
-          transition:name={`project-hero-${project.slug}`}
-        >
-          {branch ? (
-            <img src={project.coverLight} width="1282" height="832" alt={project.coverAlt} loading="lazy" decoding="async" />
-          ) : (
-            <span
-              class="panel-shot"
-              role="img"
-              aria-label={project.coverAlt}
-              style={{ '--light': `url(${project.coverLight})`, '--dark': `url(${project.coverDark})` }}
-            />
-          )}
-        </a>
+      <article class:list={['work', {branch}]}>
         <div class="caption">
           <Heading transition:name={`project-title-${project.slug}`}>
             <a href={project.href}>{project.name}{!branch && <em> EffiPanel</em>}</a>
@@ -48,6 +29,23 @@ const { heading: Heading = 'h3' } = Astro.props;
           )}
         </div>
         <p class="description">{project.tagline}</p>
+        <a
+          class="product"
+          href={project.href}
+          aria-label={`查看${project.name}详情`}
+          transition:name={`project-hero-${project.slug}`}
+        >
+          {branch ? (
+            <img src={project.coverLight} width="1282" height="832" alt={project.coverAlt} loading="lazy" decoding="async" />
+          ) : (
+            <span
+              class="panel-shot"
+              role="img"
+              aria-label={project.coverAlt}
+              style={{ '--light': `url(${project.coverLight})`, '--dark': `url(${project.coverDark})` }}
+            />
+          )}
+        </a>
         <p class="work-meta"><span>{project.platform}</span><span>{project.status}</span></p>
         <div class="work-foot">
           <a href={project.href} data-preview data-astro-reload>
@@ -94,38 +92,27 @@ const { heading: Heading = 'h3' } = Astro.props;
 <style>
   .works {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 28px;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 6%;
+    padding-top: 40px;
   }
-  .work {
-    --inset: 26px;
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    border: 1px solid transparent;
-    color: var(--ink);
-    font-family: var(--body);
-  }
-  .work a { color: inherit; text-decoration: none; }
+  .catalog { padding: 22px 0 34px; gap: 5%; }
+  .work { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
+  .work a { text-decoration: none; }
   .product {
     display: block;
-    width: 100%;
-    padding: 0 var(--inset);
-    filter: drop-shadow(0 3px 7px #15353a21);
+    aspect-ratio: 1.83;
     overflow: hidden;
-    aspect-ratio: 2.46;
-    content-visibility: auto;
-    cursor: zoom-in;
+    order: -1;
+    padding: 10px;
+    background: color-mix(in srgb, var(--rule) 26%, transparent);
+    border: 1px solid var(--rule);
   }
-  .product:focus-visible { outline-offset: -4px; }
-  .product img, .panel-shot {
-    display: block;
-    width: 100%;
-    height: auto;
-    border-radius: 4px;
-  }
-  .panel-shot { aspect-ratio: 1280 / 900; background: var(--light) center / contain no-repeat; }
-  :global(html[data-theme="dusk"]) .panel-shot { background-image: var(--dark); }
+  .catalog .product { order: 0; margin-top: 20px; aspect-ratio: 1.95; padding: 0; }
+  .product:hover { border-color: var(--lake); }
+  .product img, .panel-shot { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center top; }
+  .panel-shot { background: var(--light) center top / cover no-repeat; }
+  :global(html[data-theme='dusk']) .panel-shot { background-image: var(--dark); }
   .caption, .work-meta, .work-foot, .dialog-head, .view-foot {
     display: flex;
     align-items: center;
@@ -133,32 +120,34 @@ const { heading: Heading = 'h3' } = Astro.props;
     flex-wrap: wrap;
     gap: 0 12px;
   }
-  .caption { padding: 20px var(--inset) 3px; gap: 8px 14px; }
-  .caption :is(h2,h3) { font: 400 2.12rem/1.32 var(--brush); font-synthesis: none; letter-spacing: normal; overflow-wrap: anywhere; }
-  .caption em { font-size: .88em; font-style: normal; color: var(--mid); }
-  .sign { width: 77px; height: 37px; color: var(--stroke); }
-  .keystroke { display: inline-flex; align-items: center; gap: 6px; color: var(--lake); }
-  kbd {
-    font: 500 .82rem/1.3 var(--body);
-    border: 1px solid var(--stroke);
-    border-radius: 5px 5px 6px 4px;
-    box-shadow: 0 2px 0 var(--stroke);
-    padding: 3px 6px;
-  }
-  .keystroke i { color: var(--ember); font-style: normal; font-size: 1.12rem; }
-  .description { flex: 1; margin: 4px var(--inset) 0; line-height: 1.8; color: var(--mid); font-size: 1rem; }
-  .work-meta { justify-content: start; margin: 12px var(--inset) 0; font-size: .88rem; color: var(--sub); line-height: 1.65; font-variant-numeric: tabular-nums; }
+  .caption { margin: 24px 0 8px; }
+  .catalog .caption { margin: 0 0 5px; }
+  .caption :is(h2,h3) { font: 700 1.8125rem/1.4 var(--font-editorial); letter-spacing: .05em; }
+  .caption h3 { font-size: 1.6875rem; }
+  .caption em { font-size: 1.375rem; font-weight: 400; color: var(--sub); letter-spacing: 0; }
+  .branch .caption a { font: italic 600 1.15em/1.1 var(--font-editorial); letter-spacing: 0; }
+  .sign { width: 58px; color: var(--lake); }
+  .keystroke { display: inline-flex; align-items: center; gap: 6px; color: var(--sub); font: italic 1.0625rem var(--font-editorial); }
+  kbd { font: inherit; }
+  .description { flex: 1; margin: 0; font: 1rem/1.95 var(--font-editorial); color: var(--mid); text-wrap: pretty; }
+  .catalog .description { line-height: 1.62; }
+  .work-meta { justify-content: start; margin: 12px 0 0; font: var(--tool-font); color: var(--sub); }
+  .catalog .work-meta { margin-top: 15px; font-size: .8125rem; }
   .work-meta span + span::before { content: '·'; margin-right: 12px; }
-  .work-foot { padding-top: 6px; margin: 16px var(--inset) 12px; border-top: 1px dashed var(--sheet-line); }
+  .work-foot { letter-spacing: .035em; padding-top: 8px; margin-top: 16px; border-top: 1px solid var(--rule); }
+  .catalog .work-foot { padding: 0; margin-top: 5px; border: 0; }
   :is(.work-foot, .view-foot) a {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 10px;
     min-height: 44px;
-    font: 500 .94rem/1.5 var(--font-sans);
+    font: .9375rem/1.65 var(--font-sans);
     color: var(--lake);
   }
-  :is(.work-foot, .gallery) svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
+  .catalog .work-foot a:first-child { color: var(--accent); font-weight: 500; }
+  .catalog .work-foot a:last-child { color: var(--sub); font-size: .875rem; }
+  .work-foot a:hover { text-decoration: underline; text-underline-offset: .25em; }
+  :is(.work-foot, .gallery) svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.45; stroke-linecap: round; stroke-linejoin: round; }
   .gallery {
     width: min(935px, 94vw);
     max-width: 94vw;
@@ -192,36 +181,34 @@ const { heading: Heading = 'h3' } = Astro.props;
   .explain { margin: 14px 0 0; font-size: 1rem; line-height: 1.7; }
   .view-foot { margin-top: 12px; color: var(--sub); font-size: .84rem; }
   .view-foot a { font-size: .94rem; }
-  @media (max-width: 1200px) { .caption :is(h2,h3) { font-size: 1.88rem; } }
-  @media (min-width: 701px) and (max-width: 1000px) {
-    .work { --inset: 19px; }
-    .caption :is(h2,h3) { font-size: 1.7rem; }
-    .caption em { display: none; }
-    .description, .work-foot a { font-size: .92rem; }
+  @media (max-width: 1000px) {
+    .sign { width: 44px; }
+    .keystroke { display: none; }
   }
-  @media (max-width: 700px) {
-    .works { grid-template-columns: minmax(0, 1fr); gap: 21px; }
-    .work { --inset: 20px; }
-    .caption { padding-top: 16px; gap: 8px; }
-    .sign { width: 64px; }
-    .keystroke { gap: 4px; }
-    kbd { font-size: .78rem; }
-    .description, .explain, .view-foot a { font-size: .94rem; }
-    .work-meta { font-size: .84rem; margin-top: 10px; gap: 1px 8px; }
-    .work-meta span + span::before { margin-right: 8px; }
-    .work-foot { margin-block: 13px 8px; }
-    .work-foot a { font-size: .92rem; }
+  @media (max-width: 800px) {
+    .works { grid-template-columns: minmax(0,1fr); gap: 40px; }
+    .catalog .product { aspect-ratio: 1.8; }
+    .keystroke { display: inline-flex; }
     .gallery { padding: 10px 15px 15px; }
     .stage { height: auto; }
     .scenes { gap: 16px; margin-bottom: 14px; }
     .dialog-head h2 { font-size: 1.7rem; }
   }
-  @media (max-width: 437px) { .caption em { display: none; } }
-  @media (max-width: 365px) {
-    .work { --inset: 16px; }
-    .caption :is(h2,h3) { font-size: 1.65rem; }
-    .work-foot a { font-size: .88rem; }
-    .work-meta { font-size: .78rem; }
+  @media (max-width: 620px) {
+    .works { padding-top: 27px; gap: 52px; }
+    .catalog { padding-top: 22px; gap: 33px; }
+    .catalog .product { margin-top: 13px; }
+    .product { padding: 6px; }
+    .caption { margin-top: 16px; }
+    .caption :is(h2,h3) { font-size: 1.5rem; }
+    .caption em { font-size: 1.1875rem; }
+    .description { font-size: .96875rem; }
+    .work-foot a { font-size: .875rem; }
+    .keystroke { font-size: .9375rem; }
+    .work-meta { font-size: .8125rem; }
+  }
+  @media (max-width: 360px) {
+    .keystroke { display: none; }
     .scenes { gap: 10px; }
   }
 </style>

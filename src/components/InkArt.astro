@@ -1,0 +1,47 @@
+---
+interface Props {
+  scene: 'crossing' | 'workshop' | 'footsteps' | 'reeds' | 'boat';
+}
+const { scene } = Astro.props;
+const hasNight = !['reeds', 'boat'].includes(scene);
+---
+
+<span
+  aria-hidden="true"
+  class:list={['ink-art', scene, { paired: hasNight }]}
+  style={{
+    '--day-view': `url(/ink/${scene}.webp)`,
+    '--night-view': hasNight ? `url(/ink/night-${scene}.webp)` : undefined,
+  }}
+></span>
+
+<style>
+  .ink-art {
+    display: block;
+    width: 100%;
+    aspect-ratio: 2098 / 749;
+    pointer-events: none;
+    background: var(--day-view) center / contain no-repeat;
+    mix-blend-mode: multiply;
+    filter: url('#hill-paper');
+    mask-image: linear-gradient(to right, transparent, black 12% 88%, transparent),
+                linear-gradient(transparent, black 19% 80%, transparent);
+    mask-composite: intersect;
+  }
+  .boat, .reeds { aspect-ratio: 2022 / 778; }
+  .boat { filter: url('#paper-balance'); }
+  :global(html[data-theme='dusk']) .ink-art {
+    filter: grayscale(.9) invert(1) brightness(1.3);
+    mix-blend-mode: screen;
+    opacity: .73;
+  }
+  :global(html[data-theme='dusk']) .paired {
+    opacity: 1;
+    background-image: var(--night-view);
+    mix-blend-mode: normal;
+    filter: brightness(1.18);
+    mask-image: linear-gradient(to right, transparent, black 25% 78%, transparent),
+                linear-gradient(transparent, #0006 13%, black 34% 72%, transparent);
+  }
+  @media print, (forced-colors: active) { .ink-art { display: none; } }
+</style>

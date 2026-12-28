@@ -1,0 +1,61 @@
+---
+import WritingIndex from './WritingIndex.astro';
+import PostList from './PostList.astro';
+import { collectTags, type Post } from '../lib/posts';
+
+interface Props { posts: Post[]; selected?: string }
+const { posts, selected } = Astro.props;
+const tags = collectTags(posts);
+const active = selected ?? tags[0]?.tag;
+const matches = posts.filter(post => active && post.data.tags.includes(active));
+---
+
+<WritingIndex title="标签" subtitle="思想母题，跨越三脉。" count={`${tags.length} 个标签　·　${posts.length} 篇文章`}>
+  {tags.length === 0 ? <p class="empty-note">暂无标签。</p> : (
+    <div class="topics">
+      <nav aria-label="选择标签">
+        {tags.map(({ tag, count }) => (
+          <a href={`/tags/${encodeURIComponent(tag)}/`} aria-current={active === tag ? 'true' : undefined}>
+            {tag}<i>{count}</i>
+          </a>
+        ))}
+      </nav>
+      <section aria-labelledby="active-tag">
+        <h2 id="active-tag"><span>#</span>{active} <small>{matches.length} 篇</small></h2>
+        <PostList posts={matches} />
+      </section>
+    </div>
+  )}
+</WritingIndex>
+
+<style>
+  .topics { display: grid; grid-template-columns: 190px minmax(0,1fr); gap: clamp(45px,6vw,96px); padding-block: 40px; }
+  nav { position: sticky; align-self: start; top: 32px; }
+  a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 46px;
+    padding-right: 12px;
+    border-bottom: 1px solid var(--rule);
+    color: var(--sub);
+    text-decoration: none;
+    font: 1.0625rem/1.65 var(--font-editorial);
+    overflow-wrap: anywhere;
+  }
+  a[aria-current], a:hover { color: var(--accent); font-weight: 600; }
+  i { font: italic 1rem var(--font-editorial); }
+  h2 { font-size: 1.5rem; margin-bottom: 12px; letter-spacing: .05em; }
+  h2 span { color: var(--accent); margin-right: 7px; }
+  small { font: var(--tool-font); color: var(--sub); margin-left: 10px; }
+  @media (max-width: 1000px) {
+    .topics { grid-template-columns: 150px minmax(0,1fr); gap: 5%; }
+  }
+  @media (max-width: 700px) {
+    .topics { display: block; padding: 0; }
+    nav { position: static; display: flex; flex-wrap: wrap; gap: 0 16px; border-bottom: 1px solid var(--rule); padding-block: 12px; }
+    a { padding: 0; border: none; font-size: .875rem; gap: 6px; min-height: 40px; }
+    i { font-size: .8125rem; }
+    h2 { margin: 24px 0 4px; font-size: 1.25rem; }
+  }
+</style>

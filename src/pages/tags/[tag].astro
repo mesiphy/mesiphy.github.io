@@ -1,41 +1,20 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import WritingIndex from '../../components/WritingIndex.astro';
-import PostList from '../../components/PostList.astro';
+import TagIndex from '../../components/TagIndex.astro';
 import { getPosts, collectTags, type Post } from '../../lib/posts';
 
 export async function getStaticPaths() {
   const posts = await getPosts();
-
   return collectTags(posts).map(({ tag }) => ({
     params: { tag },
-    props: { tag, posts: posts.filter((p) => p.data.tags.includes(tag)) },
+    props: { tag, posts },
   }));
 }
 
-interface Props {
-  tag: string;
-  posts: Post[];
-}
-
+interface Props { tag: string; posts: Post[] }
 const { tag, posts } = Astro.props;
 ---
 
 <BaseLayout title={`#${tag}`} description={`标签 ${tag} 下的全部文章。`} fullWidth>
-  <WritingIndex title={`#${tag}`} subtitle="母题" count={`${posts.length} 篇文章`}>
-    <a class="all-tags" href="/tags/">← 全部标签</a>
-    <PostList {posts} />
-  </WritingIndex>
+  <TagIndex {posts} selected={tag} />
 </BaseLayout>
-
-<style>
-  .all-tags {
-    display: flex;
-    align-items: center;
-    min-height: 44px;
-    color: var(--lake);
-    border-bottom: 1px solid var(--rule);
-    text-decoration: none;
-  }
-  .all-tags:hover { text-decoration: underline; }
-</style>

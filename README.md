@@ -29,10 +29,10 @@ npm run check:site # 构建后检查站内链接、索引、订阅、章节与�
 | 加一篇文章 | `content/posts/` | `小写英文-连字符.md`，文件名即 URL |
 | 加一张专辑 | `content/albums/` | `小写英文-连字符.md`，文件名即专辑标识 |
 | 加一首歌或修改感想 | `content/music/` | `小写英文-连字符.md`，正文就是感想 |
-| 换首页背景 | `public/home/` | 在 `src/home.config.ts` 设置 `desktopImage` 与 `mobileImage`，裁切由 `Cover.astro` 控制 |
+| 换首页背景 | `public/ink/` 与 `public/home/` | 在 `src/home.config.ts` 设置日景、夜景与题跋，裁切由 `Cover.astro` 控制 |
 | 更新首页和有物页的作品卡 | `src/data/projects.ts` | 编辑 `PROJECTS` 的摘要、封面和详情页地址 |
 | 更新行迹与联系方式 | `src/pages/about.astro` 与 `src/consts.ts` | 编辑自述与简介，或在 `consts.ts` 修改 `PUBLIC_EMAIL` |
-| 换音乐栏目背景 | `src/assets/backgrounds/music-scene.png` | 覆盖同名图片，构建时自动转成 WebP |
+| 换内页题图 | `public/ink/` | 有象、有物、行迹分别使用 `crossing`、`workshop`、`footsteps`，夜景文件名加 `night-` 前缀 |
 | 换某栏目的脉络图 | `src/assets/graph/` | `knowledge-graph-<栏目slug>.png` |
 | 加图片、附件 | `public/` | 原样拷到站点根目录，正文里写 `/图片名.png` |
 
@@ -51,13 +51,14 @@ content/albums/         专辑元数据和介绍
 content/music/          单曲元数据和感想
 public/                 直接拷贝到站点根目录的静态资源（robots.txt、正文里引用的图片等）
 src/
-  assets/backgrounds/   留声栏目使用的背景插画 music-scene.png
+  assets/backgrounds/   旧版留声背景插画存档
   assets/graph/         思想星图手绘图（走 Astro 资源管线，会被自动压缩）
   data/projects.ts      首页与有物共用的项目摘要、场景与双主题封面
   consts.ts             站点标题、分类登记表、导航、每页条数、脉络图配置
   content.config.ts     frontmatter 的 schema 校验
   home.config.ts        首页湖畔插画路径及有象卷首文章 ID
   lib/posts.ts          文章读取、排序、分组与日期格式化
+  lib/featured.ts       首页与有象共用的卷首排序
   lib/reading.ts        章节短题、正文可见字数与阅读时间
   lib/bookmarks.ts      当前标签页内按文章保存的章节书签
   lib/search.ts         搜索弹层和独立检索页共用的查询逻辑
@@ -71,46 +72,47 @@ scripts/build-search.mjs 从构建后的公开正文生成中文 Pagefind 索引
 wrangler.jsonc          Cloudflare Workers 静态托管配置
 ```
 
-`public/` 和 `src/assets/` 的区别：`public/` 原样拷贝、路径可预测，适合正文里 `![](/foo.png)` 引用的图；`src/assets/` 中通过 Astro 图片 API 使用的资源会被压缩、转 WebP。脉络图通过图片组件生成 srcset 和宽高；留声背景通过 `getImage` 生成供 CSS 使用的图片地址。
+`public/` 和 `src/assets/` 的区别：`public/` 原样拷贝、路径可预测，适合正文里 `![](/foo.png)` 引用的图；`src/assets/` 中通过 Astro 图片 API 使用的资源会被压缩、转 WebP。脉络图通过图片组件生成 srcset 和宽高。水墨题图已压缩成 WebP，直接从 `public/ink/` 加载。
 
 ## 栏目、导航与双主题
 
 | 入口 | 内容与维护位置 |
 | --- | --- |
 | 首页 `/` | 第一屏保留完整湖景和题跋。「读有象」定位到 `/#thoughts`，「观有物」定位到 `/#works`，页尾联系区为 `/#outro`。这三个地址均位于首页。顶栏导航和分区标题旁的「全部」链接打开独立页面。 |
-| 有象 `/posts/` | 第一页收录可展开的「卷首与近作」。栏目链接通往格物 · 技术与系统（`/gewu/`）、论世 · 思想与秩序（`/lunshi/`）和观心 · 心性与认知（`/guanxin/`）。各栏目按日期倒序展示，文章详情提供阅读进度、目录及同栏目上下篇。 |
-| 有物 `/projects/` | 卡片来自 `src/data/projects.ts`，标题进入案例，截图打开场景预览。LearnBranch 与逸扉面板的案例正文在 `src/pages/projects/`。 |
+| 有象 `/posts/` | 第一页先展示卷首，接着按日期倒序列出近作。编年、标签、星图在栏目栏右侧，文章脉络入口在列表下方。栏目链接通往格物 · 技术与系统（`/gewu/`）、论世 · 思想与秩序（`/lunshi/`）和观心 · 心性与认知（`/guanxin/`）。各栏目按日期倒序展示，文章详情提供阅读进度、目录及同栏目上下篇。 |
+| 有物 `/projects/` | 卡片来自 `src/data/projects.ts`，标题和截图进入案例，图下的主操作打开场景预览。案例页使用 `src/components/ProjectShowcase.astro` 切换界面。LearnBranch 与逸扉面板的案例正文在 `src/pages/projects/`。 |
 | 行迹 `/about/` | 站主自述、站内足迹统计与联系方式。修改自述请编辑 `src/pages/about.astro`，修改公开邮箱请编辑 `src/consts.ts` 中的 `PUBLIC_EMAIL`。 |
 | 留声 `/music/` | 歌曲卡片、曲目搜索、标签筛选与专辑入口。专辑在 `/music/albums/<id>/`，单曲与感想在 `/music/<id>/`。 |
 | 星图 `/graph/` | 按三脉与共享母题标签浏览文章。星图的维护方式见下文。 |
 | SiteGardener `/sitegardener/` | 个人站持续维护工作台，支持站点 PA 对话、Patch-First 局部修订、独立 AI 痕迹检测、跨篇对照、写时黄金回归与 Draft PR 预演/提交。 |
 | `/llms.txt` | 构建期生成的 Agentic Web 纯文本站点索引（`src/pages/llms.txt.ts`），仅收录已公开文章、专题研报与作品入口，自动过滤草稿。 |
 
-主导航与页脚链接在 `src/consts.ts`。有象入口打开文章列表，编年、标签与星图移至页脚，`/gewu/#projects` 保留通往有物的入口。
+主导航与页脚链接在 `src/consts.ts`。有象入口打开文章列表，编年、标签与星图也可从页脚进入，`/gewu/#projects` 保留通往有物的入口。
 
-初次访问默认使用「晨雾」主题，顶栏日月按钮可保存选择并跨页沿用。两套主题的纸色、文字、强调色、分隔线，以及封面的独立配色在 `src/styles/global.css` 中维护。页眉水彩、列表远山和从有象延续到有物、页尾的湖色在 `src/styles/lake.css` 中维护。
+初次访问默认使用「晨雾」主题，顶栏日月按钮可保存选择并跨页沿用。纸色、墨色、强调色和分隔线在 `src/styles/global.css` 中维护。页面两端的纸纹和晕染由 `src/styles/lake.css` 控制，长文中间保留干净底色。
 
-首页插画使用 `src/home.config.ts` 中的 `desktopImage` 和 `mobileImage`，在 `src/components/home/Cover.astro` 中调整首屏裁切位置。竖屏和方形窗口用竖幅，横屏用横幅。首页下滑区复用首屏已加载的画幅，内页取横幅的局部。更换原画时，可在 `src/pages/index.astro` 调整卷首云彩，在 `src/pages/about.astro` 调整名片旁的湖岸人物。留声页共用 `src/assets/backgrounds/music-scene.png`，两套主题下的遮罩由 `src/styles/music.css` 控制。
+首页《雨歇》在视口宽高比不超过 4:5 时使用竖幅，其余情况使用横幅。文件路径在 `src/home.config.ts`，构图和题跋位置在 `src/components/home/Cover.astro`。内页标题的排版和题图尺寸在 `src/components/PageHeading.astro`。`InkArt.astro` 负责按主题选择场景，`PaperFilters.astro` 负责校正纸色。
 
 ### 卷首与书签
 
-- 修改 `src/home.config.ts` 中的 `featured` 选择已发布文章。卷首失效时取最新一篇，并在构建时给出提示。首页先展示卷首长文，下方是专题研报。三脉近作各取一篇，略过当前卷首。可在 Markdown 开头填写 `cardTitle` 与 `cardLead`。有象第一页保留折叠卷首、章节目录和近作。
-- 首页两张卡片的文案均在 `src/home.config.ts` 中维护。长文按文章 ID 配置 `FEATURED_LEADS`，未填写时沿用 `cardLead` 或 `description`。研报使用 `REPORT_LEAD`，题名、简介与目录由 `src/data/enterprise-ai.ts` 提供。首页与格物直接链接独立研报，研报不计入文章总数和 RSS。
+- 修改 `src/home.config.ts` 中的 `featured` 选择已发布文章。卷首失效时取最新一篇，并在构建时给出提示。首页的三脉近作各取一篇，略过当前卷首。有象在分页前把卷首移到首位，占用一个文章名额。各栏目、标签与编年保留原来的时间顺序。
+- 首页与有象共用 `FEATURED_LEADS` 中卷首文章的第一段导语，缺省取文章的 `cardLead` 或 `description`。三脉近作可在文章开头设置 `cardTitle` 与 `cardLead`。专题行取 `src/data/enterprise-ai.ts` 中的题名和时间，悬停提示取 `REPORT_LEAD` 首段。首页与格物直达完整研报，研报不计入文章总数和 RSS。
 - 目录基于真实二级标题生成。过长的章名可在 `src/lib/reading.ts` 里按文章 ID 和完整标题指定简写。阅读时间取自渲染后的正文，按每分钟约 400 个汉字或 200 个英文词估算。
-- 有目录的文章会在当前标签页的 `sessionStorage` 中分别记录章节。中途离开后，可从有象、栏目、标签列表或文章篇首「接着读」。打开篇名仍从头读，章节直链优先。读完自动清除，也可在篇首手动清除。卷首另在首页显示接读位置，有象第一页会在卷首书签有效时展开推荐。过期锚点不显示，禁用存储不影响目录。
+- 有目录的文章会在当前标签页的 `sessionStorage` 中分别记录章节。中途离开后，可从有象、栏目、标签列表或文章篇首「接着读」。打开篇名仍从头读，章节直链优先。读完自动清除，也可在篇首手动清除。首页和有象的卷首都显示接读章节及清除入口。过期锚点不显示，禁用存储不影响目录。
 - 项目平台、状态、截图和场景放在 `src/data/projects.ts`，首页和有物页共用 `WorkCards.astro`。修改公开邮箱请编辑 `src/consts.ts` 中的 `PUBLIC_EMAIL`。
 
-### 文章脉络与手绘目录
+### 文章脉络与阅读目录
 
+- 桌面端目录随正文滚动，显示当前章节和阅读进度。手机上可在篇首打开目录，向下阅读时入口固定在屏幕下方。关闭 JavaScript 仍可通过原生锚点跳转。
 - 在 [有象](https://tzujan.me/posts/) 点击「文章脉络」，或直接访问 [关系图](https://tzujan.me/posts/#map)。桌面点左侧篇名，手机展开「选择文章」。点选标题后，可读原文，也可沿线打开关联文章。关闭 JavaScript 时，图中的篇名仍可直接打开原文。
 - 关系数据由已发布文章生成。连载按 `seriesOrder` 排序，其余关系来自共同标签。同一篇文章只列一次，先归入同一连载，再按当前文章的标签顺序选择第一个交集。完整题名、分类与原文保持不变。原「思想星图」仍可从图下方进入。
-- 目录和关系图使用参考包的悠哉、龙藏字体子集，许可随站点发布在 `public/fonts/`。日常构建直接使用 `src/assets/fonts/Note*.woff2`。有原始参考包时，可用 `uv run --with 'fonttools[woff]==4.69.1' scripts/prepare-note-fonts.py /path/to/参考包.zip` 更新字形。新内容缺少的字形由站点的手写体和系统字体补足。
+- 关系图使用参考包的悠哉、龙藏字体子集，许可随站点发布在 `public/fonts/`。日常构建直接使用 `src/assets/fonts/Note*.woff2`。有原始参考包时，可用 `uv run --with 'fonttools[woff]==4.69.1' scripts/prepare-note-fonts.py /path/to/参考包.zip` 更新字形。新内容缺少的字形由站点的手写体和系统字体补足。
 
 ### 字体与发布检查
 
-首页题字、标题与引文使用本地字库，分别在 `src/styles/lake-fonts.css` 和文章布局中加载。字形来源见[演示字体](https://github.com/maoken-fonts/slidefont)、[霞鹜文楷](https://github.com/lxgw/LxgwWenKai) 及项目的 [字体许可文件](public/fonts/OFL.txt)。正式构建使用已提交的 WOFF2，不要求安装 Python。
+站名与栏目题字使用本地字库，由 `src/styles/lake-fonts.css` 加载。文章标题、正文与引文优先使用系统宋体，字体顺序在 `src/styles/global.css` 的 `--font-editorial` 中设置。字形来源见[演示字体](https://github.com/maoken-fonts/slidefont)、[霞鹜文楷](https://github.com/lxgw/LxgwWenKai) 及项目的 [字体许可文件](public/fonts/OFL.txt)。正式构建使用已提交的 WOFF2，不要求安装 Python。
 
-增加文章或改题后仍可照常发布，未缓存的题名用原始分片回退。需要更新缓存时，先运行 `npm ci` 和 `npm run build`，再运行 `uv run --with 'fonttools[woff]==4.69.1' scripts/prepare-fonts.py`。复查 `src/assets/fonts/` 的改动和未覆盖的字，删文时同时移除对应的两份文章缓存。重新构建并检查。CI 执行 `npm run check:site` 核对域名、订阅、站内链接、真实章节、连载和草稿隔离，开发机也可在构建后单独运行。
+增加文章或改题后可照常发布。要更新站点字库时，先运行 `npm ci` 和 `npm run build`，再运行 `uv run --with 'fonttools[woff]==4.69.1' scripts/prepare-fonts.py`。复查 `src/assets/fonts/` 的改动和未覆盖的字，重新构建并检查。CI 执行 `npm run check:site` 核对域名、订阅、站内链接、水墨题图、卷首与分页、真实章节、连载和草稿隔离，开发机也可在构建后单独运行。
 
 旧入口通过 Astro 生成带 canonical 和 noindex 的静态跳转页，兼容 GitHub Pages 和 Cloudflare：
 
@@ -171,7 +173,7 @@ draft: true
 - `neteaseId` 必须用引号包围，填写链接 `song?id=` 后的数字。专辑可另外填写自己的可选 `neteaseId`，生成平台专辑入口。
 - `noteType` 可填“创作感想”或“听后感”，默认前者。提供的《寂寞烟火（0.8x）》保留网易云署名“泡泡”，文字为听后感初稿，不冒称本站作者的原创作品。
 - `cover` 可省略；单曲默认使用专辑封面。支持站内根路径与 HTTPS 图片地址，加载失败显示文字封面。推荐把自己的封面放到 `public/music/`。
-- 首页卡片展示方形封面、歌名与作者；宽屏自动排列多列，手机为两列。搜索支持曲名、作者、专辑，并可与风格标签组合筛选。卡片使用普通链接，关闭 JavaScript 后仍可打开单曲介绍；搜索与筛选仅在 JavaScript 可用时显示。
+- 留声只有一首歌时展示单曲封面、简介与感想入口。多首时自动使用卡片网格，宽屏排列多列，手机为两列。搜索支持曲名、作者、专辑，并可与风格标签组合筛选。卡片使用普通链接，关闭 JavaScript 后仍可打开单曲介绍；搜索与筛选仅在 JavaScript 可用时显示。
 - `updated: YYYY-MM-DD` 用于显著修订后的日期；摘要要同步修改 `description`。
 - `embed` 默认 `false`，此时只显示网易云收听入口；确认目标歌曲可嵌入后再开启。首页卡片直接打开单曲介绍，不加载播放器；专辑页只在点击“试听”时加载一个共享播放器，单曲详情在启用 `embed` 时提供播放器。`auto=0` 不自动播放，切歌或关闭会销毁旧播放器，跳转页面会停止播放。
 - 平台播放器受歌曲状态、网络和浏览器限制；网页无法可靠读取跨域 iframe 内部的播放结果，因此始终保留网易云链接。不会抓取音频，也不会绕过平台限制。
@@ -246,7 +248,7 @@ App --> User: 登录成功
 
 - 在电脑上，悬停或用 Tab 聚焦文章可查看跨栏虚线和共同母题。点击星点或按空格键固定，按 Esc 取消。点击篇名或按回车键阅读原文。
 - 在触屏上，轻点星点或篇名固定关联，再点同一篇或「读原文」进入文章。
-- 图下方的「显示全部关联」可展开所有跨栏虚线。文章索引保留完整题名，点击行尾箭头可查看全部关联文章和共同母题。
+- 图上方的「显示全部关联」可展开所有跨栏虚线。文章索引保留完整题名，点击行尾箭头可查看全部关联文章和共同母题。
 
 如需展示手绘脉络图，将图片放在 `src/assets/graph/`，按栏目命名。
 

@@ -1,0 +1,145 @@
+---
+import type { ProjectSummary } from '../data/projects';
+import Arrow from './Arrow.astro';
+
+interface Props { project: ProjectSummary }
+const { project } = Astro.props;
+const branch = project.slug === 'learnbranch';
+const views = branch ? project.views : [
+  { src: project.coverLight, label: '工作面板', alt: project.coverAlt, caption: '按 Alt + Space 唤出面板，按键直达。' },
+  ...project.views,
+];
+const labels = branch ? ['工作区', '分支追问', '审核笔记'] : [];
+const index = (n: number) => String(n).padStart(2, '0');
+---
+
+<header class="showcase" data-showcase>
+  <div class="overview">
+    <h1 class:list={{ branch }} data-pagefind-weight="8" transition:name={`project-title-${project.slug}`}>
+      {branch ? <em>{project.name}</em> : <>{project.name} <em>EffiPanel</em></>}
+    </h1>
+    <p>{project.tagline}</p>
+    <small>{project.platform}　·　{project.status}</small>
+    <div class="views" role="group" aria-label="产品界面" data-pagefind-ignore hidden>
+      {views.map((view,i) => (
+        <button type="button" data-view={i} aria-pressed={i === 0 ? 'true' : 'false'} aria-controls={`shot-${i}`}>
+          <i>{index(i + 1)}</i>{labels[i] ?? view.label}
+        </button>
+      ))}
+    </div>
+    <nav aria-label="产品链接">
+      {branch && <a href={project.action.href} data-astro-reload>{project.action.label} <Arrow external /></a>}
+      <a href="#details">完整产品说明 <Arrow /></a>
+    </nav>
+  </div>
+  <div class="slides" aria-live="polite">
+    {views.map((view,i) => (
+      <figure id={`shot-${i}`} hidden={i !== 0}>
+        <a class="zoom" href={view.src} data-lightbox data-lightbox-caption={view.caption}
+          data-lightbox-dark={!branch && !i ? project.coverDark : undefined} data-lightbox-alt={view.alt}
+          transition:name={!i ? `project-hero-${project.slug}` : undefined}>
+          {!branch && !i ? (
+            <span role="img" aria-label={view.alt} style={{ '--light': `url(${view.src})`, '--dark': `url(${project.coverDark})` }}></span>
+          ) : (
+            <img src={view.src} alt={view.alt} loading={i ? 'lazy' : 'eager'} decoding="async" />
+          )}
+        </a>
+        <figcaption><i>{index(i+1)}　/　{index(views.length)}</i>{view.caption}</figcaption>
+      </figure>
+    ))}
+  </div>
+</header>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const root = document.querySelector<HTMLElement>('[data-showcase]');
+    if (!root) return;
+    const tabs = root.querySelector<HTMLElement>('.views')!;
+    const buttons = tabs.querySelectorAll<HTMLButtonElement>('[data-view]');
+    const shots = root.querySelectorAll('figure');
+    tabs.hidden = false;
+    buttons.forEach((button,i) => {
+      button.onclick = () => {
+        buttons.forEach(b => b.setAttribute('aria-pressed', String(b === button)));
+        shots.forEach((shot,j) => { shot.hidden = j !== i; });
+      };
+    });
+  });
+</script>
+
+<style>
+  .showcase {
+    display: grid;
+    grid-template-columns: minmax(285px,1fr) minmax(0,2.12fr);
+    gap: 6.5%;
+    align-items: start;
+    font-family: var(--font-editorial);
+    margin-bottom: 3rem;
+  }
+  h1 { font: 700 2.25rem/1.4 var(--font-editorial); overflow-wrap: anywhere; }
+  .branch em { font-size: 1.16em; letter-spacing: 0; }
+  h1:not(.branch) em { display: block; font-weight: 400; color: var(--sub); font-size: .75em; }
+  .overview p { margin: 17px 0 8px; font-size: 1.0625rem; line-height: 1.9; }
+  small, nav, figcaption { font: var(--tool-font); color: var(--sub); }
+  nav { display: flex; flex-wrap: wrap; margin-top: 23px; gap: 4px 18px; }
+  nav a { display: inline-flex; align-items: center; gap: 8px; color: var(--lake); text-decoration: none; min-height: 44px; }
+  .views { margin-top: 34px; border-top: 1px solid var(--rule); }
+  button {
+    border: 0;
+    background: none;
+    padding: 0;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    min-height: 51px;
+    color: var(--ink);
+    font: 1.0625rem/1.5 var(--font-editorial);
+    border-bottom: 1px solid var(--rule);
+    cursor: pointer;
+  }
+  button i { color: var(--sub); }
+  button[aria-pressed=true]::after { content: '→'; margin-left: auto; }
+  button[aria-pressed=true], button[aria-pressed=true] i, button:hover, nav a:hover { color: var(--accent); }
+  .zoom {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 1.48;
+    overflow: hidden;
+    padding: 12px;
+    background: color-mix(in srgb, var(--ink) 4%, transparent);
+    border: 1px solid var(--rule);
+    cursor: zoom-in;
+  }
+  .zoom img { width: 100%; max-height: 100%; object-fit: contain; }
+  .zoom span { width: 100%; height: 100%; background: var(--light) center / contain no-repeat; }
+  :global(html[data-theme='dusk']) .zoom span { background-image: var(--dark); }
+  figcaption { display: flex; gap: 24px; margin-top: 18px; }
+  figcaption i { flex: none; }
+  @media (max-width: 1070px) {
+    .showcase { grid-template-columns: minmax(245px,1fr) minmax(0,2.1fr); gap: 4.5%; }
+    h1 { font-size: 2rem; }
+    .views { margin-top: 20px; }
+  }
+  @media (max-width: 900px) {
+    .showcase { display: flex; flex-direction: column; align-items: stretch; gap: 0; margin-bottom: 1.5rem; }
+    .overview { display: contents; }
+    .overview p { margin: 8px 0; }
+    nav { order: 1; margin: 0; }
+    .views:not([hidden]) { display: flex; flex-wrap: wrap; gap: 0 20px; }
+    button { width: auto; min-height: 46px; border: none; font: var(--tool-font); }
+    button i, button[aria-pressed=true]::after { display: none; }
+    button[aria-pressed=true] { box-shadow: inset 0 -2px var(--accent); }
+    .slides { margin: 16px 0 10px; }
+    .zoom { padding: 6px; }
+    h1:not(.branch) em { display: inline; }
+    figcaption { font-size: .8125rem; gap: 10px; margin-block: 12px 0; text-wrap: pretty; }
+  }
+  @media (max-width: 620px) {
+    h1 { font-size: 1.6875rem; }
+    .overview p { font-size: 1rem; }
+    small { font-size: .8125rem; }
+    .views:not([hidden]) { justify-content: space-between; gap: 0 6px; }
+  }
+</style>

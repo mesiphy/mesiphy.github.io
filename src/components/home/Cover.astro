@@ -5,19 +5,19 @@ import { SITE_MOTTO } from '../../consts';
 
 <section class="scene" aria-label="湖畔卷首">
   <picture class="backdrop backdrop-mist">
-    <source media="(max-aspect-ratio: 1/1)" srcset={HOME.mobileImage} width="1024" height="1536" />
+    <source media="(max-aspect-ratio: 4/5)" srcset={HOME.mobileImage} width="852" height="1846" />
     <img
-      src={HOME.coverSceneDesktopImage}
-      alt="朝阳刚从远山后露出，湖上泛起碎金，一个人独坐岸边，右上天光题有草书「道之为物，惟恍惟惚」。"
-      width="1920"
-      height="1080"
+      src={HOME.desktopImage}
+      alt="雨歇云散，山腰白雾掩映。一个人屈膝坐在湖岸，望向远山后的朝日。右上题有草书「道之为物，惟恍惟惚」。"
+      width="1672"
+      height="941"
       loading="lazy"
       fetchpriority="high"
       decoding="async"
     />
   </picture>
   <picture class="backdrop backdrop-dusk">
-    <source media="(max-aspect-ratio: 1/1)" srcset={HOME.nightMobileImage} width="1024" height="1536" />
+    <source media="(max-aspect-ratio: 4/5)" srcset={HOME.nightMobileImage} width="1024" height="1536" />
     <img
       src={HOME.nightCoverSceneDesktopImage}
       alt="深邃玄黑夜空里浓墨云海拨开一缕微尘星渊，平湖泛起细碎冷银波纹，一个人身着长风衣迎风立于岸边微微仰首望星，右上题有草书「窈兮冥兮，其中有精」。"
@@ -54,7 +54,7 @@ import { SITE_MOTTO } from '../../consts';
       <a href="#thoughts" title="有象 · 思考与文章">
         读有象<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15m-6-6 6 6 6-6"/></svg>
       </a>
-      <span class="sep" aria-hidden="true">·</span>
+      <span class="sep" aria-hidden="true"></span>
       <a href="#works" title="有物 · 作品与造物">
         观有物<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15m-6-6 6 6 6-6"/></svg>
       </a>
@@ -81,154 +81,116 @@ import { SITE_MOTTO } from '../../consts';
 </script>
 
 <style>
-  /* 背景仅覆盖 .landing，保持与导航共用的完整首屏构图；题跋独立位于顶栏下方的流内首行，避免任意视口比例下与顶栏按钮重叠。 */
   .scene {
-    display: grid;
-    grid-template-rows: 1fr auto;
-    padding: 0 20px max(18px, 3.2dvh);
+    position: relative;
+    height: 100vh;
+    height: 100svh;
+    isolation: isolate;
+    overflow: hidden;
+    mask-image: linear-gradient(black 97%, transparent);
+    background: radial-gradient(ellipse at 56% 60%, #fefefd, transparent 65%),
+      linear-gradient(163deg, var(--paper) 3%, #fdfdfb 57%, var(--paper) 99%);
   }
-  .backdrop, .backdrop img { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .backdrop { z-index: -1; background: #fbe9d8; }
-  .backdrop-dusk { display: none; background: #04090f; }
-  .backdrop-dusk::after {
+  .scene::before, .scene::after, .backdrop { position: absolute; inset: 0; pointer-events: none; }
+  .scene::before {
     content: '';
-    position: absolute;
-    inset: auto 0 0;
-    height: 32px;
-    background: linear-gradient(to bottom, transparent, var(--shore, #0e1c25));
-    pointer-events: none;
-  }
-  /* 无字原画等比向上延展天空成 16:9（1920×1080）；横屏兼顾左下独坐人物与朝阳/星渊，宽屏优先裁切顶部留白天空以保住底部岸线与人物。 */
-  .backdrop img { object-fit: cover; object-position: 32% bottom; }
-  :global(html[data-theme='dusk']) .backdrop-mist { display: none; }
-  :global(html[data-theme='dusk']) .backdrop-dusk { display: block; }
-
-  .inscription {
-    justify-self: end;
-    align-self: start;
-    width: auto;
-    height: clamp(112px, min(26dvh, 17vw), 275px);
-    margin-top: clamp(16px, 3.2dvh, 42px);
-    margin-inline-end: clamp(16px, 4.2vw, 108px);
-    pointer-events: none;
-    user-select: none;
+    background: url('/ink/wash.webp') center / 100% 100% no-repeat;
     mix-blend-mode: multiply;
-    opacity: .94;
+    mask-image: linear-gradient(black 84%, transparent);
+    transform: scaleX(-1);
+    opacity: .78;
+    z-index: -3;
   }
-  .inscription-dusk {
-    display: none;
-    mix-blend-mode: normal;
+  .scene::after {
+    content: '';
+    background: linear-gradient(transparent 91%, var(--paper));
+    z-index: -1;
   }
-  :global(html[data-theme='dusk']) .inscription-mist { display: none; }
-  :global(html[data-theme='dusk']) .inscription-dusk { display: block; opacity: .94; }
-
-  .choices {
-    position: relative;
-    z-index: 2;
-    justify-self: center;
-    font: 1.24rem/1.2 var(--brush);
-    letter-spacing: .12em;
-    color: color-mix(in srgb, var(--ink) 74%, transparent);
-    transition: opacity 420ms var(--ease-out), transform 420ms var(--ease-out);
+  .backdrop { z-index: -2; }
+  .backdrop img { width: 100%; height: 100%; object-fit: cover; object-position: 18% 72%; }
+  .backdrop-mist {
+    mix-blend-mode: multiply;
+    mask-image: linear-gradient(transparent 1%, #0002 6%, black 13% 90%, transparent);
   }
-  .choices-inner {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 18px;
-  }
-  .choices.is-hidden {
-    opacity: 0;
-    transform: translateY(6px);
+  .backdrop-mist img { filter: url('#hill-paper'); }
+  .inscription {
+    position: absolute;
+    right: var(--gutter);
+    top: max(112px,14svh);
+    height: clamp(160px,27svh,345px);
+    width: auto;
     pointer-events: none;
   }
-  .choices a {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    min-height: 44px;
-    padding: 6px 4px;
-    text-decoration: none;
-    color: inherit;
-    transition: color var(--dur-fast) var(--ease-out);
+  .backdrop-dusk, .inscription-dusk { display: none; }
+  :global(html[data-theme='dusk']) .scene { background: var(--paper); }
+  :global(html[data-theme='dusk']) .scene::before { display: none; }
+  :global(html[data-theme='dusk']) .scene::after {
+    background: linear-gradient(#10191b70, transparent 16% 88%, var(--paper));
   }
-  .choices a::after {
-    content: '';
+  :global(html[data-theme='dusk']) :is(.backdrop-mist,.inscription-mist) { display: none; }
+  :global(html[data-theme='dusk']) :is(.backdrop-dusk,.inscription-dusk) { display: block; }
+  .backdrop-dusk img { object-position: 18% bottom; }
+  .choices {
     position: absolute;
-    left: 4px;
-    right: 4px;
-    bottom: 8px;
-    height: 1px;
-    background: color-mix(in srgb, currentColor 26%, transparent);
-    transition: background-color var(--dur-fast) var(--ease-out);
+    left: 50%;
+    bottom: 4.8%;
+    transform: translateX(-50%);
+    transition: opacity var(--dur-fast);
   }
-  .choices a:is(:hover, :focus-visible) {
-    color: var(--accent);
+  .choices.is-hidden:not(:focus-within) { opacity: 0; pointer-events: none; }
+  .choices-inner { display: flex; align-items: center; gap: 26px; }
+  a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    white-space: nowrap;
+    gap: 6px;
+    color: inherit;
+    font: 600 1rem/1.7 var(--font-editorial);
+    letter-spacing: .2em;
+    text-decoration: none;
   }
-  .choices a:is(:hover, :focus-visible)::after {
-    background: color-mix(in srgb, var(--accent) 60%, transparent);
-  }
-  .sep {
-    opacity: .42;
-    user-select: none;
-  }
-  .choices svg {
-    width: 15px;
-    height: 15px;
-    flex: none;
-    stroke: currentColor;
-    stroke-width: 1.65;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    fill: none;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .choices-inner {
-      animation: cue-reveal 900ms var(--ease-out) 450ms both;
-    }
-    .choices svg {
-      animation: cue-bob 3s ease-in-out infinite;
-    }
-    .choices a:last-of-type svg {
-      animation-delay: .35s;
+  a:hover { color: var(--accent); }
+  svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.45; }
+  .sep { background: var(--accent); width: 5px; height: 5px; border-radius: 50% 40% 50% 35%; transform: rotate(45deg); }
+  @media (max-aspect-ratio: 4/5) {
+    .backdrop-mist img { object-position: 21% 70%; }
+    .backdrop-dusk img { object-position: 21% bottom; }
+    .inscription { right: 8vw; top: max(100px,12.5svh); height: clamp(145px,min(22svh,40vw),205px); }
+    .scene::before {
+      width: 100svh;
+      height: 100vw;
+      transform-origin: 0 0;
+      transform: rotate(90deg) translateY(-100%);
+      mask-image: linear-gradient(to right, black 86%, transparent);
+      opacity: .66;
     }
   }
-  @keyframes cue-reveal {
-    from { opacity: 0; transform: translateY(6px); }
-    to { opacity: 1; transform: translateY(0); }
+  @media (aspect-ratio > 4/5) and (max-aspect-ratio: 6/5) {
+    .backdrop-mist img { object-position: 21% 58%; }
+    .inscription { right: 4vw; height: 21svh; top: 16svh; }
+    .backdrop-mist { mask-image: linear-gradient(transparent 3%, black 18% 89%, transparent); }
   }
-  @keyframes cue-bob {
-    0%, 100% { transform: translateY(0); opacity: .68; }
-    50% { transform: translateY(2.5px); opacity: 1; }
+  @media (min-aspect-ratio: 2/1) {
+    .backdrop-mist {
+      width: 200svh;
+      mask-image: linear-gradient(to right, black 84%, transparent), linear-gradient(transparent 3%, black 17% 89%, transparent);
+      mask-composite: intersect;
+    }
   }
-
-  /* 常规宽屏及超宽带鱼屏（>16:9）：底部贴齐以完整保留岸边独坐人物，多余高度由顶部纯净天空自然吸收。 */
-  @media (min-aspect-ratio: 16/9) {
-    .backdrop img { object-position: 50% bottom; }
+  @media (max-width: 620px) {
+    .choices { bottom: 4%; }
+    .choices-inner { gap: 19px; }
+    a { font-size: .9375rem; letter-spacing: .14em; }
+    svg { width: 13px; }
   }
-  @media (max-aspect-ratio: 1/1) {
-    .scene {
-      padding: 0 max(22px, 8vw) max(16px, 3dvh);
-    }
-    .backdrop img { object-position: 42% bottom; }
-    .inscription {
-      height: clamp(128px, min(22dvh, 34vw), 220px);
-      margin-top: clamp(18px, 4.5dvh, 48px);
-      margin-inline-end: clamp(4px, 2vw, 24px);
-    }
-    .choices {
-      justify-self: end;
-      font-size: 1.08rem;
-      letter-spacing: .08em;
-    }
-    .choices-inner { gap: 12px; }
+  @media (max-width: 620px) and (max-aspect-ratio: 4/5) {
+    :global(html[data-theme='dusk']) .choices { left: 63%; }
+    :global(html[data-theme='dusk']) .choices-inner { gap: 14px; }
   }
-  @media (max-width: 374px) {
-    .choices {
-      font-size: .98rem;
-    }
-    .choices-inner { gap: 8px; }
+  @media (max-height: 550px) {
+    .inscription { top: max(87px,21svh); height: clamp(105px,28svh,143px); }
+    .choices { bottom: 2%; }
+    .backdrop-mist { mask-image: linear-gradient(transparent 9%, black 26% 88%, transparent); }
   }
 </style>

@@ -51,12 +51,9 @@ const position = currentId === 'industrial-revolution-overview'
 
 <style>
   .series-card {
-    background: var(--sheet);
-    border: 1px solid var(--sheet-line);
-    border-radius: 7px 10px 6px 9px;
-    box-shadow: 3px 4px 0 var(--sheet-shadow);
+    border-block: 1px solid var(--rule);
     margin-top: 60px;
-    padding: 22px 26px 12px;
+    padding: 22px 0 12px;
   }
   .series-head, .series-nav {
     display: flex;
@@ -65,7 +62,7 @@ const position = currentId === 'industrial-revolution-overview'
     flex-wrap: wrap;
     gap: 0 10px;
   }
-  .series-head strong { font: 400 1.76rem/1.42 var(--brush); font-synthesis: none; }
+  .series-head strong { font: 600 1.3rem/1.42 var(--font-editorial); font-synthesis: none; }
   .series-head span, .series-nav span { font-size: 0.88rem; color: var(--sub); font-variant-numeric: tabular-nums; }
   ol {
     list-style: none;

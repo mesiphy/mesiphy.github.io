@@ -1,134 +1,105 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import WritingIndex from '../components/WritingIndex.astro';
-import { getPosts, groupByYear, formatDate, isoDate, postUrl } from '../lib/posts';
+import { getPosts, formatDate, isoDate, type Post, postUrl } from '../lib/posts';
 import { categoryByName } from '../consts';
 
 const posts = await getPosts();
-const years = groupByYear(posts);
+const months = new Map<string, Post[]>();
+for (const post of posts) {
+  const key = isoDate(post.data.date).slice(0, 7);
+  if (!months.has(key)) months.set(key, []);
+  months.get(key)!.push(post);
+}
+const dates = [...months.keys()];
+const years = new Set(dates.map(date => date.slice(0,4)));
+const count = (years.size === 1 ? dates[0].slice(0,4) + ' 年　·　' : '') + posts.length + ' 篇文章';
 ---
 
 <BaseLayout title="编年" description="积日累思——按年份编排归档的全部文章。" fullWidth>
-  <WritingIndex title="编年" subtitle="积日累思" detail="按年份归档" count={`${posts.length} 篇文章`}>
-    {
-      years.length === 0 ? (
-        <p class="empty-note">暂无文章。</p>
-      ) : (
-        years.map(({ year, posts: yearPosts }) => (
-          <section class="year">
-            <h2 class="year-label">
-              {year}
-              <span class="year-count">{yearPosts.length} 篇</span>
-              <svg class="year-underline" viewBox="0 0 480 8" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-                <path d="M1 4 Q14 1 29 4 T61 4 T94 3.5 T125 4.5 T160 4 T193 4 T228 3.5 T262 4.5 T298 4 T332 4 T369 3.5 T405 4.5 T441 4 T479 4" />
-              </svg>
-            </h2>
-            <ul class="entries">
-              {yearPosts.map((post) => {
-                const category = categoryByName(post.data.category);
-                return (
-                  <li class="entry">
-                    <time datetime={isoDate(post.data.date)} class="entry-date">
-                      {formatDate(post.data.date).slice(5)}
-                    </time>
-                    <a href={postUrl(post)} class="entry-title">
-                      {post.data.title}
-                    </a>
-                    {category && (
-                      <a href={category.href} class="entry-cat">
-                        {category.name}
-                      </a>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-        ))
-      )
-    }
+  <WritingIndex title="编年" subtitle="积日累思，按年月归档。" {count} scene="reeds">
+    {dates.length === 0 ? <p class="empty-note">暂无文章。</p> : (
+      <div class="months">
+        <nav aria-label="按月跳转">
+          {dates.map((date,i) => (
+            <>
+              {date.slice(0,4) !== dates[i-1]?.slice(0,4) && <em>{date.slice(0,4)}</em>}
+              <a href={`#month-${date}`} data-month={date}>{date.slice(-2)} 月</a>
+            </>
+          ))}
+        </nav>
+        <div>
+          {[...months].map(([date, items]) => (
+            <section id={`month-${date}`}>
+              <h2>{years.size > 1 && date.slice(0,4) + ' 年 '}{date.slice(-2)} 月</h2>
+              {items.map(post => (
+                <div class="date-line">
+                  <time datetime={isoDate(post.data.date)}>{formatDate(post.data.date).slice(5)}</time>
+                  <a href={postUrl(post)}>{post.data.title}</a>
+                  <a class="category" href={categoryByName(post.data.category)?.href}>{post.data.category}</a>
+                </div>
+              ))}
+            </section>
+          ))}
+        </div>
+      </div>
+    )}
   </WritingIndex>
 </BaseLayout>
 
 <style>
-  .year + .year {
-    margin-top: 2.5rem;
-  }
-
-  .year-label {
-    position: relative;
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    font-family: var(--font-editorial);
-    font-weight: 600;
-    font-size: 1.48rem;
-    font-variant-numeric: tabular-nums;
-    letter-spacing: 0.03em;
-    padding-bottom: 0.55rem;
-  }
-
-  .year-underline {
-    position: absolute;
-    inset-inline-start: 0;
-    bottom: 0;
-    width: 100%;
-    height: 0.45rem;
-    fill: none;
-    stroke: var(--ink-subtle);
-    stroke-width: 1.5;
-    stroke-linecap: round;
-  }
-
-  :global(html[data-theme='dusk']) .year-underline { stroke: var(--rule); }
-
-  .year-count, .entry-cat {
-    font-family: var(--font-sans);
-    font-weight: 500;
-  }
-
-  .year-count {
-    color: var(--ink-soft);
-    font-size: 0.84rem;
-    font-variant-numeric: tabular-nums;
-    letter-spacing: 0.04em;
-  }
-
-  .entries {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-
-  .entry {
+  .months { display: grid; grid-template-columns: 190px minmax(0,1fr); gap: clamp(45px,6vw,96px); padding: 40px 0; font-family: var(--font-editorial); }
+  nav { position: sticky; top: 40px; align-self: start; max-height: 80svh; overflow: auto; }
+  nav em { display: block; font-size: 2.375rem; line-height: 1.1; margin-bottom: 16px; }
+  a { text-decoration: none; }
+  nav a { display: flex; align-items: center; min-height: 46px; color: var(--sub); font-size: 1.0625rem; }
+  nav a:hover, nav a[aria-current] { color: var(--accent); font-weight: 600; }
+  nav a[aria-current]::after { content: ''; flex: 1; border-bottom: 1px solid; margin-left: 16px; opacity: .55; }
+  section { scroll-margin-top: 32px; margin-bottom: 45px; }
+  h2 { color: var(--lake); font-size: 1.5rem; font-weight: 500; margin-bottom: 12px; }
+  .date-line {
     display: grid;
-    grid-template-columns: 4.5rem minmax(0, 1fr) 3rem;
-    align-items: center;
-    gap: .9rem;
-    padding: .55rem 0;
+    grid-template-columns: 64px 1fr 42px;
+    align-items: baseline;
+    gap: 18px;
+    padding: 16px 0;
+    font-size: 1.1875rem;
     border-bottom: 1px solid var(--rule);
   }
-
-  .entry-date {
-    color: var(--sub);
-    font: italic 400 .92rem/1.4 var(--font-editorial);
-    font-variant-numeric: tabular-nums;
-    letter-spacing: .03em;
-  }
-  .entry-title, .entry-cat {
-    display: flex;
-    align-items: center;
-    min-height: 44px;
-    text-decoration: none;
-  }
-
-  .entry-title { font: 600 1.08rem/1.6 var(--font-editorial); letter-spacing: .02em; overflow-wrap: anywhere; }
-  .entry-cat { justify-content: center; color: var(--lake); font-size: .9rem; }
-  .entry-cat:hover, .entry-title:hover { color: var(--accent); }
-
-  @media (max-width: 40rem) {
-    .entry { grid-template-columns: 1fr auto; gap: 0 .9rem; padding: .65rem 0 .25rem; }
-    .entry-title { grid-column: 1 / -1; grid-row: 1; }
-    .entry-cat { min-width: 44px; }
+  time { font: italic 1.125rem var(--font-editorial); color: var(--sub); }
+  .date-line a { font-weight: 600; overflow-wrap: anywhere; }
+  .date-line .category { justify-self: end; color: var(--lake); font: var(--tool-font); }
+  @media (max-width: 950px) { .months { grid-template-columns: 130px minmax(0,1fr); gap: 5%; } }
+  @media (max-width: 700px) {
+    .months { display: block; padding: 0; }
+    nav { position: static; display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; border-bottom: 1px solid var(--rule); padding: 12px 0; }
+    nav a { font-size: .9375rem; }
+    nav a[aria-current]::after { display: none; }
+    nav em { font-size: 1.5625rem; margin: 0 auto 0 0; }
+    h2 { font-size: 1.25rem; margin: 24px 0 4px; }
+    .date-line { grid-template-columns: 40px 1fr auto; gap: 13px; font-size: 1rem; }
+    .date-line .category { font-size: .8125rem; }
+    time { font-size: 1rem; }
   }
 </style>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-month]'));
+    if (!links.length) return;
+    const sections = links.map(link => document.getElementById(link.hash.slice(1))!);
+    let active = -1;
+    const sync = () => {
+      const i = scrollY + innerHeight >= document.documentElement.scrollHeight - 1
+        ? sections.length - 1
+        : Math.max(0, sections.findLastIndex(el => el.getBoundingClientRect().top < innerHeight * .27));
+      if (i === active) return;
+      links[active]?.removeAttribute('aria-current');
+      links[i].setAttribute('aria-current', 'location');
+      active = i;
+    };
+    sync();
+    window.addEventListener('scroll', sync, { passive: true });
+    document.addEventListener('astro:before-swap', () => window.removeEventListener('scroll', sync), { once: true });
+  });
+</script>

@@ -5,41 +5,39 @@ import Cover from '../components/home/Cover.astro';
 import ReadingPicks from '../components/ReadingPicks.astro';
 import WorkCards from '../components/WorkCards.astro';
 import { SITE_TITLE } from '../consts';
-import { HOME } from '../home.config';
+import Arrow from '../components/Arrow.astro';
 import { getPosts } from '../lib/posts';
 
 const posts = await getPosts();
 ---
 
-<BaseLayout title={SITE_TITLE} image={HOME.coverDesktopImage} fullWidth>
+<BaseLayout title={SITE_TITLE} fullWidth>
   <Cover slot="cover" />
-  <div class="pages shore">
+  <div class="pages">
     <section id="thoughts" aria-labelledby="thoughts-title">
       <header>
         <div class="section-name">
           <h2 id="thoughts-title">有象</h2>
-          <span>惚兮恍兮，其中有象<span> · 思考与文章</span></span>
+          <span>惚兮恍兮，其中有象。</span>
         </div>
-        <a href="/posts/" class="more">全部 {posts.length} 篇文章 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
+        <a href="/posts/" class="more">全部 {posts.length} 篇 <Arrow /></a>
       </header>
       {posts.length > 0 && <ReadingPicks {posts} />}
     </section>
-  </div>
-  <div class="pages lakeside">
     <section id="works" aria-labelledby="works-title">
       <header>
         <div class="section-name">
           <h2 id="works-title">有物</h2>
-          <span>恍兮惚兮，其中有物<span> · 作品与造物</span></span>
+          <span>恍兮惚兮，其中有物。</span>
         </div>
-        <a href="/projects/" class="more">全部作品 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
+        <a href="/projects/" class="more">全部作品 <Arrow /></a>
       </header>
       <WorkCards />
     </section>
     <section id="outro" aria-labelledby="outro-title">
       <h2 id="outro-title">这里的文字与器物，都在持续生长。</h2>
       <nav aria-label="关于与联系">
-        <a href="/about/">行迹与关于 ↗</a>
+        <a href="/about/">行迹与关于 <Arrow /></a>
         <EmailContact centered />
       </nav>
     </section>
@@ -47,111 +45,30 @@ const posts = await getPosts();
 </BaseLayout>
 
 <style>
-  :global(body[data-section="home"] > main) {
-    overflow: clip;
-    padding: 0;
-  }
-  .pages {
-    position: relative;
-    isolation: isolate;
-    line-height: 1.7;
-  }
-  .pages > section {
-    width: min(1120px, 100% - 44px);
-    margin-inline: auto;
-  }
-  .shore { padding-bottom: 30px; }
-  .lakeside { padding: 29px 0 56px; }
-  @media screen and (forced-colors: none) {
-    /* 只在卷首两侧叠印云彩。 */
-    .shore {
-      background: linear-gradient(var(--shore), var(--shallow) min(34%, 320px), var(--lake-paper));
-    }
-    :global(html[data-theme='dusk']) .shore {
-      background: linear-gradient(var(--shore), var(--shallow) 120px, var(--lake-paper));
-    }
-    .shore::before, .shore::after {
-      content: '';
-      position: absolute;
-      top: 0;
-      z-index: -1;
-      width: min(42%, 780px);
-      height: min(100%, 960px);
-      background: var(--dawn) left top / auto 167% no-repeat;
-      mix-blend-mode: var(--wash);
-      mask-image: linear-gradient(to right, black, transparent), linear-gradient(transparent, black 42%, transparent 90%);
-      mask-composite: intersect;
-      pointer-events: none;
-    }
-    .shore::before {
-      left: 0;
-      transform: scaleY(-1);
-      filter: grayscale(.57) contrast(1.03);
-      opacity: .7;
-    }
-    .shore::after {
-      right: 0;
-      background-position: 8% 25%;
-      background-size: auto 230%;
-      transform: scaleX(-1);
-      filter: grayscale(.72) hue-rotate(152deg) contrast(1.04);
-    }
-    :global(html[data-theme='dusk']) .shore::before {
-      filter: none;
-      opacity: .24;
-    }
-    :global(html[data-theme='dusk']) .shore::after {
-      filter: none;
-      opacity: .22;
-    }
-    @media (max-aspect-ratio: 1/1) {
-      .shore::before { background-position: left 34%; }
-      .shore::after { background-position: 30% 51%; }
-    }
-  }
-  /* 抵消全站锚点留白，避免跳转后露出上一屏的底边。 */
-  #thoughts, #works { scroll-margin-top: -1rem; padding-top: 15px; }
-  header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 19px; flex-wrap: wrap; }
-  .section-name { display: flex; align-items: baseline; gap: 20px; font: .96rem/1.55 var(--font-sans); color: var(--mid); }
-  .section-name h2 { position: relative; isolation: isolate; font: 400 2.85rem/1.18 var(--font-display); font-synthesis: none; letter-spacing: .09em; color: var(--ink); }
-  .section-name h2::before {
-    content: '';
-    position: absolute;
-    z-index: -1;
-    inset: auto auto 0 5%;
-    width: .85em;
-    height: .068em;
-    background: var(--accent);
-    transform: rotate(-2deg);
-    border-radius: 48% 35% 60% 50%;
-  }
-  a { text-decoration: none; }
-  .more, #outro a { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font: 500 .96rem/1.4 var(--font-sans); color: var(--lake); }
-  .more { font-size: .96rem; }
-  .more:hover, #outro a:hover { color: var(--accent); text-decoration: underline; }
-  svg { width: 19px; height: 19px; flex: none; stroke: currentColor; stroke-width: 1.65; fill: none; }
-  #outro { text-align: center; padding-top: 86px; }
-  #outro h2 { font: 400 2.12rem/1.5 var(--font-display); font-synthesis: none; text-wrap: balance; }
-  #outro nav { position: relative; margin-top: 12px; --action-offset: calc(50% + 14px); }
-  #outro a:not(:only-child) { position: absolute; inset-inline-end: var(--action-offset); }
-  @media (max-width: 740px) {
-    .pages > section { width: calc(100% - 36px); }
-    #thoughts, #works { padding-top: 14px; }
-    .shore { padding-bottom: 17px; }
-    .lakeside { padding-top: 17px; }
-    header { margin-bottom: 13px; }
-    .section-name { gap: 12px; font-size: .86rem; }
-    .section-name h2 { font-size: 2.15rem; letter-spacing: .04em; }
-    .section-name span span { display: none; }
-    .more { font-size: .95rem; gap: 4px; }
-    .more svg { width: 1em; }
-    #outro { padding-top: 54px; }
-    #outro h2 { font-size: 1.65rem; }
-  }
-  @media (max-width: 374px) {
-    .pages > section { width: calc(100% - 28px); }
-    .section-name { gap: 9px; font-size: .8rem; }
-    .section-name h2 { font-size: 1.9rem; }
-    .more { font-size: .86rem; }
+  :global(body[data-section="home"] > main) { padding: 0; overflow: clip; }
+  .pages { width: min(var(--shell), 100% - var(--gutter) * 2); margin: auto; }
+  #thoughts, #works { scroll-margin-top: -1rem; padding-top: 65px; }
+  #works { padding-top: 100px; }
+  header, .section-name, nav, .more, #outro a { display: flex; align-items: center; }
+  header { justify-content: space-between; padding-bottom: 14px; border-bottom: 1px solid var(--rule); }
+  .section-name { gap: 24px; }
+  .section-name h2 { font: 3rem/1.35 var(--brush); letter-spacing: .14em; position: relative; top: -.13em; }
+  .section-name span { font: 1.0625rem/1.7 var(--font-editorial); color: var(--sub); letter-spacing: .085em; }
+  .more, #outro a { min-height: 44px; gap: 10px; text-decoration: none; font: 1rem/1.7 var(--font-editorial); color: var(--lake); }
+  .more:hover, #outro a:hover { color: var(--accent); }
+  #outro { text-align: center; padding: 115px 0 76px; }
+  #outro h2 { font: 400 1.375rem/1.7 var(--font-editorial); letter-spacing: .09em; }
+  #outro nav { justify-content: center; margin-top: 14px; gap: 30px; align-items: start; }
+  #outro a { font-size: .9375rem; }
+  @media (max-width: 800px) { #works { padding-top: 64px; } }
+  @media (max-width: 620px) {
+    #thoughts { padding-top: 42px; }
+    header { padding-bottom: 9px; }
+    .section-name span { display: none; }
+    .section-name h2 { font-size: 2.375rem; }
+    .more, #outro a { font-size: .875rem; }
+    #outro { padding: 72px 0 48px; }
+    #outro h2 { font-size: 1.0625rem; letter-spacing: .035em; }
+    #outro nav { gap: 0 19px; flex-wrap: wrap; }
   }
 </style>

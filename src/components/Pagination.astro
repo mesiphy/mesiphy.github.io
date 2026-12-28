@@ -41,11 +41,11 @@ const pageUrl = (n: number) => (n === 1 ? '/posts/' : `/posts/page/${n}/`);
   .pagination {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: .5rem;
+    justify-content: center;
+    gap: 0 32px;
     flex-wrap: wrap;
-    margin-top: 2.5rem;
-    font: 500 .94rem/1.5 var(--font-sans);
+    margin-top: 35px;
+    font: var(--tool-font);
     font-variant-numeric: tabular-nums;
   }
 
@@ -63,6 +63,7 @@ const pageUrl = (n: number) => (n === 1 ? '/posts/' : `/posts/page/${n}/`);
 
   .disabled {
     color: var(--sub);
+    opacity: .62;
   }
 
   .counter {

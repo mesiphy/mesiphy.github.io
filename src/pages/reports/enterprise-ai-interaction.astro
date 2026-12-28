@@ -17,21 +17,17 @@ const updatedLabel = `${updatedDate.getUTCFullYear()} 年 ${updatedDate.getUTCMo
     <div class="report-progress" aria-hidden="true"></div>
 
     <nav class="report-crumb" aria-label="研报关联导航" data-pagefind-ignore>
-      <a href="/gewu/">← 返回格物</a>
+      <a href="/gewu/">← 格物</a>
+      <span>专题研报　·　<time datetime={updatedDate.toISOString().slice(0, 10)}>{updatedLabel}修订</time></span>
     </nav>
 
     <div class="report-layout">
-      <!-- PC 左侧粘性目录栏 -->
+      <!-- 桌面侧栏目录 -->
       <aside class="report-sidebar" aria-label="研报目录与阅读进度" data-pagefind-ignore>
         <div class="sidebar-card">
-          <div class="sidebar-brand">
-            <span class="brand-dot" aria-hidden="true"></span>
-            <span>格物 · 行业研究专题</span>
-          </div>
-
           <div class="side-progress-box">
             <div class="side-progress-head">
-              <span>阅读进度</span>
+              <span>研报目录</span>
               <strong data-read-pct>0%</strong>
             </div>
             <div class="side-progress-track" aria-hidden="true">
@@ -39,7 +35,6 @@ const updatedLabel = `${updatedDate.getUTCFullYear()} 年 ${updatedDate.getUTCMo
             </div>
           </div>
 
-          <p class="toc-heading">全五章目录导航</p>
           <ul class="toc-list">
             {tocItems.map((item) => (
               <li>
@@ -68,78 +63,14 @@ const updatedLabel = `${updatedDate.getUTCFullYear()} 年 ${updatedDate.getUTCMo
       <!-- 主研报内容（接入 Pagefind 站内全文检索） -->
       <article class="report-paper" data-pagefind-body>
         <header class="report-hero">
-          <svg
-            class="hero-bg-svg"
-            viewBox="0 0 900 320"
-            preserveAspectRatio="xMidYMid slice"
-            xmlns="http://www.w3.org/2000/svg"
-            aria-hidden="true"
-          >
-            <defs>
-              <pattern id="hero-grid" width="36" height="36" patternUnits="userSpaceOnUse">
-                <path d="M 36 0 L 0 0 0 36" fill="none" stroke="rgba(226,232,240,0.14)" stroke-width="0.8" />
-              </pattern>
-              <linearGradient id="hero-sig-grad" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stop-color="#74c7f2" stop-opacity="0.15" />
-                <stop offset="50%" stop-color="#8bd96b" stop-opacity="0.92" />
-                <stop offset="100%" stop-color="#ffd84d" stop-opacity="0.92" />
-              </linearGradient>
-            </defs>
-            <rect width="900" height="320" fill="url(#hero-grid)" />
-            <g fill="#fb7185" opacity="0.42">
-              <circle cx="540" cy="70" r="3" />
-              <circle cx="590" cy="140" r="2.5" />
-              <circle cx="635" cy="52" r="3.5" />
-              <circle cx="670" cy="195" r="2.5" />
-              <circle cx="725" cy="90" r="3" />
-              <circle cx="760" cy="235" r="3.5" />
-              <circle cx="815" cy="155" r="2.5" />
-              <circle cx="850" cy="75" r="3" />
-              <circle cx="615" cy="255" r="2" />
-            </g>
-            <g fill="#fbbf24" opacity="0.42">
-              <circle cx="565" cy="185" r="3" />
-              <circle cx="655" cy="128" r="2.5" />
-              <circle cx="745" cy="168" r="3" />
-              <circle cx="805" cy="215" r="2.5" />
-              <circle cx="865" cy="125" r="2" />
-            </g>
-            <path d="M 460 275 C 550 250, 620 190, 710 132 C 775 90, 835 62, 900 44" fill="none" stroke="url(#hero-sig-grad)" stroke-width="3.5" />
-            <path d="M 460 275 C 550 250, 620 190, 710 132 C 775 90, 835 62, 900 44" fill="none" stroke="#8bd96b" stroke-width="10" opacity="0.16" />
-            <circle cx="710" cy="132" r="6" fill="#8bd96b" />
-            <circle cx="710" cy="132" r="14" fill="#8bd96b" opacity="0.22" />
-            <circle cx="835" cy="62" r="5" fill="#ffd84d" />
-          </svg>
-
-          <div class="hero-inner">
-            <div class="hero-kicker">
-              <span>格物 · 企业办公与协作</span>
-              <span aria-hidden="true">·</span>
-              <span>ENTERPRISE AI INTERACTION</span>
-            </div>
-            <h1><span>{enterpriseAI.period}</span> {enterpriseAI.subject}</h1>
-            <p class="hero-subtitle">{description}</p>
-            <nav class="reading-paths" aria-label="选择研报阅读入口" data-pagefind-ignore>
-              <a href="#exec-summary">读摘要</a>
-              <a href="#sec-2-1">六种交互</a>
-              <a href="#sec-3-5">验收单</a>
-              <a href="#sec-5-4">趋势判断</a>
-            </nav>
-            <div class="hero-meta-grid">
-              <div class="hero-meta-item">
-                <span class="hero-meta-label">主要问题</span>
-                <span class="hero-meta-val">人与 AI 的交互方式如何演变</span>
-              </div>
-              <div class="hero-meta-item">
-                <span class="hero-meta-label">观察对象</span>
-                <span class="hero-meta-val">办公软件、桌面助手与智能体</span>
-              </div>
-              <div class="hero-meta-item">
-                <span class="hero-meta-label">修订日期</span>
-                <time class="hero-meta-val" datetime={updatedDate.toISOString().slice(0, 10)}>{updatedLabel}</time>
-              </div>
-            </div>
-          </div>
+          <h1><span>{enterpriseAI.period}</span> {enterpriseAI.subject}</h1>
+          <p class="hero-subtitle">{description}</p>
+          <nav class="reading-paths" aria-label="选择研报阅读入口" data-pagefind-ignore>
+            <a href="#exec-summary">读摘要</a>
+            <a href="#sec-2-1">六种交互</a>
+            <a href="#sec-3-5">验收单</a>
+            <a href="#sec-5-4">趋势判断</a>
+          </nav>
         </header>
 
         <div class="report-body">
@@ -1075,6 +1006,7 @@ const updatedLabel = `${updatedDate.getUTCFullYear()} 年 ${updatedDate.getUTCMo
     --r-dual-border: #bfdbfe;
     position: relative;
     overflow-wrap: anywhere;
+    padding-top: 36px;
   }
 
   @media screen {
@@ -1112,8 +1044,11 @@ const updatedLabel = `${updatedDate.getUTCFullYear()} 年 ${updatedDate.getUTCMo
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.5rem 0.8rem;
-    margin-bottom: 1.25rem;
+    gap: .5rem 1.125rem;
+    min-height: 44px;
+    align-items: center;
+    color: var(--sub);
+    margin-bottom: 15px;
     font-family: var(--font-sans);
     font-weight: 500;
     font-size: 0.88rem;
@@ -1131,13 +1066,15 @@ const updatedLabel = `${updatedDate.getUTCFullYear()} 年 ${updatedDate.getUTCMo
   /* 双栏主体 */
   .report-layout {
     display: grid;
-    grid-template-columns: 248px minmax(0, 1fr);
-    gap: 1.75rem;
+    grid-template-columns: minmax(0, 735px) minmax(230px,1fr);
+    gap: clamp(35px,6vw,95px);
     align-items: start;
   }
 
-  /* 左侧粘性目录 */
+  /* 右侧目录 */
   .report-sidebar {
+    grid-column: 2;
+    grid-row: 1;
     position: sticky;
     top: 1.25rem;
     max-height: calc(100dvh - 2.5rem);
@@ -1146,32 +1083,8 @@ const updatedLabel = `${updatedDate.getUTCFullYear()} 年 ${updatedDate.getUTCMo
   }
 
   .sidebar-card {
-    background: var(--sheet);
-    border: 1px solid var(--sheet-line);
-    border-radius: var(--radius-lg);
-    padding: 1.05rem 0.95rem;
-    box-shadow: var(--shadow-card);
-  }
-
-  .sidebar-brand {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding-bottom: 0.7rem;
-    margin-bottom: 0.75rem;
-    border-bottom: 1px solid var(--rule-soft);
-    font-family: var(--font-sans);
-    font-weight: 600;
-    font-size: 0.84rem;
-    color: var(--accent);
-  }
-
-  .brand-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--accent);
-    box-shadow: 0 0 0 3px var(--accent-soft);
+    border-left: 1px solid var(--rule);
+    padding-left: 24px;
   }
 
   .side-progress-box {
@@ -1182,24 +1095,12 @@ const updatedLabel = `${updatedDate.getUTCFullYear()} 年 ${updatedDate.getUTCMo
     display: flex;
     justify-content: space-between;
     align-items: baseline;
-    font-family: var(--font-sans);
-    font-size: 0.78rem;
-    font-variant-numeric: tabular-nums;
-    color: var(--ink-subtle);
-    margin-bottom: 0.35rem;
+    font: 600 1.125rem/1.4 var(--font-editorial);
+    letter-spacing: .12em;
+    margin-bottom: 13px;
   }
-
-  .side-progress-head strong {
-    color: var(--ink);
-    font-family: var(--font-mono);
-  }
-
-  .side-progress-track {
-    height: 3px;
-    border-radius: 999px;
-    background: var(--bg-subtle);
-    overflow: hidden;
-  }
+  .side-progress-head strong { font: italic 1rem var(--font-editorial); color: var(--sub); }
+  .side-progress-track { height: 1px; background: var(--rule); overflow: hidden; }
 
   .side-progress-fill {
     display: block;
@@ -1208,14 +1109,6 @@ const updatedLabel = `${updatedDate.getUTCFullYear()} 年 ${updatedDate.getUTCMo
     background: var(--accent);
     transform-origin: left;
     transform: scaleX(0);
-  }
-
-  .toc-heading {
-    margin: 0 0 0.45rem;
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
-    letter-spacing: 0.06em;
-    color: var(--ink-subtle);
   }
 
   .toc-list {
@@ -1321,63 +1214,37 @@ const updatedLabel = `${updatedDate.getUTCFullYear()} 年 ${updatedDate.getUTCMo
 
   /* 研报主纸面 */
   .report-paper {
+    grid-column: 1;
+    grid-row: 1;
     min-width: 0;
-    background: var(--paper);
   }
 
   .report-hero {
-    position: relative;
-    padding: 0 0 1.4rem;
+    padding-bottom: 31px;
     border-bottom: 1px solid var(--rule);
     color: var(--ink);
-    overflow: hidden;
   }
-
-  .hero-bg-svg {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    opacity: 0.12;
-    pointer-events: none;
-  }
-
-  .hero-inner {
-    position: relative;
-    z-index: 2;
-  }
-
-  .hero-kicker {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.4rem;
-    font: 0.86rem/1.5 var(--font-ui);
-    letter-spacing: 0.04em;
-    color: var(--lake);
-    margin-bottom: 1rem;
-  }
-
   .report-hero h1 {
-    margin: 0 0 0.9rem;
-    font: 700 clamp(1.95rem, 2.75vw, 2.45rem)/1.34 var(--font-editorial);
-    letter-spacing: 0.015em;
-    color: var(--ink);
+    margin: 0 0 16px;
+    font: 700 clamp(2rem, 3.2vw, 2.8125rem)/1.5 var(--font-editorial);
+    letter-spacing: .05em;
   }
-
+  .report-hero h1 span {
+    display: block;
+    font: italic 500 1.625rem/1.6 var(--font-editorial);
+    letter-spacing: .04em;
+    color: var(--accent);
+  }
   .hero-subtitle {
-    margin: 0 0 .6rem;
-    font-size: 1rem;
-    line-height: 1.85;
+    margin: 0 0 12px;
+    font: 1.125rem/2 var(--font-editorial);
     color: var(--mid);
-    max-width: 46rem;
   }
 
   .reading-paths {
     display: flex;
     flex-wrap: wrap;
     gap: 0 clamp(1rem, 3vw, 2rem);
-    margin-bottom: 1rem;
   }
   .reading-paths a {
     display: inline-flex;
@@ -1388,34 +1255,6 @@ const updatedLabel = `${updatedDate.getUTCFullYear()} 年 ${updatedDate.getUTCMo
   }
   .reading-paths a:hover { color: var(--accent); }
 
-  .hero-meta-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.85rem;
-    padding-top: 1.1rem;
-    border-top: 1px solid var(--rule);
-  }
-
-  .hero-meta-item {
-    display: flex;
-    flex-direction: column;
-    gap: 0.18rem;
-  }
-
-  .hero-meta-label {
-    font-size: 0.75rem;
-    letter-spacing: 0.04em;
-    color: var(--sub);
-  }
-
-  .hero-meta-val {
-    font-size: 0.84rem;
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-    line-height: 1.45;
-    color: var(--ink);
-  }
-
   /* 研报正文区 */
   .report-body {
     padding-block: clamp(1.35rem, 3.6vw, 2.5rem) 2rem;
@@ -1423,24 +1262,12 @@ const updatedLabel = `${updatedDate.getUTCFullYear()} 年 ${updatedDate.getUTCMo
 
   .report-body p {
     margin: 0 0 0.95rem;
-    font-size: 1.06rem;
-    line-height: 1.9;
-    color: var(--ink);
+    font: 1.125rem/1.98 var(--font-editorial);
+    color: var(--mid);
   }
 
   .report-body strong {
     color: var(--ink);
-  }
-
-  .report-body p strong {
-    font-weight: 700;
-    background: linear-gradient(transparent 69%, rgb(255 216 77 / 34%) 69% 95%, transparent 95%);
-    -webkit-box-decoration-break: clone;
-    box-decoration-break: clone;
-  }
-
-  :global(html[data-theme='dusk']) .report-body p strong {
-    background: none;
   }
 
   .report-body code {
@@ -1459,20 +1286,10 @@ const updatedLabel = `${updatedDate.getUTCFullYear()} 年 ${updatedDate.getUTCMo
   :global(html:has(.report-page dialog[open])) { overflow: hidden; }
 
   /* Executive Summary */
-  .exec-summary {
-    background: var(--bg-subtle);
-    border: 1px solid var(--rule);
-    border-left: 4px solid var(--accent);
-    border-radius: var(--radius-md);
-    padding: clamp(1rem, 2.5vw, 1.45rem);
-    margin-bottom: 2.2rem;
-  }
-
+  .exec-summary { margin-bottom: 2.2rem; }
   .exec-title {
-    margin: 0 0 0.9rem;
-    font-family: var(--font-serif);
-    font-size: 1.05rem;
-    font-weight: 600;
+    margin: 0 0 .92em;
+    font: 600 1.5rem/1.6 var(--font-editorial);
     color: var(--ink);
   }
 
@@ -2132,7 +1949,7 @@ const updatedLabel = `${updatedDate.getUTCFullYear()} 年 ${updatedDate.getUTCMo
 
     .report-body :is(.callout, .rec-card) p,
     .report-body .chapter-lead { font-size: 1rem !important; }
-    .paradigm-card, .task-card, .exec-summary {
+    .paradigm-card, .task-card {
       padding: 1rem;
     }
     .report-page :global(.rf-zoom-btn) { min-height: 44px; }
@@ -2143,23 +1960,17 @@ const updatedLabel = `${updatedDate.getUTCFullYear()} 年 ${updatedDate.getUTCMo
   }
 
   @media (max-width: 32rem) {
-    .hero-kicker span:not(:first-child) { display: none; }
-    .report-hero h1 { font-size: min(2rem, 8.3vw); }
+    .report-page { padding-top: 12px; }
+    .hero-subtitle, .report-body p { font-size: 1.0625rem; }
+    .report-crumb { font-size: .8125rem; }
+    .report-hero h1 { font-size: clamp(1.4rem, 7vw, 2rem); }
     .report-hero h1 span { display: block; font-size: .8em; }
-    .hero-meta-grid { gap: 0.6rem; }
     .reading-paths { gap: 0 0.75rem; }
     .reading-paths a { font-size: 1rem; }
     .report-body { padding-top: 1rem; }
   }
 
-  @media (max-width: 34rem) {
-    .hero-meta-grid { grid-template-columns: 1fr; }
-    .hero-meta-item {
-      flex-direction: row;
-      align-items: baseline;
-      gap: 1rem;
-    }
-  }
+
 
   @media (max-height: 30rem) {
     .mobile-toc-panel, .mobile-toc-dialog { max-height: 94dvh; }
@@ -2189,7 +2000,6 @@ const updatedLabel = `${updatedDate.getUTCFullYear()} 年 ${updatedDate.getUTCMo
     :global(.site-header),
     :global(nav.secondary),
     :global(body > footer),
-    .hero-bg-svg,
     .report-progress,
     .report-crumb,
     .reading-paths,

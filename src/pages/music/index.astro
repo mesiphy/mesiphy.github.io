@@ -1,32 +1,26 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import AlbumCard from '../../components/music/AlbumCard.astro';
+import PageHeading from '../../components/PageHeading.astro';
+import Arrow from '../../components/Arrow.astro';
 import TrackList from '../../components/music/TrackList.astro';
-import { getMusicCatalog, albumTracks } from '../../lib/music';
+import { getMusicCatalog, albumTracks, albumUrl } from '../../lib/music';
 import '../../styles/music.css';
 const { albums, tracks } = await getMusicCatalog();
 ---
 <BaseLayout title="留声" description="声留心绪——把声音留下，也把每一次聆听与创作时的心绪留下。" fullWidth>
   <div class="music-page">
-    <header class="writing-head music-head">
-      <p class="eyebrow">弦外余音 · 聆听与手记</p>
-      <div class="title-row">
-        <h1><span class="hand-swipe" style="background: var(--hl-sugar)" aria-hidden="true"></span>留声</h1>
-        <p class="title-gloss">
-          <span class="gloss-seal" aria-hidden="true">声</span>
-          <strong>声留心绪</strong>
-          <span class="gloss-sep" aria-hidden="true">——</span>
-          <span>把声音留下，也把心绪留下。</span>
-        </p>
-      </div>
-      <p class="meta">单曲手记 · 共 {tracks.length} 首</p>
-    </header>
+    <PageHeading title="留声" subtitle="把声音留下，也把心绪留下。" />
     <TrackList {tracks} {albums} filterable layout="grid" />
     <section class="music-albums" aria-labelledby="album-heading">
-      <h2 id="album-heading">专辑</h2>
-      {albums.length > 0 ? (
-        <div class="music-album-grid">{albums.map((album) => <AlbumCard {album} count={albumTracks(tracks, album).length} />)}</div>
-      ) : <p class="music-empty">还没有收录专辑。下一段旋律，正在路上。</p>}
+      <h2 id="album-heading" class="sr-only">专辑</h2>
+      {albums.length > 0 ? albums.map(album => (
+        <a href={albumUrl(album)}>
+          <span>专辑</span>
+          <strong>{album.data.title}{album.data.draft && '（草稿）'}</strong>
+          <small>{albumTracks(tracks, album).length} 首</small>
+          <Arrow />
+        </a>
+      )) : <p class="music-empty">还没有收录专辑。下一段旋律，正在路上。</p>}
     </section>
   </div>
 </BaseLayout>

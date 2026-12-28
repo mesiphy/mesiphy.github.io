@@ -13,7 +13,7 @@ const tags = [...new Set(tracks.flatMap((track) => track.data.tags))]
   .sort((a, b) => a.localeCompare(b, 'zh-CN'));
 ---
 <track-list>
-  <div class="track-toolbar">
+  <div class:list={['track-toolbar', { 'sr-only': single }]}>
     <h2>{title} <span class="count" data-count aria-live="polite">{tracks.length} 首</span></h2>
     {filterable && tracks.length > 1 && (
       <label class="search" data-controls hidden>
@@ -35,14 +35,16 @@ const tags = [...new Set(tracks.flatMap((track) => track.data.tags))]
         <article class:list={[useGrid ? 'track-tile' : 'track', { single }]} data-track data-search-text={`${track.data.title} ${track.data.artist} ${album.data.title}`} data-tags={JSON.stringify(track.data.tags)}>
           {useGrid ? <TrackCard {track} {album} /> : <>
             {single ? (
-              <div class="track-cover"><MusicCover src={track.data.cover ?? album.data.cover} title={track.data.title} eager /></div>
+              <a href={trackUrl(track)} class="track-cover"><MusicCover src={track.data.cover ?? album.data.cover} title={track.data.title} eager /></a>
             ) : (
               <span class="track-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
             )}
             <div class="track-info">
               <h3><a href={trackUrl(track)}>{track.data.title}</a></h3>
-              <p class="track-meta">{track.data.artist} · <a href={albumUrl(album)}>{album.data.title}</a></p>
-              <p class="track-meta">{track.data.released ? '发行' : '收录'}于 {formatDate(track.data.released ?? track.data.date)}{track.data.draft && ' · 草稿'}</p>
+              <p class="track-meta">
+                {track.data.artist}　·　<a href={albumUrl(album)}>{album.data.title}</a>　·　{formatDate(track.data.released ?? track.data.date)}
+                {track.data.draft && ' · 草稿'}
+              </p>
             </div>
             <p class="track-description">{track.data.description}</p>
             <div class="track-actions">
@@ -101,26 +103,26 @@ const tags = [...new Set(tracks.flatMap((track) => track.data.tags))]
     h2 { font-size: 1.4rem; }
   }
   .track.single {
-    grid-template-columns: clamp(90px, 20vw, 210px) minmax(0, 1fr);
-    gap: .5rem 1.6rem;
-    padding: clamp(1rem, 3vw, 1.7rem);
-    border: 1px solid var(--sheet-line);
-    background: var(--sheet);
-    border-radius: 8px 10px 7px 5px;
-    box-shadow: var(--shadow-card);
+    grid-template-columns: minmax(215px,32%) 1fr;
+    gap: 0 8%;
+    padding: 30px 0 56px;
+    border-block: 1px solid var(--rule);
   }
   .track-cover { grid-area: 1 / 1 / 4 / 2; }
-  .single h3 { font: 400 2rem/1.32 var(--brush); font-synthesis: none; }
-  .single .track-info { grid-area: 1 / 2; }
-  .single .track-meta { font-size: .9rem; }
-  .single .track-description { grid-area: 2 / 2; font-size: 1rem; }
-  .single .track-actions { grid-area: 3 / 2; display: flex; gap: .1rem 1.4rem; flex-wrap: wrap; }
-  .single .track-actions a { display: inline-flex; align-items: center; min-height: 44px; font-size: .95rem; white-space: normal; }
-  @media (max-width: 40rem) {
-    .track.single { grid-template-columns: minmax(0, 1fr); gap: .65rem; }
-    .track-cover { width: min(100%, 190px); }
-    .track-cover, .single .track-info, .single .track-description, .single .track-actions { grid-area: auto; }
-    .single h3 { font-size: 1.72rem; }
+  .single h3 { font: 700 clamp(1.8125rem,2.6vw,2.375rem)/1.4 var(--font-editorial); letter-spacing: .04em; margin-top: 18px; }
+  .single .track-info { grid-area: 1 / 2; display: flex; flex-direction: column-reverse; align-self: end; }
+  .single .track-meta { font: var(--tool-font); color: var(--sub); }
+  .single .track-description { grid-area: 2 / 2; font: 1.125rem/1.95 var(--font-editorial); margin: 12px 0 18px; }
+  .single .track-actions { grid-area: 3 / 2; align-self: start; display: flex; gap: 0 26px; flex-wrap: wrap; }
+  .single .track-actions a { display: inline-flex; align-items: center; min-height: 44px; font: var(--tool-font); white-space: normal; }
+  .single .track-actions .source { color: var(--lake); }
+  .track-actions a:hover { text-decoration: underline; }
+  @media (max-width: 620px) {
+    .track.single { display: block; padding: 0 0 25px; }
+    .track-cover { display: block; width: min(100%,180px); margin: 0 auto 7px; }
+    .single h3 { font-size: 1.6875rem; margin-top: 9px; }
+    .single .track-description { font-size: 1rem; margin-block: 8px 10px; }
+    .single .track-actions { gap: 0 19px; }
   }
 </style>
 <script>

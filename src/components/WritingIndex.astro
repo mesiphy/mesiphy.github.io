@@ -1,97 +1,62 @@
 ---
+import { categoryBySlug, CONTENT_NAV_LINKS, type CategorySlug } from '../consts';
+import CategoryPills from './CategoryPills.astro';
+import PageHeading from './PageHeading.astro';
+
 interface Props {
   title: string;
   subtitle: string;
-  count: string;
-  /** 只在宽屏补充解释，窄屏让出题名的空间。 */
-  detail?: string;
+  count?: string;
+  active?: 'all' | CategorySlug;
+  scene?: 'crossing' | 'reeds';
 }
 
-const { title, subtitle, count, detail } = Astro.props;
+const { title, subtitle, count, active, scene } = Astro.props;
+const path = Astro.url.pathname;
 ---
 
 <div class="writing-index">
-  <header class="index-head">
-    <div class="name">
-      <h1>{title}</h1>
-      <p>{subtitle}{detail && <span> · {detail}</span>}</p>
-    </div>
-    <div class="tools">
-      <p class="count">{count}</p>
-      <slot name="actions" />
-    </div>
-  </header>
+  <PageHeading {title} {subtitle} {scene}
+    detail={active && active !== 'all' ? categoryBySlug(active)?.glossLead : undefined} />
+  <div class:list={['bar', { filtered: active }]}>
+    <slot name="actions">{active ? <CategoryPills {active} /> : <span>{count}</span>}</slot>
+    <nav class="library" aria-label="浏览文章">
+      {CONTENT_NAV_LINKS.slice(active ? 1 : 0).map(({ href, label }) => (
+        <a {href} aria-current={path.startsWith(href) ? 'page' : undefined}>
+          {href === '/posts/' ? '有象' : label}
+        </a>
+      ))}
+    </nav>
+  </div>
   <slot />
 </div>
 
 <style>
-  :global(main.shell:has(> .writing-index)) {
-    width: min(1120px, 100% - 2 * var(--gutter));
-    padding-inline: 0;
-    padding-top: 38px;
-  }
-
-  .index-head, .name, .tools {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px 21px;
-    align-items: baseline;
-  }
-
-  .index-head {
-    --lake: var(--ink);
-    align-items: center;
+  .bar, .library { display: flex; align-items: center; flex-wrap: wrap; }
+  .bar {
     justify-content: space-between;
-    margin-bottom: 24px;
+    gap: 0 12px;
+    min-height: 58px;
+    font: var(--tool-font);
+    color: var(--sub);
+    border-bottom: 1px solid var(--rule);
   }
-
-  .tools { align-items: center; gap: 0 24px; }
-  .name { min-width: 0; }
-  h1 {
-    position: relative;
-    isolation: isolate;
-    font: 400 2.32rem/1.28 var(--brush);
-    letter-spacing: .025em;
-    overflow-wrap: anywhere;
+  .filtered { min-height: 52px; border-color: var(--strong-rule); }
+  .library { gap: 0 clamp(16px, 2.5vw, 36px); }
+  a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; text-decoration: none; letter-spacing: .1em; }
+  a:hover, a[aria-current] { color: var(--accent); }
+  a[aria-current] { font-weight: 600; }
+  @media (max-width: 800px) {
+    .bar { font-size: .8125rem; }
+    .library { gap: 0 22px; }
   }
-
-  h1::before {
-    content: '';
-    position: absolute;
-    z-index: -1;
-    inset: auto auto .04em .08em;
-    width: .85em;
-    height: .068em;
-    border-radius: 48% 35% 60% 50%;
-    transform: rotate(-2deg);
-    background: var(--accent);
+  @media (max-width: 620px) {
+    .bar { min-height: 48px; gap: 0 8px; }
+    .library { gap: 0 13px; }
+    a { letter-spacing: .02em; }
+    .bar span { font-size: .75rem; }
   }
-
-  p { margin: 0; font: .95rem/1.6 var(--font-sans); color: var(--mid); }
-  .count {
-    font-size: .88rem;
-    line-height: 1.5;
-    letter-spacing: .02em;
-    color: var(--ink);
-    font-variant-numeric: tabular-nums;
-  }
-
-  @media (max-width: 890px) {
-    h1 { font-size: 2.1rem; }
-    p { font-size: .94rem; }
-  }
-
-  @media (max-width: 700px) {
-    :global(main.shell:has(> .writing-index)) { padding-top: 24px; }
-    .index-head { margin-bottom: 18px; }
-    .index-head, .name, .tools { column-gap: 11px; }
-    h1 { font-size: 1.88rem; }
-    p { font-size: .89rem; }
-    .count { font-size: .82rem; }
-    .name p span { display: none; }
-    .tools { gap: 0 10px; }
-  }
-  @media (max-width: 369px) {
-    .tools:has(> :last-child:not(.count)) .count { display: none; }
+  @media (max-width: 365px) {
+    .library { gap: 0 9px; font-size: .75rem; }
   }
 </style>

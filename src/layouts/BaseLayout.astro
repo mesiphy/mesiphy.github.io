@@ -1,11 +1,9 @@
 ---
-import { getImage } from 'astro:assets';
-import musicScene from '../assets/backgrounds/music-scene.png';
+import PaperFilters from '../components/PaperFilters.astro';
 import BaseHead from '../components/BaseHead.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import SearchModal from '../components/SearchModal.astro';
-import { HOME } from '../home.config';
 import '../styles/lake.css';
 import type { CategorySlug } from '../consts';
 
@@ -18,7 +16,6 @@ interface Props {
   updatedDate?: Date;
   /** 文章页自己用网格排正文和目录，不需要外层再限宽 */
   fullWidth?: boolean;
-  lakeside?: boolean;
   currentCategory?: CategorySlug;
 }
 
@@ -30,14 +27,10 @@ const {
   publishedDate,
   updatedDate,
   fullWidth = false,
-  lakeside = false,
   currentCategory,
 } = Astro.props;
 const home = Astro.slots.has('cover');
 const inMusic = Astro.url.pathname === '/music' || Astro.url.pathname.startsWith('/music/');
-const musicBackground = inMusic
-  ? await getImage({ src: musicScene, format: 'webp', quality: 85 })
-  : undefined;
 ---
 
 <!doctype html>
@@ -45,18 +38,9 @@ const musicBackground = inMusic
   <head>
     <BaseHead {title} {description} {image} {type} {publishedDate} {updatedDate} />
   </head>
-  <body
-    class:list={{ lakeside }}
-    data-section={home ? 'home' : inMusic ? 'music' : undefined}
-    style={musicBackground
-      ? { '--music-bg': `url("${musicBackground.src}")` }
-      : {
-          '--dawn-landscape': `url("${HOME.desktopImage}")`,
-          '--dawn-portrait': `url("${HOME.mobileImage}")`,
-          '--night-landscape': `url("${HOME.nightDesktopImage}")`,
-          '--night-portrait': `url("${HOME.nightMobileImage}")`,
-        }}
-  >
+  <body data-section={home ? 'home' : inMusic ? 'music' : undefined}>
+    <PaperFilters />
+    <div class="paper-wash" aria-hidden="true"></div>
     <a href="#main" class="skip-link">跳到正文</a>
     {home ? (
       <div class="landing">
@@ -84,15 +68,9 @@ const musicBackground = inMusic
 </html>
 
 <style>
-  /* 湖景和导航占满第一屏并留一丝浅岸余边，自然暗示下方可继续下滑浏览。 */
   .landing {
     position: relative;
     isolation: isolate;
-    color: var(--ink);
-    display: grid;
-    grid-template-rows: auto 1fr;
-    min-height: 96vh;
-    min-height: 96dvh;
   }
 
   /* 内容收在与文章正文等宽的列里，右侧留白正好是文章页目录栏的位置 */

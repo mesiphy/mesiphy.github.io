@@ -20,6 +20,7 @@ const { centered = false, buttonId } = Astro.props;
 )}
 
 <style>
+  details { min-width: 0; }
   summary {
     display: flex;
     align-items: center;
@@ -29,7 +30,7 @@ const { centered = false, buttonId } = Astro.props;
     cursor: pointer;
     list-style: none;
     color: var(--lake);
-    font: 1rem/1.5 var(--body);
+    font: var(--tool-font);
     text-underline-offset: .25em;
   }
   summary:hover { color: var(--accent); text-decoration: underline; }
@@ -45,7 +46,7 @@ const { centered = false, buttonId } = Astro.props;
     font-size: 1rem;
   }
   .email-panel span { user-select: all; overflow-wrap: anywhere; }
-  .centered summary { margin-inline-start: var(--action-offset); font: 500 .96rem/1.4 var(--font-sans); }
+  .centered summary { margin-inline: auto; font: .9375rem/1.7 var(--font-editorial); }
   .centered .email-panel {
     justify-content: center;
     margin: 5px auto 0;

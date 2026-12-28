@@ -113,6 +113,7 @@ export function attachSearch(box: HTMLElement, signal: AbortSignal) {
   const retry = box.querySelector<HTMLButtonElement>('[data-retry]')!;
   const clear = box.querySelector<HTMLButtonElement>('[data-clear]')!;
   const more = box.querySelector<HTMLButtonElement>('[data-more]')!;
+  const examples = box.querySelector<HTMLElement>('[data-examples]')!;
   const pageSize = 6;
   // 独立页随当前历史记录恢复，搜索词不写入网址。弹层由 Astro 保留原有输入。
   const standalone = box.id === 'search';
@@ -127,6 +128,7 @@ export function attachSearch(box: HTMLElement, signal: AbortSignal) {
     const term = input.value.trim();
     const stale = () => signal.aborted || revision !== version || input.value.trim() !== term;
     clear.hidden = !input.value;
+    examples.hidden = Boolean(term);
     retry.hidden = true;
     more.hidden = true;
     if (!append) list.replaceChildren();
@@ -180,6 +182,14 @@ export function attachSearch(box: HTMLElement, signal: AbortSignal) {
   input.addEventListener('input', (event) => {
     if (!(event instanceof InputEvent && event.isComposing)) queue(200);
   }, { signal });
+  box.querySelector('[data-submit]')!.addEventListener('click', () => queue(), { signal });
+  for (const suggestion of examples.querySelectorAll<HTMLButtonElement>('[data-term]')) {
+    suggestion.addEventListener('click', () => {
+      input.value = suggestion.dataset.term!;
+      input.focus();
+      queue();
+    }, { signal });
+  }
   input.addEventListener('compositionend', () => queue(200), { signal });
   input.addEventListener('keydown', (event) => {
     if (event.key === 'Enter' && !event.isComposing) queue();

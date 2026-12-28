@@ -47,34 +47,20 @@ const scenes = [
 ].map((scene, i) => ({ ...scene, ...effiPanel.views[i] }));
 ---
 
-<ProjectLayout {title} {description} {image}>
+<ProjectLayout project={effiPanel} {title} {description} {image}>
   <script is:inline type="application/ld+json" set:html={JSON.stringify(structuredData)} />
 
-  <header class="case-hero">
-    <div>
-      <p class="eyebrow">有物 · {effiPanel.platform} 桌面效率工具 <span class="preview">{effiPanel.status}</span></p>
-      <h1 data-pagefind-weight="8" transition:name="project-title-effipanel">逸扉面板 · EffiPanel</h1>
-      <p class="positioning">{effiPanel.tagline}</p>
-      <ul class="project-meta">
-        <li>按 <kbd>Alt</kbd> + <kbd>Space</kbd> 唤起面板</li>
-        <li>技术栈：Tauri 2 + React + TypeScript + Rust</li>
-        <li>数据原则：本地优先（<code>%APPDATA%\EffiPanel\</code>）</li>
-      </ul>
-      <div class="hero-actions">
-        <a class="btn-primary" href="#scenes">看核心场景 ↓</a>
-        <a class="btn-ghost" href="#decisions">设计取舍与快捷键</a>
-      </div>
+  <div class="facts">
+    <ul class="project-meta">
+      <li>按 <kbd>Alt</kbd> + <kbd>Space</kbd> 唤起面板</li>
+      <li>技术栈：Tauri 2 + React + TypeScript + Rust</li>
+      <li>数据原则：本地优先（<code>%APPDATA%\EffiPanel\</code>）</li>
+    </ul>
+    <div class="hero-actions">
+      <a href="#scenes">看核心场景 ↓</a>
+      <a href="#decisions">设计取舍与快捷键</a>
     </div>
-    <figure>
-      <a class="shot-trigger hero-shots" href={image} data-lightbox data-lightbox-dark={effiPanel.coverDark}
-         data-lightbox-caption="键位直达与常用入口" data-lightbox-alt={effiPanel.coverAlt}
-         transition:name="project-hero-effipanel"
-         style={{ '--light': `url(${image})`, '--dark': `url(${effiPanel.coverDark})` }}>
-        <span class="sr-only">{effiPanel.coverAlt}</span>
-      </a>
-      <figcaption class="hero-caption"><span>键位直达与常用入口</span><span>演示数据 · 点击查看大图</span></figcaption>
-    </figure>
-  </header>
+  </div>
 
   <section class="case-section" id="scenes" aria-labelledby="scenes-title">
     <h2 id="scenes-title">四个高频场景</h2>
@@ -178,11 +164,6 @@ const scenes = [
 </ProjectLayout>
 
 <style>
-  .case-hero h1 { font-size: clamp(1.8rem, 3.35vw, 3.1rem); }
-  .preview { display: inline-block; padding: .1rem .45rem; border: 1px solid var(--rule); border-radius: var(--radius-pill); background: var(--accent-soft); font: .72rem/1.5 var(--font-ui); }
-  .case-hero .hero-shots { aspect-ratio: 1280 / 900; background: var(--light) center / contain no-repeat; }
-  :global(html[data-theme='dusk']) .case-hero .hero-shots { background-image: var(--dark); }
-  .hero-caption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .15rem .75rem; }
   .scene-tabs:not([hidden]) { display: flex; flex-wrap: wrap; gap: .5rem; margin-block: 0 1.2rem; }
   .scene-tabs button { min-height: 44px; padding: .5rem .9rem; border: 1px solid var(--rule); border-radius: var(--radius-pill); background: var(--bg-elevated); color: var(--ink-soft); font: .85rem/1.5 var(--font-ui); cursor: pointer; }
   .scene-tabs button[aria-selected='true'] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
