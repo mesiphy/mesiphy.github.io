@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHeading from '../components/PageHeading.astro';
+import InkArt from '../components/InkArt.astro';
 import Arrow from '../components/Arrow.astro';
 import EmailContact from '../components/EmailContact.astro';
 import { CATEGORIES, SITE_AUTHOR } from '../consts';
@@ -13,8 +14,8 @@ const bio = ['学工科，翻古书，造器物，', '记下沿途的思考与�
 
 <BaseLayout title="行迹" description={`关于 ${SITE_AUTHOR}：${bio.join('')}`} fullWidth>
   <div class="about-page" data-pagefind-body>
-    <PageHeading title="行迹" subtitle="惚兮恍兮，其中有象；恍兮惚兮，其中有物。" scene="footsteps" />
     <div class="about-spread">
+      <PageHeading title="行迹" subtitle="惚兮恍兮，其中有象；恍兮惚兮，其中有物。" />
       <article class="letter">
         <p class="greeting"><strong>你好，我是 <em>{SITE_AUTHOR}</em>（爱迷与思的人）。</strong>大学学的工科，得闲时喜欢翻翻古书。</p>
         <p>域名 tzujan.me 中的 tzujan 取「自然」之意。</p>
@@ -38,32 +39,56 @@ const bio = ['学工科，翻古书，造器物，', '记下沿途的思考与�
         <p>不知道有什么用，就像人生一样。</p>
         <p class="signature"><em>—— {SITE_AUTHOR}</em></p>
       </article>
-      <aside class="profile" aria-label="站主名片与联系方式" data-pagefind-ignore>
-        <h2><em>{SITE_AUTHOR}</em></h2>
-        <p>{bio[0]}<br />{bio[1]}</p>
-        <nav aria-label="站内足迹">
-          <a href="/posts/">{posts.length} 篇有象</a>
-          <a href="/projects/">{PROJECTS.length} 件有物</a>
-          <a href="/graph/">{CATEGORIES.length} 个星区</a>
-        </nav>
-        <nav class="contact" aria-label="联系方式">
-          <EmailContact buttonId="copy-email-about" />
-          <a href={`https://github.com/${SITE_AUTHOR}`} rel="me external">GitHub <Arrow external /></a>
-        </nav>
+      <aside class="profile-column" aria-label="站主名片与联系方式" data-pagefind-ignore>
+        <div class="profile">
+          <h2><em>{SITE_AUTHOR}</em></h2>
+          <p>{bio[0]}<br />{bio[1]}</p>
+          <nav aria-label="站内足迹">
+            <a href="/posts/">{posts.length} 篇有象</a>
+            <a href="/projects/">{PROJECTS.length} 件有物</a>
+            <a href="/graph/">{CATEGORIES.length} 个星区</a>
+          </nav>
+          <nav class="contact" aria-label="联系方式">
+            <EmailContact buttonId="copy-email-about" />
+            <a href={`https://github.com/${SITE_AUTHOR}`} rel="me external">GitHub <Arrow external /></a>
+          </nav>
+        </div>
+        <InkArt scene="footsteps" />
       </aside>
     </div>
   </div>
 </BaseLayout>
 <style>
+  /* 湖岸向页边伸展，按可用宽度计算，避开常驻滚动条。 */
+  :global(main.shell:has(> .about-page)) { width: 100%; }
+  .about-page { container-type: inline-size; }
   .about-spread {
+    --edge: max(var(--gutter), (100cqw - var(--shell)) / 2);
+    --gap: clamp(60px, 7vw, 115px);
+    margin-inline: var(--edge);
     display: grid;
-    grid-template-columns: minmax(0,684px) minmax(0,1fr);
-    gap: clamp(60px,7vw,115px);
+    grid-template-columns: 62.2% minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    column-gap: var(--gap);
     align-items: start;
-    padding: 40px 0;
-    border-top: 1px solid color-mix(in srgb, var(--ink) 35%, transparent);
+    padding-bottom: 40px;
   }
-  .letter { font: 1.125rem/1.98 var(--font-editorial); color: var(--mid); text-align: justify; letter-spacing: .022em; }
+  @media (min-width: 801px) {
+    .about-spread :global(.page-heading) { padding-block: 36px 34px; margin: 0; min-height: 0; }
+    .about-spread :global(.page-heading h1) {
+      font-size: clamp(3.4375rem, 4.6vw, 4.375rem);
+      letter-spacing: .08em;
+      margin-bottom: 10px;
+    }
+  }
+  .letter {
+    padding-top: 32px;
+    border-top: 1px solid color-mix(in srgb, var(--ink) 35%, transparent);
+    font: 1.125rem/1.98 var(--font-editorial);
+    color: var(--mid);
+    text-align: justify;
+    letter-spacing: .022em;
+  }
   .letter p { margin-bottom: 1em; }
   .letter .greeting { margin-bottom: 28px; line-height: 2.2; text-align: start; }
   .greeting strong { display: block; font-size: clamp(1.3125rem,1.8vw,1.6875rem); color: var(--ink); font-weight: 600; }
@@ -71,9 +96,31 @@ const bio = ['学工科，翻古书，造器物，', '记下沿途的思考与�
   cite { font-style: normal; }
   .letter a { color: var(--lake); }
   .signature { text-align: end; font-weight: 600; }
+  .profile-column {
+    grid-area: 1 / 2 / 3 / 3;
+    margin-top: 56px;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  @media (min-width: 801px) and (min-height: 700px) {
+    .profile-column { position: sticky; top: 48px; }
+    :global(html:not([data-theme='dusk'])) .profile-column { mix-blend-mode: multiply; }
+  }
+  .profile-column :global(.ink-art.footsteps) {
+    width: min(660px, 100% + var(--edge) + var(--gap));
+    aspect-ratio: 2;
+    margin: 12px 0 0 calc(-1 * var(--gap));
+    mask-image: linear-gradient(to right, transparent 3%, black 21% 93%, transparent),
+                linear-gradient(transparent, black 22% 89%, transparent);
+  }
+  :global(html[data-theme='dusk']) .profile-column :global(.ink-art.footsteps) {
+    filter: brightness(1.06);
+    mask-image: radial-gradient(ellipse 56% 59% at 53% 53%, black 48%, #0009 77%, transparent),
+                linear-gradient(to right, transparent, black 23% 78%, transparent),
+                linear-gradient(transparent, black 34% 85%, transparent);
+  }
   .profile {
-    position: sticky;
-    top: 48px;
     padding: 2px 0 2px 32px;
     border-left: 1px solid var(--rule);
     color: var(--sub);
@@ -86,13 +133,21 @@ const bio = ['学工科，翻古书，造器物，', '记下沿途的思考与�
   .profile a { display: inline-flex; gap: 10px; align-items: center; min-height: 44px; text-decoration: none; color: inherit; }
   a:hover, .letter a:hover { color: var(--accent); }
   @media (max-width: 1100px) {
-    .about-spread { grid-template-columns: 1.85fr 1fr; gap: 5%; }
+    .about-spread { --gap: 4.4cqw; }
     .profile { padding-left: 20px; }
     .letter { font-size: 1.0625rem; letter-spacing: .01em; }
   }
   @media (max-width: 800px) {
-    .about-spread { display: block; padding: 24px 0 10px; }
-    .profile { position: static; padding: 25px 0 0; border: 0; border-top: 1px solid var(--rule); }
+    .about-spread { display: block; padding-bottom: 10px; }
+    .letter { padding-top: 24px; }
+    /* 窄屏让湖岸衔接文末署名与名片。 */
+    .profile-column { flex-direction: column-reverse; margin-top: 0; }
+    .profile-column :global(.ink-art.footsteps) {
+      align-self: center;
+      width: min(100cqw, 600px);
+      margin: 0 0 10px;
+    }
+    .profile { padding: 25px 0 0; border: 0; border-top: 1px solid var(--rule); }
     .letter .greeting { line-height: 1.95; margin-bottom: 22px; }
     .greeting strong { font-size: clamp(1rem,4.75vw,1.1875rem); letter-spacing: 0; text-wrap: balance; }
     .letter h2 { font-size: 1.25rem; }
