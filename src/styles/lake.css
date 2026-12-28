@@ -66,22 +66,26 @@
   /* 长文共用一张与视口等大的纸。两侧见墨，正文与目录下的纤维更淡。 */
   body:has(.post-reader) .paper-wash {
     --text-inset: clamp(var(--gutter), (100% - var(--reader-width)) / 2, 24%);
+    /* 横竖纸纹分别校正亮度，只取明暗，让墨色跟随首页的宣纸底色。 */
+    --paper-brightness: 1.023;
     position: fixed;
     background: url('/ink/reading-paper.webp') center / 100% 100% no-repeat;
-    mix-blend-mode: normal;
+    filter: brightness(var(--paper-brightness));
+    mix-blend-mode: luminosity;
     opacity: .72;
     mask-image: linear-gradient(to right, black max(1%, var(--text-inset) - 90px),
       rgb(0 0 0 / 46%) var(--text-inset) 13%, rgb(0 0 0 / 80%) 26% 72%, black 95%);
   }
   @media (max-aspect-ratio: 4/5) {
     body:has(.post-reader) .paper-wash {
+      --paper-brightness: 1.006;
       background-image: url('/ink/reading-paper-phone.webp');
       mask-image: linear-gradient(rgb(0 0 0 / 67%) 8%, black 21% 81%, rgb(0 0 0 / 67%) 95%);
       opacity: 1;
     }
   }
   html[data-theme='dusk'] body:has(.post-reader) .paper-wash {
-    filter: invert(1) hue-rotate(180deg) saturate(1.22);
+    filter: brightness(calc(var(--paper-brightness) + .013)) invert(1) hue-rotate(180deg);
     mix-blend-mode: screen;
     mask-image: none;
     opacity: .4;
