@@ -20,6 +20,12 @@ export function readingStats(post: Pick<Post, 'id' | 'rendered'>) {
 
 // 按原题绑定短章名。换序不串章，修订或新增标题自动沿用正文原题。
 const chapterLabels: Record<string, Record<string, string>> = {
+  'the-self-in-the-echo': {
+    '在 AI 回答之前，我已经筛选过一次': '提问之前的筛选',
+    '同一份意见，可能被我算了两遍': '一份意见算了两遍',
+    '学习中，我可能失去修正直觉的机会': '修正直觉的机会',
+    '工作中，一个猜想可能变成一群人的任务': '一个猜想，一群人的任务',
+  },
   'agent-coding-early-vs-maintenance': {
     '如果连这个例外也是 AI 想到的': '如果 AI 也想到了',
   },

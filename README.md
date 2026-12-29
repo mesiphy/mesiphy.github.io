@@ -95,8 +95,8 @@ wrangler.jsonc          Cloudflare Workers 静态托管配置
 
 ### 卷首与书签
 
-- 修改 `src/home.config.ts` 中的 `featured` 选择已发布文章。卷首失效时取最新一篇，并在构建时给出提示。首页的三脉近作各取一篇，略过当前卷首。有象在分页前把卷首移到首位，占用一个文章名额。各栏目、标签与编年保留原来的时间顺序。
-- 首页与有象共用 `FEATURED_LEADS` 中卷首文章的第一段导语，缺省取文章的 `cardLead` 或 `description`。三脉近作可在文章开头设置 `cardTitle` 与 `cardLead`。专题行取 `src/data/enterprise-ai.ts` 中的题名和时间，悬停提示取 `REPORT_LEAD` 首段。首页与格物直达完整研报，研报不计入文章总数和 RSS。
+- 在 `src/home.config.ts` 中用 `featured` 选定卷首，用 `recommended` 选定卷首下方的推荐文章。两篇都应已发布，且不能重复。卷首失效时取最新一篇，并在构建时给出提示。首页的三脉近作各取一篇，略过卷首和推荐文章。有象在分页前把卷首移到首位，占用一个文章名额。各栏目、标签与编年保留原来的时间顺序。
+- 首页与有象共用 `FEATURED_LEADS` 中卷首文章的第一段导语，缺省取文章的 `cardLead` 或 `description`。三脉近作可在文章开头设置 `cardTitle` 与 `cardLead`。推荐行显示原文的栏目、题名和日期，悬停时显示 `cardLead` 或 `description`。格物页可直达完整研报，研报不计入文章总数和 RSS。
 - 目录基于真实二级标题生成。过长的章名可在 `src/lib/reading.ts` 里按文章 ID 和完整标题指定简写。阅读时间取自渲染后的正文，按每分钟约 400 个汉字或 200 个英文词估算。
 - 有目录的文章会在当前标签页的 `sessionStorage` 中分别记录章节。中途离开后，可从有象、栏目、标签列表或文章篇首「接着读」。打开篇名仍从头读，章节直链优先。读完自动清除，也可在篇首手动清除。首页和有象的卷首都显示接读章节及清除入口。过期锚点不显示，禁用存储不影响目录。
 - 项目平台、状态、截图和场景放在 `src/data/projects.ts`，首页和有物页共用 `WorkCards.astro`。修改公开邮箱请编辑 `src/consts.ts` 中的 `PUBLIC_EMAIL`。

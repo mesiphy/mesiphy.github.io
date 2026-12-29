@@ -5,6 +5,7 @@ import { parse } from 'parse5';
 import { parse as parseYaml } from 'yaml';
 import config, { redirects } from '../astro.config.mjs';
 import { CATEGORIES, PUBLIC_EMAIL, SITE_URL } from '../src/consts.ts';
+import { HOME } from '../src/home.config.ts';
 import { PROJECTS } from '../src/data/projects.ts';
 import { enterpriseAI, tocItems } from '../src/data/enterprise-ai.ts';
 
@@ -251,17 +252,20 @@ if (posts.length) {
   const book = homePosts.find(el => el.props['data-book']);
   const bookPath = '/posts/' + book.props['data-book'] + '/';
   const reportPath = enterpriseAI.href;
+  const recommended = posts.find(post => post.id === HOME.recommended);
   const primary = homePosts.filter(el => hasClass(el, 'begin'));
-  check(same(hrefs(primary), [bookPath, reportPath]), '卷首与专题入口应分别直达长文与完整研报');
+  check(recommended && same(hrefs(primary), [bookPath, recommended.path])
+    && hrefs(homePosts).filter(href => href === recommended.path).length === 1
+    && !hrefs(homePosts).includes(reportPath), '首页推荐应直达指定文章，且不重复出现在卷首或三脉近作');
   const cards = homePosts.filter(el => el.tagName === 'article' && el.props['aria-labelledby']);
-  check(cards.length === 2 && cards[0] === book && hasClass(cards[1], 'report')
+  check(cards.length === 2 && cards[0] === book && hasClass(cards[1], 'recommendation')
     && [...elements(book)].some(el => hasClass(el, 'lead') && text(el).trim())
     && cards.every(card => ![...elements(card)].some(el => el.tagName === 'details')),
-    '首页应依次展示带导语的卷首长文与直达完整专题的研报行');
-  const featuredReport = homePosts.find(el => el.props.id === 'report-title');
-  check(featuredReport && text(featuredReport).trim() === enterpriseAI.subject
-    && hrefs([...elements(featuredReport)]).includes(reportPath)
-    && text(cards[1]).includes(enterpriseAI.period), '首页研报题名、年份或链接有误');
+    '首页应依次展示带导语的卷首长文与推荐文章');
+  const row = cards[1] ? [...elements(cards[1])] : [];
+  check(recommended && text(row.find(el => el.tagName === 'h3')).trim() === recommended.data.title
+    && row.some(el => el.tagName === 'time' && el.props.datetime === recommended.data.date)
+    && text(cards[1]).includes(recommended.data.category), '首页推荐的题名、日期或栏目与原文不符');
   const headings = pages.get(bookPath).nodes.filter(el => el.props['data-chapter']);
   const savedChapters = JSON.parse(book.props['data-chapters'] ?? '[]');
   check(same(savedChapters.map(([slug]) => slug), headings.map(el => el.props['data-chapter']))

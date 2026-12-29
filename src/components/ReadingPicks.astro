@@ -1,10 +1,9 @@
 ---
 import Arrow from './Arrow.astro';
-import { enterpriseAI } from '../data/enterprise-ai';
 import { withFeaturedFirst } from '../lib/featured';
 import Featured from './home/Featured.astro';
 import ColumnMark from './home/ColumnMark.astro';
-import { HOME, REPORT_LEAD } from '../home.config';
+import { HOME } from '../home.config';
 import { formatDate, groupByCategory, isoDate, postUrl, type Post } from '../lib/posts';
 import { readingStats } from '../lib/reading';
 
@@ -16,18 +15,23 @@ const [featured, ...otherPosts] = withFeaturedFirst(Astro.props.posts, HOME.feat
 if (featured && featured.id !== HOME.featured) {
   console.warn(`卷首「${HOME.featured}」未找到，已使用最近发布的「${featured.id}」。`);
 }
-const streams = groupByCategory(otherPosts);
+const recommended = otherPosts.find(post => post.id === HOME.recommended);
+const streams = groupByCategory(otherPosts.filter(post => post !== recommended));
 ---
 
 <div class="picks" data-pagefind-ignore>
   {featured && <Featured post={featured} />}
-  <article class="report" aria-labelledby="report-title">
-    <span>专题研报</span>
-    <h3 id="report-title">
-      <a class="begin" href={enterpriseAI.href} aria-label={enterpriseAI.title} title={REPORT_LEAD[0]}>{enterpriseAI.subject}<Arrow /></a>
-    </h3>
-    <small>{enterpriseAI.period}</small>
-  </article>
+  {recommended && (
+    <article class="recommendation" aria-labelledby="recommendation-title">
+      <span>{recommended.data.category}新作</span>
+      <h3 id="recommendation-title">
+        <a class="begin" href={postUrl(recommended)} title={recommended.data.cardLead ?? recommended.data.description}>
+          {recommended.data.title}<Arrow />
+        </a>
+      </h3>
+      <time datetime={isoDate(recommended.data.date)}>{formatDate(recommended.data.date)}</time>
+    </article>
+  )}
   <div class="streams" aria-label="三脉近作">
     {streams.map(({ category, posts: [post] }) => (
       <article class="leaf">
@@ -51,8 +55,8 @@ const streams = groupByCategory(otherPosts);
 
 <style>
   a { text-decoration: none; }
-  .report, .leaf-top, .category { display: flex; align-items: center; }
-  .report {
+  .recommendation, .leaf-top, .category { display: flex; align-items: center; }
+  .recommendation {
     position: relative;
     min-height: 84px;
     gap: 26px;
@@ -61,12 +65,11 @@ const streams = groupByCategory(otherPosts);
     font: var(--tool-font);
     color: var(--sub);
   }
-  .report > span { color: var(--accent); font-weight: 500; letter-spacing: .13em; }
-  .report h3 { margin: 0; }
-  .report a { display: flex; align-items: center; }
-  .report a::after { content: ''; position: absolute; inset: 0; }
-  .report :global(svg) { position: absolute; right: 0; color: var(--sub); }
-  .report small { font: inherit; }
+  .recommendation > span { color: var(--accent); font-weight: 500; letter-spacing: .13em; }
+  .recommendation h3 { margin: 0; }
+  .recommendation a { display: flex; align-items: center; }
+  .recommendation a::after { content: ''; position: absolute; inset: 0; }
+  .recommendation :global(svg) { position: absolute; right: 0; color: var(--sub); }
   h3 { font: 600 1.375rem/1.4 var(--font-editorial); margin: 20px 0 13px; }
   .streams { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); margin-top: 55px; }
   .leaf { display: flex; flex-direction: column; padding-inline: clamp(24px,2.7vw,46px); }
@@ -93,7 +96,7 @@ const streams = groupByCategory(otherPosts);
     h3 { margin: 12px 0 6px; }
   }
   @media (max-width: 620px) {
-    .report { flex-wrap: wrap; gap: 6px 14px; padding: 20px 24px 20px 0; font-size: .8125rem; }
-    .report h3 { order: 1; flex-basis: 100%; font-size: 1.1875rem; }
+    .recommendation { flex-wrap: wrap; gap: 6px 14px; padding: 20px 24px 20px 0; font-size: .8125rem; }
+    .recommendation h3 { order: 1; flex-basis: 100%; font-size: 1.1875rem; }
   }
 </style>

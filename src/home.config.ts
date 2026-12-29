@@ -7,6 +7,7 @@ export const HOME = {
   nightCoverSceneDesktopImage: '/home/night-scene-desktop.webp?v=2',
   nightInscriptionImage: '/home/night-inscription.webp?v=2',
   featured: 'dissolving-the-intelligence-filter',
+  recommended: 'the-self-in-the-echo',
 } as const;
 
 /** 首页导读。切换卷首时，未单独撰写的篇目沿用卡片导读。 */
@@ -17,9 +18,3 @@ export const FEATURED_LEADS: Record<string, readonly string[]> = {
     '倘若有一天，连脑力劳动也不再稀缺，省下来的时间归谁？我们会更有余地选择怎样生活，还是得另找一场比赛，证明自己有用？',
   ],
 };
-
-export const REPORT_LEAD = [
-  '把工作交给 AI 以后，人越少插手就越好吗？',
-  '同样是打断 AI，有时是它忘了我刚提的要求，有时却是它找到了新证据，让我改了主意。省去前一次，省的是工夫。省去后一次呢？',
-  '从对话、共编到后台委派，这份研报比较了六种交互方式。哪些操作只为弥补模型的不足，哪些值得留下，让人随时接手，也让同事有据可循？',
-] as const;
