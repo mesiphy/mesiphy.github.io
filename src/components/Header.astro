@@ -1,5 +1,5 @@
 ---
-import { SITE_TITLE, SITE_AUTHOR, NAV_LINKS, type CategorySlug } from '../consts';
+import { ENABLE_DUSK_THEME, SITE_TITLE, SITE_AUTHOR, NAV_LINKS, type CategorySlug } from '../consts';
 
 interface Props { immersive?: boolean; currentCategory?: CategorySlug }
 const { immersive = false, currentCategory: activeCategory } = Astro.props;
@@ -27,18 +27,20 @@ const activeLink = NAV_LINKS.find(({ href }) =>
           <circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 5 5" />
         </svg>
       </a>
-      <button type="button" class="theme-toggle" data-theme-toggle aria-label="切换晨雾与暮色主题">
-        <span class="to-dusk" aria-hidden="true">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
-            <path d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z" />
-          </svg>
-        </span>
-        <span class="to-mist" aria-hidden="true">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
-            <circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" />
-          </svg>
-        </span>
-      </button>
+      {ENABLE_DUSK_THEME && (
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="切换晨雾与暮色主题">
+          <span class="to-dusk" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
+              <path d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z" />
+            </svg>
+          </span>
+          <span class="to-mist" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+              <circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" />
+            </svg>
+          </span>
+        </button>
+      )}
     </div>
   </div>
 </header>
@@ -136,14 +138,18 @@ const activeLink = NAV_LINKS.find(({ href }) =>
 </style>
 
 <script>
-  document.addEventListener('click', (event) => {
-    if (!(event.target instanceof Element && event.target.closest('[data-theme-toggle]'))) return;
-    const root = document.documentElement;
-    const next = root.dataset.theme === 'dusk' ? 'mist' : 'dusk';
-    // 换纸色时让链接同步换墨，下一帧再恢复悬停过渡。
-    root.style.setProperty('--dur-fast', '0ms');
-    root.dataset.theme = next;
-    requestAnimationFrame(() => requestAnimationFrame(() => root.style.removeProperty('--dur-fast')));
-    try { localStorage.setItem('theme', next); } catch { /* 隐私模式下仍允许切换当前页。 */ }
-  });
+  import { ENABLE_DUSK_THEME } from '../consts';
+
+  if (ENABLE_DUSK_THEME) {
+    document.addEventListener('click', (event) => {
+      if (!(event.target instanceof Element && event.target.closest('[data-theme-toggle]'))) return;
+      const root = document.documentElement;
+      const next = root.dataset.theme === 'dusk' ? 'mist' : 'dusk';
+      // 换纸色时让链接同步换墨，下一帧再恢复悬停过渡。
+      root.style.setProperty('--dur-fast', '0ms');
+      root.dataset.theme = next;
+      requestAnimationFrame(() => requestAnimationFrame(() => root.style.removeProperty('--dur-fast')));
+      try { localStorage.setItem('theme', next); } catch { /* 隐私模式下仍允许切换当前页。 */ }
+    });
+  }
 </script>

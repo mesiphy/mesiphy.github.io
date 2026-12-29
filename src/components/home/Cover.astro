@@ -1,6 +1,6 @@
 ---
 import { HOME } from '../../home.config';
-import { SITE_MOTTO } from '../../consts';
+import { ENABLE_DUSK_THEME, SITE_MOTTO } from '../../consts';
 ---
 
 <section class="scene" aria-label="湖畔卷首">
@@ -16,18 +16,20 @@ import { SITE_MOTTO } from '../../consts';
       decoding="async"
     />
   </picture>
-  <picture class="backdrop backdrop-dusk">
-    <source media="(max-aspect-ratio: 4/5)" srcset={HOME.nightMobileImage} width="1024" height="1536" />
-    <img
-      src={HOME.nightCoverSceneDesktopImage}
-      alt="深邃玄黑夜空里浓墨云海拨开一缕微尘星渊，平湖泛起细碎冷银波纹，一个人身着长风衣迎风立于岸边微微仰首望星，右上题有草书「窈兮冥兮，其中有精」。"
-      width="1920"
-      height="1080"
-      loading="lazy"
-      fetchpriority="high"
-      decoding="async"
-    />
-  </picture>
+  {ENABLE_DUSK_THEME && (
+    <picture class="backdrop backdrop-dusk">
+      <source media="(max-aspect-ratio: 4/5)" srcset={HOME.nightMobileImage} width="1024" height="1536" />
+      <img
+        src={HOME.nightCoverSceneDesktopImage}
+        alt="深邃玄黑夜空里浓墨云海拨开一缕微尘星渊，平湖泛起细碎冷银波纹，一个人身着长风衣迎风立于岸边微微仰首望星，右上题有草书「窈兮冥兮，其中有精」。"
+        width="1920"
+        height="1080"
+        loading="lazy"
+        fetchpriority="high"
+        decoding="async"
+      />
+    </picture>
+  )}
   <img
     class="inscription inscription-mist"
     src={HOME.inscriptionImage}
@@ -38,16 +40,18 @@ import { SITE_MOTTO } from '../../consts';
     loading="lazy"
     decoding="async"
   />
-  <img
-    class="inscription inscription-dusk"
-    src={HOME.nightInscriptionImage}
-    alt=""
-    aria-hidden="true"
-    width="288"
-    height="460"
-    loading="lazy"
-    decoding="async"
-  />
+  {ENABLE_DUSK_THEME && (
+    <img
+      class="inscription inscription-dusk"
+      src={HOME.nightInscriptionImage}
+      alt=""
+      aria-hidden="true"
+      width="288"
+      height="460"
+      loading="lazy"
+      decoding="async"
+    />
+  )}
   <h1 id="hero-title" class="sr-only">{SITE_MOTTO}</h1>
   <nav class="choices" aria-label="继续浏览" data-scroll-cue>
     <div class="choices-inner">

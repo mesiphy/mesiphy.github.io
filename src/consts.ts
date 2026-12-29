@@ -6,6 +6,9 @@ export const SITE_AUTHOR = 'mesiphy';
 export const PUBLIC_EMAIL = 'mesiphy2127@gmail.com';
 export const SITE_URL = 'https://tzujan.me';
 
+/** 主站暂时只显示晨雾。恢复暮色及主题切换时改为 true。 */
+export const ENABLE_DUSK_THEME = false;
+
 /** 每页文章数 */
 export const PAGE_SIZE = 8;
 
