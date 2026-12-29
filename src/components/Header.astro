@@ -56,7 +56,7 @@ const activeLink = NAV_LINKS.find(({ href }) =>
     min-height: 85px;
   }
   .immersive .header-row { min-height: 92px; }
-  a { color: inherit; text-decoration: none; }
+  a, button { color: inherit; text-decoration: none; }
   .wordmark { display: flex; align-items: center; gap: 10px; width: max-content; white-space: nowrap; }
   .wordmark span { position: relative; top: -.13em; font: 2.1875rem/1.3 var(--brush); letter-spacing: .1em; }
   .wordmark small { position: relative; top: .08em; font: italic 500 1.25rem/1 var(--font-editorial); }
@@ -73,25 +73,20 @@ const activeLink = NAV_LINKS.find(({ href }) =>
     align-items: center;
     position: relative;
     min-height: 46px;
-    font-size: 1.125rem;
-    font-weight: 600;
-    letter-spacing: .2em;
-    white-space: nowrap;
-  }
-  .immersive nav a {
     font: 1.625rem/1.3 var(--brush);
     letter-spacing: .1em;
+    white-space: nowrap;
     padding-bottom: .26em;
   }
-  nav a[aria-current], a:hover { color: var(--accent); }
   nav a[aria-current]::after {
     content: '';
     position: absolute;
     bottom: 0;
-    left: calc(50% - 4px);
+    left: 50%;
+    transform: translateX(-50%);
     width: 5px;
     height: 5px;
-    background: currentColor;
+    background: var(--accent);
     border-radius: 50%;
   }
   .tools { display: flex; justify-self: end; gap: 8px; margin-right: -11px; }
@@ -102,11 +97,9 @@ const activeLink = NAV_LINKS.find(({ href }) =>
     height: 44px;
     border: 0;
     background: none;
-    color: inherit;
     padding: 0;
     cursor: pointer;
   }
-  .site-header:not(.immersive) .tools > *:hover { color: var(--accent); }
   .tools svg { width: 21px; height: 21px; display: block; }
   .to-mist, :global(html[data-theme='dusk']) .to-dusk { display: none; }
   :global(html[data-theme='dusk']) .to-mist { display: block; }
@@ -125,18 +118,15 @@ const activeLink = NAV_LINKS.find(({ href }) =>
     }
     .wordmark span { font-size: 1.8125rem; letter-spacing: .06em; }
     nav ul { justify-content: center; gap: 0 clamp(6px,3.2vw,20px); }
-    nav a { justify-content: center; font-size: 1rem; letter-spacing: .08em; min-width: 40px; }
-    .immersive nav a { font-size: 1.375rem; letter-spacing: .06em; }
+    nav a { justify-content: center; font-size: 1.375rem; letter-spacing: .06em; min-width: 40px; }
     .tools { margin-right: -8px; }
     .tools > * { width: 42px; }
     .tools svg { width: 19px; height: 19px; }
   }
   @media (max-width: 360px) {
     .wordmark span { font-size: 1.5625rem; }
-    nav ul { gap: 5px; }
-    .immersive nav ul { gap: 12px; }
-    nav a { font-size: .9375rem; min-width: 36px; }
-    .immersive nav a { font-size: 1.1875rem; }
+    nav ul { gap: 12px; }
+    nav a { font-size: 1.1875rem; min-width: 36px; }
     .tools > * { width: 35px; }
   }
   @media (max-height: 550px) and (min-aspect-ratio: 6/5) {

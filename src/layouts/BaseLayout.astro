@@ -71,28 +71,32 @@ const inMusic = Astro.url.pathname === '/music' || Astro.url.pathname.startsWith
   .landing {
     position: relative;
     isolation: isolate;
+  }
+
+  /* 全站顶栏和首页卷首入口共用墨色与淡入时序。 */
+  body :global(:is(.header-row, .choices-inner)) {
     color: color-mix(in srgb, var(--ink) 44%, var(--paper));
   }
 
-  .landing :global(:is(a, button)) {
+  body :global(:is(.header-row, .choices-inner) :is(a, button)) {
     transition: color var(--dur-mid) ease;
   }
 
-  .landing :global(:is(a, button):is(:hover, :focus-visible, :active)) {
+  body :global(:is(.header-row, .choices-inner) :is(a, button):is(:hover, :focus-visible, :active)) {
     color: var(--ink);
   }
 
   /* 底部入口在内层淡入，外层仍可随滚动独立隐藏。 */
   @media (prefers-reduced-motion: no-preference) {
-    .landing :global(:is(.header-row, .choices-inner)) {
+    body :global(:is(.header-row, .choices-inner)) {
       transition: opacity 900ms ease-out;
     }
 
     .landing :global(.choices-inner) { transition-delay: 160ms; }
-    .landing :global(:is(.header-row, .choices-inner):focus-within) { transition: none; }
+    body :global(:is(.header-row, .choices-inner):focus-within) { transition: none; }
 
     @starting-style {
-      .landing :global(:is(.header-row, .choices-inner)) { opacity: 0; }
+      body :global(:is(.header-row, .choices-inner)) { opacity: 0; }
     }
   }
 
