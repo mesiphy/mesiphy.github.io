@@ -71,6 +71,29 @@ const inMusic = Astro.url.pathname === '/music' || Astro.url.pathname.startsWith
   .landing {
     position: relative;
     isolation: isolate;
+    color: color-mix(in srgb, var(--ink) 44%, var(--paper));
+  }
+
+  .landing :global(:is(a, button)) {
+    transition: color var(--dur-mid) ease;
+  }
+
+  .landing :global(:is(a, button):is(:hover, :focus-visible, :active)) {
+    color: var(--ink);
+  }
+
+  /* 底部入口在内层淡入，外层仍可随滚动独立隐藏。 */
+  @media (prefers-reduced-motion: no-preference) {
+    .landing :global(:is(.header-row, .choices-inner)) {
+      transition: opacity 900ms ease-out;
+    }
+
+    .landing :global(.choices-inner) { transition-delay: 160ms; }
+    .landing :global(:is(.header-row, .choices-inner):focus-within) { transition: none; }
+
+    @starting-style {
+      .landing :global(:is(.header-row, .choices-inner)) { opacity: 0; }
+    }
   }
 
   /* 内容收在与文章正文等宽的列里，右侧留白正好是文章页目录栏的位置 */
