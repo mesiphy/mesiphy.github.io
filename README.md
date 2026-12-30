@@ -2,7 +2,9 @@
 
 mesiphy 的个人站点。首页第一屏是完整的湖畔初阳，可继续下滑浏览文章、作品与联系入口。画面中的「读有象」「观有物」分别滚动到首页对应分区。主导航为「有象」「有物」「行迹」，页脚提供编年、标签、星图、留声、订阅与 GitHub 入口。[访问惚恍](https://tzujan.me/)
 
-本站使用 Astro 静态构建，文章和音乐感想以 Markdown 保存，支持晨雾与暮色双主题。主站 `tzujan.me` 使用 Cloudflare Workers Static Assets，GitHub Pages 保留为备份入口。
+本站使用 Astro 静态构建，文章和音乐感想以 Markdown 保存。主站 `tzujan.me` 使用 Cloudflare Workers Static Assets，GitHub Pages 保留为备份入口。
+
+页面调整从[设计手册](design/README.md)按需查阅。Agent 先读[项目指令](AGENTS.md)，设计变更按[同步流程](design/maintenance/workflow.md)维护。
 
 ## 本地开发
 
@@ -12,8 +14,12 @@ npm run dev     # http://localhost:4321
 npm run build   # 构建 + 生成搜索索引到 dist/
 npm run preview # 预览 dist/ 的构建产物
 npm run check   # TypeScript / Astro 类型检查
-npm test        # 文章目录、阅读时间、搜索、星图、草稿过滤与音乐目录的回归测试
-npm run check:site # 构建后检查站内链接、索引、订阅、章节与草稿隔离
+npm test        # 包含设计一致性、文章目录、阅读时间、搜索、星图、草稿过滤与音乐目录的回归测试
+npm run check:design  # 单独核对设计手册、源码参数与链接
+npm run design:impact # 从工作区改动反查应复核的设计文档
+npm run content:impact # 对照文章变更和首页选文，列出受影响的入口
+npm run check:content # 构建后单独核对卡片文案、摘要、RSS 与 llms.txt
+npm run check:site # 含内容核对，另查站内链接、索引、章节与草稿隔离
 ```
 
 在首页或内页按 `⌘K` / `Ctrl+K`，或点击顶栏放大镜，可打开站内检索。输入关键词后才加载 Pagefind，可搜索项目、文章和音乐感想。中文按连续词句匹配，多个关键词用空格隔开，例如「中庸 朱熹」。有章节命中时，可沿摘录下的链接跳至对应章节。按 Esc 或点击遮罩即可返回阅读。独立入口 `/search/` 随当前浏览器历史记录保留关键词和已展开的结果数，后退可继续查阅。
@@ -89,9 +95,9 @@ wrangler.jsonc          Cloudflare Workers 静态托管配置
 
 主导航与页脚链接在 `src/consts.ts`。有象入口打开文章列表，编年、标签与星图也可从页脚进入，`/gewu/#projects` 保留通往有物的入口。
 
-初次访问默认使用「晨雾」主题，顶栏日月按钮可保存选择并跨页沿用。纸色、墨色、强调色和分隔线在 `src/styles/global.css` 中维护。页面两端的纸纹和晕染由 `src/styles/lake.css` 控制，长文中间保留干净底色。
+晨雾与暮色的启用状态由 `src/consts.ts` 中的 `ENABLE_DUSK_THEME` 控制。切换入口、配色、普通页面水痕与长文固定纸纹见[颜色与纸面](design/foundations/colors.md)。
 
-首页《雨歇》在视口宽高比不超过 4:5 时使用竖幅，其余情况使用横幅。文件路径在 `src/home.config.ts`，构图和题跋位置在 `src/components/home/Cover.astro`。内页标题的排版和题图尺寸在 `src/components/PageHeading.astro`。`InkArt.astro` 负责按主题选择场景，`PaperFilters.astro` 负责校正纸色。
+首页《雨歇》的文件路径在 `src/home.config.ts`，横竖幅切换和题跋位置见[首页构图](design/pages/home.md#构图规则)。内页标题和题图尺寸见[内页刊头](design/components/headings.md)。
 
 ### 卷首与书签
 
@@ -106,7 +112,7 @@ wrangler.jsonc          Cloudflare Workers 静态托管配置
 - 桌面端目录随正文滚动，显示当前章节和阅读进度。手机上可在篇首打开目录，向下阅读时入口固定在屏幕下方。关闭 JavaScript 仍可通过原生锚点跳转。
 - 在 [有象](https://tzujan.me/posts/) 点击「文章脉络」，或直接访问 [关系图](https://tzujan.me/posts/#map)。桌面点左侧篇名，手机展开「选择文章」。点选标题后，可读原文，也可沿线打开关联文章。关闭 JavaScript 时，图中的篇名仍可直接打开原文。
 - 关系数据由已发布文章生成。连载按 `seriesOrder` 排序，其余关系来自共同标签。同一篇文章只列一次，先归入同一连载，再按当前文章的标签顺序选择第一个交集。完整题名、分类与原文保持不变。原「思想星图」仍可从图下方进入。
-- 关系图使用参考包的悠哉、龙藏字体子集，许可随站点发布在 `public/fonts/`。日常构建直接使用 `src/assets/fonts/Note*.woff2`。有原始参考包时，可用 `uv run --with 'fonttools[woff]==4.69.1' scripts/prepare-note-fonts.py /path/to/参考包.zip` 更新字形。新内容缺少的字形由站点的手写体和系统字体补足。
+- 文章脉络的手写字由 `src/styles/notebook-fonts.css` 加载。字形来源、回退顺序和刷新方法见[字体与尺度](design/foundations/typography.md)。
 
 ### 字体与发布检查
 
@@ -184,13 +190,15 @@ draft: true
 
 ## 写一篇新文章
 
+新增文章、改题、转草稿和更换首页推荐都先读[内容发布规范](design/maintenance/publishing.md)。普通文章列表显示题名等信息，站内搜索按关键词给出命中的正文摘录。它们不会固定展示 `description`。
+
 在 `content/posts/` 下新建 `.md` 文件。**文件名就是 URL**，所以用小写英文加连字符，不要用中文或空格。
 
 ```markdown
 ---
 title: 文章标题
 date: 2026-08-04
-description: 一两句话说清这篇讲什么。会出现在列表页、搜索结果和分享卡片里。
+description: 用一两句话交代文章的场景和核心问题。
 category: 格物
 series: 专题名称（可选）
 tags: [系统与反馈, 人机与组织]
@@ -206,9 +214,9 @@ frontmatter 字段说明：
 | --- | --- | --- |
 | `title` | 是 | 文章标题 |
 | `date` | 是 | 发布日期，`YYYY-MM-DD` |
-| `description` | 是 | 用于分享、SEO、RSS 与卷首与近作导读回退 |
-| `cardTitle` | 否 | 三脉近作短标题 |
-| `cardLead` | 否 | 有象卷首或近作的一句导读 |
+| `description` | 是 | 页面与分享摘要、结构化数据、RSS、`llms.txt`，也是未单写导读时的回退文字 |
+| `cardTitle` | 否 | 三脉近作、文章脉络和星图使用的短题。首页推荐和文章页仍用原题 |
+| `cardLead` | 否 | 首页推荐的悬停提示、三脉近作导读。未配置卷首专用导语时，卷首优先取其首行 |
 | `category` | 是 | 必须是 `格物` / `论世` / `观心` 之一，写错构建会直接失败 |
 | `series` | 否 | 连载或专题名（如 `工业革命启示录`），与跨栏母题标签分离 |
 | `tags` | 否 | 跨栏母题标签数组，用于串联相关文章并绘制思想星图虚线，默认空 |
@@ -315,7 +323,7 @@ npx wrangler dev --ip 127.0.0.1 --port 8787
 - 首页首屏完整，下滑可见有象、有物和联系区。点击两个引导按钮及刷新分区链接时，路径保持为首页且目标可见。
 - 文章详情、分类、中文标签、项目页可访问，直接刷新正常。
 - 顶栏放大镜、`⌘K` / `Ctrl+K` 及独立页 `/search/` 均能检索，结果可跳转到对应内容。
-- 字体与图片正常加载。切换晨雾和暮色后，导航到文章与留声页，确认主题和文字对比度。
+- 字体与图片正常加载。核对文章与留声页的文字对比度。仅在启用暮色后检查主题切换和跨页保持。
 - 不存在的路径显示自定义 404 页面，并返回 HTTP 404。
 - `/rss.xml`、`/sitemap-index.xml` 和 `/robots.txt` 可访问。
 

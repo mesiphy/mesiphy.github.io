@@ -1,8 +1,11 @@
 # 网站更新指南（Agent）
+> 调整页面前先读[项目指令](AGENTS.md)和[设计手册索引](design/README.md)，按画面查相关规范。设计变化后按[维护流程](design/maintenance/workflow.md)同步，运行 `npm run check:design`。
 
-本站为 Astro 静态网站。以下路径均相对项目根目录；修改源文件，不修改 `dist/`。字段规则以 `src/content.config.ts` 为准。主导航的有象、有物、行迹分别通往 `/posts/`、`/projects/`、`/about/`；首页湖景占满首屏，「读有象」和「观有物」分别使用页内链接 `#thoughts` 和 `#works`。继续向下滚动可浏览卷首、三脉近作、作品和联系入口。页脚提供编年、标签、留声、星图、RSS 与 GitHub，链接配置在 `src/consts.ts`。
+本站为 Astro 静态网站。以下路径均相对项目根目录；修改源文件，不修改 `dist/`。字段规则以 `src/content.config.ts` 为准。主导航的有象、有物、行迹分别通往 `/posts/`、`/projects/`、`/about/`；首页湖景占满首屏，「读有象」和「观有物」分别使用页内链接 `#thoughts` 和 `#works`。继续向下滚动可浏览卷首、推荐文章、三脉近作、作品和联系入口。页脚提供编年、标签、留声、星图、RSS 与 GitHub，链接配置在 `src/consts.ts`。
 
 ## 1. 新增或修改文章
+
+发文、改题、转草稿和更换首页选文都按[内容发布与关联更新](design/maintenance/publishing.md)执行。先用 `npm run content:impact` 查受影响的入口，复核正文与摘要的意思，再构建并核对实际输出。
 
 在 `content/posts/` 新建 `小写英文-连字符.md`，或直接编辑现有文件：
 
@@ -22,7 +25,7 @@ Markdown 正文。
 
 - `category` 只能填 `格物`（技术与系统）、`论世`（思想与秩序）、`观心`（心性与认知）；日期填写实际日期。
 - `series` 为可选字段，用于标记多篇连载（如 `工业革命启示录`），与跨栏母题 `tags` 解耦。
-- 修改文章时同步摘要；显著修订增加 `updated: YYYY-MM-DD`，保留原 `date`。已发布文件名决定 `/posts/<文件名>/` 地址，避免改名。
+- 修改文章时复核 `description`、`cardLead`、`cardTitle` 和卷首专用导语，改正不再切题的内容。显著修订增加 `updated: YYYY-MM-DD`，保留原 `date`。已发布文件名决定 `/posts/<文件名>/` 地址，避免改名。
 - 二级标题用于目录、章节直链和接读。改动标题后，一并检查其他文章中指向该章的链接。若只想缩短目录显示，可在 `src/lib/reading.ts` 添加简写，保留原有锚点。
 - 正文图片放 `public/`，引用如 `![说明](/图片名.png)`。`draft: true` 仅开发预览可见。
 
@@ -32,15 +35,15 @@ Markdown 正文。
 
 | 更新内容 | 修改位置与效果 |
 | --- | --- |
-| 卷首与近作 | 在 `src/home.config.ts` 用 `featured` 和 `recommended` 分别选定卷首和首页推荐。每栏自动选取这两篇以外的最新文章，可通过 `cardTitle` 和 `cardLead` 单独提供卡片题名与导读。 |
+| 卷首、推荐与近作 | 在 `src/home.config.ts` 用 `featured` 和 `recommended` 指定两篇不同的已发布文章。排除这两篇后再选各栏最新一篇。核对[字段与展示位置](design/maintenance/publishing.md#字段与展示位置)，包括推荐链接的悬停文字。 |
 | 有物卡片 | 编辑 `src/data/projects.ts` 的 `PROJECTS`，摘要、详情页链接和双主题封面同时更新到首页和 `/projects/`。案例正文在 `src/pages/projects/`。 |
 | 行迹 | 编辑 `src/pages/about.astro` 中的自述与名片简介；在 `src/consts.ts` 的 `PUBLIC_EMAIL` 填入公开邮箱后，名片底部会自动显示默认收起的邮件联系与一键复制按钮。 |
 | 思想星图 | `/graph/` 默认使用构建期 SVG，更新文章日期、栏目或标签即可改变节点或连线。需要手绘图时，以 `knowledge-graph-<栏目slug>.<扩展名>` 放进 `src/assets/graph/`，下次构建会优先展示已有图片。 |
-| 双主题 | 晨雾 Token 在 `src/styles/global.css` 的 `:root`，暮色覆盖值在 `html[data-theme='dusk']`。可用顶栏按钮切换检查。 |
-| 首页湖畔 | 将图片放入 `public/home/`，在 `src/home.config.ts` 更新晨雾组（`coverSceneDesktopImage` / `mobileImage`、`inscriptionImage`、`coverDesktopImage`、`desktopImage`）与暮色星夜组（`nightCoverSceneDesktopImage` / `nightMobileImage`、`nightInscriptionImage`、`nightDesktopImage`）。横竖屏构图与题跋留白在 `src/components/home/Cover.astro` 中调整。 |
-| 留声插画 | 覆盖 `src/assets/backgrounds/music-scene.png`。音乐首页、专辑与单曲共用这张插画，晨雾与暮色的蒙层在 `src/styles/music.css`。 |
+| 主题 | 先核对 `src/consts.ts` 的 `ENABLE_DUSK_THEME`。当前值、配色和恢复切换的步骤见[颜色与纸面](design/foundations/colors.md)。 |
+| 首页湖畔 | 在 `src/home.config.ts` 更新实际使用的图片，取景和题跋位置由 `Cover.astro` 控制。参见[底图与题跋对照](design/pages/home.md#首页湖景)。 |
+| 留声封面与纸面 | 先分清单曲封面、专辑封面和页面底色。改动位置及回退见[留声规范](design/pages/music.md)。 |
 | 长期规则与契约 | 编辑 `.sitegardener/` 下的 `GOAL.md`、`SOUL.md`、`LESSONS.md`、`GUARDRAILS.json` 与 `HEARTBEAT.md`。新规则入库前须经全站已发布文章黄金回归检验（0 误伤），并与 `/sitegardener/` 工作台及 `scripts/sitegardener-audit.mjs` 自动同步。 |
-| Agentic 索引 | `/llms.txt` 由 `src/pages/llms.txt.ts` 在构建期根据已发布内容自动生成，草稿不会写入。 |
+| Agent 公开索引 | `/llms.txt` 从公开文章生成。「首页选读」列出卷首与推荐，「专题研报」单列。三脉分组仍收录完整公开文章。 |
 
 ## 3. 曲目、专辑介绍与封面
 
@@ -53,7 +56,7 @@ Markdown 正文。
 
 ## 4. 检查与发布
 
-1. 运行 `npm run dev`，检查内容、桌面与手机布局，以及晨雾和暮色主题。此时站内检索显示构建提示。
-2. 依次运行 `npm run check`、`npm test`、`npm run build`、`npm run check:site` 与 `node scripts/sitegardener-audit.mjs`。构建脚本会在 Astro 输出后生成 `dist/pagefind/` 与 `dist/llms.txt`；只读审计会加载 `.sitegardener/` 契约复核全站资产与长期品味参考提示。
+1. 运行 `npm run dev`，检查内容、桌面与手机布局及当前启用的主题。此时站内检索显示构建提示。
+2. 依次运行 `npm run check`、`npm test`、`npm run build`、`npm run check:site` 与 `npm run audit:sitegardener`。Astro 生成 `dist/llms.txt`，随后生成 `dist/pagefind/`。全站检查包含 `npm run check:content` 的核对。巡检另查选文、资产、字体缓存和长期品味提示。
 3. 用 `npm run preview` 打开首页，按 `⌘K` / `Ctrl+K` 或点击放大镜。分别搜索「LearnBranch」「尽物之性」和「中庸 朱熹」，检查摘录和章节跳转。再检查独立入口 `/search/`、中途返回列表接读、读完清除书签及星图。草稿仅在开发预览可见。
 4. 按用户要求提交相关源文件与图片。推送到 `main` 后，GitHub Actions 会自动部署 GitHub Pages。
