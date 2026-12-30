@@ -1,0 +1,3 @@
+# Keep the standalone LearnBranch demo free of injected analytics scripts.
+/projects/learnbranch/prototype/
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
