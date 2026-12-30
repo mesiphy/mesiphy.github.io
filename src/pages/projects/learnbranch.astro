@@ -6,9 +6,8 @@ import { learnBranch } from '../../data/projects';
 const title = 'LearnBranch · DeepSeek Harness 分支学习插件';
 const description = '在 DeepSeek Harness 里从一条回答分出几路追问。用知识画布标出它们的联系，对照原始对话写笔记，把审校过的内容存为 Markdown，也能导出到 Obsidian Canvas。';
 const image = learnBranch.coverLight;
-const repository = learnBranch.action.href;
+const repository = learnBranch.repository!;
 const version = '0.1.0';
-const saveEssay = '/posts/agent-coding-early-vs-maintenance/#如果连这个例外也是-ai-想到的';
 const structuredData = {
   '@context': 'https://schema.org',
   '@type': 'SoftwareApplication',
@@ -19,7 +18,9 @@ const structuredData = {
   applicationCategory: 'EducationalApplication',
   softwareRequirements: 'DeepSeek Harness (DSH) 0.3.0-rc.4',
   softwareVersion: version,
+  softwareHelp: `${repository}#readme`,
   codeRepository: repository,
+  potentialAction: { '@type': 'UseAction', target: new URL(learnBranch.action.href, SITE_URL).href },
   license: `${repository}/blob/main/LICENSE`,
   author: { '@type': 'Person', name: 'mesiphy', url: `${SITE_URL}/about/` },
 };
@@ -28,78 +29,41 @@ const structuredData = {
 <ProjectLayout project={learnBranch} {title} {description} {image}>
   <script is:inline type="application/ld+json" set:html={JSON.stringify(structuredData)} />
 
-  <aside class="facts" aria-label="版本与截图说明">
-    <span>v{version}　·　MIT 开源</span>
-    <span>DSH 桌面端截图　·　演示数据　·　点击放大</span>
-  </aside>
-
-  <section class="case-section story" aria-labelledby="example-title">
-    <div>
-      <h2 id="example-title">只写下 270，<span>回来还能接着算吗？</span></h2>
-      <p>试着在心里算 27 × 14。先算 27 × 10，得 270。这时有人叫你，等你回过头来，270 还记得，接下来该算什么却忘了。</p>
-      <p>这里有两个问题。一个是「刚才脑子里在忙什么」，另一个是「写在纸上会不会好一点」。在 LearnBranch 里，可以从同一句回答出发，分两路问下去。</p>
-      <p>一边问到「怎样记住下一步」，另一边问到「只写 270 够吗」。我把这两张卡片连起来，在虚线上写下一句「纸上也要留住下一步」。</p>
-    </div>
-    <figure class="example-note">
-      <figcaption>示例笔记　/　只写 270 够吗</figcaption>
-      <p class="equation">270 <span>+ 27 × 4</span></p>
-      <p>多写半行，回来就能接着算。</p>
-      <p>读书也一样。书签告诉我读到了哪一页。可我读到这里时，心里正追问什么？下次合书前，把那个问题也写在书签上。</p>
-    </figure>
-  </section>
-
-  <section class="case-section split" aria-labelledby="design-title">
-    <h2 id="design-title">为什么把画布放回中间</h2>
-    <div class="prose-block">
-      <p>初版把图谱收在右栏，给长回答让出地方。这样读一段长文很舒服，想比较两条分支时，却得在一张小图里找它们各自的来路。</p>
-      <p>这次我把 LearnBranch 做成了 DeepSeek Harness（DSH）插件。看全局时，画布铺开，点一张卡片就能在右边接着聊。要细读，切到「探索对话」。分支各自保留会话，补一条关联线也不会把两段对话混在一起。</p>
-      <p>写笔记时我还想看见原话。于是「知识笔记」里，左边选问题，中间查原始对话，右边写自己的理解。选一段就能引用，写到一半离开也会保存草稿。</p>
-      <p>后来又有了新想法，可以只提炼新增的几轮问答。逐条勾选，和原稿对比，再决定合并哪些。点「确认入库」，才把这份笔记写入知识库。</p>
-      <blockquote cite={saveEssay}>
-        几个月后翻到一页笔记，我希望能够分辨，哪几段话我读过，愿意暂时认下来，哪几段只是模型说给我听过。
-        <cite><a href={saveEssay}>《当编码速度超越理解速度》</a></cite>
-      </blockquote>
-    </div>
-  </section>
-
-  <section class="case-section split" id="install" aria-labelledby="install-title">
-    <div>
-      <h2 id="install-title">安装与使用</h2>
-      <p class="aside-note">适用于 DSH 桌面端与 Web 端<br />验证版本　DSH 0.3.0-rc.4</p>
-    </div>
-    <div class="prose-block">
-      <p>先安装 Git、Node.js 和 DSH 命令行工具，在 DSH 中配置好模型。以下命令将插件装入 Web 配置档。</p>
-      <div class="terminal">
-        <div class="terminal-bar">
-          <span>终端　/　Web 配置档</span>
-          <button type="button" data-copy-install hidden aria-live="polite">复制命令</button>
-        </div>
-        <pre aria-label="安装 LearnBranch 到 DSH Web 配置档"><code id="install-commands">git clone {repository.slice(0, repository.lastIndexOf('/') + 1)}<span>{repository.split('/').at(-1)}.git</span>{`
+  <section class="essentials" aria-label="插件与体验版">
+    <p class="demo-note">在线体验使用示例回答，内容仅在当前标签页暂存。无需登录，也不会连接你的知识库。</p>
+    <details id="install" class="case-drawer">
+      <summary>安装 LearnBranch <span>v{version}　·　MIT</span></summary>
+      <div class="prose-block">
+        <p>桌面端与 Web 端已在 DeepSeek Harness 0.3.0-rc.4 上验证。下面以 Web 配置档为例，需要 Git、Node.js 和 DSH 命令行工具。</p>
+        <div class="terminal">
+          <div class="terminal-bar">
+            <span>终端　/　Web 配置档</span>
+            <button type="button" data-copy-install hidden aria-live="polite">复制命令</button>
+          </div>
+          <pre aria-label="安装 LearnBranch 到 DSH Web 配置档"><code id="install-commands">git clone {repository.slice(0, repository.lastIndexOf('/') + 1)}<span>{repository.split('/').at(-1)}.git</span>{`
 cd branchlearning-dsh
 npm ci
 dsh plugin --profile web add "$PWD"
 dsh --profile web`}</code></pre>
+        </div>
+        <p>打开 DSH 侧栏的 LearnBranch，写下第一个问题。已有对话也能作起点，在回答下方点「分叉到 LearnBranch」，或选中一句话单独追问。</p>
+        <p>安装版的对话、自动命名、提炼和整理会使用 DSH 配置的模型。草稿在本地自动保存，确认入库后才写入 Markdown 文件。</p>
+        <nav class="references" id="archive" aria-label="插件资料">
+          <a href={`${repository}#readme`}>配置和隐私说明 ↗</a>
+          <a href={`${repository}/blob/main/docs/design.md`}>架构设计 ↗</a>
+          <a href={`${repository}/tree/main/tests`}>测试用例 ↗</a>
+        </nav>
       </div>
-      <p>打开 DSH 侧栏的 LearnBranch，写下第一个问题。已有对话也能作起点，在回答下方点「分叉到 LearnBranch」，或选中一句话单独追问。</p>
-      <details class="case-drawer">
-        <summary>哪些内容留在本地，哪些会发给模型？</summary>
-        <p>「记入笔记」「引用选区」和「取最新回答」都在本地完成。草稿保存在插件私有目录，确认入库后生成 Markdown 文件，还能导出 Obsidian Canvas。</p>
-        <p>对话、自动命名、AI 提炼和会话整理会使用 DSH 配置的模型。使用远程服务时，相应内容会发给服务商。新分支会继承分叉点之前的会话上下文，界面折叠只影响显示。</p>
-        <p>外部文件有修改时，可以先查看正文和属性差异。覆盖会重新生成属性，想保留在 Obsidian 里另加的标签，可以另存为新文件。</p>
-      </details>
-      <nav class="references" id="archive" aria-labelledby="archive-title">
-        <h3 id="archive-title">源码、文档与初版</h3>
-        <a href={`${repository}#readme`}>安装与配置说明 ↗</a>
-        <a href={`${repository}/blob/main/docs/design.md`}>架构设计 ↗</a>
-        <a href={`${repository}/tree/main/tests`}>测试用例 ↗</a>
-        <a href="/projects/learnbranch/prototype/" data-astro-reload>回看初版交互原型 →</a>
-      </nav>
-    </div>
+    </details>
   </section>
 </ProjectLayout>
 
 <script>
   document.addEventListener('astro:page-load', () => {
+    const install = document.querySelector<HTMLDetailsElement>('details#install');
+    if (!install) return;
+    if (['#install', '#archive', '#archive-title'].includes(location.hash)) install.open = true;
+    document.querySelector<HTMLAnchorElement>('.showcase a[href="#install"]')!.onclick = () => { install.open = true; };
     const button = document.querySelector<HTMLButtonElement>('[data-copy-install]');
     if (!button || !navigator.clipboard?.writeText) return;
     const commands = document.getElementById('install-commands')!;
@@ -117,48 +81,13 @@ dsh --profile web`}</code></pre>
 </script>
 
 <style>
-  .facts {
-    display: flex;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 6px 24px;
-    color: var(--sub);
-    font: var(--tool-font);
-  }
-  .story, .split {
-    display: grid;
-    align-items: start;
-    gap: 24px 7%;
-    scroll-margin-top: 5rem;
-  }
-  .story { grid-template-columns: 1.25fr 1fr; }
-  .split { grid-template-columns: minmax(15rem, 1fr) minmax(0, 2.12fr); }
-  .story > div, .prose-block { min-width: 0; }
-  #example-title span, #install-commands span { display: inline-block; }
-  p { margin: 0; color: var(--mid); font-size: 1.04rem; line-height: 1.98; }
-  p + p, p + details { margin-top: .95em; }
-  .example-note {
-    border-block: 1px solid var(--strong-rule);
-    padding: 1rem 0 1.2rem;
-    margin-top: .4rem;
-  }
-  .example-note figcaption, .aside-note { color: var(--sub); font: var(--tool-font); margin: 0; }
-  .example-note p { font: 1.13rem/1.85 var(--font-hand); }
-  .example-note .equation {
-    margin-block: .45em;
-    font: italic 400 clamp(2rem, 4.5vw, 3.25rem)/1.3 var(--font-editorial);
-    font-variant-numeric: lining-nums;
-    color: var(--ink);
-  }
-  .equation span { color: var(--accent); }
-  blockquote {
-    border-inline-start: 2px solid var(--accent);
-    margin: 1.6rem 0 0;
-    padding-inline-start: 1.2rem;
-    font: 1.16rem/1.9 var(--font-hand);
-  }
-  cite { display: block; margin-top: .55rem; font: var(--tool-font); }
-  cite a { color: var(--lake); text-underline-offset: .24em; }
+  .essentials { font: var(--tool-font); color: var(--sub); }
+  .demo-note { margin: 0 0 1.25rem; }
+  #install { scroll-margin-top: 5rem; }
+  #install summary span { float: right; color: var(--sub); font: var(--tool-font); }
+  .prose-block { padding: .35rem 0 1.4rem; max-width: 50rem; }
+  .prose-block p { color: var(--mid); line-height: 1.85; }
+  #install-commands span { display: inline-block; }
   .terminal {
     padding: 0 1.2rem 1rem;
     background: var(--sheet);
@@ -193,25 +122,10 @@ dsh --profile web`}</code></pre>
     margin: .8rem 0 0;
   }
   .prose-block code { font: inherit; white-space: inherit; padding: 0; background: none; color: inherit; }
-  details p { font: .94rem/1.85 var(--font-sans); }
-  details p:last-child { margin-bottom: 1.2rem; }
-  .references {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 1.5rem;
-    margin-top: 1.6rem;
-    scroll-margin-top: 6rem;
-    font: var(--tool-font);
-  }
-  .references h3 { flex: 0 0 100%; margin: 0; font: 600 1.15rem/1.6 var(--font-editorial); }
-  .references a { display: inline-flex; align-items: center; min-height: 44px; color: var(--lake); text-decoration: none; }
-  .references a:hover { color: var(--accent); text-decoration: underline; text-underline-offset: .24em; }
-  @media (max-width: 850px) {
-    .story, .split { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-    .story { gap: 24px; }
-    .split h2 { margin-bottom: 0; }
-    .aside-note { margin-block: .45rem; }
-    .example-note { margin: 0; padding: 1em 1.15em; background: var(--sheet); border-color: var(--rule); }
-    p { font-size: 1rem; }
+  .references { display: flex; flex-wrap: wrap; gap: 0 1.6rem; }
+  .references a { display: inline-flex; align-items: center; min-height: 44px; color: var(--lake); text-underline-offset: .2em; }
+  @media (max-width: 360px) {
+    .terminal { padding-inline: .6rem; }
+    .prose-block pre { font-size: .76rem; }
   }
 </style>

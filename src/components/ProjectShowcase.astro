@@ -5,7 +5,7 @@ import Arrow from './Arrow.astro';
 interface Props { project: ProjectSummary }
 const { project } = Astro.props;
 const branch = project.slug === 'learnbranch';
-const views = branch ? project.views : [
+const views: ProjectSummary['views'] = branch ? project.views : [
   { src: project.coverLight, label: '工作面板', alt: project.coverAlt, caption: '按 Alt + Space 唤出面板，按键直达。' },
   ...project.views,
 ];
@@ -21,14 +21,17 @@ const index = (n: number) => String(n).padStart(2, '0');
     <small>{project.platform}　·　{project.status}</small>
     <div class="views" role="group" aria-label="产品界面" data-pagefind-ignore hidden>
       {views.map((view,i) => (
-        <button type="button" data-view={i} aria-pressed={i === 0 ? 'true' : 'false'} aria-controls={`shot-${i}`}>
+        <button type="button" data-view={i} data-scene={view.scene} aria-pressed={i === 0 ? 'true' : 'false'} aria-controls={`shot-${i}`}>
           <i>{index(i + 1)}</i>{view.label}
         </button>
       ))}
     </div>
     <nav aria-label="产品链接">
-      {branch && <a href={project.action.href} data-astro-reload>{project.action.label} <Arrow external /></a>}
-      <a href={branch ? '#install' : '#details'}>{branch ? '安装与使用' : '完整产品说明'} <Arrow /></a>
+      {branch ? <>
+        <a class="try" href={project.action.href} data-try data-astro-reload>{project.action.label} <Arrow /></a>
+        <a href="#install">安装说明</a>
+        <a href={project.repository} data-astro-reload>GitHub 源码 <Arrow external /></a>
+      </> : <a href="#details">完整产品说明 <Arrow /></a>}
     </nav>
   </div>
   <div class="slides" aria-live="polite">
@@ -56,11 +59,13 @@ const index = (n: number) => String(n).padStart(2, '0');
     const tabs = root.querySelector<HTMLElement>('.views')!;
     const buttons = tabs.querySelectorAll<HTMLButtonElement>('[data-view]');
     const shots = root.querySelectorAll('figure');
+    const demo = root.querySelector<HTMLAnchorElement>('[data-try]');
     tabs.hidden = false;
     buttons.forEach((button,i) => {
       button.onclick = () => {
         buttons.forEach(b => b.setAttribute('aria-pressed', String(b === button)));
         shots.forEach((shot,j) => { shot.hidden = j !== i; });
+        if (demo) demo.hash = button.dataset.scene ?? '';
       };
     });
   });
@@ -82,6 +87,7 @@ const index = (n: number) => String(n).padStart(2, '0');
   small, nav, figcaption { font: var(--tool-font); color: var(--sub); }
   nav { display: flex; flex-wrap: wrap; margin-top: 23px; gap: 4px 18px; }
   nav a { display: inline-flex; align-items: center; gap: 8px; color: var(--lake); text-decoration: none; min-height: 44px; }
+  nav a.try { font-weight: 600; color: var(--accent); }
   .views { margin-top: 34px; border-top: 1px solid var(--rule); }
   button {
     border: 0;

@@ -52,7 +52,7 @@ const { heading: Heading = 'h3' } = Astro.props;
             {project.previewLabel}
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
           </a>
-          <a href={project.action.href} data-astro-reload={branch}>
+          <a class:list={{ 'try-demo': branch }} href={project.action.href} data-astro-reload={branch}>
             {project.action.label}
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 19 5M6 5h13v13"/></svg>
           </a>
@@ -68,7 +68,7 @@ const { heading: Heading = 'h3' } = Astro.props;
           </div>
           <div class="scenes" role="group" aria-label="选择场景">
             {project.views.map((view) => (
-              <button type="button" data-src={view.src} data-alt={view.alt} data-caption={view.caption}>{view.label}</button>
+              <button type="button" data-src={view.src} data-alt={view.alt} data-caption={view.caption} data-scene={view.scene}>{view.label}</button>
             ))}
           </div>
           <a class="stage" data-lightbox data-astro-reload aria-label="放大当前截图">
@@ -77,7 +77,7 @@ const { heading: Heading = 'h3' } = Astro.props;
           <p class="explain" aria-live="polite"></p>
           <div class="view-foot">
             <span>{project.previewNote}</span>
-            <a href={project.action.href} data-astro-reload={branch}>
+            <a href={project.action.href} data-try={branch || undefined} data-astro-reload={branch}>
               {project.action.label}
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 19 5M6 5h13v13"/></svg>
             </a>
@@ -147,6 +147,8 @@ const { heading: Heading = 'h3' } = Astro.props;
   }
   .catalog .work-foot a:first-child { color: var(--accent); font-weight: 500; }
   .catalog .work-foot a:last-child { color: var(--sub); font-size: .875rem; }
+  .work.branch .work-foot .try-demo { color: var(--accent); font-weight: 500; }
+  .catalog .branch .work-foot [data-preview] { color: var(--lake); font-weight: 400; }
   .work-foot a:hover { text-decoration: underline; text-underline-offset: .25em; }
   :is(.work-foot, .gallery) svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.45; stroke-linecap: round; stroke-linejoin: round; }
   .gallery {
@@ -221,6 +223,7 @@ const { heading: Heading = 'h3' } = Astro.props;
       const stage = dialog.querySelector<HTMLAnchorElement>('.stage')!;
       const image = stage.querySelector('img')!;
       const caption = dialog.querySelector('.explain')!;
+      const demo = dialog.querySelector<HTMLAnchorElement>('[data-try]');
       const scenes = dialog.querySelectorAll<HTMLButtonElement>('.scenes button');
       function select(button: HTMLButtonElement) {
         const { src, alt, caption: note } = button.dataset;
@@ -228,6 +231,7 @@ const { heading: Heading = 'h3' } = Astro.props;
         image.src = src!;
         image.alt = alt!;
         caption.textContent = note!;
+        if (demo) demo.hash = button.dataset.scene ?? '';
         scenes.forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
       }
       scenes.forEach((scene) => { scene.onclick = () => select(scene); });

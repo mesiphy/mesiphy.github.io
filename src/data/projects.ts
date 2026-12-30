@@ -1,4 +1,5 @@
 interface ProjectView {
+  scene?: 'canvas' | 'branch' | 'notes' | 'update';
   label: string;
   src: string;
   alt: string;
@@ -19,6 +20,7 @@ export interface ProjectSummary {
   previewNote: string;
   views: readonly ProjectView[];
   action: { label: string; href: string };
+  repository?: string;
 }
 
 const branchCover = '/projects/learnbranch/dsh-cover.webp';
@@ -38,31 +40,36 @@ export const learnBranch: ProjectSummary = {
   previewNote: 'DSH 桌面端截图 · 演示数据',
   views: [
     {
+      scene: 'canvas',
       label: '知识画布',
       src: '/projects/learnbranch/dsh-canvas.webp',
       alt: canvasAlt,
       caption: '实线记录追问的来路。紫色虚线连起不同分支，旁边可以写下关联的理由。',
     },
     {
+      scene: 'branch',
       label: '分支追问',
       src: '/projects/learnbranch/dsh-branch.webp',
       alt: '选中「只写 270 够吗」后，右栏打开这条分支的对话，输入框里正在追问写代码时的例子',
       caption: '从心算问到读书，再问到写代码。点开一张卡片，就能在右侧接着聊，也可以从这里另开分支。',
     },
     {
+      scene: 'notes',
       label: '知识笔记',
       src: '/projects/learnbranch/dsh-notes.webp',
       alt: '左侧选择学习节点，中间选中一段原始回答，右侧笔记记下没有算完的式子 270 + 27 × 4',
       caption: '在原始对话里选中一句，点「引用选区」。右边留给自己的理解，写好再确认入库。',
     },
     {
+      scene: 'update',
       label: '增量更新',
       src: '/projects/learnbranch/dsh-update.webp',
       alt: '只看入库后新增的一轮对话，右侧两条提炼建议中只勾选了读书的例子，下方保留原稿',
       caption: '笔记入库以后又聊了一轮。只看新增的问答，勾选值得补上的那段，原稿还在下面。',
     },
   ],
-  action: { label: 'GitHub 源码', href: 'https://github.com/mesiphy/branchlearning-dsh' },
+  action: { label: '在线体验', href: '/projects/learnbranch/prototype/' },
+  repository: 'https://github.com/mesiphy/branchlearning-dsh',
 };
 
 export const effiPanel: ProjectSummary = {
