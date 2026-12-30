@@ -1,7 +1,7 @@
 :root {
   color-scheme: only light;
-  --paper: #fbfbf8;
-  --sheet: #fdfdfb;
+  --paper: #fdfdfb;
+  --sheet: #fffffe;
   --sheet-line: rgb(29 50 53 / 24%);
   --sheet-shadow: rgb(29 50 53 / 12%);
   --paper-shade: #f0f1ee;
@@ -72,6 +72,10 @@
   --shell: 1100px;
   --tool-font: .875rem/1.65 var(--font-sans);
   --strong-rule: color-mix(in srgb, var(--ink) 42%, transparent);
+}
+
+html[data-theme='mist'] {
+  --project-frame-bg: color-mix(in srgb, var(--ink) 1.5%, transparent);
 }
 
 html[data-theme='dusk'] {

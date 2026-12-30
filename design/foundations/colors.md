@@ -14,8 +14,8 @@
 
 | 变量 | 晨雾 | 暮色 | 用在哪里 |
 | --- | --- | --- | --- |
-| `--paper` | `#fbfbf8` | `#192628` | 整页底纸、阅读底栏。`--bg` 引用它。 |
-| `--sheet` | `#fdfdfb` | `#243436` | 检索弹窗、图片灯箱、表头等局部表面。`--card` 与 `--bg-elevated` 引用它。 |
+| `--paper` | `#fdfdfb` | `#192628` | 整页底纸、阅读底栏。`--bg` 引用它。 |
+| `--sheet` | `#fffffe` | `#243436` | 纸面渐变的亮部、检索弹窗、图片灯箱、表头等局部表面。`--card` 与 `--bg-elevated` 引用它。 |
 | `--paper-shade` | `#f0f1ee` | `#203237` | 次层底色，别名 `--bg-subtle`。 |
 | `--glass-bg` | `rgb(247 248 243 / 94%)` | `rgb(25 38 40 / 94%)` | 半透明底色，使用前核对组件是否引用。 |
 | `--ink` | `#232622` | `#f2efdf` | 标题、主要文字，亦参与顶栏混色。 |
@@ -45,12 +45,27 @@
 
 ## 纸纹、图像和滤镜分别处理
 
-| 层 | 当前做法 | 要调这里时连带检查 |
+晨雾用微暖的底纸承托水墨。留白发灰时，先分清是铺在纸上的水痕，还是画里的云雾。纸纹层的不透明度与山水画、文字分别控制。
+
+[lake.css](../../src/styles/lake.css) 在 `.paper-wash` 上下两端用正片叠底（`multiply`）铺[水痕](../../public/ink/wash.webp)。短页两端会相遇，长页中部留白。
+
+| 水痕 | 页首 | 页尾 | 使用范围 |
+| --- | --- | --- | --- |
+| 普通水痕 | `.42` | `.34` | 普通内页和首页内容区。首页上方水痕从 `100svh` 开始，避免叠到湖景上。 |
+| 行迹水痕 | `.28` | `.23` | 行迹整页再减淡，信件与侧图共用。 |
+
+独立检索、留声、标签、有象及三脉列表、404 按整页纸面高度判断是否提前淡出。短页从上下边缘向中间收住水痕，竖幅先沿水平方向渐隐再旋转。检索结果撑长页面后，恢复普通渐隐。首页、行迹、编年、星图、研报和长文沿用各自的处理。
+
+| 蒙版 | 容器条件 | 渐变色标 |
 | --- | --- | --- |
-| 普通内页 | [lake.css](../../src/styles/lake.css) 把 [水痕](../../public/ink/wash.webp) 放在 `.paper-wash` 首尾，正片叠底 `multiply`，上方不透明度 .78、下方 .64 | 短页上下纹理会相遇，长页中部留白。行迹单独减到 .52 / .44。 |
-| 首页 | 湖景有独立的底色、晕染、图片和渐隐。页面纸纹的上半层从 `100svh` 开始 | 只动首屏看 [Cover.astro](../../src/components/home/Cover.astro)，只动首屏与文章的交界还要看 [lake.css](../../src/styles/lake.css)。 |
-| 文章 | [横幅纸纹](../../public/ink/reading-paper.webp) 固定在视口，明度混合 `luminosity`，亮度 1.023、不透明度 .72。宽高比 ≤4∶5 时用[竖幅纸纹](../../public/ink/reading-paper-phone.webp)，亮度 1.006、不透明度 1 | 阅读栏宽度参与遮罩计算。调整 `--reader-width` 后看正文边缘、目录以及滚动时是否露出色带。 |
-| 栏目题图 | [InkArt](../../src/components/InkArt.astro) 以 `contain` 放全图，叠加横纵蒙版。[PaperFilters](../../src/components/PaperFilters.astro) 的 `#hill-paper` 同时校正湖景与多幅题图，舟用 `#paper-balance` | 局部改大小看所在组件。改共用滤镜要复查所有用图页面的纸白、暗部、接缝。 |
+| 短页水痕 | `@container wash (height <= 125svh)` | `black 16%, transparent 80%` |
+
+| 独立纸层 | 默认 | 竖幅（宽高比 ≤4∶5） | 范围 |
+| --- | --- | --- | --- |
+| 首屏水痕 | `.4` | `.34` | [Cover.astro](../../src/components/home/Cover.astro) 的 `.scene::before` 在湖景下方。改动后看天光、湖面和下滑到卷首时的渐隐。 |
+| 长文纸纹 | `.48` | `.66` | [横幅](../../public/ink/reading-paper.webp)与[竖幅](../../public/ink/reading-paper-phone.webp)固定在视口，亮度分别为 1.023 和 1.006，按明度混合（`luminosity`）。调整 `--reader-width` 后看正文边缘、目录和滚动时的遮罩。 |
+
+**山水校色**　[PaperFilters](../../src/components/PaperFilters.astro) 的 `#hill-paper` 加深湖景和栏目题图的中暗调，让近山、岸石与亮处的薄雾分开。它在[首页各层合成后](../pages/home.md#六秒入场)统一生效。[InkArt](../../src/components/InkArt.astro) 用 `contain` 和横纵蒙版显示题图，卷首小舟单独用 `#paper-balance`。改共用滤镜时复查下列各图的纸白、暗部和接缝。
 
 **题图索引**　下表直接引用仓库原素材，便于认图。页面上的缩放、滤镜和渐隐由代码完成。装饰图不接收点击，打印和强制颜色模式隐藏 `InkArt`。普通纸纹只在屏幕且未启用强制颜色时绘制。
 

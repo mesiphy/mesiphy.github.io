@@ -9,13 +9,13 @@
 | 从画面或任务找 | 先读 | 牵涉共用部分时再查 |
 | --- | --- | --- |
 | 发文、改题、摘要、撤稿、换推荐 | [内容发布与关联更新](maintenance/publishing.md) | [首页选文](pages/home.md#选文与显示名) · [文章索引](pages/writing.md) |
-| 首页山水、书法、首屏入口 | [湖景与题跋](pages/home.md#首页湖景) · [六秒入场](pages/home.md#六秒入场) | [顶栏、页脚](components/navigation.md) · [纸纹与蒙版](foundations/colors.md) |
+| 首页山水、书法、首屏入口 | [湖景与题跋](pages/home.md#首页湖景) · [六秒入场](pages/home.md#六秒入场) | [顶栏、页脚](components/navigation.md) · [纸纹与山水校色](foundations/colors.md#纸纹图像和滤镜分别处理) |
 | 首页卷首、小舟、三脉近作、作品 | [首页内容区](pages/home.md#首页内容区) | [文章行与作品卡片](components/cards.md) |
 | 有象、三脉、编年、标签、分页 | [文章索引](pages/writing.md) | [内页刊头](components/headings.md) · [紧凑卷首](components/cards.md#文章行与紧凑卷首) |
 | 长文题名、段落、引用、署名 | [文章阅读](pages/reading.md) | [字体与尺度](foundations/typography.md) · [版心与断点](foundations/layout.md) |
 | 目录、底栏、抽屉、书签 | [目录与接读](pages/reading.md#目录与接读) | [弹窗与焦点](components/overlays.md) |
 | 单篇脉络、跨栏目连线 | [脉络与星图](pages/graph.md) | [手写字体](foundations/typography.md) |
-| 有物、项目展示、LearnBranch 在线体验 | [作品详情](pages/projects.md) | [卡片变体](components/cards.md#作品卡片) · [图片灯箱](components/overlays.md#大图与嵌套弹层) |
+| 有物、项目展示、LearnBranch 在线体验 | [作品详情与截图衬底](pages/projects.md#产品说明页) · [在线体验](pages/projects.md#在线体验) | [卡片变体](components/cards.md#作品卡片) · [图片灯箱](components/overlays.md#大图与嵌套弹层) |
 | 行迹信件、侧栏名片、邮件 | [行迹](pages/about.md) | [首页联系](pages/home.md#首页内容区) |
 | 留声、专辑、封面、手记 | [留声](pages/music.md) | [字体与尺度](foundations/typography.md) |
 | 站内检索、弹窗、图片放大 | [搜索与灯箱](components/overlays.md) | [动效与键盘操作](foundations/motion.md) |
@@ -25,7 +25,7 @@
 
 ### 共用规则
 
-- **设计基础**　[颜色、主题与纸面](foundations/colors.md) · [字体与单位](foundations/typography.md) · [布局与响应式](foundations/layout.md) · [动效与反馈](foundations/motion.md)
+- **设计基础**　[颜色、主题与纸面](foundations/colors.md) · [短页水痕](foundations/colors.md#纸纹图像和滤镜分别处理) · [字体与单位](foundations/typography.md) · [布局与响应式](foundations/layout.md) · [动效与反馈](foundations/motion.md)
 - **公共组件**　[导航](components/navigation.md) · [刊头](components/headings.md) · [文章行与作品卡片](components/cards.md) · [搜索、弹窗与灯箱](components/overlays.md)
 - **维护入口**　[项目指令](../AGENTS.md) · [维护顺序与规则复核](maintenance/workflow.md) · [验收与命令](maintenance/checklist.md) · [内容更新](../WEBSITE-UPDATES.md)
 

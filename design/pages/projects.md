@@ -6,6 +6,10 @@
 
 [ProjectLayout](../../src/layouts/ProjectLayout.astro) 提供返回入口、展示区、正文插槽、其他作品和灯箱，`.project-case` 下有全局样式。[ProjectShowcase](../../src/components/ProjectShowcase.astro) 的桌面左列至少 285px，左右约 1∶2.12，间距 6.5%。≤1070px 左列下限 245px、间距 4.5%。≤900px 纵排，场景按钮改为横向且允许换行。详情截图框比例 1.48，用 `contain` 保全截图。
 
+| [共享变量](../../src/styles/global.css) | 晨雾取值 | 使用范围 |
+| --- | --- | --- |
+| 截图衬底 `--project-frame-bg` | `color-mix(in srgb, var(--ink) 1.5%, transparent)` | 有物列表的封面与两款作品的详情截图。只影响画框中露出的空边。首页作品、预览灯箱和在线体验另有底色。 |
+
 - [LearnBranch](../../src/pages/projects/learnbranch.astro) 保留四个可放大的实机截图，沿用插件原版浅色。卡片封面与场景第一图是不同资源。详情主操作为「在线体验」，源码指向 `repository`。展示区下方只保留体验边界和折叠的安装说明，点「安装说明」或直达 `#install` 可展开，核对窄屏换行及复制出的命令。
 - [逸扉面板](../../src/pages/projects/effipanel.astro) 在展示区的 `views` 前额外加「工作面板」。下方另有四个场景标签页，内容与数据按顺序对应。换序时检查每一张图、说明和 `#scene-clipboard` 等直链。键盘左右、Home、End、浏览器前进后退以及无脚本顺读都要保留。
 - **新增项目时的例外。** 当前 `ProjectSummary.slug` 限定两个项目，组件中有 `branch` 与另一项目的分支，包含英文名、图标、快捷键、补封面和操作文案。新增第三件作品先检查这些分支、详情路由及 [站点检查](../../scripts/check-site.mjs)，避免自动继承逸扉的内容。

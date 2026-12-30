@@ -109,7 +109,7 @@ function directoryQuery(source: string) {
   return widths.get('compact') ?? (widths.size === 1 ? [...widths.values()][0] : undefined);
 }
 
-// 按选择器和媒体条件读取直接声明，避免匹配到相似类名、注释、打印覆盖或其他主题。
+// 按选择器和媒体或容器条件读取直接声明，避开其他主题和打印覆盖。
 function stylesheet(file: string, css = read(file)) {
   const root = postcss.parse(css, { from: file });
   const selectorKey = (s: string) => s.replaceAll('"', "'").replace(/\s*>\s*/g, '>');
@@ -128,8 +128,10 @@ function stylesheet(file: string, css = read(file)) {
     root.walkRules(rule => {
       if (!rule.selectors.some(s => selectorKey(s) === selectorKey(selector))) return;
       const parent = rule.parent;
-      if (parent?.type !== 'root' && !(parent?.type === 'atrule' && parent.name === 'media')) return;
-      const query = parent.type === 'root' ? '' : normalize(parent.params);
+      if (parent?.type !== 'root' && !(parent?.type === 'atrule' && ['media', 'container'].includes(parent.name))) return;
+      const query = parent.type === 'root' ? '' : normalize(
+        parent.name === 'container' ? '@container ' + parent.params : parent.params
+      );
       for (const node of rule.nodes) {
         if (node.type === 'decl' && node.prop === prop) found.set(query, node.value);
       }
@@ -168,6 +170,27 @@ test('主站开关、分页与两套色板分别对应实际配置，独立工�
     workspace.check(sitegardener, key, ':root', key);
     workspace.check(sitegardener, key, "html[data-sg-theme='dark']", key, '', 2);
   }
+});
+
+test('晨雾纸纹与手册一致，分别检查画幅、页首尾、短页和行迹', async () => {
+  const lake = stylesheet('src/styles/lake.css');
+  const screen = 'screen and (forced-colors: none)';
+  const portrait = row(home, '竖幅')[1];
+  const { sheet: cover } = await component('src/components/home/Cover.astro');
+  for (const [label, prefix] of [['普通水痕', ''], ['行迹水痕', 'body:has(.about-page) ']]) {
+    lake.check(colors, label, prefix + '.paper-wash::before', 'opacity', screen);
+    lake.check(colors, label, prefix + '.paper-wash::after', 'opacity', screen, 2);
+  }
+  for (const layer of ['.paper-wash::before', '.paper-wash::after']) {
+    lake.check(colors, '短页水痕', layer, '--wash-stops', row(colors, '短页水痕')[1], 2);
+    for (const media of [screen, portrait]) {
+      assert.match(lake.value(layer, 'mask-image', media), /var\(--wash-stops\b/);
+    }
+  }
+  cover.check(colors, '首屏水痕', '.scene::before', 'opacity');
+  cover.check(colors, '首屏水痕', '.scene::before', 'opacity', portrait, 2);
+  lake.check(colors, '长文纸纹', 'body:has(.post-reader) .paper-wash', 'opacity', screen);
+  lake.check(colors, '长文纸纹', 'body:has(.post-reader) .paper-wash', 'opacity', portrait, 2);
 });
 
 test('版心、页边距、阅读栏宽与动效变量匹配当前作用域', () => {
@@ -252,6 +275,11 @@ test('作品卡片分别检查首页与有物页，保留两者的差异', async
   sheet.check(cards, '桌面列距', '.catalog', 'gap', '', 2);
   sheet.check(cards, '桌面画框宽高比', '.product', 'aspect-ratio');
   sheet.check(cards, '桌面画框宽高比', '.catalog .product', 'aspect-ratio', '', 2);
+  const { sheet: showcase } = await component('src/components/ProjectShowcase.astro');
+  globalCSS.check('design/pages/projects.md', '截图衬底 --project-frame-bg', "html[data-theme='mist']", '--project-frame-bg');
+  assert.doesNotMatch(sheet.value('.product', 'background'), /--project-frame-bg/);
+  assert.match(sheet.value(":global(html[data-theme='mist']) .catalog .product", 'background'), /var\(--project-frame-bg\b/);
+  assert.match(showcase.value('.zoom', 'background'), /var\(--project-frame-bg\b/);
 });
 
 test('作品预览和详情使用的 LearnBranch 体验入口、场景名与直达片段都有记录', () => {

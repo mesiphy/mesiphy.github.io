@@ -4,8 +4,8 @@
 @media screen and (forced-colors: none) {
   html:not([data-theme='dusk']) body {
     background-image:
-      radial-gradient(ellipse at 52% 36%, #fdfdfb, transparent 59%),
-      radial-gradient(ellipse at 14% 85%, #fefefc, transparent 54%);
+      radial-gradient(ellipse at 52% 36%, var(--sheet), transparent 59%),
+      radial-gradient(ellipse at 14% 85%, #fff, transparent 54%);
   }
   html:not([data-theme='dusk']) .paper-wash,
   body:has(.post-reader) .paper-wash {
@@ -27,21 +27,30 @@
     position: absolute;
     inset-inline: 0;
     mix-blend-mode: multiply;
-    mask-image: linear-gradient(black 64%, transparent);
+    mask-image: linear-gradient(var(--wash-stops, black 64%, transparent));
+  }
+  /* 这些页面的上下水痕容易重叠。随内容变长，恢复普通页的渐隐。 */
+  body:has(.search-page, .music-page, .topics, .writing-index .filtered, .lost) .paper-wash {
+    container: wash / size;
+  }
+  @container wash (height <= 125svh) {
+    .paper-wash::before, .paper-wash::after {
+      --wash-stops: black 16%, transparent 80%;
+    }
   }
   .paper-wash::before {
     top: 0;
     height: min(100%, max(112svh, 77vw));
-    opacity: .78;
+    opacity: .42;
   }
   .paper-wash::after {
     bottom: 0;
     height: min(100%, max(95svh, 74vw));
-    opacity: .64;
+    opacity: .34;
     transform: rotate(180deg);
   }
-  body:has(.about-page) .paper-wash::before { opacity: .52; }
-  body:has(.about-page) .paper-wash::after { opacity: .44; }
+  body:has(.about-page) .paper-wash::before { opacity: .28; }
+  body:has(.about-page) .paper-wash::after { opacity: .23; }
   body[data-section='home'] .paper-wash::before {
     top: 100svh;
     height: min(54%, max(110svh, 80vw));
@@ -52,7 +61,7 @@
     .paper-wash::before, .paper-wash::after {
       width: 100svh;
       height: 100cqw;
-      mask-image: linear-gradient(to right, black 65%, transparent);
+      mask-image: linear-gradient(to right, var(--wash-stops, black 65%, transparent));
     }
     .paper-wash::before { transform-origin: 0 0; transform: rotate(90deg) translateY(-100%); }
     body[data-section='home'] .paper-wash::before {
@@ -72,7 +81,7 @@
     background: url('/ink/reading-paper.webp') center / 100% 100% no-repeat;
     filter: brightness(var(--paper-brightness));
     mix-blend-mode: luminosity;
-    opacity: .72;
+    opacity: .48;
     mask-image: linear-gradient(to right, black max(1%, var(--text-inset) - 90px),
       rgb(0 0 0 / 46%) var(--text-inset) 13%, rgb(0 0 0 / 80%) 26% 72%, black 95%);
   }
@@ -81,7 +90,7 @@
       --paper-brightness: 1.006;
       background-image: url('/ink/reading-paper-phone.webp');
       mask-image: linear-gradient(rgb(0 0 0 / 67%) 8%, black 21% 81%, rgb(0 0 0 / 67%) 95%);
-      opacity: 1;
+      opacity: .66;
     }
   }
   html[data-theme='dusk'] body:has(.post-reader) .paper-wash {

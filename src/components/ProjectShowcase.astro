@@ -113,7 +113,7 @@ const index = (n: number) => String(n).padStart(2, '0');
     aspect-ratio: 1.48;
     overflow: hidden;
     padding: 12px;
-    background: color-mix(in srgb, var(--ink) 4%, transparent);
+    background: var(--project-frame-bg, color-mix(in srgb, var(--ink) 4%, transparent));
     border: 1px solid var(--rule);
     cursor: zoom-in;
   }

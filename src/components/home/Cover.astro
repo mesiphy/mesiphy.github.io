@@ -97,8 +97,8 @@ import { ENABLE_DUSK_THEME, SITE_MOTTO } from '../../consts';
     isolation: isolate;
     overflow: hidden;
     mask-image: linear-gradient(black 97%, transparent);
-    background: radial-gradient(ellipse at 56% 60%, #fefefd, transparent 65%),
-      linear-gradient(163deg, var(--paper) 3%, #fdfdfb 57%, var(--paper) 99%);
+    background: radial-gradient(ellipse at 56% 60%, #fff, transparent 65%),
+      linear-gradient(163deg, var(--paper) 3%, var(--sheet) 57%, var(--paper) 99%);
   }
   .scene::before, .scene::after, .backdrop { position: absolute; inset: 0; pointer-events: none; }
   .scene::before {
@@ -107,7 +107,7 @@ import { ENABLE_DUSK_THEME, SITE_MOTTO } from '../../consts';
     mix-blend-mode: multiply;
     mask-image: linear-gradient(black 84%, transparent);
     transform: scaleX(-1);
-    opacity: .78;
+    opacity: .4;
     z-index: -3;
   }
   .scene::after {
@@ -176,7 +176,7 @@ import { ENABLE_DUSK_THEME, SITE_MOTTO } from '../../consts';
       transform-origin: 0 0;
       transform: rotate(90deg) translateY(-100%);
       mask-image: linear-gradient(to right, black 86%, transparent);
-      opacity: .66;
+      opacity: .34;
     }
   }
   @media (aspect-ratio > 4/5) and (max-aspect-ratio: 6/5) {

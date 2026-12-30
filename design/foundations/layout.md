@@ -27,6 +27,7 @@
 | 条件 | 会发生什么 | 主要控制处 |
 | --- | --- | --- |
 | 宽高比 ≤4∶5 | 普通纸纹转向，阅读纸纹换图，另查[首页取景](../pages/home.md) | [lake.css](../../src/styles/lake.css) |
+| 纸面容器 `wash` 的高度 | [短页水痕](colors.md#纸纹图像和滤镜分别处理)随整页内容高度切换渐隐，检索前后可能不同 | [lake.css](../../src/styles/lake.css) |
 | 宽高比 >4∶5 且 ≤6∶5，或 ≥2∶1 | 近方形重新取景，超宽屏收住湖景并渐隐 | [Cover.astro](../../src/components/home/Cover.astro) |
 | 高 ≤550px | 题跋改用矮屏尺寸和上距，入口距底 2%。沉浸顶栏的短屏规则还要求宽高比 ≥6∶5 | [Cover.astro](../../src/components/home/Cover.astro)、[Header.astro](../../src/components/Header.astro) |
 | 宽 ≤1070px | 目录内距和刊头收紧 | [reading.css](../../src/styles/reading.css)、[TableOfContents.astro](../../src/components/TableOfContents.astro)、[PageHeading.astro](../../src/components/PageHeading.astro) |
