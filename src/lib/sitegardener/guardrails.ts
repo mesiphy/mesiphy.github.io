@@ -245,7 +245,7 @@ export function scanSiteHealth(
         category: 'voice-polish',
         severity: 'warn',
         code: 'MISSING_DESCRIPTION',
-        message: '缺少文章摘要 description，列表卡片与分享预览为空',
+        message: '缺少文章摘要 description，会影响页面描述、分享预览、RSS 与 llms.txt',
       });
     }
 
@@ -757,7 +757,7 @@ export function verifyProposalWithGuardrails(params: {
       severity: mustBlock ? 'block' : 'warn',
       rule: 'description must be non-empty',
       message: mustBlock
-        ? 'description 不能为空，否则分享卡片和列表导读缺失。'
+        ? 'description 不能为空。分享预览、RSS 与 llms.txt 都需要文章摘要。'
         : '原文摘要为空，将在「文案与品味」提案中单独补齐。',
       evidence: 'description=""',
     });

@@ -93,7 +93,7 @@ export interface DeterministicRuleScanResult {
 
 /**
  * 阶段 1 · 确定性黄金集预筛：
- * 以作者已发布的真实线上文章（如 15 篇近 7 万字真文章）为零成本 Golden Set，
+ * 以作者已发布的真实线上文章为零成本 Golden Set，
  * 毫秒级扫出显式词项命中（区分摘要与正文）及常见句式特征命中，作为硬事实喂给阶段 2 的 Agent 试跑回测。
  */
 export function scanRuleAgainstGoldenCorpus(params: {
@@ -170,7 +170,7 @@ export function scanRuleAgainstGoldenCorpus(params: {
   };
 }
 
-/** 从 15 篇真旧文中挑选 4 篇最具代表性的黄金样本给 Agent 亲自试跑回测 */
+/** 从已发布文章中挑选 4 篇最具代表性的黄金样本给 Agent 亲自试跑回测 */
 function pickGoldenReplaySamples(
   publishedArticles: readonly SiteArticle[],
   scan: DeterministicRuleScanResult,
@@ -390,7 +390,7 @@ export function buildDeterministicRuleRegression(params: {
 
 /**
  * 两阶段「写时黄金回归门禁」（Code Pre-Scan + Agent-in-the-Loop Golden Replay）：
- * - 阶段 1：确定性扫描 15 篇真旧文，抽取词项/句式硬命中并选取代表性黄金样本；
+ * - 阶段 1：确定性扫描全部已发布文章，抽取词项/句式硬命中并选取代表性黄金样本；
  * - 阶段 2：把新规则 + 已有 LESSONS.md + 黄金样本交给将来真正消费这套记忆的 Agent（gpt-6.3-astra）亲自试跑回测，
  *   判断规则是否与旧记忆打架、严格执行后会不会误伤作者原本写得很好的真旧文，并给出精准收窄建议；
  * - 阶段 3：代码逐字反查 Agent 举出的误伤原句，杜绝幻觉，再合并展示给作者拍板。

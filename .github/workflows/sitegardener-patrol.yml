@@ -307,10 +307,10 @@ jobs:
             '',
             '### 资产维度概览',
             '',
-            `- **公开文章**：共 ${audit.posts?.total ?? 0} 篇（已发布 ${audit.posts?.published ?? 0} / 草稿 ${audit.posts?.drafts ?? 0}），累计 ${Number(audit.posts?.totalVisibleChars ?? 0).toLocaleString()} 字，离线 AI 味命中 ${audit.posts?.slopFlagsOnPublished ?? 0} 处`,
+            `- **文章文件**：共 ${audit.posts?.total ?? 0} 篇（已发布 ${audit.posts?.published ?? 0} / 草稿 ${audit.posts?.drafts ?? 0}），累计 ${Number(audit.posts?.totalVisibleChars ?? 0).toLocaleString()} 字，离线 AI 味命中 ${audit.posts?.slopFlagsOnPublished ?? 0} 处`,
             `- **留声目录**：专辑 ${audit.assets?.music?.checkedAlbums ?? 0} 张（公开 ${audit.assets?.music?.publishedAlbums ?? 0}），单曲 ${audit.assets?.music?.checkedTracks ?? 0} 首（公开 ${audit.assets?.music?.publishedTracks ?? 0}），发现 ${(audit.assets?.music?.findings ?? []).length} 项`,
             `- **本地媒体**：核验 ${audit.assets?.media?.checkedReferences ?? 0} 处引用（唯一文件 ${audit.assets?.media?.uniqueAssets ?? 0} 个），缺失 ${audit.assets?.media?.missingCount ?? 0} 个`,
-            `- **首页与项目**：卷首 \`${audit.assets?.curation?.featuredSlug ?? ''}\`，项目 ${audit.assets?.curation?.projectsCount ?? 0} 件，发现 ${(audit.assets?.curation?.findings ?? []).length} 项`,
+            `- **首页与项目**：卷首 \`${audit.assets?.curation?.featuredSlug ?? ''}\`，推荐 \`${audit.assets?.curation?.recommendedSlug ?? ''}\`，项目 ${audit.assets?.curation?.projectsCount ?? 0} 件，发现 ${(audit.assets?.curation?.findings ?? []).length} 项`,
             `- **离线字体缓存**：标题子集 ${audit.assets?.fonts?.articleFontFiles ?? 0}/${audit.assets?.fonts?.publishedPosts ?? 0}，引文字集 ${audit.assets?.fonts?.quoteFontFiles ?? 0}/${audit.assets?.fonts?.publishedPosts ?? 0}，孤儿缓存 ${audit.assets?.fonts?.orphanFontFiles ?? 0} 个`,
             '',
           ];

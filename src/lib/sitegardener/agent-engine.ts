@@ -371,7 +371,7 @@ function buildDeterministicAttempt(params: {
       attemptNumber,
       strategy: hasStyleLesson
         ? `按已沉淀规则（${injectedLessonIds.join(', ') || '人工批注'}）采用克制平实的第一人称口吻重写，并修正笔误`
-        : '修正正文笔误并自动起草缺失的首页摘要与导读',
+        : '修正正文笔误并起草缺失的文章摘要与卡片导读',
       proposedFrontmatter: fm,
       proposedBody: body,
       summary: hasStyleLesson
@@ -694,7 +694,7 @@ export function runInspectionCycle(params: {
           priority: 'P1',
           title: `保鲜《${article.frontmatter.title}》：补齐摘要${typos.length ? '并修正笔误' : ''}`,
           evidence: [
-            missingDesc ? 'description 为空，首页与分享卡片缺少导读' : null,
+            missingDesc ? 'description 为空，分享预览、RSS 与 llms.txt 缺少文章摘要' : null,
             typos.length
               ? `检出疑似笔误：${typos.map((t) => `${t.wrong} → ${t.right}`).join('、')}`
               : null,
@@ -704,7 +704,7 @@ export function runInspectionCycle(params: {
           whyNow:
             cycle > 1
               ? '新周期发现文章：可检验上一轮沉淀的 LESSONS.md 是否自动生效。'
-              : '影响首页与社交卡片第一印象，且需要主编把关个人文风尺度。',
+              : '读者会在分享预览和 RSS 中看到摘要，发布前请核对它与原文的意思是否一致。',
         });
       }
     } else if (article.location === 'inbox') {

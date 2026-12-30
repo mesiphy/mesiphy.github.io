@@ -624,7 +624,7 @@ test('活目标契约与注意力预算应真实改变 Agent 的排程与跳过�
   assert.equal(pendingCount, 1);
 });
 
-test('真实仓库 16 篇 content/posts/*.md 接入验证：零误报、索引完整、36KB 长文窗口切片省 >90% Token 且补丁导出合法', () => {
+test('真实仓库 content/posts/*.md 接入验证：零误报、索引完整、36KB 长文窗口切片省 >90% Token 且补丁导出合法', () => {
   const postsDir = join(process.cwd(), 'content', 'posts');
   const rawPosts = readdirSync(postsDir)
     .filter((f) => f.endsWith('.md'))
@@ -835,7 +835,7 @@ test('长文读写解耦：局部批注窗口应附带全文 H2 大纲，全局�
   assert.equal(globalRead.bodyForPrompt.length, longest.body.length);
 });
 
-test('方向 A · 规则黄金回归门禁：在真实 15 篇旧文上精准拦截过宽规则、放行合理规则并过滤幻觉引用', () => {
+test('方向 A · 规则黄金回归门禁：在真实已发布文章上精准拦截过宽规则、放行合理规则并过滤幻觉引用', () => {
   const postsDir = join(process.cwd(), 'content', 'posts');
   const rawPosts = readdirSync(postsDir)
     .filter((f) => f.endsWith('.md'))
@@ -846,7 +846,7 @@ test('方向 A · 规则黄金回归门禁：在真实 15 篇旧文上精准拦�
     }));
   const all = buildArticlesFromRealCorpus(rawPosts);
 
-  // 1. 合理规则（禁用「深度赋能」）：在 15 篇真旧文上 0 误伤直接 pass
+  // 1. 合理规则（禁用「深度赋能」）：在已发布文章上 0 误伤直接 pass
   const safeRes = buildDeterministicRuleRegression({
     candidateRule: '禁用「深度赋能」「认知跃迁」等公关套话',
     scope: 'global',
@@ -898,7 +898,7 @@ test('方向 B · 跨篇召回、双端原句核验与双向联动补丁应保�
   const emotionDraft = all.find((a) => a.id === 'emotion-model-training');
   assert.ok(emotionDraft);
 
-  // 1. 确定性跨篇召回：能从 15 篇真旧文中召回强相关文章
+  // 1. 确定性跨篇召回：能从已发布文章中召回强相关文章
   const candidates = retrieveRelatedPostSections({
     article: emotionDraft,
     allArticles: all,
@@ -2233,13 +2233,13 @@ test('契约单一真源：.sitegardener/LESSONS.md 与 GUARDRAILS.json 可精�
   assert.equal(health.clicheCount, 0);
   assert.equal(health.typoCount, 0);
 
-  // 2. 全量确定性长期品味参考提示在现有 15 篇真文章上应 0 误报
+  // 2. 全量确定性长期品味参考提示在现有已发布文章上应 0 误报
   for (const art of published) {
     const hints = auditPostStyleHints(art, guardrails);
     assert.deepEqual(hints, [], `《${art.frontmatter.title}》不应产生品味误报：${JSON.stringify(hints)}`);
   }
 
-  // 3. 含所有程序化禁词的规则对 15 篇已发布真文章均保持 0 误伤
+  // 3. 含所有程序化禁词的规则对已发布文章均保持 0 误伤
   for (const lesson of parsedLessons) {
     if (!lesson.bannedTerms?.length) continue;
     const reg = buildDeterministicRuleRegression({

@@ -407,7 +407,7 @@ function auditLocalMediaAssets(realPosts) {
   }
 
   for (const [key, value] of Object.entries(HOME)) {
-    if (key === 'featured') continue;
+    if (key === 'featured' || key === 'recommended') continue;
     const assetPath = normalizeLocalAssetPath(value);
     if (assetPath && isTrackedMediaPrefix(assetPath)) {
       references.push({ source: `src/home.config.ts#${key}`, assetPath, isDraft: false });
@@ -465,18 +465,24 @@ function auditLocalMediaAssets(realPosts) {
 /** 3. 首页策展与项目资产一致性检查 */
 function auditCurationAndProjects(publishedSlugSet, draftSlugSet) {
   const findings = [];
-  const featuredSlug = HOME.featured;
+  const { featured: featuredSlug, recommended: recommendedSlug } = HOME;
 
-  if (!publishedSlugSet.has(featuredSlug)) {
-    const inDraft = draftSlugSet.has(featuredSlug);
+  for (const [key, label] of [['featured', '卷首'], ['recommended', '推荐']]) {
+    const slug = HOME[key];
+    if (publishedSlugSet.has(slug)) continue;
+    const inDraft = draftSlugSet.has(slug);
     findings.push({
       dimension: 'curation',
       severity: 'error',
-      code: inDraft ? 'CURATION_FEATURED_IS_DRAFT' : 'CURATION_FEATURED_MISSING',
-      target: 'src/home.config.ts#featured',
-      message: inDraft
-        ? `首页卷首 featured「${featuredSlug}」当前为草稿，构建时将被迫回退至最新文章`
-        : `首页卷首 featured「${featuredSlug}」在已发布 content/posts/ 中不存在`,
+      code: `CURATION_${key.toUpperCase()}_${inDraft ? 'IS_DRAFT' : 'MISSING'}`,
+      target: 'src/home.config.ts#' + key,
+      message: `首页${label}「${slug}」${inDraft ? '仍为草稿' : '不存在'}，请选择已发布的文章`,
+    });
+  }
+  if (featuredSlug === recommendedSlug) {
+    findings.push({
+      dimension: 'curation', severity: 'error', code: 'CURATION_DUPLICATE_PICK',
+      target: 'src/home.config.ts#recommended', message: '首页卷首与推荐重复，推荐行将无法显示',
     });
   }
 
@@ -529,6 +535,7 @@ function auditCurationAndProjects(publishedSlugSet, draftSlugSet) {
 
   return {
     featuredSlug,
+    recommendedSlug,
     projectsCount: PROJECTS.length,
     checkedProjectAssets,
     findings,
@@ -822,7 +829,7 @@ function main() {
     `本地媒体：核验 ${media.checkedReferences} 处站内资源引用（去重 ${media.uniqueAssets} 个文件），缺失 ${media.missingCount} 个`,
   );
   console.log(
-    `首页与项目：卷首 ${curation.featuredSlug}，有物项目 ${curation.projectsCount} 件（核验 ${curation.checkedProjectAssets} 处素材），发现 ${curation.findings.length} 项`,
+    `首页与项目：卷首 ${curation.featuredSlug}，推荐 ${curation.recommendedSlug}，有物项目 ${curation.projectsCount} 件（核验 ${curation.checkedProjectAssets} 处素材），发现 ${curation.findings.length} 项`,
   );
   console.log(
     `离线字体：标题子集 ${fonts.articleFontFiles}/${fonts.publishedPosts}，引文字集 ${fonts.quoteFontFiles}/${fonts.publishedPosts}，孤儿缓存 ${fonts.orphanFontFiles} 个`,

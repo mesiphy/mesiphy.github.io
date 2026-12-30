@@ -141,7 +141,7 @@ async function callOpenAiJson({ system, user, effort = 'low', maxTokens = 4096 }
   };
 }
 
-// 装载仓库真实 16 篇文章（含 15 篇已发布线上文）+ 2 篇入站草稿
+// 装载当前仓库的文章和入站测试草稿
 const postsDir = join(process.cwd(), 'content', 'posts');
 const rawPosts = readdirSync(postsDir)
   .filter((name) => name.endsWith('.md'))
