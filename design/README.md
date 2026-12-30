@@ -12,7 +12,7 @@
 | 首页山水、书法、首屏入口 | [湖景与题跋](pages/home.md#首页湖景) · [六秒入场](pages/home.md#六秒入场) | [顶栏、页脚](components/navigation.md) · [纸纹与山水校色](foundations/colors.md#纸纹图像和滤镜分别处理) |
 | 首页卷首、小舟、三脉近作、作品 | [首页内容区](pages/home.md#首页内容区) | [文章行与作品卡片](components/cards.md) |
 | 有象、三脉、编年、标签、分页 | [文章索引](pages/writing.md) | [内页刊头](components/headings.md) · [紧凑卷首](components/cards.md#文章行与紧凑卷首) |
-| 长文题名、段落、引用、署名 | [文章阅读](pages/reading.md) | [字体与尺度](foundations/typography.md) · [版心与断点](foundations/layout.md) |
+| 长文题名、段落、引用、署名 | [文章阅读](pages/reading.md) · [翻到下一篇](pages/reading.md#翻到下一篇) | [字体与尺度](foundations/typography.md) · [版心与断点](foundations/layout.md) |
 | 目录、底栏、抽屉、书签 | [目录与接读](pages/reading.md#目录与接读) | [弹窗与焦点](components/overlays.md) |
 | 单篇脉络、跨栏目连线 | [脉络与星图](pages/graph.md) | [手写字体](foundations/typography.md) |
 | 有物、项目展示、LearnBranch 在线体验 | [作品详情与截图衬底](pages/projects.md#产品说明页) · [在线体验](pages/projects.md#在线体验) | [卡片变体](components/cards.md#作品卡片) · [图片灯箱](components/overlays.md#大图与嵌套弹层) |
@@ -35,6 +35,20 @@
 - **同一名称，不同去向**。顶栏「有象」去 `/posts/`，首屏「读有象」去 `/#thoughts`。顶栏「有物」去 `/projects/`，首屏「观有物」去 `/#works`。修改时说清是入口本身、跳转目的地，还是跳转后停靠的位置。
 
 ## 设计取舍
+
+### 像翻阅文集一样读下去
+
+**让读者先遇到内容。** 展开首页先看山水，走到卷首先看题名，读完一篇先留出停顿。愿意继续，水纹下面就有下一篇的题名。想去别处，分类、检索和页脚都有明确的去向。
+
+新增入口前先带着三个问题走一遍实际路径。
+
+1. **读者此刻在做什么？** 正在选文章时，先让题名易读、整行好点。读到一半返回时，接着读才值得突出。
+2. **同一处已经能完成这个动作吗？** 如果题名已从头打开文章，就把同位置的「从头读」让给接读。带独立功能的预览、跨页链接和当前章节提示仍有保留价值。
+3. **少一个提示后，触屏和键盘还好用吗？** 可以收起重复的箭头。触屏上仍要看得懂、点得到，键盘要能看到焦点。读者无需猜测一枚小图标的用途。
+
+**适用边界**　首页与文章页尽量减少同时出现的操作。[首屏的两个入口](pages/home.md#首页湖景)与顶栏去向不同。[目录](pages/reading.md#目录与接读)、[星图](pages/graph.md)和[作品详情](pages/projects.md)本身用来选择和比较，允许有多个同级选项。不要把一个区块的取舍变成全站按钮数量上限。
+
+### 页面中的例子
 
 以下是从现有页面归纳的建议。新做一个区块时，可先用它们判断什么值得保留。
 

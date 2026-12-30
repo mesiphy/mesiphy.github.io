@@ -297,6 +297,19 @@ for (const { path, data, id } of posts) {
   check(text(title).trim() === data.title, path + ' 搜索正文缺少完整 H1');
   const prose = indexed.find((el) => hasClass(el, 'prose'));
   check(prose, path + ' 正文缺失');
+  const ending = nodes.find(el => el.props.id === 'post-end');
+  const tail = ending ? [...elements(ending)] : [];
+  const endLinks = hrefs(tail).map(decode);
+  check(endLinks.includes('/posts/') && tail.filter(el => 'data-copy-link' in el.props).length === 1,
+    path + ' 篇尾应可返回全部文章和复制本文链接');
+  check(endLinks.length === new Set(endLinks).size, path + ' 篇尾同一去向重复出现');
+  check(!endLinks.includes('/graph/') && hrefs(nodes).includes('/graph/'), path + ' 星图应保留在页脚');
+  check(tail.some(el => el.props.id === 'post-details') &&
+    tail.some(el => el.tagName === 'button' && el.props['aria-controls'] === 'post-details'),
+    path + ' 篇尾标签展开目标错误');
+  for (const tag of data.tags ?? []) {
+    check(endLinks.includes('/tags/' + tag + '/'), path + ' 篇尾缺少主题 ' + tag);
+  }
   const sections = prose ? [...elements(prose)]
     .filter((el) => el.tagName === 'h2' && el.props.id !== 'footnote-label')
     .map((el) => el.props.id) : [];
@@ -323,6 +336,7 @@ for (const name of new Set(posts.map(({ data }) => data.series).filter(Boolean))
     const sequence = list ? [...elements(list)].filter((el) => el.tagName === 'a' || el.props['aria-current'] === 'page')
       .map((el) => el.props.href ?? path) : [];
     check(same(sequence, order), path + ' 连载节点与实际顺序不符');
+    check(text(nav).includes('全系列完') === (i === order.length - 1), path + ' 连载终点标记错误');
     for (const [side, target] of [['prev', order[i - 1]], ['next', order[i + 1]]]) {
       const found = hrefs(nodes.filter((el) => hasClass(el, 'adjacent-' + side)));
       check(same(found, target ? [target] : []), path + ' 连载上下篇错误 ' + side);

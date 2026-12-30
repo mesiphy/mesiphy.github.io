@@ -12,6 +12,7 @@ const { heading: Heading = 'h3' } = Astro.props;
   {PROJECTS.map((project) => {
     const branch = project.slug === 'learnbranch';
     const gallery = `preview-${project.slug}`;
+    const showPreview = !branch || Heading === 'h2';
     return (
       <article class:list={['work', {branch}]}>
         <div class="caption">
@@ -46,18 +47,16 @@ const { heading: Heading = 'h3' } = Astro.props;
             />
           )}
         </a>
-        <p class="work-meta"><span>{project.platform}</span><span>{project.status}</span></p>
-        <div class="work-foot">
-          <a href={project.href} data-preview data-astro-reload>
-            {project.previewLabel}
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
-          </a>
-          <a class:list={{ 'try-demo': branch }} href={project.action.href} data-astro-reload={branch}>
-            {project.action.label}
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 19 5M6 5h13v13"/></svg>
-          </a>
+        <div class="work-tail">
+          <p class="work-meta"><span>{project.platform}</span><span>{project.status}</span></p>
+          <div class="work-foot">
+            {showPreview && (
+              <a href={project.href} data-preview data-astro-reload aria-label={`${project.name}，${project.previewLabel}`}>{project.previewLabel}</a>
+            )}
+            {branch && <a class="try-demo" href={project.action.href} data-astro-reload>{project.action.label}</a>}
+          </div>
         </div>
-        <dialog id={gallery} class="gallery" aria-labelledby={`${gallery}-title`} data-pagefind-ignore>
+        {showPreview && <dialog id={gallery} class="gallery" aria-labelledby={`${gallery}-title`} data-pagefind-ignore>
           <div class="dialog-head">
             <h2 id={`${gallery}-title`}>{project.name}</h2>
             <form method="dialog">
@@ -82,7 +81,7 @@ const { heading: Heading = 'h3' } = Astro.props;
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 19 5M6 5h13v13"/></svg>
             </a>
           </div>
-        </dialog>
+        </dialog>}
       </article>
     );
   })}
@@ -115,7 +114,7 @@ const { heading: Heading = 'h3' } = Astro.props;
   .branch .product img { object-fit: contain; object-position: center; }
   .panel-shot { background: var(--light) center top / cover no-repeat; }
   :global(html[data-theme='dusk']) .panel-shot { background-image: var(--dark); }
-  .caption, .work-meta, .work-foot, .dialog-head, .view-foot {
+  .caption, .work-meta, .work-tail, .work-foot, .dialog-head, .view-foot {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -133,11 +132,12 @@ const { heading: Heading = 'h3' } = Astro.props;
   kbd { font: inherit; }
   .description { flex: 1; margin: 0; font: 1rem/1.95 var(--font-editorial); color: var(--mid); text-wrap: pretty; }
   .catalog .description { line-height: 1.62; }
-  .work-meta { justify-content: start; margin: 12px 0 0; font: var(--tool-font); color: var(--sub); }
-  .catalog .work-meta { margin-top: 15px; font-size: .8125rem; }
+  .work-tail { margin-top: 9px; gap: 2px 20px; }
+  .work-meta { justify-content: start; margin: 0; font: var(--tool-font); color: var(--sub); }
+  .catalog .work-meta { font-size: .8125rem; }
   .work-meta span + span::before { content: '·'; margin-right: 12px; }
-  .work-foot { letter-spacing: .035em; padding-top: 8px; margin-top: 16px; border-top: 1px solid var(--rule); }
-  .catalog .work-foot { padding: 0; margin-top: 5px; border: 0; }
+  .work-foot { letter-spacing: .035em; gap: 0 20px; }
+  .work-foot a { white-space: nowrap; }
   :is(.work-foot, .view-foot) a {
     display: inline-flex;
     align-items: center;
@@ -146,12 +146,10 @@ const { heading: Heading = 'h3' } = Astro.props;
     font: .9375rem/1.65 var(--font-sans);
     color: var(--lake);
   }
-  .catalog .work-foot a:first-child { color: var(--accent); font-weight: 500; }
-  .catalog .work-foot a:last-child { color: var(--sub); font-size: .875rem; }
-  .work.branch .work-foot .try-demo { color: var(--accent); font-weight: 500; }
-  .catalog .branch .work-foot [data-preview] { color: var(--lake); font-weight: 400; }
-  .work-foot a:hover { text-decoration: underline; text-underline-offset: .25em; }
-  :is(.work-foot, .gallery) svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.45; stroke-linecap: round; stroke-linejoin: round; }
+  .work .work-foot a { font-weight: 500; }
+  .catalog .branch .work-foot [data-preview] { color: var(--sub); font-weight: 400; }
+  .work .caption a:is(:hover,:focus-visible), .work-foot a:is(:hover,:focus-visible) { color: var(--accent); text-decoration: underline; text-underline-offset: .25em; }
+  .gallery svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.45; stroke-linecap: round; stroke-linejoin: round; }
   .gallery {
     width: min(935px, 94vw);
     max-width: 94vw;
@@ -209,7 +207,9 @@ const { heading: Heading = 'h3' } = Astro.props;
     .description { font-size: .96875rem; }
     .work-foot a { font-size: .875rem; }
     .keystroke { font-size: .9375rem; }
-    .work-meta { font-size: .8125rem; }
+    .work-tail { column-gap: 10px; }
+    .work-meta { font-size: .8125rem; column-gap: 6px; }
+    .work-meta span + span::before { margin-right: 6px; }
   }
   @media (max-width: 360px) {
     .keystroke { display: none; }
@@ -220,7 +220,8 @@ const { heading: Heading = 'h3' } = Astro.props;
 <script>
   document.addEventListener('astro:page-load', () => {
     document.querySelectorAll<HTMLElement>('.works .work').forEach((card) => {
-      const dialog = card.querySelector<HTMLDialogElement>('.gallery')!;
+      const dialog = card.querySelector<HTMLDialogElement>('.gallery');
+      if (!dialog) return;
       const stage = dialog.querySelector<HTMLAnchorElement>('.stage')!;
       const image = stage.querySelector('img')!;
       const caption = dialog.querySelector('.explain')!;

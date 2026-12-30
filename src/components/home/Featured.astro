@@ -13,7 +13,6 @@ const { title, date, description, cardLead, category } = post.data;
 const lead = FEATURED_LEADS[post.id]?.[0] ?? (cardLead ?? description).split(/\n/)[0];
 const chapters = getChapters(post.id, (await render(post)).headings);
 const url = postUrl(post);
-const begin = compact ? '阅读全文' : '展卷读全文';
 ---
 
 <article
@@ -21,7 +20,6 @@ const begin = compact ? '阅读全文' : '展卷读全文';
   aria-labelledby="flagship-title"
   data-book={post.id}
   data-chapters={JSON.stringify(chapters.map(({slug, label}) => [slug, label]))}
-  data-begin-label={begin}
 >
   <div class="intro">
     <div class="metadata">
@@ -31,11 +29,11 @@ const begin = compact ? '阅读全文' : '展卷读全文';
       <span>约 {readingStats(post).minutes} 分钟</span>
       {post.data.draft && <span>草稿</span>}
     </div>
-    <Heading id="flagship-title"><a href={url}>{title}</a></Heading>
+    <Heading id="flagship-title"><a href={url} class:list={{ begin: compact }}>{title}</a></Heading>
     <p class="lead">{lead}</p>
   </div>
   <div class="actions">
-    <a class="begin" href={url}><span>{begin}</span><Arrow /></a>
+    {!compact && <a class="begin" href={url}>展卷读全文<Arrow /></a>}
     <a class="resume" hidden data-resume-post={compact ? post.id : undefined}
       data-sections={compact ? chapters.map(c => c.slug).join(' ') : undefined}></a>
     <button hidden type="button" aria-label="清除卷首阅读记录">清除记录</button>
@@ -54,17 +52,19 @@ const begin = compact ? '阅读全文' : '展卷读全文';
     const chapters = new Map<string, string>(JSON.parse(book.dataset.chapters!));
     const label = saved && chapters.get(saved);
     const resume = book.querySelector<HTMLAnchorElement>('.resume')!;
-    const begin = book.querySelector<HTMLAnchorElement>('.begin')!;
+    const headline = book.querySelector<HTMLAnchorElement>('#flagship-title a')!;
+    const begin = book.querySelector<HTMLAnchorElement>('.actions .begin');
     const clear = book.querySelector('button')!;
-    begin.querySelector('span')!.textContent = label ? '从头读' : book.dataset.beginLabel!;
+    // 有接读时，题名仍从篇首打开。
+    if (begin) begin.hidden = Boolean(label);
     resume.hidden = clear.hidden = !label;
     if (saved && label) {
-      resume.href = begin.href + '#' + encodeURIComponent(saved);
+      resume.href = headline.href + '#' + encodeURIComponent(saved);
       resume.textContent = '接着读 · ' + label;
       clear.onclick = () => {
         saveChapter(id, null);
         restoreBookmark();
-        begin.focus({ preventScroll: true });
+        (begin ?? headline).focus({ preventScroll: true });
       };
     } else {
       resume.removeAttribute('href');
@@ -108,10 +108,12 @@ const begin = compact ? '阅读全文' : '展卷读全文';
     align-items: center;
     gap: 10px;
     min-height: 44px;
-    color: var(--accent);
+    color: var(--lake);
     font: 600 1rem/1.55 var(--font-editorial);
     letter-spacing: .05em;
   }
+  .actions .resume:not([hidden]) { color: var(--accent); }
+  #flagship-title a:is(:hover,:focus-visible) { color: var(--lake); }
   button:not([hidden]) { color: var(--sub); background: none; border: none; cursor: pointer; font: var(--tool-font); }
   .actions :is(a,button):hover { text-decoration: underline; text-underline-offset: .25em; }
 
@@ -144,8 +146,7 @@ const begin = compact ? '阅读全文' : '展卷读全文';
   .post-row .lead { font-size: 1.0625rem; line-height: 1.7; letter-spacing: .015em; }
   .post-row .actions { margin: 0; max-width: 38%; justify-content: end; }
   .post-row .actions a, .post-row button { position: relative; font-weight: 500; font-size: .9375rem; }
-  .post-row .begin { letter-spacing: .06em; gap: 12px; }
-  .post-row .begin :global(svg) { width: 23px; }
+  .post-row .actions:has(.resume[hidden]) { display: none; }
   @media (max-width: 800px) {
     .post-row:has(.resume:not([hidden])) { display: block; }
     .post-row .actions { max-width: 100%; justify-content: start; }
@@ -162,9 +163,8 @@ const begin = compact ? '阅读全文' : '展卷读全文';
     .post-row { display: block; padding: 22px 0 19px; }
     .post-row .metadata { font-size: .75rem; letter-spacing: 0; }
     .post-row time { padding-left: 12px; }
-    h2 { font-size: 1.6875rem; margin: 12px 24px 9px 0; }
-    .post-row .lead { font-size: .9375rem; line-height: 1.8; margin-right: 20px; }
-    .post-row:not(:has(.resume:not([hidden]))) .begin { position: absolute; right: 0; top: 49px; }
-    .post-row:not(:has(.resume:not([hidden]))) .begin span { position: absolute; clip-path: inset(50%); }
+    h2 { font-size: 1.6875rem; margin: 12px 0 9px; }
+    .post-row .lead { font-size: .9375rem; line-height: 1.8; }
+    .post-row .actions { margin-top: 8px; }
   }
 </style>

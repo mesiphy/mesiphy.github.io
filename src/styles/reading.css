@@ -72,8 +72,7 @@ html:has(.post-reader) {
 .chapter-bookmark :is(a, button):hover { text-decoration: underline; }
 
 .post-meta a,
-.post-end a,
-.post-reader .adjacent a {
+.post-end a {
   color: var(--lake);
   text-decoration: none;
 }
@@ -151,14 +150,15 @@ html:has(.post-reader) {
 .post-end {
   --ornament-half: 47px;
   position: relative;
-  margin-top: 4rem;
+  margin-top: 3.75rem;
+  scroll-margin-top: 3.75rem;
   border-top: 1px solid var(--rule);
   /* 给水纹让出空隙，保留底下的纸纹。 */
   border-image: linear-gradient(to right,
     var(--rule) calc(50% - var(--ornament-half)),
     transparent 0 calc(50% + var(--ornament-half)),
     var(--rule) 0) 1;
-  padding-top: 24px;
+  padding-top: 20px;
 }
 
 .page-end {
@@ -172,65 +172,65 @@ html:has(.post-reader) {
   pointer-events: none;
 }
 
-.post-actions, .post-details {
+.post-end .adjacent { display: grid; }
+.post-end .adjacent a, .post-tags {
+  display: grid;
+  grid-template-columns: 4em minmax(0, 1fr);
+  column-gap: 8px;
+  align-items: baseline;
+  font: 1.125rem/1.75 var(--font-editorial);
+}
+.post-end .adjacent a { min-height: 46px; padding-block: 8px; color: var(--ink); }
+.neighbor-label, .post-tags > span { font: var(--tool-font); color: var(--sub); }
+.neighbor-title { font-weight: 500; text-wrap: pretty; }
+.neighbor-title span { display: inline-block; max-width: 100%; }
+.post-end .adjacent a:is(:hover,:focus-visible,:active) .neighbor-title {
+  color: var(--lake);
+  text-decoration: underline;
+  text-underline-offset: .25em;
+}
+.post-tags { margin-top: 5px; }
+.post-tags > div, .edition, .post-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 5px 16px;
+  gap: 0 18px;
 }
-
-.post-actions {
-  justify-content: space-between;
-  font: 500 .96rem/1.5 var(--font-sans);
+.post-tags a { display: inline-flex; align-items: center; min-height: 44px; font-size: .9375rem; }
+.edition {
+  margin-right: auto;
+  color: var(--sub);
+  font: var(--tool-font);
+  font-variant-numeric: tabular-nums;
 }
-
-.post-actions a, .post-actions button {
+.edition span + span::before { content: '·'; margin-right: 16px; }
+.post-actions { border-top: 1px solid var(--rule-soft); padding-top: 8px; margin-top: 8px; font: var(--tool-font); }
+.post-actions a { margin-right: auto; }
+.post-actions [data-copy-link] { min-width: 4em; justify-content: end; }
+.post-actions :is(a, button):not([hidden]) {
+  display: inline-flex;
+  align-items: center;
   min-height: 44px;
-  padding: 9px 0;
-}
-
-.post-actions button {
-  font: inherit;
-  cursor: pointer;
+  padding: 0;
   border: 0;
   background: none;
   color: var(--lake);
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
 }
-
-.post-details {
-  margin-top: 14px;
-  font-size: 0.88rem;
-  font-variant-numeric: tabular-nums;
-  color: var(--sub);
+.post-actions [data-notes-toggle]::after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border: solid currentColor;
+  border-width: 0 1px 1px 0;
+  margin: -3px 2px 0 9px;
+  transform: rotate(45deg);
 }
-
-.post-reader .adjacent {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 24px;
-  margin-top: 28px;
-  border-top: 1px solid var(--rule);
-  padding-top: 24px;
-  line-height: 1.65;
-}
-
-.post-reader .adjacent span {
-  display: block;
-  color: var(--sub);
-  font-size: 0.88rem;
-  margin-bottom: 5px;
-}
-
-.post-reader .adjacent-next {
-  grid-column: 2;
-  text-align: end;
-}
-
-.post-reader :is(.post-meta, .post-end, .adjacent, .prose) a:hover,
-.post-actions button:hover {
-  color: var(--accent);
-}
-
+.post-actions [aria-expanded='true']::after { transform: rotate(225deg); margin-top: 4px; }
+.post-reader :is(.post-meta, .prose) a:hover,
+.post-reader .post-end :is(.post-actions,.post-tags) :is(a,button):is(:hover,:focus-visible) { color: var(--accent); }
 
 @media (max-width: 1070px) {
   .post-reader .prose { font-size: 1.0625rem; }
@@ -240,6 +240,15 @@ html:has(.post-reader) {
   #main:has(.post-reader) { padding-block: 12px calc(44px + env(safe-area-inset-bottom)); }
   .post-reader .prose { padding-top: 24px; }
   .post-reader .prose h2 { font-size: 1.375rem; }
+  .post-end { margin-top: 3.5rem; padding-top: 20px; scroll-margin-top: 3.5rem; }
+  .post-actions { margin-top: 16px; }
+  .post-details { padding-block: 9px; }
+  .post-actions + .post-details { border-top: 1px solid var(--rule-soft); }
+  .post-end .adjacent { gap: 6px; }
+  .post-tags { display: block; margin-top: 0; }
+  .post-tags > span { display: none; }
+  .post-tags a { font: var(--tool-font); }
+  .post-end .adjacent a { grid-template-columns: 3.4em minmax(0, 1fr); font-size: 1.0625rem; line-height: 1.65; }
   /* 目录在篇首行内，进入正文后跟随到屏幕下方，预留高度防止锚点跳动。 */
   [data-reader-ready] .dock-slot { display: block; min-height: 61px; }
   .dock { display: flex; align-items: center; padding-block: 8px; border-bottom: 1px solid var(--rule); }
@@ -287,7 +296,6 @@ html:has(.post-reader) {
   .post-reader .prose { line-height: 1.94; letter-spacing: .01em; }
   .post-reader .prose h2 { font-size: 1.3125rem; letter-spacing: 0; }
   .post-reader .prose blockquote { padding: 0 .5em 0 1em; margin: 1.5em 0; }
-  .post-reader .adjacent { display: flex; flex-direction: column; }
 }
 @media print {
   .post-reader { display: block; max-width: none; }

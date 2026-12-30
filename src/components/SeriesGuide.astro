@@ -16,8 +16,6 @@ const labels: Record<string, string> = {
   'industrial-revolution-information': '信息',
 };
 const label = (post: Post) => labels[post.id] ?? post.data.title;
-const before = posts[index - 1];
-const after = posts[index + 1];
 // 系列排序包含总论。篇号遵循作者原题，避免把蒸汽篇误标为第二篇。
 const number = posts[index].data.title.match(/（([一二三四五六七八九十]+)）/)?.[1];
 const position = currentId === 'industrial-revolution-overview'
@@ -28,45 +26,40 @@ const position = currentId === 'industrial-revolution-overview'
 <nav id="series-guide" class="series-card" aria-label={`连载导览：${series}`}>
   <div class="series-head">
     <strong>{series}</strong>
-    <span>{position}</span>
+    <span>{index === posts.length - 1 ? '全系列完' : position}</span>
   </div>
   <ol>
-    {posts.map((item) => (
+    {posts.map((item, i) => (
       <li>
         {item.id === currentId ? (
           <span aria-current="page">{label(item)}</span>
         ) : (
-          <a href={postUrl(item)} title={item.data.title}>{label(item)}</a>
+          <a
+            href={postUrl(item)}
+            title={item.data.title}
+            rel={i === index - 1 ? 'prev' : i === index + 1 ? 'next' : undefined}
+            class:list={{ 'adjacent-prev': i === index - 1, 'adjacent-next': i === index + 1 }}
+          >{label(item)}</a>
         )}
       </li>
     ))}
   </ol>
-  <div class="series-nav">
-    {before && <a class="adjacent-prev" href={postUrl(before)}>← 上一篇 · {label(before)}</a>}
-    {after
-      ? <a class="adjacent-next" href={postUrl(after)}>下一篇 · {label(after)} →</a>
-      : <span>全系列完</span>}
-  </div>
 </nav>
 
 <style>
-  .series-card {
-    border-block: 1px solid var(--rule);
-    margin-top: 60px;
-    padding: 22px 0 12px;
-  }
-  .series-head, .series-nav {
+  .series-card { padding-top: 5px; }
+  .series-head {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
     flex-wrap: wrap;
     gap: 0 10px;
   }
-  .series-head strong { font: 600 1.3rem/1.42 var(--font-editorial); font-synthesis: none; }
-  .series-head span, .series-nav span { font-size: 0.88rem; color: var(--sub); font-variant-numeric: tabular-nums; }
+  .series-head strong { font: 600 1.2rem/1.42 var(--font-editorial); font-synthesis: none; }
+  .series-head span { font-size: 0.88rem; color: var(--sub); font-variant-numeric: tabular-nums; }
   ol {
     list-style: none;
-    margin: 24px 0 6px;
+    margin: 20px 0 0;
     padding: 0;
     display: flex;
     flex-wrap: wrap;
@@ -113,25 +106,7 @@ const position = currentId === 'industrial-revolution-overview'
     border-color: var(--ember);
     box-shadow: 0 0 0 3px var(--sheet);
   }
-  .series-nav {
-    border-top: 1px dashed var(--sheet-line);
-    padding-top: 8px;
-    margin-top: 14px;
-    align-items: center;
-    font: 500 0.9rem/1.5 var(--font-sans);
-  }
   a { color: var(--lake); text-decoration: none; }
   [aria-current], a:hover { color: var(--accent); }
-  .series-nav a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-  }
-  .series-nav > :last-child { margin-left: auto; }
-  @media (max-width: 700px) {
-    .series-card { padding: 16px 15px 9px; }
-    .series-head strong { font-size: 1.47rem; }
-    li { font-size: 1.06rem; }
-    .series-nav { font-size: 0.88rem; }
-  }
+  a:is(:hover,:focus-visible) { text-decoration: underline; text-underline-offset: .22em; }
 </style>

@@ -22,15 +22,17 @@ const { id } = Astro.props;
       <ul class="results"></ul>
       <div class="examples" data-examples hidden>
         <span>从这里开始</span>
-        {['工业革命', 'AI', '中庸', '道德经', 'LearnBranch'].map(term => <button type="button" data-term={term}>{term}</button>)}
+        {['工业革命', 'AI', '中庸'].map(term => <button type="button" data-term={term}>{term}</button>)}
       </div>
       <button type="button" data-more hidden>加载更多</button>
     </>
   )}
   <nav aria-label="其他浏览方式">
-    <a href="/archive/">按时间看文章</a>
-    <a href="/tags/">按标签查找</a>
-    <a href="/graph/">看星图</a>
+    <div data-alternatives>
+      <a href="/archive/">按时间看文章</a>
+      <a href="/tags/">按标签查找</a>
+      <a href="/graph/">看星图</a>
+    </div>
     {id !== 'search' && <a href="/search/">独立检索页</a>}
   </nav>
 </div>
@@ -82,8 +84,10 @@ const { id } = Astro.props;
     .controls svg { width: 18px; }
     input::placeholder { font-size: .875rem; }
     .examples:not([hidden]) { gap: 0 18px; }
-    .examples span { width: 100%; }
+    .examples span { white-space: nowrap; }
   }
-  nav { display: flex; flex-wrap: wrap; gap: 0 1.3rem; margin-top: .65rem; }
+  nav { display: flex; flex-wrap: wrap; gap: 0 1.3rem; }
+  [data-alternatives]:not([hidden]) { display: contents; }
+  nav:has([data-alternatives]:not([hidden])) { margin-top: .65rem; }
   nav a { display: inline-flex; align-items: center; font-size: .95rem; }
 </style>

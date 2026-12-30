@@ -36,6 +36,11 @@ const hasSeriesNav = Boolean(series && seriesPosts.length > 1);
 // 在构建时把示意图放到 Markdown 标记处，避免加载脚本后挤走章节锚点。
 const sections = (await Astro.slots.render('default')).split('<!--voltage-divider-->');
 
+const neighbors = [
+  { post: prev, rel: 'prev', label: '上一篇' },
+  { post: next, rel: 'next', label: '下一篇' },
+];
+
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site).toString();
 const socialImageUrl = new URL(ogImage ?? HOME.desktopImage, Astro.site).toString();
 const blogPostingJsonLd = {
@@ -123,13 +128,7 @@ const blogPostingJsonLd = {
         ))}
       </div>
 
-      {hasSeriesNav && (
-        <div data-pagefind-ignore>
-          <SeriesGuide posts={seriesPosts} currentId={post.id} />
-        </div>
-      )}
-
-      <aside class="post-end" aria-label="文末信息" data-pagefind-ignore>
+      <aside class="post-end" id="post-end" aria-label="文末信息" data-pagefind-ignore>
         <svg class="page-end" aria-hidden="true" focusable="false" viewBox="0 0 74 24">
           <g fill="var(--water)">
             <path opacity=".48" d="M14 7.8Q24 6 41 7.3L53 7.9Q34 8.9 14 7.8Z" />
@@ -138,33 +137,38 @@ const blogPostingJsonLd = {
           </g>
           <path d="M27 11.7L43 11L49 12L32 12.9ZM17 15.6L25 15.1L28 16L19 16.7ZM33 19L40 18.4L44 19.3Z" fill="var(--reflection)" />
         </svg>
-        <div class="post-actions">
-          <a href="/posts/">← 全部文章</a>
-          <button type="button" data-copy-link aria-live="polite" hidden>复制本文链接</button>
-          <a href="/graph/">思想星图 →</a>
+        {hasSeriesNav ? (
+          <SeriesGuide posts={seriesPosts} currentId={post.id} />
+        ) : (prev || next) && (
+          <nav class="adjacent" aria-label="同栏上下篇">
+            {neighbors.map(({ post: neighbor, rel, label }) => neighbor && (
+              <a class={`adjacent-${rel}`} href={postUrl(neighbor)} rel={rel}>
+                <span class="neighbor-label">{label}</span>
+                <span class="neighbor-title">{neighbor.data.title.split(/(?<=：|——)/u).map(part => <span>{part}</span>)}</span>
+              </a>
+            ))}
+          </nav>
+        )}
+        <div class="post-details" id="post-details">
+          {tags.length > 0 && (
+            <nav class="post-tags" aria-label="同主题文章">
+              <span>同主题</span>
+              <div>{tags.map(tag => <a href={`/tags/${encodeURIComponent(tag)}/`}>{tag}</a>)}</div>
+            </nav>
+          )}
         </div>
-        <div class="post-details">
-          {tags.map((tag) => <a href={`/tags/${encodeURIComponent(tag)}/`}>#{tag}</a>)}
-          <span>{wordsLabel}</span>
-          {updated && <span>修订于 <time datetime={isoDate(updated)}>{formatDate(updated)}</time></span>}
+        <div class="post-actions">
+          <a href="/posts/">全部文章</a>
+          <button type="button" hidden data-notes-toggle aria-controls="post-details" aria-expanded="false">
+            {tags.length ? (updated ? '标签与修订' : '文章标签') : '本文信息'}
+          </button>
+          <div class="edition">
+            <span>{wordsLabel}</span>
+            {updated && <span>修订于 <time datetime={isoDate(updated)}>{formatDate(updated)}</time></span>}
+          </div>
+          <button type="button" data-copy-link aria-live="polite" hidden>复制链接</button>
         </div>
       </aside>
-      {!hasSeriesNav && (prev || next) && (
-        <nav class="adjacent" aria-label="同栏上下篇" data-pagefind-ignore>
-          {prev && (
-            <a href={postUrl(prev)} class="adjacent-prev">
-              <span>← 上一篇</span>
-              {prev.data.title}
-            </a>
-          )}
-          {next && (
-            <a href={postUrl(next)} class="adjacent-next">
-              <span>下一篇 →</span>
-              {next.data.title}
-            </a>
-          )}
-        </nav>
-      )}
     </article>
 
     {chapters.length > 0 && <TableOfContents {chapters} />}
@@ -177,7 +181,45 @@ const blogPostingJsonLd = {
     const copyLink = document.querySelector<HTMLButtonElement>('.post-reader [data-copy-link]');
     if (!copyLink) return;
 
+    const tools = copyLink.parentElement!;
+    const details = document.getElementById('post-details')!;
+    const toggle = tools.querySelector<HTMLButtonElement>('[data-notes-toggle]')!;
+    const edition = tools.querySelector<HTMLElement>('.edition')!;
+    const narrow = matchMedia('(max-width: 800px)');
+    const setOpen = (open: boolean) => {
+      details.hidden = !open;
+      toggle.setAttribute('aria-expanded', String(open));
+    };
+    const layout = () => {
+      const active = document.activeElement;
+      const inDetails = active instanceof HTMLElement && details.contains(active);
+      if (narrow.matches) {
+        tools.after(details);
+        details.append(edition);
+      } else {
+        if (document.activeElement === toggle) copyLink.focus({ preventScroll: true });
+        if (tools.previousElementSibling !== details) tools.before(details);
+        if (edition.parentElement !== tools) copyLink.before(edition);
+      }
+      toggle.hidden = !narrow.matches;
+      setOpen(!narrow.matches || inDetails);
+      if (inDetails) active.focus({ preventScroll: true });
+    };
+    toggle.onclick = () => {
+      setOpen(details.hasAttribute('hidden'));
+      if (!details.hidden) details.scrollIntoView({ block: 'nearest' });
+    };
+    tools.parentElement!.onkeydown = event => {
+      if (event.key === 'Escape' && narrow.matches && !details.hidden) {
+        setOpen(false);
+        toggle.focus({ preventScroll: true });
+      }
+    };
     copyLink.hidden = false;
+    layout();
+    narrow.addEventListener('change', layout);
+    document.addEventListener('astro:before-swap', () => narrow.removeEventListener('change', layout), { once: true });
+
     copyLink.onclick = async () => {
       try {
         await navigator.clipboard.writeText(location.origin + location.pathname);
@@ -185,7 +227,7 @@ const blogPostingJsonLd = {
       } catch {
         copyLink.textContent = '复制失败';
       }
-      setTimeout(() => (copyLink.textContent = '复制本文链接'), 1800);
+      setTimeout(() => (copyLink.textContent = '复制链接'), 1800);
     };
 
     for (const pre of document.querySelectorAll<HTMLPreElement>('.article .prose pre')) {

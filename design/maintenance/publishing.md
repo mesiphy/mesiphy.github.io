@@ -19,7 +19,7 @@
 | 我要改哪里 | 实际文字来源 | 如何验收 |
 | --- | --- | --- |
 | 文章页和分享摘要 | `description` → [BaseHead](../../src/components/BaseHead.astro) 的页面描述和 `og:description`、[PostLayout](../../src/layouts/PostLayout.astro) 的 BlogPosting | 查构建后 HTML。题名用 `title`，首次日期与修订日分开。首页分享描述沿用站点简介 |
-| 卷首导语 | [Featured](../../src/components/home/Featured.astro) 先取 `FEATURED_LEADS[id][0]`，否则取 `cardLead` 或 `description` 的首行 | 对照首页和有象第一页。只改文章摘要时，单独配置的导语不会自动重写 |
+| 卷首导语 | [Featured](../../src/components/home/Featured.astro) 先取 `FEATURED_LEADS[id][0]`，否则取 `cardLead` 或 `description` 的首行 | 首页用「展卷读全文」作初读入口，有象第一页由题名直接进入。两处的原题、地址和导语应一致。只改文章摘要时，单独配置的导语不会自动重写 |
 | 推荐行 | 常显栏目、原题与发布日期。链接 `title` 首选 `cardLead`，否则取 `description` | 桌面悬停或检查链接属性。触屏没有常驻提示，不能依赖悬停才能理解题名 |
 | 三脉近作 | `cardTitle` 或原题，`cardLead` 或摘要 | 一并核对题名、导读、日期与跳转地址。导读可以和摘要互补，避免两段机械复读 |
 | 列表、图谱与检索 | [普通行](../../src/components/PostCard.astro)用原题，图谱可用短题。[检索](../../src/lib/search.ts)用 Pagefind 命中摘录 | 列表和搜索无需逐字显示摘要。分别用新题及正文中的辨识性短语检索，复查章节落点 |

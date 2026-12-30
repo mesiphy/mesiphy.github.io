@@ -16,7 +16,7 @@
 
 ## 在线体验
 
-[LearnBranch 网页体验](../../public/projects/learnbranch/prototype/index.html) 沿用原地址，独立于主站布局。预览和详情从 `views[].label` 取名，从 `views[].scene` 取入口。进入体验页使用完整页面导航。切换场景后核对预览弹窗和详情页的链接是否都指向相同场景。
+[LearnBranch 网页体验](../../public/projects/learnbranch/prototype/index.html) 沿用原地址，独立于主站布局。首页可直达画布，有物页的预览和详情从 `views[].label` 取名，从 `views[].scene` 取入口。进入体验页使用完整页面导航。切换场景后核对预览弹窗和详情页的链接是否都指向相同场景。
 
 | 入口 | 路径或片段 |
 | --- | --- |

@@ -114,6 +114,7 @@ export function attachSearch(box: HTMLElement, signal: AbortSignal) {
   const clear = box.querySelector<HTMLButtonElement>('[data-clear]')!;
   const more = box.querySelector<HTMLButtonElement>('[data-more]')!;
   const examples = box.querySelector<HTMLElement>('[data-examples]')!;
+  const alternatives = box.querySelector<HTMLElement>('[data-alternatives]')!;
   const pageSize = 6;
   // 独立页随当前历史记录恢复，搜索词不写入网址。弹层由 Astro 保留原有输入。
   const standalone = box.id === 'search';
@@ -129,6 +130,7 @@ export function attachSearch(box: HTMLElement, signal: AbortSignal) {
     const stale = () => signal.aborted || revision !== version || input.value.trim() !== term;
     clear.hidden = !input.value;
     examples.hidden = Boolean(term);
+    alternatives.hidden = true;
     retry.hidden = true;
     more.hidden = true;
     if (!append) list.replaceChildren();
@@ -163,6 +165,7 @@ export function attachSearch(box: HTMLElement, signal: AbortSignal) {
         }
         if (append) rows[0]?.querySelector('a')?.focus();
         more.hidden = list.childElementCount >= results.length;
+        alternatives.hidden = results.length > 0;
         status.textContent = results.length ? `找到 ${results.length} 条结果` : '没有找到结果。可以缩短词句，或用空格分开关键词。';
       } catch {
         if (stale()) return;
@@ -173,6 +176,7 @@ export function attachSearch(box: HTMLElement, signal: AbortSignal) {
           void pending.then((index) => index.destroy()).catch(() => {});
         }
         status.textContent = '检索加载失败，请检查网络后重试。';
+        alternatives.hidden = false;
         retry.hidden = false;
       }
     }, delay);
