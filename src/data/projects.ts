@@ -21,42 +21,48 @@ export interface ProjectSummary {
   action: { label: string; href: string };
 }
 
-const workspace = '/projects/learnbranch/workspace.jpg';
-const workspaceAlt = 'LearnBranch 的三栏工作区，左侧会话管理，中间阅读审核，右侧分支图谱';
+const branchCover = '/projects/learnbranch/dsh-cover.webp';
+const canvasAlt = 'LearnBranch 知识画布上有七个节点，围绕「心算为什么怕打断」展开。紫色虚线旁标着「纸上也要留住下一步」';
 
 export const learnBranch: ProjectSummary = {
   slug: 'learnbranch',
   href: '/projects/learnbranch/',
   name: 'LearnBranch',
-  tagline: '从同一个问题分头追问，读完再决定哪些回答值得存进笔记。',
-  platform: 'Windows 11 x64',
-  status: '0.1 开发版',
-  coverLight: workspace,
-  coverDark: workspace,
-  coverAlt: workspaceAlt,
-  previewLabel: '看三步操作',
-  previewNote: '浏览器原型使用演示数据',
+  tagline: '从同一句回答分头追问，在画布上连起相关的想法，对照原话写笔记。',
+  platform: 'DeepSeek Harness 插件',
+  status: '桌面端与 Web',
+  coverLight: branchCover,
+  coverDark: branchCover,
+  coverAlt: canvasAlt,
+  previewLabel: '看四个场景',
+  previewNote: 'DSH 桌面端截图 · 演示数据',
   views: [
     {
-      label: '工作区',
-      src: workspace,
-      alt: workspaceAlt,
-      caption: '先读中间的回答。左边可以切换会话，右边保留这个问题引出的各条分支。',
+      label: '知识画布',
+      src: '/projects/learnbranch/dsh-canvas.webp',
+      alt: canvasAlt,
+      caption: '实线记录追问的来路。紫色虚线连起不同分支，旁边可以写下关联的理由。',
     },
     {
-      label: '追问',
-      src: '/projects/learnbranch/create-branch.jpg',
-      alt: '从当前节点创建分支的短标题与完整问题输入框',
-      caption: '从当前节点分出一个问题。短标题留给图谱，完整问题写在下面。',
+      label: '分支追问',
+      src: '/projects/learnbranch/dsh-branch.webp',
+      alt: '选中「只写 270 够吗」后，右栏打开这条分支的对话，输入框里正在追问写代码时的例子',
+      caption: '从心算问到读书，再问到写代码。点开一张卡片，就能在右侧接着聊，也可以从这里另开分支。',
     },
     {
-      label: '审核',
-      src: '/projects/learnbranch/markdown-review.jpg',
-      alt: 'LearnBranch 节点的 Markdown 编辑与预览界面',
-      caption: '审核 AI 起草的内容，修改后预览 Markdown，再决定是否同步到 Obsidian。',
+      label: '知识笔记',
+      src: '/projects/learnbranch/dsh-notes.webp',
+      alt: '左侧选择学习节点，中间选中一段原始回答，右侧笔记记下没有算完的式子 270 + 27 × 4',
+      caption: '在原始对话里选中一句，点「引用选区」。右边留给自己的理解，写好再确认入库。',
+    },
+    {
+      label: '增量更新',
+      src: '/projects/learnbranch/dsh-update.webp',
+      alt: '只看入库后新增的一轮对话，右侧两条提炼建议中只勾选了读书的例子，下方保留原稿',
+      caption: '笔记入库以后又聊了一轮。只看新增的问答，勾选值得补上的那段，原稿还在下面。',
     },
   ],
-  action: { label: '体验网页原型', href: '/projects/learnbranch/prototype/' },
+  action: { label: 'GitHub 源码', href: 'https://github.com/mesiphy/branchlearning-dsh' },
 };
 
 export const effiPanel: ProjectSummary = {

@@ -9,7 +9,6 @@ const views = branch ? project.views : [
   { src: project.coverLight, label: '工作面板', alt: project.coverAlt, caption: '按 Alt + Space 唤出面板，按键直达。' },
   ...project.views,
 ];
-const labels = branch ? ['工作区', '分支追问', '审核笔记'] : [];
 const index = (n: number) => String(n).padStart(2, '0');
 ---
 
@@ -23,13 +22,13 @@ const index = (n: number) => String(n).padStart(2, '0');
     <div class="views" role="group" aria-label="产品界面" data-pagefind-ignore hidden>
       {views.map((view,i) => (
         <button type="button" data-view={i} aria-pressed={i === 0 ? 'true' : 'false'} aria-controls={`shot-${i}`}>
-          <i>{index(i + 1)}</i>{labels[i] ?? view.label}
+          <i>{index(i + 1)}</i>{view.label}
         </button>
       ))}
     </div>
     <nav aria-label="产品链接">
       {branch && <a href={project.action.href} data-astro-reload>{project.action.label} <Arrow external /></a>}
-      <a href="#details">完整产品说明 <Arrow /></a>
+      <a href={branch ? '#install' : '#details'}>{branch ? '安装与使用' : '完整产品说明'} <Arrow /></a>
     </nav>
   </div>
   <div class="slides" aria-live="polite">

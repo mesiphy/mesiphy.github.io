@@ -3,205 +3,215 @@ import ProjectLayout from '../../layouts/ProjectLayout.astro';
 import { SITE_URL } from '../../consts';
 import { learnBranch } from '../../data/projects';
 
-const title = 'LearnBranch：AI 产品工程案例';
-const description =
-  '从真实学习痛点出发，由 ChatGPT 与 Codex 协作完成，并经过人工验收的 LearnBranch 产品工程案例。';
+const title = 'LearnBranch · DeepSeek Harness 分支学习插件';
+const description = '在 DeepSeek Harness 里从一条回答分出几路追问。用知识画布标出它们的联系，对照原始对话写笔记，把审校过的内容存为 Markdown，也能导出到 Obsidian Canvas。';
 const image = learnBranch.coverLight;
-
-const repository = 'https://github.com/mesiphy/graphlearning';
-const documents = `${repository}/tree/main/docs/case-study`;
-
+const repository = learnBranch.action.href;
+const version = '0.1.0';
+const saveEssay = '/posts/agent-coding-early-vs-maintenance/#如果连这个例外也是-ai-想到的';
 const structuredData = {
   '@context': 'https://schema.org',
   '@type': 'SoftwareApplication',
-  name: 'LearnBranch',
+  name: learnBranch.name,
   description,
   url: new URL(learnBranch.href, SITE_URL).href,
   image: new URL(image, SITE_URL).href,
   applicationCategory: 'EducationalApplication',
-  operatingSystem: learnBranch.platform,
-  softwareVersion: learnBranch.status,
+  softwareRequirements: 'DeepSeek Harness (DSH) 0.3.0-rc.4',
+  softwareVersion: version,
   codeRepository: repository,
-  author: {
-    '@type': 'Person',
-    name: 'mesiphy',
-    url: `${SITE_URL}/about/`,
-  },
+  license: `${repository}/blob/main/LICENSE`,
+  author: { '@type': 'Person', name: 'mesiphy', url: `${SITE_URL}/about/` },
 };
-
-const gallery = [
-  { src: '/projects/learnbranch/chatgpt-sketch.webp', width: 1536, height: 1024, alt: 'LearnBranch 早期草图，图谱占据中央工作区', caption: '早期草图：图谱占满主画面' },
-  { src: learnBranch.views[1].src, width: 1282, height: 832, alt: '从当前节点创建分支的短标题与完整问题输入框', caption: '从任意节点发起分支，拆分短标题与完整提示词' },
-  { src: learnBranch.views[2].src, width: 1282, height: 832, alt: 'LearnBranch 节点的 Markdown 编辑与预览界面', caption: 'AI 草稿编辑、实时预览与一键同步 Obsidian' },
-];
-const workspaceCaption = '三栏工作区：左列会话管理，中列阅读与审核，右列分支学习图谱';
 ---
 
 <ProjectLayout project={learnBranch} {title} {description} {image}>
   <script is:inline type="application/ld+json" set:html={JSON.stringify(structuredData)} />
 
-  <div class="facts">
-    <ul class="project-meta">
-      <li>我的角色：产品定义 · AI 协作编排 · 人工验收</li>
-      <li>桌面版仅支持 {learnBranch.platform}</li>
-      <li>{learnBranch.status} · 尚未开展真实用户 Alpha 测试</li>
-    </ul>
-    <div class="hero-actions">
-      <a href={repository}>GitHub 源码</a>
-      <a href="#archive">PRD 与文档档案 ↓</a>
+  <aside class="facts" aria-label="版本与截图说明">
+    <span>v{version}　·　MIT 开源</span>
+    <span>DSH 桌面端截图　·　演示数据　·　点击放大</span>
+  </aside>
+
+  <section class="case-section story" aria-labelledby="example-title">
+    <div>
+      <h2 id="example-title">只写下 270，<span>回来还能接着算吗？</span></h2>
+      <p>试着在心里算 27 × 14。先算 27 × 10，得 270。这时有人叫你，等你回过头来，270 还记得，接下来该算什么却忘了。</p>
+      <p>这里有两个问题。一个是「刚才脑子里在忙什么」，另一个是「写在纸上会不会好一点」。在 LearnBranch 里，可以从同一句回答出发，分两路问下去。</p>
+      <p>一边问到「怎样记住下一步」，另一边问到「只写 270 够吗」。我把这两张卡片连起来，在虚线上写下一句「纸上也要留住下一步」。</p>
     </div>
-  </div>
-
-  <section class="case-section product-story" aria-label="问题与产品判断">
-    <section>
-      <h2>从线性对话到分支学习树</h2>
-      <p class="problem">在传统线性聊天里，一次深入追问就会淹没其他岔路，还不断累积无关上下文。LearnBranch 让每一次追问都成为可回溯、有边界的独立节点。</p>
-      <div class="comparison">
-        <div>
-          <h3>线性对话</h3>
-          <ol class="chat-stream">
-            <li>起始问题</li><li>回答同时出现 A / B / C</li><li>继续追问 A</li><li>再寻找 B 的来源</li>
-          </ol>
-        </div>
-        <div>
-          <h3>分支学习树</h3>
-          <svg class="mini-tree" viewBox="0 0 420 210" role="img" aria-label="从一个根问题向多个方向展开的学习树">
-            <g class="tree-lines">
-              <path d="M210 34 L120 94 M210 34 L210 94 M210 34 L300 94" />
-              <path d="M120 94 L76 166 M120 94 L150 166 M300 94 L266 166 M300 94 L344 166" />
-            </g>
-            <g class="tree-nodes">
-              <circle cx="210" cy="34" r="17" class="node-root" />
-              <circle cx="120" cy="94" r="14" />
-              <circle cx="210" cy="94" r="14" />
-              <circle cx="300" cy="94" r="14" class="node-warm" />
-              <circle cx="76" cy="166" r="11" />
-              <circle cx="150" cy="166" r="11" />
-              <circle cx="266" cy="166" r="11" class="node-warm" />
-              <circle cx="344" cy="166" r="11" />
-            </g>
-          </svg>
-        </div>
-      </div>
-    </section>
-
-    <section>
-      <h2>三个核心产品决策</h2>
-      <div class="decision-grid">
-        <div>
-          <h3>只继承祖先链上下文</h3>
-          <p>新建分支时仅向模型组装从根节点到当前父节点的路径提示词，物理隔绝兄弟分支的概念噪音；当需要跨分支综合对比时，再通过会话级“整理整览”按已审阅节点显式汇聚。</p>
-        </div>
-        <div>
-          <h3>AI 草稿先经人工审核再入库</h3>
-          <p>AI 回复默认驻留在 SQLite 草稿态，唯有经过用户删改或确认后才落盘写入本地 Markdown 与 Obsidian Canvas，防止未经消化的模型幻觉直接污染个人长期知识库。</p>
-        </div>
-        <div>
-          <h3>从“图谱主导”转向“阅读优先”</h3>
-          <p>早期白板草图把节点图谱放中央，导致深度长文被挤压成逼仄侧栏；重构后将沉浸阅读与审核置于中央主工作区，图谱退居右栏承担低干扰的空间定位与快速跳转。</p>
-        </div>
-      </div>
-    </section>
-
-    <section>
-      <h2>关键界面与演进</h2>
-      <div class="gallery">
-        {gallery.map((shot, index) => (
-          <figure>
-            <a class="shot-trigger" href={shot.src} data-lightbox data-lightbox-caption={shot.caption}>
-              <img src={shot.src} width={shot.width} height={shot.height} alt={shot.alt} loading="lazy" />
-            </a>
-            <figcaption>
-              {shot.caption}
-              {index === 0 && <a class="shot-link" href={image} data-lightbox data-lightbox-alt={workspaceCaption} data-lightbox-caption="成品转向：阅读居中，图谱导航">→ 成品转向：阅读居中，图谱导航</a>}
-            </figcaption>
-          </figure>
-        ))}
-      </div>
-    </section>
-
-    <section>
-      <h2>AI 协作与复盘</h2>
-      <ol class="workflow">
-        <li>ChatGPT 讨论与草图</li><li>Codex 编码与测试</li><li>人工真机验收与取舍</li>
-      </ol>
-      <blockquote>AI 让我独自跨越了产品、前端、Rust 与桌面分发，但也把成败高度集中到两件事上：上下文质量，以及人工验收的诚实度。</blockquote>
-    </section>
+    <figure class="example-note">
+      <figcaption>示例笔记　/　只写 270 够吗</figcaption>
+      <p class="equation">270 <span>+ 27 × 4</span></p>
+      <p>多写半行，回来就能接着算。</p>
+      <p>读书也一样。书签告诉我读到了哪一页。可我读到这里时，心里正追问什么？下次合书前，把那个问题也写在书签上。</p>
+    </figure>
   </section>
 
-  <section class="case-section" id="archive" aria-labelledby="archive-title">
-    <h2 id="archive-title">PRD 与文档档案</h2>
-    <details class="case-drawer">
-      <summary>M1–M3 验收证据、当前边界与完整文档</summary>
-      <table aria-label="LearnBranch 验收证据">
-        <thead><tr><th scope="col">关口</th><th scope="col">已验证</th><th scope="col">证据</th></tr></thead>
-        <tbody>
-          <tr><td>产品基线</td><td>图谱方向、字体、标签与图例改进</td><td><a href={`${repository}/commit/8fc09d71c726c5dd300bd9e5d50759288424da86`}>提交 8fc09d7</a></td></tr>
-          <tr><td>自动门禁</td><td>前端、Rust、格式、类型、构建与安全检查</td><td><a href={`${documents}/07-development-validation.md`}>2026-08-25 记录</a></td></tr>
-          <tr><td>M1</td><td>真实问答、草稿审核、失败恢复与整理来源</td><td><a href={`${repository}/blob/main/docs/m1-native-acceptance-2026-08-18.md`}>原生闭环验收</a></td></tr>
-          <tr><td>M2</td><td>Markdown、Canvas、旧数据导入与 Obsidian 打开</td><td><a href={`${repository}/blob/main/docs/m2-data-obsidian-acceptance-2026-08-18.md`}>数据互操作验收</a></td></tr>
-          <tr><td>M3</td><td>安装、升级阻断、卸载重装与数据保留</td><td><a href={`${repository}/blob/main/docs/m3-windows-distribution-acceptance-2026-08-19.md`}>Windows 分发验收</a></td></tr>
-        </tbody>
-      </table>
-      <div class="archive-shots">
-        <a class="shot-link" href="/projects/learnbranch/html-prototype.png" data-lightbox data-lightbox-caption="转向阅读优先的 S1–S6 交互原型">
-          <img src="/projects/learnbranch/html-prototype.png" width="1440" height="900" loading="lazy" alt="S1–S6 交互原型中的三栏节点详情" />S1–S6 原型
-        </a>
-        <a class="shot-link" href="/projects/learnbranch/graph-legend.jpg" data-lightbox data-lightbox-caption="产品基线：图谱方向、节点标签与状态图例">
-          <img src="/projects/learnbranch/graph-legend.jpg" width="1282" height="832" loading="lazy" alt="图谱中的方向箭头、节点标签与状态图例" />图谱与图例
-        </a>
+  <section class="case-section split" aria-labelledby="design-title">
+    <h2 id="design-title">为什么把画布放回中间</h2>
+    <div class="prose-block">
+      <p>初版把图谱收在右栏，给长回答让出地方。这样读一段长文很舒服，想比较两条分支时，却得在一张小图里找它们各自的来路。</p>
+      <p>这次我把 LearnBranch 做成了 DeepSeek Harness（DSH）插件。看全局时，画布铺开，点一张卡片就能在右边接着聊。要细读，切到「探索对话」。分支各自保留会话，补一条关联线也不会把两段对话混在一起。</p>
+      <p>写笔记时我还想看见原话。于是「知识笔记」里，左边选问题，中间查原始对话，右边写自己的理解。选一段就能引用，写到一半离开也会保存草稿。</p>
+      <p>后来又有了新想法，可以只提炼新增的几轮问答。逐条勾选，和原稿对比，再决定合并哪些。点「确认入库」，才把这份笔记写入知识库。</p>
+      <blockquote cite={saveEssay}>
+        几个月后翻到一页笔记，我希望能够分辨，哪几段话我读过，愿意暂时认下来，哪几段只是模型说给我听过。
+        <cite><a href={saveEssay}>《当编码速度超越理解速度》</a></cite>
+      </blockquote>
+    </div>
+  </section>
+
+  <section class="case-section split" id="install" aria-labelledby="install-title">
+    <div>
+      <h2 id="install-title">安装与使用</h2>
+      <p class="aside-note">适用于 DSH 桌面端与 Web 端<br />验证版本　DSH 0.3.0-rc.4</p>
+    </div>
+    <div class="prose-block">
+      <p>先安装 Git、Node.js 和 DSH 命令行工具，在 DSH 中配置好模型。以下命令将插件装入 Web 配置档。</p>
+      <div class="terminal">
+        <div class="terminal-bar">
+          <span>终端　/　Web 配置档</span>
+          <button type="button" data-copy-install hidden aria-live="polite">复制命令</button>
+        </div>
+        <pre aria-label="安装 LearnBranch 到 DSH Web 配置档"><code id="install-commands">git clone {repository.slice(0, repository.lastIndexOf('/') + 1)}<span>{repository.split('/').at(-1)}.git</span>{`
+cd branchlearning-dsh
+npm ci
+dsh plugin --profile web add "$PWD"
+dsh --profile web`}</code></pre>
       </div>
-      <h3>当前边界</h3>
-      <ul class="boundaries">
-        <li>未做真实用户 Alpha</li><li>未验 30–50 节点长程使用</li><li>仅 Windows 11 x64</li><li>仓库 <code>UNLICENSED</code></li>
-      </ul>
-      <h3>完整产品文档</h3>
-      <nav class="doc-links" aria-label="完整产品文档">
-        <a href={documents}>案例文档全集（PRD / 竞品 / UML）</a>
-        <a href={`${documents}/07-development-validation.md`}>开发与验证记录（GitHub）</a>
-        <a href={repository}>源码仓库（GitHub）</a>
+      <p>打开 DSH 侧栏的 LearnBranch，写下第一个问题。已有对话也能作起点，在回答下方点「分叉到 LearnBranch」，或选中一句话单独追问。</p>
+      <details class="case-drawer">
+        <summary>哪些内容留在本地，哪些会发给模型？</summary>
+        <p>「记入笔记」「引用选区」和「取最新回答」都在本地完成。草稿保存在插件私有目录，确认入库后生成 Markdown 文件，还能导出 Obsidian Canvas。</p>
+        <p>对话、自动命名、AI 提炼和会话整理会使用 DSH 配置的模型。使用远程服务时，相应内容会发给服务商。新分支会继承分叉点之前的会话上下文，界面折叠只影响显示。</p>
+        <p>外部文件有修改时，可以先查看正文和属性差异。覆盖会重新生成属性，想保留在 Obsidian 里另加的标签，可以另存为新文件。</p>
+      </details>
+      <nav class="references" id="archive" aria-labelledby="archive-title">
+        <h3 id="archive-title">源码、文档与初版</h3>
+        <a href={`${repository}#readme`}>安装与配置说明 ↗</a>
+        <a href={`${repository}/blob/main/docs/design.md`}>架构设计 ↗</a>
+        <a href={`${repository}/tree/main/tests`}>测试用例 ↗</a>
+        <a href="/projects/learnbranch/prototype/" data-astro-reload>回看初版交互原型 →</a>
       </nav>
-    </details>
+    </div>
   </section>
 </ProjectLayout>
 
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const button = document.querySelector<HTMLButtonElement>('[data-copy-install]');
+    if (!button || !navigator.clipboard?.writeText) return;
+    const commands = document.getElementById('install-commands')!;
+    button.hidden = false;
+    button.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(commands.textContent);
+        button.textContent = '已复制';
+      } catch {
+        window.getSelection()?.selectAllChildren(commands);
+        button.textContent = '已选中，请手动复制';
+      }
+    };
+  });
+</script>
+
 <style>
-  .product-story > section + section { margin-top: clamp(2rem, 4.5vw, 3.5rem); }
-  .problem { max-width: var(--measure); color: var(--ink-soft); }
-  .comparison {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    border: 1px solid var(--rule);
-    border-radius: var(--radius-md);
-    background: var(--bg-elevated);
+  .facts {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px 24px;
+    color: var(--sub);
+    font: var(--tool-font);
   }
-  .comparison > div { padding: clamp(.8rem, 2vw, 1.5rem); }
-  .comparison > div + div { border-inline-start: 1px solid var(--rule); }
-  .comparison h3 { margin-bottom: .8rem; color: var(--accent-cool); font: 600 .92rem/1.5 var(--font-ui); }
-  .chat-stream { display: grid; gap: .3rem; margin: 0; padding: 0; list-style: none; }
-  .chat-stream li { padding: .23rem .65rem; border-inline-start: 2px solid var(--accent); background: var(--bg-subtle); font: .8rem/1.5 var(--font-ui); }
-  .mini-tree { display: block; width: 100%; height: 7.4rem; }
-  .tree-lines { fill: none; stroke: var(--ink); stroke-width: 2; }
-  .tree-nodes { fill: var(--bg-elevated); stroke: var(--accent-cool); stroke-width: 3; }
-  .node-root { fill: var(--accent-cool); }
-  .node-warm { fill: var(--accent); stroke: var(--accent); }
-  .decision-grid, .gallery, .doc-links { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .gallery, .doc-links { display: grid; gap: .85rem; }
-  .gallery .shot-link { display: block; }
-  .workflow, .boundaries { display: flex; flex-wrap: wrap; gap: .5rem 1rem; padding: 0; list-style: none; color: var(--ink-soft); font: .85rem/1.7 var(--font-ui); }
-  .workflow li:not(:last-child)::after { margin-inline-start: 1rem; content: '→'; color: var(--accent); }
-  blockquote { max-width: 40em; margin: 0; padding-inline: 1.25em; border-left: 2px solid var(--accent); }
-  .archive-shots { display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; margin-bottom: 1.4rem; }
-  .archive-shots a { display: inline-flex; align-items: center; gap: .5rem; }
-  .archive-shots img { display: block; width: 5rem; height: auto; border: 1px solid var(--rule); border-radius: var(--radius-sm); }
-  .boundaries { margin-block: .6rem 1.4rem; }
-  .boundaries li { padding-inline-start: .6rem; border-inline-start: 2px solid var(--rule); }
-  .doc-links { margin-block: .8rem 1.2rem; }
-  .doc-links a { display: flex; justify-content: space-between; align-items: center; gap: .5rem; padding: .65rem .8rem; border: 1px solid var(--rule); border-radius: var(--radius-sm); background: var(--bg-elevated); font: .85rem/1.6 var(--font-ui); text-decoration: none; }
-  .doc-links a::after { content: '→'; color: var(--accent); }
-  @media (max-width: 46rem) {
-    .comparison, .decision-grid, .gallery { grid-template-columns: 1fr; }
-    .comparison > div + div { border-inline-start: 0; border-block-start: 1px solid var(--rule); }
-    .doc-links { grid-template-columns: 1fr; }
+  .story, .split {
+    display: grid;
+    align-items: start;
+    gap: 24px 7%;
+    scroll-margin-top: 5rem;
+  }
+  .story { grid-template-columns: 1.25fr 1fr; }
+  .split { grid-template-columns: minmax(15rem, 1fr) minmax(0, 2.12fr); }
+  .story > div, .prose-block { min-width: 0; }
+  #example-title span, #install-commands span { display: inline-block; }
+  p { margin: 0; color: var(--mid); font-size: 1.04rem; line-height: 1.98; }
+  p + p, p + details { margin-top: .95em; }
+  .example-note {
+    border-block: 1px solid var(--strong-rule);
+    padding: 1rem 0 1.2rem;
+    margin-top: .4rem;
+  }
+  .example-note figcaption, .aside-note { color: var(--sub); font: var(--tool-font); margin: 0; }
+  .example-note p { font: 1.13rem/1.85 var(--font-hand); }
+  .example-note .equation {
+    margin-block: .45em;
+    font: italic 400 clamp(2rem, 4.5vw, 3.25rem)/1.3 var(--font-editorial);
+    font-variant-numeric: lining-nums;
+    color: var(--ink);
+  }
+  .equation span { color: var(--accent); }
+  blockquote {
+    border-inline-start: 2px solid var(--accent);
+    margin: 1.6rem 0 0;
+    padding-inline-start: 1.2rem;
+    font: 1.16rem/1.9 var(--font-hand);
+  }
+  cite { display: block; margin-top: .55rem; font: var(--tool-font); }
+  cite a { color: var(--lake); text-underline-offset: .24em; }
+  .terminal {
+    padding: 0 1.2rem 1rem;
+    background: var(--sheet);
+    border-inline-start: 2px solid var(--lake);
+    margin: 1.2rem 0;
+  }
+  .terminal-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    min-height: 44px;
+    color: var(--sub);
+    font: .8rem/1.6 var(--font-ui);
+    border-bottom: 1px solid var(--rule);
+  }
+  .terminal-bar button {
+    min-height: 44px;
+    cursor: pointer;
+    color: var(--lake);
+    font: inherit;
+    background: none;
+    border: 0;
+    padding: 0;
+  }
+  .terminal-bar button:hover { color: var(--accent); }
+  .prose-block pre {
+    font: .86rem/1.85 var(--font-mono);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    color: var(--ink);
+    margin: .8rem 0 0;
+  }
+  .prose-block code { font: inherit; white-space: inherit; padding: 0; background: none; color: inherit; }
+  details p { font: .94rem/1.85 var(--font-sans); }
+  details p:last-child { margin-bottom: 1.2rem; }
+  .references {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.5rem;
+    margin-top: 1.6rem;
+    scroll-margin-top: 6rem;
+    font: var(--tool-font);
+  }
+  .references h3 { flex: 0 0 100%; margin: 0; font: 600 1.15rem/1.6 var(--font-editorial); }
+  .references a { display: inline-flex; align-items: center; min-height: 44px; color: var(--lake); text-decoration: none; }
+  .references a:hover { color: var(--accent); text-decoration: underline; text-underline-offset: .24em; }
+  @media (max-width: 850px) {
+    .story, .split { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .story { gap: 24px; }
+    .split h2 { margin-bottom: 0; }
+    .aside-note { margin-block: .45rem; }
+    .example-note { margin: 0; padding: 1em 1.15em; background: var(--sheet); border-color: var(--rule); }
+    p { font-size: 1rem; }
   }
 </style>

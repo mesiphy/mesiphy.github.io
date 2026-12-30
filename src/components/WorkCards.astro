@@ -36,7 +36,7 @@ const { heading: Heading = 'h3' } = Astro.props;
           transition:name={`project-hero-${project.slug}`}
         >
           {branch ? (
-            <img src={project.coverLight} width="1282" height="832" alt={project.coverAlt} loading="lazy" decoding="async" />
+            <img src={project.coverLight} width="2924" height="1596" alt={project.coverAlt} loading="lazy" decoding="async" />
           ) : (
             <span
               class="panel-shot"
@@ -111,6 +111,7 @@ const { heading: Heading = 'h3' } = Astro.props;
   .catalog .product { order: 0; margin-top: 20px; aspect-ratio: 1.95; padding: 0; }
   .product:hover { border-color: var(--lake); }
   .product img, .panel-shot { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center top; }
+  .branch .product img { object-fit: contain; object-position: center; }
   .panel-shot { background: var(--light) center top / cover no-repeat; }
   :global(html[data-theme='dusk']) .panel-shot { background-image: var(--dark); }
   .caption, .work-meta, .work-foot, .dialog-head, .view-foot {
