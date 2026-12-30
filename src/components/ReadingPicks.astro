@@ -1,6 +1,6 @@
 ---
 import Arrow from './Arrow.astro';
-import { withFeaturedFirst } from '../lib/featured';
+import { selectHomePosts } from '../lib/featured';
 import Featured from './home/Featured.astro';
 import ColumnMark from './home/ColumnMark.astro';
 import { HOME } from '../home.config';
@@ -11,12 +11,11 @@ interface Props {
   posts: Post[];
 }
 
-const [featured, ...otherPosts] = withFeaturedFirst(Astro.props.posts, HOME.featured);
+const { featured, recommended, recent } = selectHomePosts(Astro.props.posts, HOME);
 if (featured && featured.id !== HOME.featured) {
   console.warn(`卷首「${HOME.featured}」未找到，已使用最近发布的「${featured.id}」。`);
 }
-const recommended = otherPosts.find(post => post.id === HOME.recommended);
-const streams = groupByCategory(otherPosts.filter(post => post !== recommended));
+const streams = groupByCategory(recent);
 ---
 
 <div class="picks" data-pagefind-ignore>

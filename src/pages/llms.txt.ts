@@ -1,5 +1,4 @@
 import type { APIContext } from 'astro';
-import { getCollection } from 'astro:content';
 import {
   CATEGORIES,
   SITE_AUTHOR,
@@ -11,7 +10,8 @@ import {
 import { enterpriseAI } from '../data/enterprise-ai';
 import { PROJECTS } from '../data/projects';
 import { HOME } from '../home.config';
-import { groupByCategory, isoDate, postUrl } from '../lib/posts';
+import { selectHomePosts } from '../lib/featured';
+import { getPosts, groupByCategory, isoDate, postUrl } from '../lib/posts';
 
 export const prerender = true;
 
@@ -19,13 +19,14 @@ function absoluteUrl(base: URL, pathname: string): string {
   return new URL(pathname, base).toString();
 }
 
+// YAML 的多行摘要也要保持每篇一个 Markdown 列表项。
+const inline = (value: string) => value.replace(/\s*[\r\n]+\s*/g, ' ').trim();
+
 export async function GET(context: APIContext) {
   const siteBase = context.site ?? new URL(SITE_URL);
-  const publicPosts = (await getCollection('posts', ({ data }) => !data.draft)).sort(
-    (a, b) => b.data.date.valueOf() - a.data.date.valueOf() || a.id.localeCompare(b.id),
-  );
-
-  const featuredPost = publicPosts.find((post) => post.id === HOME.featured) ?? publicPosts[0];
+  // 开发时 getPosts 也返回草稿，公开索引始终只取已发布文章。
+  const publicPosts = (await getPosts()).filter(post => !post.data.draft);
+  const { featured, recommended } = selectHomePosts(publicPosts, HOME);
   const grouped = groupByCategory(publicPosts);
 
   const lines: string[] = [
@@ -35,17 +36,18 @@ export async function GET(context: APIContext) {
     '',
     `本站为 ${SITE_AUTHOR} 的个人静态站点，以「有象」（思考与文章）、「有物」（作品与造物）、「行迹」（自述与关于）和「留声」（音乐手记）组织内容。公开文章共 ${publicPosts.length} 篇，按问题域归入三脉：${CATEGORIES.map((c) => `${c.name}（${c.subtitle}）`).join('、')}。以下仅列出已公开发布的页面，未公开草稿不在此列。`,
     '',
-    '## 卷首与专题研报',
-    '',
   ];
 
-  if (featuredPost) {
+  if (featured) lines.push('## 首页选读', '');
+  for (const [role, post] of [['卷首长文', featured], ['首页推荐', recommended]] as const) {
+    if (!post) continue;
     lines.push(
-      `- [卷首长文 · ${featuredPost.data.title}](${absoluteUrl(siteBase, postUrl(featuredPost))}): ${featuredPost.data.description}（${featuredPost.data.category}，${isoDate(featuredPost.data.date)}）`,
+      `- [${role} · ${inline(post.data.title)}](${absoluteUrl(siteBase, postUrl(post))}): ${inline(post.data.description)}（${post.data.category}，${isoDate(post.data.date)}）`,
     );
   }
 
   lines.push(
+    '', '## 专题研报', '',
     `- [专题研报 · ${enterpriseAI.title}](${absoluteUrl(siteBase, enterpriseAI.href)}): ${enterpriseAI.lead.join(' ')}`,
     `- [专题研报附录 · 人机交互验收单（Markdown）](${absoluteUrl(siteBase, '/reports/human-ai-interaction-checklist.md')}): 可直接下载复用的交互对比与验收清单。`,
     '',
@@ -68,7 +70,7 @@ export async function GET(context: APIContext) {
         metaParts.push(`连载：${post.data.series}`);
       }
       lines.push(
-        `- [${post.data.title}](${absoluteUrl(siteBase, postUrl(post))}): ${post.data.description}（${metaParts.join('；')}）`,
+        `- [${inline(post.data.title)}](${absoluteUrl(siteBase, postUrl(post))}): ${inline(post.data.description)}（${metaParts.join('；')}）`,
       );
     }
 

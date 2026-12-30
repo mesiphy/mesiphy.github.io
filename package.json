@@ -11,7 +11,9 @@
     "test": "node --test tests/*.test.ts",
     "check:site": "node scripts/check-site.mjs",
     "audit:sitegardener": "node scripts/sitegardener-audit.mjs",
-    "eval:sitegardener": "node scripts/eval-harness.mjs"
+    "eval:sitegardener": "node scripts/eval-harness.mjs",
+    "content:impact": "node scripts/content-impact.mjs",
+    "check:content": "node scripts/check-content.mjs"
   },
   "dependencies": {
     "@astrojs/markdown-satteri": "^0.3.5",

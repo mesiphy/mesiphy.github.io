@@ -1,11 +1,10 @@
 // npm run build 后执行。只读当前构建与 Markdown，不访问外部服务。
 import { globSync, readFileSync, statSync } from 'node:fs';
-import sax from 'sax';
 import { parse } from 'parse5';
-import { parse as parseYaml } from 'yaml';
+import { collection, elements, hasClass, hrefs, text, xml } from './site-files.mjs';
+import { checkPublishedContent } from './check-content.mjs';
 import config, { redirects } from '../astro.config.mjs';
 import { CATEGORIES, PUBLIC_EMAIL, SITE_URL } from '../src/consts.ts';
-import { HOME } from '../src/home.config.ts';
 import { PROJECTS } from '../src/data/projects.ts';
 import { enterpriseAI, tocItems } from '../src/data/enterprise-ai.ts';
 
@@ -29,36 +28,6 @@ function absolute(value, source) {
   check(url.origin === origin, `${source} 主域名错误 ${value}`);
   return decode(url.pathname);
 }
-
-// 严格解析 XML，按完整元素路径读取文本，区分频道链接与单篇链接。
-function xml(path) {
-  const parser = sax.parser(true);
-  const stack = [];
-  const values = new Map();
-  let content = '';
-  parser.onopentag = ({ name }) => { stack.push(name); content = ''; };
-  parser.ontext = parser.oncdata = (part) => { content += part; };
-  parser.onclosetag = () => {
-    const key = stack.join('/');
-    if (!values.has(key)) values.set(key, []);
-    values.get(key).push(content.trim());
-    stack.pop();
-    content = '';
-  };
-  parser.write(read('dist' + path)).close();
-  return (key) => values.get(key) ?? [];
-}
-
-function* elements(node) {
-  if (node.tagName) {
-    node.props ??= Object.fromEntries(node.attrs.map(({ name, value }) => [name, value]));
-    yield node;
-  }
-  for (const child of node.childNodes ?? []) yield* elements(child);
-}
-const text = (node) => node?.value ?? node?.childNodes?.map(text).join('') ?? '';
-const hasClass = (node, name) => node.props.class?.split(/\s+/).includes(name);
-const hrefs = (nodes) => nodes.filter((n) => n.tagName === 'a').map((n) => n.props.href).filter(Boolean);
 
 // 题图由 CSS 变量切换，单独核对两个主题引用的图片。
 function checkStyles(source, css) {
@@ -233,15 +202,6 @@ if (PUBLIC_EMAIL) {
   }
 }
 
-function collection(name, prefix) {
-  return globSync(`content/${name}/*.md`).map((file) => {
-    const id = file.split(/[\\/]/).at(-1).slice(0, -3);
-    const raw = read(file).match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/)?.[1];
-    if (!raw) throw Error('缺少 frontmatter ' + file);
-    return { data: parseYaml(raw), id, path: prefix + id + '/' };
-  });
-}
-
 const allPosts = collection('posts', '/posts/');
 const posts = allPosts.filter(({ data }) => !data.draft);
 if (posts.length) {
@@ -250,24 +210,16 @@ if (posts.length) {
     && homePosts.filter((el) => hasClass(el, 'leaf')).length === CATEGORIES.length,
     '首页有象应保留卷首、三脉近作和全部文章入口');
   const book = homePosts.find(el => el.props['data-book']);
-  const bookPath = '/posts/' + book.props['data-book'] + '/';
+  const bookPath = '/posts/' + book?.props['data-book'] + '/';
   const reportPath = enterpriseAI.href;
-  const recommended = posts.find(post => post.id === HOME.recommended);
-  const primary = homePosts.filter(el => hasClass(el, 'begin'));
-  check(recommended && same(hrefs(primary), [bookPath, recommended.path])
-    && hrefs(homePosts).filter(href => href === recommended.path).length === 1
-    && !hrefs(homePosts).includes(reportPath), '首页推荐应直达指定文章，且不重复出现在卷首或三脉近作');
+  check(!hrefs(homePosts).includes(reportPath), '研报独立收录在格物，不占首页文章推荐位');
   const cards = homePosts.filter(el => el.tagName === 'article' && el.props['aria-labelledby']);
   check(cards.length === 2 && cards[0] === book && hasClass(cards[1], 'recommendation')
     && [...elements(book)].some(el => hasClass(el, 'lead') && text(el).trim())
     && cards.every(card => ![...elements(card)].some(el => el.tagName === 'details')),
     '首页应依次展示带导语的卷首长文与推荐文章');
-  const row = cards[1] ? [...elements(cards[1])] : [];
-  check(recommended && text(row.find(el => el.tagName === 'h3')).trim() === recommended.data.title
-    && row.some(el => el.tagName === 'time' && el.props.datetime === recommended.data.date)
-    && text(cards[1]).includes(recommended.data.category), '首页推荐的题名、日期或栏目与原文不符');
-  const headings = pages.get(bookPath).nodes.filter(el => el.props['data-chapter']);
-  const savedChapters = JSON.parse(book.props['data-chapters'] ?? '[]');
+  const headings = (pages.get(bookPath)?.nodes ?? []).filter(el => el.props['data-chapter']);
+  const savedChapters = JSON.parse(book?.props['data-chapters'] ?? '[]');
   check(same(savedChapters.map(([slug]) => slug), headings.map(el => el.props['data-chapter']))
     && savedChapters.every(([, label]) => label.trim()), '首页接读章节与长文正文不符');
   const report = pages.get(reportPath).nodes;
@@ -301,6 +253,7 @@ for (const { path, data } of [...allPosts, ...albums, ...tracks]) {
 }
 
 const feed = xml('/rss.xml');
+checkPublishedContent({ allPosts, nodesAt: path => pages.get(path)?.nodes ?? [], feed }, check);
 check(same(feed('rss/channel/link'), [origin + '/']), 'RSS 主站链接错误');
 const entries = feed('rss/channel/item/link');
 check(same(entries, feed('rss/channel/item/guid')), 'RSS GUID 与原文不符');
