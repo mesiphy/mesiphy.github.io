@@ -4,18 +4,19 @@ import { ENABLE_DUSK_THEME, SITE_MOTTO } from '../../consts';
 ---
 
 <section class="scene" aria-label="湖畔卷首">
-  <picture class="backdrop backdrop-mist">
-    <source media="(max-aspect-ratio: 4/5)" srcset={HOME.mobileImage} width="852" height="1846" />
-    <img
-      src={HOME.desktopImage}
-      alt="雨歇云散，山腰白雾掩映。一个人屈膝坐在湖岸，望向远山后的朝日。右上题有草书「道之为物，惟恍惟惚」。"
-      width="1672"
-      height="941"
-      loading="lazy"
-      fetchpriority="high"
-      decoding="async"
-    />
-  </picture>
+  <div class="backdrop backdrop-mist">
+    <picture>
+      <source media="(max-aspect-ratio: 4/5)" srcset={HOME.mobileImage} width="852" height="1846" />
+      <img
+        src={HOME.desktopImage}
+        alt="雨歇云散，山腰白雾掩映。一个人屈膝坐在湖岸，望向远山后的朝日。右上题有草书「道之为物，惟恍惟惚」。"
+        width="1672"
+        height="941"
+        fetchpriority="high"
+        decoding="async"
+      />
+    </picture>
+  </div>
   {ENABLE_DUSK_THEME && (
     <picture class="backdrop backdrop-dusk">
       <source media="(max-aspect-ratio: 4/5)" srcset={HOME.nightMobileImage} width="1024" height="1536" />
@@ -37,7 +38,6 @@ import { ENABLE_DUSK_THEME, SITE_MOTTO } from '../../consts';
     aria-hidden="true"
     width="184"
     height="307"
-    loading="lazy"
     decoding="async"
   />
   {ENABLE_DUSK_THEME && (
@@ -67,6 +67,11 @@ import { ENABLE_DUSK_THEME, SITE_MOTTO } from '../../consts';
 </section>
 
 <script>
+  import { playDawn } from '../../lib/cover-motion';
+
+  const landing = document.querySelector<HTMLElement>('.landing[data-dawn="pending"]');
+  if (landing) playDawn(landing);
+
   let cleanupScrollCue: (() => void) | undefined;
 
   function setupScrollCue() {
@@ -114,9 +119,13 @@ import { ENABLE_DUSK_THEME, SITE_MOTTO } from '../../consts';
   .backdrop img { width: 100%; height: 100%; object-fit: cover; object-position: 18% 72%; }
   .backdrop-mist {
     mix-blend-mode: multiply;
-    mask-image: linear-gradient(transparent 1%, #0002 6%, black 13% 90%, transparent);
+    /* 先合成各层，再给整幅画统一校色。 */
+    filter: url('#hill-paper');
+    --vertical-fade: linear-gradient(transparent 1%, #0002 6%, black 13% 90%, transparent);
+    mask-image: var(--vertical-fade);
   }
-  .backdrop-mist img { filter: url('#hill-paper'); }
+  .backdrop-mist picture { display: block; position: relative; height: 100%; }
+  .backdrop-mist > img { position: absolute; inset: 0; mask-size: cover; mask-repeat: no-repeat; }
   .inscription {
     position: absolute;
     right: var(--gutter);
@@ -173,12 +182,13 @@ import { ENABLE_DUSK_THEME, SITE_MOTTO } from '../../consts';
   @media (aspect-ratio > 4/5) and (max-aspect-ratio: 6/5) {
     .backdrop-mist img { object-position: 21% 58%; }
     .inscription { right: 4vw; height: 21svh; top: 16svh; }
-    .backdrop-mist { mask-image: linear-gradient(transparent 3%, black 18% 89%, transparent); }
+    .backdrop-mist { --vertical-fade: linear-gradient(transparent 3%, black 18% 89%, transparent); }
   }
   @media (min-aspect-ratio: 2/1) {
     .backdrop-mist {
       width: 200svh;
-      mask-image: linear-gradient(to right, black 84%, transparent), linear-gradient(transparent 3%, black 17% 89%, transparent);
+      --vertical-fade: linear-gradient(transparent 3%, black 17% 89%, transparent);
+      mask-image: linear-gradient(to right, black 84%, transparent), var(--vertical-fade);
       mask-composite: intersect;
     }
   }
@@ -195,6 +205,6 @@ import { ENABLE_DUSK_THEME, SITE_MOTTO } from '../../consts';
   @media (max-height: 550px) {
     .inscription { top: max(87px,21svh); height: clamp(105px,28svh,143px); }
     .choices { bottom: 2%; }
-    .backdrop-mist { mask-image: linear-gradient(transparent 9%, black 26% 88%, transparent); }
+    .backdrop-mist { --vertical-fade: linear-gradient(transparent 9%, black 26% 88%, transparent); }
   }
 </style>
