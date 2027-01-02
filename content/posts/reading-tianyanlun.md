@@ -2,7 +2,6 @@
 title: 重读《天演论》
 date: 2026-10-18
 updated: 2026-12-16
-image: /posts/tianyanlun-cover.webp
 cardLead: 严复在《人择》开头说「使物不竞」，还没翻到下一篇，又说「物竞自若也」。两回讲的都是园丁的事。
 description: 翻开《天演论》的题签，严复署了一个「述」字。把园丁护苗、拔草和留种的几段中英文摆在一起，再读严复替斯宾塞作的辩护，看看作者和译述者究竟分歧在哪里。
 category: 论世
@@ -81,8 +80,6 @@ draft: false
 前一回读《天演论》，我做过[一张比较赫胥黎与严复的表](https://github.com/mesiphy/mesiphy.github.io/blob/a94c282ba24a30c2fec8f222f5210be9168fa181/content/posts/reading-tianyanlun.md?plain=1#L56-L62)。左边讲自然竞争与社会伦理，右边讲救亡图存。赫胥黎关心怎样约束竞争，严复关心怎样在竞争中求生。
 
 这么分，很好记，也确实有来由。翻到这册书的题签，大字是「赫胥黎天演论」。旁边一行小字，写的是「侯官严几道先生述」。
-
-![《赫胥黎天演论》题签，右侧题「侯官严几道先生述」](/posts/tianyanlun-cover.webp)
 
 我自己在笔记里填的「译述者」，以往只留意了前一个字。要看严复怎样「述」，最好把按语也一起读。
 
