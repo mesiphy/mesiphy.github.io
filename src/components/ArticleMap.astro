@@ -53,7 +53,7 @@ const byId = new Map(articles.map(article => [article.id, article]));
     </div>
     <p class="key">
       <span>同一篇只连一次，优先显示连载，其次显示首个共同标签。</span>
-      <a href="/graph/">查看思想星图 <span aria-hidden="true">↗</span></a>
+      <a href="/graph/">查看思想星图</a>
     </p>
   </article-map>
 </section>
@@ -111,7 +111,7 @@ const byId = new Map(articles.map(article => [article.id, article]));
     align-items: center;
     min-height: 44px;
   }
-  [data-read]::after { content: '读原文 ↗'; flex: none; font: .84rem/1.2 var(--body); }
+  [data-read]::after { content: '读原文'; flex: none; font: .84rem/1.2 var(--body); }
   .field {
     position: relative;
     display: grid;
@@ -193,7 +193,6 @@ const byId = new Map(articles.map(article => [article.id, article]));
   .branches :global(ul) { list-style: none; padding: 0; margin: 0; }
   .branches :global(a) { gap: 10px; min-height: 2.55rem; padding-block: 5px; text-wrap: balance; }
   .branches :global(a:hover), a:hover, a:focus-visible { color: var(--note-red); text-decoration: underline; text-underline-offset: 4px; }
-  .branches :global(a::after) { content: '↗'; color: var(--note-blue); font: .85rem var(--body); }
   .empty { color: var(--note-muted); font: .94rem/1.7 var(--body); }
   article-map:not(:defined) :is(.guide,.connections) { display: none; }
   article-map:not(:defined) .field { display: block; }
@@ -248,6 +247,5 @@ const byId = new Map(articles.map(article => [article.id, article]));
   @container notes (max-width: 18rem) {
     .branches :global(.topic) { font-size: .92rem; }
     [data-read] { font-size: 1rem; }
-    .branches :global(a::after) { display: none; }
   }
 </style>

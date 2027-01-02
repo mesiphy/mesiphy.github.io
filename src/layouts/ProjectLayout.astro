@@ -16,14 +16,14 @@ const related = PROJECTS.filter(item => item.slug !== project.slug);
 ---
 
 <BaseLayout {title} {description} {image} fullWidth>
-  <nav class="project-crumb" aria-label="返回"><a href="/projects/">← 有物</a>
+  <nav class="project-crumb" aria-label="返回"><a href="/projects/">返回有物</a>
     <span>{project.slug === 'learnbranch' ? 'AI 认知工具' : 'Windows 桌面效率工具'}</span>
   </nav>
   <article class="project-case" data-pagefind-body>
     <ProjectShowcase {project} />
     <div id="details"><slot /></div>
     <nav class="related" aria-label="其他作品">
-      {related.map(item => <a href={item.href}>另一件作品　{item.name} →</a>)}
+      {related.map(item => <a href={item.href}>另一件作品　{item.name}</a>)}
     </nav>
   </article>
   <ImageLightbox />

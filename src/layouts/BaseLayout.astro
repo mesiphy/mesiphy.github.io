@@ -90,7 +90,7 @@ const inMusic = Astro.url.pathname === '/music' || Astro.url.pathname.startsWith
 
   /* 全站顶栏和首页卷首入口共用墨色。 */
   body :global(:is(.header-row, .choices-inner)) {
-    color: color-mix(in srgb, var(--ink) 44%, var(--paper));
+    color: color-mix(in srgb, var(--ink) 64%, var(--paper));
   }
 
   body :global(:is(.header-row, .choices-inner) :is(a, button)) {

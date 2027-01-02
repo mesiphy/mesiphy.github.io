@@ -3,7 +3,6 @@ import { render } from 'astro:content';
 import { FEATURED_LEADS } from '../../home.config';
 import { formatDate, isoDate, postUrl, type Post } from '../../lib/posts';
 import { getChapters, readingStats } from '../../lib/reading';
-import Arrow from '../Arrow.astro';
 import InkArt from '../InkArt.astro';
 
 interface Props { post: Post; compact?: boolean }
@@ -11,7 +10,7 @@ const { post, compact = false } = Astro.props;
 const Heading = compact ? 'h2' : 'h3';
 const { title, date, description, cardLead, category } = post.data;
 const lead = FEATURED_LEADS[post.id]?.[0] ?? (cardLead ?? description).split(/\n/)[0];
-const chapters = getChapters(post.id, (await render(post)).headings);
+const chapters = compact ? getChapters(post.id, (await render(post)).headings) : [];
 const url = postUrl(post);
 ---
 
@@ -19,7 +18,7 @@ const url = postUrl(post);
   class:list={['featured', { 'post-row': compact }]}
   aria-labelledby="flagship-title"
   data-book={post.id}
-  data-chapters={JSON.stringify(chapters.map(({slug, label}) => [slug, label]))}
+  data-chapters={compact ? JSON.stringify(chapters.map(({slug, label}) => [slug, label])) : undefined}
 >
   <div class="intro">
     <div class="metadata">
@@ -33,10 +32,12 @@ const url = postUrl(post);
     <p class="lead">{lead}</p>
   </div>
   <div class="actions">
-    {!compact && <a class="begin" href={url}>展卷读全文<Arrow /></a>}
-    <a class="resume" hidden data-resume-post={compact ? post.id : undefined}
-      data-sections={compact ? chapters.map(c => c.slug).join(' ') : undefined}></a>
-    <button hidden type="button" aria-label="清除卷首阅读记录">清除记录</button>
+    {!compact && <a class="begin" href={url}>展卷读全文</a>}
+    {compact && <>
+      <a class="resume" hidden data-resume-post={post.id}
+        data-sections={chapters.map(c => c.slug).join(' ')}></a>
+      <button hidden type="button" aria-label="清除卷首阅读记录">清除记录</button>
+    </>}
   </div>
   {!compact && <InkArt scene="boat" />}
 </article>
@@ -45,18 +46,16 @@ const url = postUrl(post);
   import { readChapter, saveChapter } from '../../lib/bookmarks';
 
   function restoreBookmark() {
-    const book = document.querySelector<HTMLElement>('[data-book]');
+    const book = document.querySelector<HTMLElement>('[data-book][data-chapters]');
     if (!book) return;
     const id = book.dataset.book!;
     const saved = readChapter(id);
     const chapters = new Map<string, string>(JSON.parse(book.dataset.chapters!));
     const label = saved && chapters.get(saved);
-    const resume = book.querySelector<HTMLAnchorElement>('.resume')!;
+    const resume = book.querySelector<HTMLAnchorElement>('.resume');
     const headline = book.querySelector<HTMLAnchorElement>('#flagship-title a')!;
-    const begin = book.querySelector<HTMLAnchorElement>('.actions .begin');
-    const clear = book.querySelector('button')!;
-    // 有接读时，题名仍从篇首打开。
-    if (begin) begin.hidden = Boolean(label);
+    const clear = book.querySelector('button');
+    if (!resume || !clear) return;
     resume.hidden = clear.hidden = !label;
     if (saved && label) {
       resume.href = headline.href + '#' + encodeURIComponent(saved);
@@ -64,7 +63,7 @@ const url = postUrl(post);
       clear.onclick = () => {
         saveChapter(id, null);
         restoreBookmark();
-        (begin ?? headline).focus({ preventScroll: true });
+        headline.focus({ preventScroll: true });
       };
     } else {
       resume.removeAttribute('href');
@@ -102,20 +101,57 @@ const url = postUrl(post);
     transform: translateY(-50%);
   }
   .intro { width: min(51%, 530px); }
-  .actions { margin-top: 20px; }
-  .actions a:not([hidden]), button:not([hidden]) {
+  .actions { margin-top: 22px; }
+  .actions .begin {
     display: inline-flex;
     align-items: center;
-    gap: 10px;
+    justify-content: center;
     min-height: 44px;
+    padding: .36rem 1.05rem;
+    border: 1px solid var(--lake);
+    border-radius: var(--radius-sm);
+    background: color-mix(in srgb, var(--paper) 92%, transparent);
     color: var(--lake);
-    font: 600 1rem/1.55 var(--font-editorial);
+    font: 600 .96rem/1.5 var(--font-editorial);
     letter-spacing: .05em;
+    transition: background-color var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out),
+      border-color var(--dur-fast) var(--ease-out);
   }
-  .actions .resume:not([hidden]) { color: var(--accent); }
+  .actions .begin:is(:hover, :focus-visible) {
+    background: var(--lake);
+    border-color: var(--lake);
+    color: var(--on-accent);
+  }
+  .actions .resume:not([hidden]) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: .28rem .85rem;
+    border: 1px solid color-mix(in srgb, var(--accent) 34%, transparent);
+    border-radius: var(--radius-sm);
+    background: color-mix(in srgb, var(--ember) 4%, var(--paper));
+    color: var(--accent);
+    font: 500 .9rem/1.5 var(--font-sans);
+    transition: border-color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
+  }
+  .actions .resume:not([hidden]):is(:hover, :focus-visible) {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 10%, var(--paper));
+  }
   #flagship-title a:is(:hover,:focus-visible) { color: var(--lake); }
-  button:not([hidden]) { color: var(--sub); background: none; border: none; cursor: pointer; font: var(--tool-font); }
-  .actions :is(a,button):hover { text-decoration: underline; text-underline-offset: .25em; }
+  button:not([hidden]) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    color: var(--sub);
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    font: var(--tool-font);
+  }
+  button:not([hidden]):hover { color: var(--lake); text-decoration: underline; text-underline-offset: .25em; }
 
   /* 有象的卷首直接占用一行文章名额，沿用首页同一份导语和接读记录。 */
   .post-row {
@@ -137,7 +173,7 @@ const url = postUrl(post);
     margin-right: 10px;
     vertical-align: middle;
     border-radius: 50% 45% 52% 41%;
-    background: currentColor;
+    background: var(--ember);
   }
   .post-row time { border-left: 1px solid var(--rule); padding-left: 17px; line-height: 1.1; }
   .post-row time::after { display: none; }

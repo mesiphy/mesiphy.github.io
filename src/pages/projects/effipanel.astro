@@ -57,7 +57,7 @@ const scenes = [
       <li>数据原则：本地优先（<code>%APPDATA%\EffiPanel\</code>）</li>
     </ul>
     <div class="hero-actions">
-      <a href="#scenes">看核心场景 ↓</a>
+      <a href="#scenes">看核心场景</a>
       <a href="#decisions">设计取舍与快捷键</a>
     </div>
   </div>
@@ -75,7 +75,7 @@ const scenes = [
             <p class="scene-lead">{scene.lead}</p>
             <ul>{scene.points.map((point) => <li>{point}</li>)}</ul>
             {scene.id === 'search' && (
-              <a class="shot-link" href="/projects/effipanel/binding.jpg" data-lightbox data-lightbox-alt="绑定向导中的应用、文件夹、网页和内置操作四种类型" data-lightbox-caption="键位绑定向导">查看绑定向导 ↗</a>
+              <a class="shot-link" href="/projects/effipanel/binding.jpg" data-lightbox data-lightbox-alt="绑定向导中的应用、文件夹、网页和内置操作四种类型" data-lightbox-caption="键位绑定向导">查看绑定向导</a>
             )}
           </div>
           <a class="shot-trigger" href={scene.src} data-lightbox data-lightbox-caption={scene.title}>
@@ -134,7 +134,7 @@ const scenes = [
       <div>
         <h4>2. 全局热键防冲突矩阵与空键降噪</h4>
         <p>在 Rust 热键注册层预置系统保留键位白名单，自动拦截 <kbd>Ctrl + C / V / A / Z</kbd> 等高频编辑组合并提供可视化占用探测；界面层主动压低未绑定空键的视觉对比度，让高频已绑路径一眼浮现。</p>
-        <a class="shot-link" href="/projects/effipanel/settings.jpg" data-lightbox data-lightbox-alt="热键设置页列出的可用组合与系统保留组合" data-lightbox-caption="热键设置与冲突检测">查看热键设置与冲突检测 ↗</a>
+        <a class="shot-link" href="/projects/effipanel/settings.jpg" data-lightbox data-lightbox-alt="热键设置页列出的可用组合与系统保留组合" data-lightbox-caption="热键设置与冲突检测">查看热键设置与冲突检测</a>
       </div>
       <div>
         <h4>3. 冻结截图与 3 秒延迟抓菜单的置顶层级控制</h4>
@@ -165,8 +165,9 @@ const scenes = [
 
 <style>
   .scene-tabs:not([hidden]) { display: flex; flex-wrap: wrap; gap: .5rem; margin-block: 0 1.2rem; }
-  .scene-tabs button { min-height: 44px; padding: .5rem .9rem; border: 1px solid var(--rule); border-radius: var(--radius-pill); background: var(--bg-elevated); color: var(--ink-soft); font: .85rem/1.5 var(--font-ui); cursor: pointer; }
-  .scene-tabs button[aria-selected='true'] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .scene-tabs button { min-height: 44px; padding: .5rem .9rem; border: 1px solid var(--rule); border-radius: var(--radius-pill); background: var(--bg-elevated); color: var(--ink-soft); font: .85rem/1.5 var(--font-ui); cursor: pointer; transition: border-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out); }
+  .scene-tabs button:hover { border-color: var(--lake); color: var(--lake); }
+  .scene-tabs button[aria-selected='true'] { background: var(--lake); border-color: var(--lake); color: var(--on-accent); font-weight: 600; }
   .scene-panels { display: grid; gap: 1rem; }
   .scene-panel {
     scroll-margin-top: 6rem;

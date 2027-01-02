@@ -1,29 +1,29 @@
 :root {
   color-scheme: only light;
-  --paper: #fdfdfb;
-  --sheet: #fffffe;
-  --sheet-line: rgb(29 50 53 / 24%);
-  --sheet-shadow: rgb(29 50 53 / 12%);
-  --paper-shade: #f0f1ee;
-  --glass-bg: rgb(247 248 243 / 94%);
-  --ink: #232622;
-  --mid: #353833;
-  --sub: #63665f;
-  --lake: #355a5c;
-  --mark: #b4c9cc;
-  --water: #527d8a;
-  --stroke: #4b7886;
-  --ember: #c35532;
-  --rim: #ea8964;
-  --core: #ffdda2;
-  --reflection: #e79e64;
-  --accent: #a43d2a;
-  --accent-hover: #882c1d;
-  --accent-soft: rgb(164 61 42 / 10%);
-  --on-accent: #fff;
-  --rule: rgb(54 61 54 / 20%);
-  --rule-soft: rgb(35 38 34 / 12%);
-  --tape: rgb(180 201 204 / 48%);
+  --paper: #fffefa;
+  --sheet: #ffffff;
+  --sheet-line: rgb(43 49 44 / 22%);
+  --sheet-shadow: rgb(43 49 44 / 12%);
+  --paper-shade: #f4f4ee;
+  --glass-bg: rgb(255 254 250 / 94%);
+  --ink: #2b312c;
+  --mid: #434843;
+  --sub: #646964;
+  --lake: #2474b5;
+  --mark: #f7de98;
+  --water: #1e9eb3;
+  --stroke: #1e9eb3;
+  --ember: #ed3321;
+  --rim: #f8c387;
+  --core: #f7de98;
+  --reflection: #f8c387;
+  --accent: #b53224;
+  --accent-hover: #8f2419;
+  --accent-soft: rgb(237 51 33 / 9%);
+  --on-accent: #fffefa;
+  --rule: rgb(43 49 44 / 18%);
+  --rule-soft: rgb(43 49 44 / 10%);
+  --tape: rgb(30 158 179 / 28%);
   --gutter: clamp(32px, 6.15vw, 134px);
 
   /* 现有栏目和作品共用同一套纸色。 */
@@ -285,7 +285,7 @@ a:hover {
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--lake);
   outline-offset: 3px;
 }
 
@@ -294,6 +294,11 @@ html[data-theme='dusk'] :focus-visible {
 }
 
 ::selection {
+  background: var(--mark);
+  color: var(--ink);
+}
+
+html[data-theme='dusk'] ::selection {
   background: var(--accent);
   color: var(--on-accent);
 }
@@ -363,7 +368,7 @@ hr {
   inset-inline: 8%;
   top: 50%;
   height: 1.5px;
-  background: linear-gradient(90deg, transparent, rgb(30 27 24 / 0.24) 24%, rgb(30 27 24 / 0.24) 76%, transparent);
+  background: linear-gradient(90deg, transparent, var(--rule) 24%, var(--rule) 76%, transparent);
 }
 
 .prose > hr::after {
@@ -428,7 +433,7 @@ html[data-theme='dusk'] .prose > hr::after {
   inset-inline: -0.08em;
   bottom: 0.06em;
   height: 0.46em;
-  background: rgb(139 217 107 / 0.52);
+  background: rgb(102 193 140 / 0.28);
   border-radius: 4px 12px 6px 14px / 10px 4px 12px 6px;
   transform: rotate(-1.2deg);
   transform-origin: left center;
@@ -437,7 +442,7 @@ html[data-theme='dusk'] .prose > hr::after {
 
 .prose h3::before {
   height: 0.36em;
-  background: rgb(116 199 242 / 0.42);
+  background: rgb(30 158 179 / 0.22);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -451,7 +456,7 @@ html[data-theme='dusk'] .prose > hr::after {
 }
 
 .prose mark {
-  background: rgb(255 216 77 / 0.65);
+  background: rgb(247 222 152 / 0.52);
   color: var(--ink);
   padding: 0.05em 0.3em;
   border-radius: 4px 8px 5px 7px;
@@ -472,8 +477,8 @@ html[data-theme='dusk'] .prose mark {
   background: linear-gradient(
     180deg,
     transparent 68%,
-    rgb(255 216 77 / 0.34) 68%,
-    rgb(255 216 77 / 0.34) 95%,
+    rgb(247 222 152 / 0.36) 68%,
+    rgb(247 222 152 / 0.36) 95%,
     transparent 95%
   );
   -webkit-box-decoration-break: clone;
@@ -638,7 +643,7 @@ html[data-theme='dusk'] .prose ol > li::before {
 
 .prose th,
 .prose td {
-  border: 1px solid rgb(30 27 24 / 0.28);
+  border: 1px solid var(--sheet-line);
   padding: 0.58em 0.78em;
   text-align: left;
 }
@@ -648,11 +653,11 @@ html[data-theme='dusk'] .prose ol > li::before {
   font-weight: 600;
   font-size: 0.88rem;
   letter-spacing: 0.01em;
-  background: rgb(255 232 160 / 0.36);
+  background: rgb(247 222 152 / 0.24);
 }
 
 .prose tbody tr:hover td {
-  background: rgb(255 232 160 / 0.14);
+  background: rgb(247 222 152 / 0.12);
 }
 
 html[data-theme='dusk'] .prose :is(th, td) {
@@ -706,10 +711,10 @@ html[data-theme='dusk'] .astro-code span {
 .prose pre {
   padding: 1rem 1.1rem;
   overflow-x: auto;
-  border: 2px solid var(--ink);
+  border: 1px solid var(--sheet-line);
   background-color: var(--card);
-  border-radius: 6px 10px 7px 5px;
-  box-shadow: 4px 4px 0 rgb(30 27 24 / 0.14);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-card);
   font-size: 0.84rem;
   line-height: 1.65;
   /* 代码可以比正文宽 */
@@ -735,7 +740,7 @@ html[data-theme='dusk'] .astro-code span {
   height: 18px;
   background: var(--tape);
   transform: rotate(6deg);
-  box-shadow: 0 2px 4px -2px rgb(90 70 40 / 0.3);
+  box-shadow: 0 2px 4px -2px rgb(43 49 44 / 0.22);
   pointer-events: none;
   z-index: 2;
 }
@@ -755,14 +760,15 @@ html[data-theme='dusk'] .astro-code span {
   font-size: 0.78rem;
   line-height: 1.3;
   letter-spacing: 0.02em;
-  padding: 0.2em 0.5em;
-  color: #1e1b18;
-  background: var(--hl-sun);
-  border: 1.5px solid var(--ink);
-  border-radius: var(--radius-hand);
+  padding: 0.24em 0.65em;
+  color: var(--ink);
+  background: color-mix(in srgb, var(--mark) 20%, var(--paper));
+  border: 1px solid var(--sheet-line);
+  border-radius: var(--radius-sm);
   cursor: pointer;
   opacity: 0;
-  transition: opacity var(--dur-fast) var(--ease-out);
+  transition: opacity var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
 }
 
 .code-block:hover .copy-btn,
@@ -771,7 +777,9 @@ html[data-theme='dusk'] .astro-code span {
 }
 
 .copy-btn:hover {
-  box-shadow: 2px 2px 0 var(--ink);
+  border-color: var(--lake);
+  background: var(--paper);
+  color: var(--lake);
 }
 
 html[data-theme='dusk'] .code-block::before {

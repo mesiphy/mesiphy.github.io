@@ -2,12 +2,12 @@
 :root {
   --note-hand: 'Huhuang Serif Latin', 'Huhuang MapHand', 'Huhuang Hand', 'LXGW WenKai', 'Kaiti SC', STKaiti, serif;
   --note-pen: var(--note-hand);
-  --note-ink: #292d31;
-  --note-muted: #515457;
-  --note-blue: #2b6582;
-  --note-red: #b64732;
-  --note-orange: rgb(255 195 99 / 43%);
-  --note-sky: rgb(131 197 229 / 38%);
+  --note-ink: #2b312c;
+  --note-muted: #646964;
+  --note-blue: #2474b5;
+  --note-red: #b53224;
+  --note-orange: rgb(248 195 135 / 42%);
+  --note-sky: rgb(30 158 179 / 26%);
 }
 html[data-theme='dusk'] {
   --note-ink: #f2ede4;

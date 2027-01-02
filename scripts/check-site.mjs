@@ -210,7 +210,6 @@ if (posts.length) {
     && homePosts.filter((el) => hasClass(el, 'leaf')).length === CATEGORIES.length,
     '首页有象应保留卷首、三脉近作和全部文章入口');
   const book = homePosts.find(el => el.props['data-book']);
-  const bookPath = '/posts/' + book?.props['data-book'] + '/';
   const reportPath = enterpriseAI.href;
   check(!hrefs(homePosts).includes(reportPath), '研报独立收录在格物，不占首页文章推荐位');
   const cards = homePosts.filter(el => el.tagName === 'article' && el.props['aria-labelledby']);
@@ -218,10 +217,6 @@ if (posts.length) {
     && [...elements(book)].some(el => hasClass(el, 'lead') && text(el).trim())
     && cards.every(card => ![...elements(card)].some(el => el.tagName === 'details')),
     '首页应依次展示带导语的卷首长文与推荐文章');
-  const headings = (pages.get(bookPath)?.nodes ?? []).filter(el => el.props['data-chapter']);
-  const savedChapters = JSON.parse(book?.props['data-chapters'] ?? '[]');
-  check(same(savedChapters.map(([slug]) => slug), headings.map(el => el.props['data-chapter']))
-    && savedChapters.every(([, label]) => label.trim()), '首页接读章节与长文正文不符');
   const report = pages.get(reportPath).nodes;
   const oldGuide = '/posts/enterprise-ai-interaction-report/';
   check(redirects[oldGuide] === reportPath && !allPosts.some(post => post.path === oldGuide),

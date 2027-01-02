@@ -50,7 +50,7 @@ const tags = [...new Set(tracks.flatMap((track) => track.data.tags))]
             <div class="track-actions">
               {track.data.embed && <a class="preview" href={`${trackUrl(track)}#music-player`} data-preview data-song-id={track.data.neteaseId} data-song-title={track.data.title} data-song-artist={track.data.artist} data-song-embed="true" aria-label={`试听：${track.data.title}`}>▷ 试听</a>}
               <a href={trackUrl(track)}>阅读感想</a>
-              <a class="source" href={neteaseUrl(track.data.neteaseId)} target="_blank" rel="noopener noreferrer" aria-label={`在网易云收听：${track.data.title}`}>去网易云收听 ↗</a>
+              <a class="source" href={neteaseUrl(track.data.neteaseId)} target="_blank" rel="noopener noreferrer" aria-label={`在网易云收听：${track.data.title}`}>去网易云收听</a>
             </div>
           </>}
         </article>

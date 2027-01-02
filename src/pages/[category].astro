@@ -27,11 +27,11 @@ const { category, posts } = Astro.props;
     {category.slug === 'gewu' && (
       <aside class="report-link">
         <span>专题研报</span>
-        <a href={enterpriseAI.href}>{enterpriseAI.title} ↗</a>
+        <a href={enterpriseAI.href}>{enterpriseAI.title}</a>
       </aside>
     )}
     <PostList {posts} showDuration />
-    {category.slug === 'gewu' && <p id="projects">想看具体器物实践？<a href="/projects/">前往「有物」→</a></p>}
+    {category.slug === 'gewu' && <p id="projects">想看具体器物实践？<a href="/projects/">前往「有物」</a></p>}
   </WritingIndex>
 </BaseLayout>
 

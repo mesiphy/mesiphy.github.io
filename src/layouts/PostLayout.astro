@@ -86,7 +86,7 @@ const blogPostingJsonLd = {
   <div class="post-reader" data-reader={post.id}>
     <article class="article" data-pagefind-body>
       <header class="post-heading">
-        <a class="back" href="/posts/" data-pagefind-ignore>← 有象</a>
+        <a class="back" href="/posts/" data-pagefind-ignore>返回有象</a>
         <h1 class:list={{ long: title.length > 15 }} id="article-title" data-pagefind-weight="8" tabindex="-1">
           {title.split(title.includes('：') ? /(?<=：)/u : /(?<=——)|(?<=，)/u).map((part) => <span>{part}</span>)}
         </h1>
@@ -115,7 +115,7 @@ const blogPostingJsonLd = {
               <span data-read-pct>0%</span>
               <span aria-hidden="true">＋</span>
             </button>
-            <a class="top-link" href="#article-title" aria-label="回到篇首">↑</a>
+            <a class="top-link" href="#article-title" aria-label="回到篇首">篇首</a>
           </div>
         </div>
       )}

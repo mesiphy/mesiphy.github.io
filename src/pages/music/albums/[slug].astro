@@ -26,7 +26,7 @@ const { Content } = await render(album);
         <p class="meta">{album.data.released ? '发行' : '收录'}于 {formatDate(album.data.released ?? album.data.date)} · 本站收录 {tracks.length} 首</p>
         {album.data.updated && <p class="meta">最后修订于 {formatDate(album.data.updated)}</p>}
         <p class="music-detail-description">{album.data.description}</p>
-        {album.data.neteaseId && <a class="music-source" href={`https://music.163.com/album?id=${album.data.neteaseId}`} target="_blank" rel="noopener noreferrer">在网易云打开专辑 ↗</a>}
+        {album.data.neteaseId && <a class="music-source" href={`https://music.163.com/album?id=${album.data.neteaseId}`} target="_blank" rel="noopener noreferrer">在网易云打开专辑</a>}
       </div>
     </header>
     <div class="music-album-description prose" data-pagefind-body><Content /></div>

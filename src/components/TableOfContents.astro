@@ -26,7 +26,7 @@ const { chapters } = Astro.props;
         ))}
       </ol>
     </nav>
-    <a class="top-link" href="#article-title">回到篇首 ↑</a>
+    <a class="top-link" href="#article-title">回到篇首</a>
   </div>
 </aside>
 
@@ -58,7 +58,7 @@ const { chapters } = Astro.props;
   h2 { font: 600 1.125rem/1.4 var(--font-editorial); letter-spacing: .12em; }
   [data-read-pct] { font: italic 1rem var(--font-editorial); color: var(--sub); }
   .read-track { margin: 13px 0 16px; height: 1px; background: var(--rule); }
-  .read-track::after { content: ''; display: block; width: var(--read,0%); height: 100%; background: var(--accent); }
+  .read-track::after { content: ''; display: block; width: var(--read,0%); height: 100%; background: var(--ember); }
   ol { list-style: none; padding: 0; margin: 0; }
   a { display: flex; align-items: center; gap: 13px; min-height: 44px; font: var(--tool-font); text-decoration: none; }
   i { color: var(--sub); font: italic 1rem var(--font-editorial); }
@@ -76,7 +76,7 @@ const { chapters } = Astro.props;
     border: 0;
     overscroll-behavior: contain;
   }
-  dialog::backdrop { background: #19242c70; }
+  dialog::backdrop { background: rgb(43 49 44 / 58%); }
   dialog .track {
     position: sticky;
     top: 0;

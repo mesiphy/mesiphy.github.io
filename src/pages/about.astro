@@ -2,7 +2,6 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHeading from '../components/PageHeading.astro';
 import InkArt from '../components/InkArt.astro';
-import Arrow from '../components/Arrow.astro';
 import EmailContact from '../components/EmailContact.astro';
 import { CATEGORIES, SITE_AUTHOR } from '../consts';
 import { PROJECTS } from '../data/projects';
@@ -50,7 +49,7 @@ const bio = ['记下沿途的困惑与思考。', '兜兜转转，让自己成�
           </nav>
           <nav class="contact" aria-label="联系方式">
             <EmailContact buttonId="copy-email-about" />
-            <a href={`https://github.com/${SITE_AUTHOR}`} rel="me external">GitHub <Arrow external /></a>
+            <a href={`https://github.com/${SITE_AUTHOR}`} rel="me external">GitHub</a>
           </nav>
         </div>
         <InkArt scene="footsteps" />

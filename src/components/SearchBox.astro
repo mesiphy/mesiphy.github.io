@@ -43,9 +43,42 @@ const { id } = Astro.props;
   .controls { border-bottom: 1.5px solid var(--ink); padding: 6px 0; }
   .controls:focus-within { border-color: var(--accent); }
   .controls svg, .controls button { flex: none; }
-  .examples { margin: 20px 0; flex-wrap: wrap; }
+  .examples { margin: 20px 0; flex-wrap: wrap; gap: 8px 10px; }
   .examples span, .controls [data-clear] { font: var(--tool-font); color: var(--sub); }
-  .controls [data-submit] { color: var(--accent); font-weight: 600; }
+  .controls [data-submit] {
+    min-height: 40px;
+    padding: .3rem .95rem;
+    border: 1px solid var(--lake);
+    border-radius: var(--radius-sm);
+    background: color-mix(in srgb, var(--paper) 92%, transparent);
+    color: var(--lake);
+    font: 600 .94rem/1.4 var(--font-sans);
+    transition: background-color var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out),
+      border-color var(--dur-fast) var(--ease-out);
+  }
+  .controls [data-submit]:is(:hover, :focus-visible) {
+    background: var(--lake);
+    border-color: var(--lake);
+    color: var(--on-accent);
+  }
+  .examples button {
+    min-height: 36px;
+    padding: .24rem .8rem;
+    border: 1px solid var(--sheet-line);
+    border-radius: var(--radius-sm);
+    background: var(--paper);
+    color: var(--mid);
+    font: 500 .88rem/1.45 var(--font-sans);
+    transition: border-color var(--dur-fast) var(--ease-out),
+      background-color var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out);
+  }
+  .examples button:is(:hover, :focus-visible) {
+    border-color: var(--lake);
+    background: color-mix(in srgb, var(--lake) 6%, var(--paper));
+    color: var(--lake);
+  }
   input {
     flex: 1;
     min-width: 0;
@@ -67,7 +100,7 @@ const { id } = Astro.props;
     color: var(--lake);
     cursor: pointer;
   }
-  button:hover, nav a:hover { color: var(--accent); }
+  .controls [data-clear]:hover, [data-retry]:hover, [data-more]:hover, nav a:hover { color: var(--accent); }
   [data-retry], [data-more] { text-decoration: underline; text-underline-offset: .25em; }
   p { margin: .8rem 0 0; color: var(--sub); font-size: .94rem; }
   p:empty { margin: 0; }

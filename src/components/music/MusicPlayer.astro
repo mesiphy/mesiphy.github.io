@@ -15,7 +15,7 @@ const { track } = Astro.props;
     {track?.data.embed && <iframe src={neteasePlayerUrl(track.data.neteaseId)} title={`${track.data.title}的网易云播放器`} width="330" height="110" loading="lazy" referrerpolicy="no-referrer" />}
   </div>
   <p class="player-help" data-player-help>{track?.data.embed ? '点击播放器中的播放键开始收听。若无法播放，可前往网易云。' : '这首歌曲暂不提供站内试听，可前往网易云收听。'}</p>
-  <a data-player-link href={track ? neteaseUrl(track.data.neteaseId) : undefined} target="_blank" rel="noopener noreferrer">在网易云收听 ↗</a>
+  <a data-player-link href={track ? neteaseUrl(track.data.neteaseId) : undefined} target="_blank" rel="noopener noreferrer">在网易云收听</a>
   <noscript><p class="player-help">列表试听需要 JavaScript；也可以打开单曲页收听。</p></noscript>
 </music-player>
 <style>

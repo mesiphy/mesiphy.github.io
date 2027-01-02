@@ -5,7 +5,6 @@ import Cover from '../components/home/Cover.astro';
 import ReadingPicks from '../components/ReadingPicks.astro';
 import WorkCards from '../components/WorkCards.astro';
 import { SITE_TITLE } from '../consts';
-import Arrow from '../components/Arrow.astro';
 import { getPosts } from '../lib/posts';
 
 const posts = await getPosts();
@@ -20,7 +19,7 @@ const posts = await getPosts();
           <h2 id="thoughts-title">有象</h2>
           <span>惚兮恍兮，其中有象。</span>
         </div>
-        <a href="/posts/" class="more">全部 {posts.length} 篇 <Arrow /></a>
+        <a href="/posts/" class="more">全部 {posts.length} 篇</a>
       </header>
       {posts.length > 0 && <ReadingPicks {posts} />}
     </section>
@@ -30,7 +29,7 @@ const posts = await getPosts();
           <h2 id="works-title">有物</h2>
           <span>恍兮惚兮，其中有物。</span>
         </div>
-        <a href="/projects/" class="more">全部作品 <Arrow /></a>
+        <a href="/projects/" class="more">全部作品</a>
       </header>
       <WorkCards />
     </section>

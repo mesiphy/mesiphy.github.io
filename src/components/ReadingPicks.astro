@@ -1,5 +1,4 @@
 ---
-import Arrow from './Arrow.astro';
 import { selectHomePosts } from '../lib/featured';
 import Featured from './home/Featured.astro';
 import ColumnMark from './home/ColumnMark.astro';
@@ -25,7 +24,7 @@ const streams = groupByCategory(recent);
       <span>{recommended.data.category}新作</span>
       <h3 id="recommendation-title">
         <a class="begin" href={postUrl(recommended)} title={recommended.data.cardLead ?? recommended.data.description}>
-          {recommended.data.title}<Arrow />
+          {recommended.data.title}
         </a>
       </h3>
       <time datetime={isoDate(recommended.data.date)}>{formatDate(recommended.data.date)}</time>
@@ -68,8 +67,6 @@ const streams = groupByCategory(recent);
   .recommendation h3 { margin: 0; }
   .recommendation a { display: flex; align-items: center; }
   .recommendation a::after { content: ''; position: absolute; inset: 0; }
-  .recommendation :global(svg) { position: absolute; right: 0; opacity: 0; color: var(--accent); transition: opacity var(--dur-fast); }
-  .recommendation a:is(:hover,:focus-visible,:active) :global(svg) { opacity: 1; }
   .recommendation a:is(:hover,:focus-visible,:active) { color: var(--lake); }
   h3 { font: 600 1.375rem/1.4 var(--font-editorial); margin: 20px 0 13px; }
   .streams { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); margin-top: 55px; }

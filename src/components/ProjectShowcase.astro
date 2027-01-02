@@ -1,6 +1,5 @@
 ---
 import type { ProjectSummary } from '../data/projects';
-import Arrow from './Arrow.astro';
 
 interface Props { project: ProjectSummary }
 const { project } = Astro.props;
@@ -28,10 +27,10 @@ const index = (n: number) => String(n).padStart(2, '0');
     </div>
     <nav aria-label="产品链接">
       {branch ? <>
-        <a class="try" href={project.action.href} data-try data-astro-reload>{project.action.label} <Arrow /></a>
+        <a class="primary" href={project.action.href} data-try data-astro-reload>{project.action.label}</a>
         <a href="#install">安装说明</a>
-        <a href={project.repository} data-astro-reload>GitHub 源码 <Arrow external /></a>
-      </> : <a href="#details">完整产品说明 <Arrow /></a>}
+        <a href={project.repository} data-astro-reload>GitHub 源码</a>
+      </> : <a class="primary" href="#details">完整产品说明</a>}
     </nav>
   </div>
   <div class="slides" aria-live="polite">
@@ -85,9 +84,25 @@ const index = (n: number) => String(n).padStart(2, '0');
   h1:not(.branch) em { display: block; font-weight: 400; color: var(--sub); font-size: .75em; }
   .overview p { margin: 17px 0 8px; font-size: 1.0625rem; line-height: 1.9; }
   small, nav, figcaption { font: var(--tool-font); color: var(--sub); }
-  nav { display: flex; flex-wrap: wrap; margin-top: 23px; gap: 4px 18px; }
+  nav { display: flex; flex-wrap: wrap; align-items: center; margin-top: 23px; gap: 8px 18px; }
   nav a { display: inline-flex; align-items: center; gap: 8px; color: var(--lake); text-decoration: none; min-height: 44px; }
-  nav a.try { font-weight: 600; color: var(--accent); }
+  nav a.primary {
+    min-height: 42px;
+    padding: .34rem 1rem;
+    border: 1px solid var(--lake);
+    border-radius: var(--radius-sm);
+    background: color-mix(in srgb, var(--paper) 92%, transparent);
+    font-weight: 600;
+    color: var(--lake);
+    transition: background-color var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out),
+      border-color var(--dur-fast) var(--ease-out);
+  }
+  nav a.primary:is(:hover, :focus-visible) {
+    background: var(--lake);
+    border-color: var(--lake);
+    color: var(--on-accent);
+  }
   .views { margin-top: 34px; border-top: 1px solid var(--rule); }
   button {
     border: 0;
@@ -104,8 +119,8 @@ const index = (n: number) => String(n).padStart(2, '0');
     cursor: pointer;
   }
   button i { color: var(--sub); }
-  button[aria-pressed=true]::after { content: '→'; margin-left: auto; }
-  button[aria-pressed=true], button[aria-pressed=true] i, button:hover, nav a:hover { color: var(--accent); }
+  button[aria-pressed=true] { font-weight: 600; }
+  button[aria-pressed=true], button[aria-pressed=true] i, button:hover, nav a:not(.primary):hover { color: var(--accent); }
   .zoom {
     display: flex;
     align-items: center;
@@ -134,7 +149,7 @@ const index = (n: number) => String(n).padStart(2, '0');
     nav { order: 1; margin: 0; }
     .views:not([hidden]) { display: flex; flex-wrap: wrap; gap: 0 20px; }
     button { width: auto; min-height: 46px; border: none; font: var(--tool-font); }
-    button i, button[aria-pressed=true]::after { display: none; }
+    button i { display: none; }
     button[aria-pressed=true] { box-shadow: inset 0 -2px var(--accent); }
     .slides { margin: 16px 0 10px; }
     .zoom { padding: 6px; }

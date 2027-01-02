@@ -17,7 +17,7 @@ const updatedLabel = `${updatedDate.getUTCFullYear()} 年 ${updatedDate.getUTCMo
     <div class="report-progress" aria-hidden="true"></div>
 
     <nav class="report-crumb" aria-label="研报关联导航" data-pagefind-ignore>
-      <a href="/gewu/">← 格物</a>
+      <a href="/gewu/">返回格物</a>
       <span>专题研报　·　<time datetime={updatedDate.toISOString().slice(0, 10)}>{updatedLabel}修订</time></span>
     </nav>
 
@@ -52,7 +52,7 @@ const updatedLabel = `${updatedDate.getUTCFullYear()} 年 ${updatedDate.getUTCMo
 
           <div class="sidebar-actions">
             <button type="button" class="btn-report-primary" data-print-report>打印 / 另存高清 PDF</button>
-            <button type="button" class="btn-report-ghost" data-scroll-top>↑ 回到顶部</button>
+            <button type="button" class="btn-report-ghost" data-scroll-top>回到顶部</button>
             <p class="sidebar-meta">
               产品发布记录与用户行为研究
             </p>
@@ -678,7 +678,7 @@ const updatedLabel = `${updatedDate.getUTCFullYear()} 年 ${updatedDate.getUTCMo
         </div>
 
         <div class="mobile-toc-foot">
-          <button type="button" class="btn-report-ghost" data-scroll-top>↑ 回到顶部</button>
+          <button type="button" class="btn-report-ghost" data-scroll-top>回到顶部</button>
           <button type="button" class="btn-report-primary" data-print-report>打印 / PDF</button>
         </div>
       </div>

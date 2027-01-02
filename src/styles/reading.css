@@ -47,20 +47,33 @@ html:has(.post-reader) {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 0 18px;
-  margin-top: 12px;
+  gap: 8px 16px;
+  margin-top: 14px;
 }
 
-.chapter-bookmark :is(a, button) {
+.chapter-bookmark a {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
-  font: 500 .94rem/1.5 var(--font-sans);
+  min-height: 40px;
+  padding: 0.28rem 0.85rem;
+  border: 1px solid color-mix(in srgb, var(--accent) 34%, transparent);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--ember) 4%, var(--paper));
+  font: 500 .9rem/1.5 var(--font-sans);
   color: var(--accent);
   text-decoration: none;
+  transition: border-color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
+}
+
+.chapter-bookmark a:is(:hover, :focus-visible) {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, var(--paper));
 }
 
 .chapter-bookmark button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
   border: 0;
   padding: 0;
   background: transparent;
@@ -69,7 +82,11 @@ html:has(.post-reader) {
   cursor: pointer;
 }
 
-.chapter-bookmark :is(a, button):hover { text-decoration: underline; }
+.chapter-bookmark button:hover {
+  color: var(--lake);
+  text-decoration: underline;
+  text-underline-offset: .22em;
+}
 
 .post-meta a,
 .post-end a {
@@ -102,8 +119,14 @@ html:has(.post-reader) {
 .post-reader .prose :is(h2,h3,hr)::after { content: none; }
 .post-reader .prose > hr { height: 0; display: block; border-top: 1px solid var(--rule); margin: 2.4em 0; }
 .post-reader .prose > hr:has(+ h2) { display: none; }
-.post-reader .prose a { color: var(--lake); }
-.post-reader .prose :is(p,li) strong { background: none; padding: 0; font-weight: 600; }
+.post-reader .prose a {
+  color: var(--lake);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--lake) 34%, transparent);
+  text-underline-offset: .26em;
+  text-decoration-thickness: 1px;
+}
+.post-reader .prose :is(p,li) strong { background: none; padding: 0; font-weight: 600; color: var(--ink); }
 .post-reader .prose blockquote p {
   margin: 0;
   text-wrap: pretty;
@@ -229,7 +252,8 @@ html:has(.post-reader) {
   transform: rotate(45deg);
 }
 .post-actions [aria-expanded='true']::after { transform: rotate(225deg); margin-top: 4px; }
-.post-reader :is(.post-meta, .prose) a:hover,
+.post-reader .prose a:hover { color: var(--accent); text-decoration-color: var(--accent); }
+.post-reader .post-meta a:hover,
 .post-reader .post-end :is(.post-actions,.post-tags) :is(a,button):is(:hover,:focus-visible) { color: var(--accent); }
 
 @media (max-width: 1070px) {
@@ -277,7 +301,7 @@ html:has(.post-reader) {
     border-top: 1px solid var(--rule);
     padding: 5px var(--gutter) calc(5px + env(safe-area-inset-bottom));
   }
-  [data-started] .dock::before { content: ''; position: absolute; inset: -1px auto auto 0; height: 1px; width: var(--read); background: var(--accent); }
+  [data-started] .dock::before { content: ''; position: absolute; inset: -1px auto auto 0; height: 1px; width: var(--read); background: var(--ember); }
   [data-started] .dock :is(.length, [aria-hidden]) { display: none; }
   [data-started] .dock :is(.top-link, .current, [data-read-pct]) { display: block; }
   [data-started] .dock .top-link { min-width: 44px; text-align: end; text-decoration: none; line-height: 44px; }
